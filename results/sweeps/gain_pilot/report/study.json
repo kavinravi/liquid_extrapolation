@@ -1,0 +1,132 @@
+{
+  "identity": "b5e20669cfb1d249864b9bcd4ec936743378195bbb2fc2f64b3d656c73ed5409",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "sq4",
+    "extra_sources": [
+      "notes/resonance.md",
+      "latent/__init__.py",
+      "retime/__init__.py",
+      "time_input/__init__.py",
+      "transport/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "resonance/__init__.py",
+      "resonance/__main__.py",
+      "notes/gain.md",
+      "scripts/pulse_reference.py"
+    ],
+    "tasks": [
+      "kick_linear",
+      "kick_nonlinear"
+    ],
+    "models": {
+      "sq2": {
+        "factory": "amplitude:Turn",
+        "kwargs": {
+          "rate": 2
+        }
+      },
+      "free2": {
+        "factory": "amplitude:Free",
+        "kwargs": {
+          "rate": 2
+        }
+      },
+      "sq4": {
+        "factory": "amplitude:Turn",
+        "kwargs": {
+          "rate": 4
+        }
+      },
+      "free4": {
+        "factory": "amplitude:Free",
+        "kwargs": {
+          "rate": 4
+        }
+      },
+      "sq8": {
+        "factory": "amplitude:Turn",
+        "kwargs": {
+          "rate": 8
+        }
+      },
+      "free8": {
+        "factory": "amplitude:Free",
+        "kwargs": {
+          "rate": 8
+        }
+      },
+      "sq16": {
+        "factory": "amplitude:Turn",
+        "kwargs": {
+          "rate": 16
+        }
+      },
+      "free16": {
+        "factory": "amplitude:Free",
+        "kwargs": {
+          "rate": 16
+        }
+      },
+      "sig16": {
+        "factory": "amplitude:Turn",
+        "kwargs": {
+          "rate": 16,
+          "square": false
+        }
+      },
+      "sig32": {
+        "factory": "amplitude:Turn",
+        "kwargs": {
+          "rate": 32,
+          "square": false
+        }
+      }
+    },
+    "seeds": [
+      6719
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 20,
+      "sha256": "702349e5f285dd417330e2a6cf769377866aa4e145fc8fbd7d6c3a0701ef9e0a"
+    },
+    "attempts.csv": {
+      "rows": 20,
+      "sha256": "702349e5f285dd417330e2a6cf769377866aa4e145fc8fbd7d6c3a0701ef9e0a"
+    },
+    "metrics.csv": {
+      "rows": 1040,
+      "sha256": "d90a70a271b2df5018a94a478911db97e00ec097b8074e7caddcb2b6cf9cb7fe"
+    },
+    "summary.csv": {
+      "rows": 20,
+      "sha256": "76c030f967d5f010a0a17400ae161572510806edd823576b7a138decf9216a27"
+    },
+    "paired.csv": {
+      "rows": 18,
+      "sha256": "d7d48d53c02b6f46b18d822b3d9cac48902214fecdaedfec4b9f0bd30bc0ca8b"
+    },
+    "pairs.csv": {
+      "rows": 18,
+      "sha256": "0551818da41bb1301fefd7d56fedcfb89ba77c5b78ebcab1997f8d157e101ca1"
+    },
+    "curves.csv": {
+      "rows": 260,
+      "sha256": "3b067f17ddda53763c8f3a81970306b774bd3cc607c7fdc5599a576534460df4"
+    }
+  }
+}

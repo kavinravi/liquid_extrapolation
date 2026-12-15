@@ -1,0 +1,159 @@
+{
+  "tasks": [
+    "cadence_linear",
+    "cadence_abs",
+    "cadence_cubic",
+    "cadence_skew",
+    "cadence_slow",
+    "cadence_serial"
+  ],
+  "models": {
+    "token_swiglu": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_swiglu"
+      }
+    },
+    "token_gru": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_gru"
+      }
+    },
+    "token_liquid": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_liquid"
+      }
+    },
+    "hybrid_diag": {
+      "cell": "exposure:Integrator",
+      "kwargs": {
+        "rule": "diag"
+      }
+    },
+    "hybrid_feedback": {
+      "cell": "exposure:Integrator",
+      "kwargs": {
+        "rule": "feedback"
+      }
+    },
+    "fixed_diag": {
+      "factory": "cadence:model",
+      "kwargs": {
+        "kind": "fixed_diag"
+      }
+    },
+    "fixed_pair": {
+      "factory": "cadence:model",
+      "kwargs": {
+        "kind": "fixed_pair"
+      }
+    },
+    "fixed_feedback": {
+      "factory": "cadence:model",
+      "kwargs": {
+        "kind": "fixed_feedback"
+      }
+    },
+    "fixed_riccati": {
+      "factory": "cadence:model",
+      "kwargs": {
+        "kind": "fixed_riccati"
+      }
+    },
+    "fixed_hinge": {
+      "factory": "cadence:model",
+      "kwargs": {
+        "kind": "fixed_hinge"
+      }
+    },
+    "local_diag": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_diag"
+      }
+    },
+    "local_reflect": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_reflect"
+      }
+    },
+    "local_pair": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_pair"
+      }
+    },
+    "local_feedback": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_feedback"
+      }
+    },
+    "local_riccati": {
+      "factory": "cadence:model",
+      "kwargs": {
+        "kind": "local_riccati"
+      }
+    },
+    "local_hinge": {
+      "factory": "cadence:model",
+      "kwargs": {
+        "kind": "local_hinge"
+      }
+    }
+  },
+  "seeds": [
+    12110,
+    12112,
+    12133,
+    12217,
+    12242,
+    12250,
+    12327,
+    12363,
+    12388,
+    12393,
+    12426,
+    12446,
+    12449,
+    12527,
+    12528,
+    12568
+  ],
+  "case_seed": 976103,
+  "eval_size": 128,
+  "eval_batch": 64,
+  "baseline": "token_gru",
+  "training": {
+    "width": 32,
+    "steps": 768,
+    "batch_size": 32,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/exposure_pilot.md",
+    "pulses/__init__.py",
+    "pulses/systems.py",
+    "volume/__init__.py",
+    "scripts/clock_witness.py",
+    "delay/__init__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "notes/interval_controls.md",
+    "contractive/__init__.py",
+    "scripts/exposure_scores.py",
+    "volume/diagnostics.py",
+    "scripts/duration_embedding.py",
+    "notes/duration_embedding.md",
+    "notes/exposure_replication.md",
+    "notes/cadence_pilot.md",
+    "notes/cadence_replication.md",
+    "scripts/cadence_scores.py"
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "tasks": [
+    "pulses_line"
+  ],
+  "models": {
+    "centered_swiglu": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "swiglu",
+        "read": "centered",
+        "rule": "energy"
+      }
+    },
+    "centered_gru": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "gru",
+        "read": "centered",
+        "rule": "energy"
+      }
+    },
+    "centered_liquid": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "liquid",
+        "read": "centered",
+        "rule": "energy"
+      }
+    },
+    "centered_hybrid_input": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "read": "centered",
+        "rule": "input"
+      }
+    },
+    "centered_hybrid_scan": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "read": "centered",
+        "rule": "scan"
+      }
+    },
+    "centered_hybrid": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "read": "centered",
+        "rule": "energy"
+      }
+    },
+    "flip_swiglu": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "swiglu",
+        "policy": "flip",
+        "rule": "energy"
+      }
+    },
+    "zero_swiglu": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "swiglu",
+        "policy": "zero",
+        "rule": "energy"
+      }
+    },
+    "skip_swiglu": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "swiglu",
+        "policy": "skip",
+        "rule": "energy"
+      }
+    },
+    "flip_gru": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "gru",
+        "policy": "flip",
+        "rule": "energy"
+      }
+    },
+    "zero_gru": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "gru",
+        "policy": "zero",
+        "rule": "energy"
+      }
+    },
+    "skip_gru": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "gru",
+        "policy": "skip",
+        "rule": "energy"
+      }
+    },
+    "flip_liquid": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "liquid",
+        "policy": "flip",
+        "rule": "energy"
+      }
+    },
+    "zero_liquid": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "liquid",
+        "policy": "zero",
+        "rule": "energy"
+      }
+    },
+    "skip_liquid": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "liquid",
+        "policy": "skip",
+        "rule": "energy"
+      }
+    },
+    "flip_hybrid_input": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "policy": "flip",
+        "rule": "input"
+      }
+    },
+    "zero_hybrid_input": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "policy": "zero",
+        "rule": "input"
+      }
+    },
+    "skip_hybrid_input": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "policy": "skip",
+        "rule": "input"
+      }
+    },
+    "flip_hybrid_scan": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "policy": "flip",
+        "rule": "scan"
+      }
+    },
+    "zero_hybrid_scan": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "policy": "zero",
+        "rule": "scan"
+      }
+    },
+    "skip_hybrid_scan": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "policy": "skip",
+        "rule": "scan"
+      }
+    },
+    "flip_hybrid": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "policy": "flip",
+        "rule": "energy"
+      }
+    },
+    "zero_hybrid": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "policy": "zero",
+        "rule": "energy"
+      }
+    },
+    "skip_hybrid": {
+      "factory": "orientation:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "policy": "skip",
+        "rule": "energy"
+      }
+    }
+  },
+  "baseline": "centered_gru",
+  "seeds": [
+    17213,
+    17285,
+    17288,
+    17299,
+    17325,
+    17340,
+    17348,
+    17355,
+    17468,
+    17472,
+    17509,
+    17511,
+    17521,
+    17553,
+    17589,
+    17690
+  ],
+  "case_seed": 984041,
+  "eval_size": 128,
+  "eval_batch": 128,
+  "training": {
+    "width": 32,
+    "batch_size": 128,
+    "steps": 768,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/displacement_pilot.md",
+    "recall/__init__.py",
+    "centered/__init__.py",
+    "routing/__init__.py",
+    "keyed/models.py",
+    "keyed/__init__.py",
+    "phase/__init__.py",
+    "phase/models.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "notes/displacement_replication.md",
+    "scripts/displacement_scores.py",
+    "notes/orientation.md",
+    "scripts/displacement_precision.py",
+    "notes/displacement_precision.md"
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "identity": "45117115696a8ef90f8779b21998ac62e43c50b0a7e2dd0f2b0d6c4c586f0a26",
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 128,
+    "case_seed": 915611,
+    "baseline": "clip_unit",
+    "extra_sources": [
+      "dynamics/clock.py",
+      "notes/aliasing.md",
+      "aliasing/__init__.py",
+      "aliasing/__main__.py",
+      "retime/__init__.py",
+      "hybrids/cells.py",
+      "notes/time_input.md",
+      "time_input/__init__.py",
+      "notes/calibration.md",
+      "scripts/export_calibration.py",
+      "scripts/clock_queries.py",
+      "scripts/transport_scores.py"
+    ],
+    "tasks": [
+      "clock_low",
+      "clock_high"
+    ],
+    "seeds": [
+      5101,
+      5119,
+      5147,
+      5153,
+      5171,
+      5209,
+      5227,
+      5237,
+      5261,
+      5273,
+      5297,
+      5309
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    },
+    "models": {
+      "clip_swiglu": {
+        "factory": "calibration:clipped",
+        "kwargs": {
+          "model": "swiglu"
+        },
+        "checkpoint": "results/local/time_input/trials/{task}/{seed}/swiglu/attempt-001/weights.pt"
+      },
+      "maps_swiglu": {
+        "factory": "transport:Transport",
+        "checkpoint": "results/local/calibrated_weights/{task}-{seed}-swiglu.pt"
+      },
+      "clip_unit": {
+        "factory": "calibration:clipped",
+        "kwargs": {
+          "model": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "unit"
+            }
+          }
+        },
+        "checkpoint": "results/local/time_input/trials/{task}/{seed}/unit/attempt-001/weights.pt"
+      },
+      "maps_unit": {
+        "factory": "transport:Transport",
+        "checkpoint": "results/local/calibrated_weights/{task}-{seed}-unit.pt"
+      },
+      "clip_power": {
+        "factory": "calibration:clipped",
+        "kwargs": {
+          "model": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          }
+        },
+        "checkpoint": "results/local/time_input/trials/{task}/{seed}/power/attempt-001/weights.pt"
+      },
+      "maps_power": {
+        "factory": "transport:Transport",
+        "checkpoint": "results/local/calibrated_weights/{task}-{seed}-power.pt"
+      },
+      "clip_liquid": {
+        "factory": "calibration:clipped",
+        "kwargs": {
+          "model": "liquid"
+        },
+        "checkpoint": "results/local/time_input/trials/{task}/{seed}/liquid/attempt-001/weights.pt"
+      },
+      "maps_liquid": {
+        "factory": "transport:Transport",
+        "checkpoint": "results/local/calibrated_weights/{task}-{seed}-liquid.pt"
+      },
+      "clip_two_stage": {
+        "factory": "calibration:clipped",
+        "kwargs": {
+          "model": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage"
+            }
+          }
+        },
+        "checkpoint": "results/local/time_input/trials/{task}/{seed}/two_stage/attempt-001/weights.pt"
+      },
+      "maps_two_stage": {
+        "factory": "transport:Transport",
+        "checkpoint": "results/local/calibrated_weights/{task}-{seed}-two_stage.pt"
+      }
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 240,
+      "sha256": "c4ac14c68744328e28467b440370c38b98b88c4289a924bfaf0fc98f0183c66a"
+    },
+    "attempts.csv": {
+      "rows": 241,
+      "sha256": "57629ca8f41a4c2fa0ff65672e6b2bb68cb28470938706b201b70b8824a2365b"
+    },
+    "metrics.csv": {
+      "rows": 6720,
+      "sha256": "c7d2891ed5bf04f70f7f94549dfe8084c527723f6bdc166d070512262f43dbe8"
+    },
+    "summary.csv": {
+      "rows": 20,
+      "sha256": "f5d9e15c292472b0eba32f82ea1304fee5c3bd2c74d19bcd3a489a1f653cc947"
+    },
+    "paired.csv": {
+      "rows": 18,
+      "sha256": "eb44965f15adee8f182ad8752ef20cac4c3a7653abc45c41c7d84700608eb7b0"
+    },
+    "pairs.csv": {
+      "rows": 216,
+      "sha256": "13f5590b2908f4881b3ed6e165a478fe0e711dc270a5bd5d7b4c657edcc84a54"
+    },
+    "curves.csv": {
+      "rows": 140,
+      "sha256": "68247ae54df423ab2d4fde6bc81d26e9c3cc9cc0f8a049efb81c1b7ec4575de6"
+    }
+  }
+}

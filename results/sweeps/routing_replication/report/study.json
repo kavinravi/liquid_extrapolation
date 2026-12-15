@@ -1,0 +1,250 @@
+{
+  "identity": "39f33f3238752b6e392009203bbb71b70d8962fb51593319d3b94bd2686a719b",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": 982211,
+    "baseline": "projected_gru",
+    "extra_sources": [
+      "notes/routing_replication.md",
+      "routing/__init__.py",
+      "keyed/models.py",
+      "keyed/__init__.py",
+      "phase/__init__.py",
+      "phase/models.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py"
+    ],
+    "tasks": [
+      "recall_iso",
+      "recall_spin",
+      "recall_soft",
+      "recall_duff",
+      "recall_wave",
+      "recall_log",
+      "recall_turn"
+    ],
+    "models": {
+      "projected_swiglu": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "swiglu",
+          "rule": "energy",
+          "read": "projected"
+        }
+      },
+      "projected_gru": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "gru",
+          "rule": "energy",
+          "read": "projected"
+        }
+      },
+      "projected_liquid": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "liquid",
+          "rule": "energy",
+          "read": "projected"
+        }
+      },
+      "projected_hybrid_input": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "rule": "input",
+          "read": "projected"
+        }
+      },
+      "projected_hybrid_scan": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "rule": "scan",
+          "read": "projected"
+        }
+      },
+      "projected_hybrid": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "rule": "energy",
+          "read": "projected"
+        }
+      },
+      "projected_single_input": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "single",
+          "rule": "input",
+          "read": "projected"
+        }
+      },
+      "projected_single_scan": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "single",
+          "rule": "scan",
+          "read": "projected"
+        }
+      },
+      "projected_single": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "single",
+          "rule": "energy",
+          "read": "projected"
+        }
+      },
+      "soft_single": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "single",
+          "rule": "energy",
+          "read": "soft"
+        }
+      },
+      "sharp_single": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "single",
+          "rule": "energy",
+          "read": "sharp"
+        }
+      },
+      "projected_basis_input": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "basis",
+          "rule": "input",
+          "read": "projected"
+        }
+      },
+      "projected_basis_scan": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "basis",
+          "rule": "scan",
+          "read": "projected"
+        }
+      },
+      "projected_basis": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "basis",
+          "rule": "energy",
+          "read": "projected"
+        }
+      },
+      "soft_basis": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "basis",
+          "rule": "energy",
+          "read": "soft"
+        }
+      },
+      "sharp_basis": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "basis",
+          "rule": "energy",
+          "read": "sharp"
+        }
+      },
+      "projected_rational": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "rational",
+          "rule": "energy",
+          "read": "projected"
+        }
+      },
+      "projected_flex": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "flex",
+          "rule": "energy",
+          "read": "projected"
+        }
+      },
+      "projected_warp": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "warp",
+          "rule": "energy",
+          "read": "projected"
+        }
+      },
+      "soft_warp": {
+        "factory": "recall:model",
+        "kwargs": {
+          "kind": "warp",
+          "rule": "energy",
+          "read": "soft"
+        }
+      }
+    },
+    "seeds": [
+      16380,
+      16108,
+      16379,
+      16140,
+      16443,
+      16363,
+      16303,
+      16402,
+      16425,
+      16445,
+      16298,
+      16292,
+      16189,
+      16488,
+      16036,
+      16040
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 2240,
+      "sha256": "e03ab13b91b6a37994bfc03c288c588f560ce905d4a09568ffcfffa27ad77ae0"
+    },
+    "attempts.csv": {
+      "rows": 2241,
+      "sha256": "455214005f80d2c5ffec069c4fb4f7deb409675e38b9b5436410a0e05af5d0fd"
+    },
+    "metrics.csv": {
+      "rows": 80640,
+      "sha256": "956696c45ae8cb72e664ab5260344dee4c59fd96bac389e844203de95d927ecb"
+    },
+    "summary.csv": {
+      "rows": 140,
+      "sha256": "0bcb060c1b761f0cfc9e13611abae3c5ab4aefae365ca65f06c6ae256becd7ae"
+    },
+    "paired.csv": {
+      "rows": 133,
+      "sha256": "1cf0ba5d36c4b2d89078858b4cf877acf65a08f11a694c8d15b2fb9fbdaf4f24"
+    },
+    "pairs.csv": {
+      "rows": 2128,
+      "sha256": "cfba1f6326a2fb4628f50afb981b19cd7633ff92744f1f9f7667ae6cec622768"
+    },
+    "curves.csv": {
+      "rows": 1260,
+      "sha256": "9c366158919617f875ca36224bd66c2641d2c44ee939ee31fd069b5d8a009fe4"
+    }
+  }
+}

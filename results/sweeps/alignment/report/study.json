@@ -1,0 +1,243 @@
+{
+  "identity": "f318eddf224c31f0a24cdb7fff153d629b0d59f8f27e0a8cafbe90fad08c4fee",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 64,
+    "case_seed": 978103,
+    "baseline": "token_gru",
+    "extra_sources": [
+      "notes/exposure_pilot.md",
+      "pulses/__init__.py",
+      "pulses/systems.py",
+      "volume/__init__.py",
+      "scripts/clock_witness.py",
+      "delay/__init__.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py",
+      "notes/interval_controls.md",
+      "contractive/__init__.py",
+      "scripts/exposure_scores.py",
+      "volume/diagnostics.py",
+      "scripts/duration_embedding.py",
+      "notes/duration_embedding.md",
+      "notes/exposure_replication.md",
+      "observedfit/__main__.py",
+      "notes/observedfit_pilot.md",
+      "alignment/__init__.py",
+      "alignment/__main__.py",
+      "reversals/__init__.py",
+      "notes/alignment.md"
+    ],
+    "tasks": [
+      "align_linear_uniform",
+      "align_linear_hold",
+      "align_linear_reverse",
+      "align_abs_uniform",
+      "align_abs_hold",
+      "align_abs_reverse",
+      "align_cubic_uniform",
+      "align_cubic_hold",
+      "align_cubic_reverse",
+      "align_skew_uniform",
+      "align_skew_hold",
+      "align_skew_reverse",
+      "align_edge_uniform",
+      "align_edge_hold",
+      "align_edge_reverse"
+    ],
+    "models": {
+      "token_swiglu": {
+        "factory": "exposure:model",
+        "kwargs": {
+          "kind": "token_swiglu"
+        }
+      },
+      "token_gru": {
+        "factory": "exposure:model",
+        "kwargs": {
+          "kind": "token_gru"
+        }
+      },
+      "hybrid_diag": {
+        "cell": "exposure:Integrator",
+        "kwargs": {
+          "rule": "diag"
+        }
+      },
+      "hybrid_feedback": {
+        "cell": "exposure:Integrator",
+        "kwargs": {
+          "rule": "feedback"
+        }
+      },
+      "local_feedback": {
+        "factory": "intervals:model",
+        "kwargs": {
+          "kind": "local_feedback"
+        }
+      },
+      "linear_feedback": {
+        "factory": "intervals:model",
+        "kwargs": {
+          "kind": "linear_feedback"
+        }
+      },
+      "point_diag_roll": {
+        "factory": "observedfit:Sensor",
+        "kwargs": {
+          "view": "point",
+          "law": "diag",
+          "objective": "roll"
+        }
+      },
+      "point_abs_roll": {
+        "factory": "observedfit:Sensor",
+        "kwargs": {
+          "view": "point",
+          "law": "abs",
+          "objective": "roll"
+        }
+      },
+      "point_cubic_roll": {
+        "factory": "observedfit:Sensor",
+        "kwargs": {
+          "view": "point",
+          "law": "cubic",
+          "objective": "roll"
+        }
+      },
+      "event_diag_roll": {
+        "factory": "observedfit:Sensor",
+        "kwargs": {
+          "view": "event",
+          "law": "diag",
+          "objective": "roll"
+        }
+      },
+      "event_diag_pair": {
+        "factory": "observedfit:Sensor",
+        "kwargs": {
+          "view": "event",
+          "law": "diag",
+          "objective": "pair"
+        }
+      },
+      "event_diag_scan": {
+        "factory": "observedfit:Sensor",
+        "kwargs": {
+          "view": "event",
+          "law": "diag",
+          "objective": "scan"
+        }
+      },
+      "event_abs_roll": {
+        "factory": "observedfit:Sensor",
+        "kwargs": {
+          "view": "event",
+          "law": "abs",
+          "objective": "roll"
+        }
+      },
+      "event_abs_pair": {
+        "factory": "observedfit:Sensor",
+        "kwargs": {
+          "view": "event",
+          "law": "abs",
+          "objective": "pair"
+        }
+      },
+      "event_abs_scan": {
+        "factory": "observedfit:Sensor",
+        "kwargs": {
+          "view": "event",
+          "law": "abs",
+          "objective": "scan"
+        }
+      },
+      "event_cubic_roll": {
+        "factory": "observedfit:Sensor",
+        "kwargs": {
+          "view": "event",
+          "law": "cubic",
+          "objective": "roll"
+        }
+      },
+      "event_cubic_pair": {
+        "factory": "observedfit:Sensor",
+        "kwargs": {
+          "view": "event",
+          "law": "cubic",
+          "objective": "pair"
+        }
+      },
+      "event_cubic_scan": {
+        "factory": "observedfit:Sensor",
+        "kwargs": {
+          "view": "event",
+          "law": "cubic",
+          "objective": "scan"
+        }
+      }
+    },
+    "seeds": [
+      13004,
+      13006,
+      13026,
+      13031,
+      13064,
+      13129,
+      13131,
+      13154,
+      13201,
+      13225,
+      13234,
+      13303,
+      13324,
+      13341,
+      13380,
+      13469
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 32,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 4320,
+      "sha256": "d8032a9389d10b3fcd36cf4525d419a09a1d9f80dd0d18056b09584eaf8ef307"
+    },
+    "attempts.csv": {
+      "rows": 4324,
+      "sha256": "1e6b721db43d09e1053e8dc19ea2c505d0adccf7ccd408f5a988088278c99801"
+    },
+    "metrics.csv": {
+      "rows": 120960,
+      "sha256": "976a26ece088853f93998bc93bec802edfe1e0113405f06b206db6feeef451fa"
+    },
+    "summary.csv": {
+      "rows": 270,
+      "sha256": "916021443d48b9e889745bb1297612d94c14a369e1f6ea3baffbb3eb8a44d539"
+    },
+    "paired.csv": {
+      "rows": 255,
+      "sha256": "7465a2b9f74846f5c44d378a33b3fbe101915dfe9965b58fb9b21e73ca221a4b"
+    },
+    "pairs.csv": {
+      "rows": 4080,
+      "sha256": "a0a24cff511cf0545ecec19cef38fcf4169e160f978ac6fc5259deebdbde0a5c"
+    },
+    "curves.csv": {
+      "rows": 1890,
+      "sha256": "0686d63faaab1e498f07ba4f61ca3f52727e37e51cd396100896e06c2a8e5dc1"
+    }
+  }
+}

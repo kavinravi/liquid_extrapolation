@@ -1,0 +1,39 @@
+{
+  "study": "measurecheck",
+  "experiment": "measured",
+  "protocol": "notes/measured.md",
+  "primary": "a5",
+  "seeds": [
+    13
+  ],
+  "tasks": [
+    "parwh_check"
+  ],
+  "arms": [
+    "token_swiglu",
+    "token_gru",
+    "token_cfc",
+    "token_delta",
+    "token_affine",
+    "token_liquid",
+    "token_cubic",
+    "token_spiral",
+    "point_affine",
+    "point_spiral",
+    "point_gru",
+    "point_cfc"
+  ],
+  "training": {
+    "steps": 8,
+    "warmup": 2,
+    "batch_size": 8,
+    "width": 32,
+    "eval_size": 16,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0
+  },
+  "variants": {
+    "base": {}
+  }
+}

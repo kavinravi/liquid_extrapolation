@@ -1,0 +1,36 @@
+{
+  "identity": "b474b81ae32c593a503cd953360a29e98e363f42db19d674e752445a32af54e3",
+  "config": {
+    "eval_size": 8,
+    "eval_batch": 128,
+    "case_seed": 88447,
+    "baseline": null,
+    "extra_sources": [],
+    "tasks": [
+      "register",
+      "pendulum",
+      "switching",
+      "dihedral",
+      "oscillator"
+    ],
+    "models": {
+      "saved": {
+        "factory": "examples.plugins:recurrent",
+        "checkpoint": "results/local/harness-smoke/trials/{task}/{seed}/standalone/attempt-001/weights.pt"
+      }
+    },
+    "seeds": [
+      11,
+      29
+    ],
+    "training": {
+      "width": 16,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  }
+}

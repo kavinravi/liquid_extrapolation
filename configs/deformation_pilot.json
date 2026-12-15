@@ -1,0 +1,53 @@
+{
+  "tasks": [
+    "plain_low",
+    "plain_high",
+    "sensor_low",
+    "sensor_high",
+    "twist_low",
+    "twist_high"
+  ],
+  "models": {
+    "linear": "transport:Transport",
+    "warp": {
+      "factory": "transport:Transport",
+      "kwargs": {
+        "nonlinear": true
+      }
+    },
+    "liquid": "liquid",
+    "power": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "power"
+      }
+    },
+    "two_stage": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage"
+      }
+    },
+    "swiglu": "swiglu"
+  },
+  "baseline": "liquid",
+  "seeds": [
+    5381
+  ],
+  "case_seed": null,
+  "eval_size": 192,
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 64,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "deformations/__init__.py",
+    "deformations/__main__.py",
+    "aliasing/__init__.py",
+    "dynamics/clock.py",
+    "notes/transport.md",
+    "notes/deformations.md"
+  ]
+}

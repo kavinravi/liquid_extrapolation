@@ -1,0 +1,201 @@
+{
+  "identity": "6b35e5f07efb8dfe8ccb05ee94923f640a4f53ce2aa7af7bec30da96cb4b544d",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "gru",
+    "extra_sources": [
+      "notes/resonance.md",
+      "latent/__init__.py",
+      "retime/__init__.py",
+      "time_input/__init__.py",
+      "transport/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "resonance/__init__.py",
+      "resonance/__main__.py",
+      "notes/driven.md",
+      "notes/driven_replication.md",
+      "notes/resonance_replication.md",
+      "notes/gain.md",
+      "scripts/pulse_reference.py",
+      "scripts/resonance_scores.py",
+      "scripts/resonance_contrasts.py",
+      "scripts/resumed_study.py",
+      "scripts/alias_scores.py"
+    ],
+    "tasks": [
+      "kick_linear",
+      "kick_nonlinear"
+    ],
+    "models": {
+      "odd_gru": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "odd_liquid": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "odd_common": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "common"
+        }
+      },
+      "odd_linear": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "linear"
+        }
+      },
+      "odd_radial": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "radial"
+        }
+      },
+      "odd_free": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "free"
+        }
+      },
+      "odd_damped": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "damped"
+        }
+      },
+      "local_linear": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "linear",
+          "local": true
+        }
+      },
+      "local_radial": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "radial",
+          "local": true
+        }
+      },
+      "local_damped": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "damped",
+          "local": true
+        }
+      },
+      "mode_radial": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "radial",
+          "local": true,
+          "conditioning": "mode"
+        }
+      },
+      "raw_radial": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "radial",
+          "conditioning": "raw"
+        }
+      },
+      "mode_damped": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "damped",
+          "local": true,
+          "conditioning": "mode"
+        }
+      },
+      "raw_damped": {
+        "factory": "driven:Driven",
+        "kwargs": {
+          "kind": "damped",
+          "conditioning": "raw"
+        }
+      },
+      "gru": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "gru",
+          "local": false
+        }
+      },
+      "liquid": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "liquid",
+          "local": false
+        }
+      },
+      "free16": {
+        "factory": "amplitude:Free",
+        "kwargs": {
+          "rate": 16
+        }
+      }
+    },
+    "seeds": [
+      7013,
+      7039,
+      7069,
+      7103,
+      7129,
+      7151,
+      7177,
+      7207,
+      7237,
+      7267,
+      7283,
+      7307
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 408,
+      "sha256": "5151de80257a8426404ca079e62659e48bd7a981212c3b34dc3df3c8a0f40806"
+    },
+    "attempts.csv": {
+      "rows": 408,
+      "sha256": "5151de80257a8426404ca079e62659e48bd7a981212c3b34dc3df3c8a0f40806"
+    },
+    "metrics.csv": {
+      "rows": 21216,
+      "sha256": "10e3e55559e252f446508b651a3076f94645598017e01d5a6d583e5084461da3"
+    },
+    "summary.csv": {
+      "rows": 34,
+      "sha256": "4b060daff1674129917b839d6be02a699829ec6b8130bd4fb79d4716d41fb13b"
+    },
+    "paired.csv": {
+      "rows": 32,
+      "sha256": "9ee378bd95c7b85a8431a21e7b081632dba955aa81af8c9a0f855698145ab2e3"
+    },
+    "pairs.csv": {
+      "rows": 384,
+      "sha256": "a724c6ef5e86af0ac54d9118a8fd954eeb4fa595524f12d2ddc1193d76144d3f"
+    },
+    "curves.csv": {
+      "rows": 442,
+      "sha256": "79fdd8fede3e11b77fe601f4ee17657869045a887d0e00cdfb5291fc7eaef881"
+    }
+  }
+}

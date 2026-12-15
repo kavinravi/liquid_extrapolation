@@ -1,0 +1,22 @@
+{
+  "tasks":["register","switching","pendulum"],
+  "models":{
+    "swiglu":"swiglu",
+    "gru":"gru",
+    "cfc":"cfc",
+    "affine":"affine",
+    "liquid":"liquid",
+    "low_rank":{"factory":"hybrids.cells:hybrid","kwargs":{"kind":"LowRank"}},
+    "two_stage":{"factory":"hybrids.cells:hybrid","kwargs":{"kind":"TwoStage"}},
+    "no_carry":{"factory":"hybrids.cells:hybrid","kwargs":{"kind":"TwoStage","carry":false}},
+    "constant":{"factory":"hybrids.cells:hybrid","kwargs":{"kind":"TwoStage","constant":true}},
+    "stack":{"factory":"hybrids.cells:hybrid","kwargs":{"kind":"Stack"}},
+    "iterated":{"factory":"hybrids.cells:hybrid","kwargs":{"kind":"Depth","gated":false}},
+    "depth":{"factory":"hybrids.cells:hybrid","kwargs":{"kind":"Depth"}},
+    "paired":{"factory":"hybrids.cells:hybrid","kwargs":{"kind":"Paired"}},
+    "conjugate":{"factory":"hybrids.cells:hybrid","kwargs":{"kind":"Paired","shear":"tanh"}}
+  },
+  "baseline":"gru","seeds":[3217],"case_seed":907901,"eval_size":96,
+  "training":{"width":32,"steps":384,"batch_size":64,"warmup":24},
+  "extra_sources":["dynamics/clock.py"]
+}

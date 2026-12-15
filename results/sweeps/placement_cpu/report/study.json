@@ -1,0 +1,147 @@
+{
+  "identity": "3d427616e073401e92449022e194273a3f1fc87b31dd2319ed7854a49357f4a7",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": 947123,
+    "baseline": "gru_last",
+    "extra_sources": [
+      "dynamics/clock.py",
+      "notes/hybrid_sweep.md",
+      "notes/core_replication.md",
+      "scripts/sweep_contrasts.py"
+    ],
+    "tasks": [
+      "register",
+      "switching",
+      "pendulum"
+    ],
+    "models": {
+      "gru_last": {
+        "builtin": "gru",
+        "placement": "last",
+        "position": "alibi"
+      },
+      "gru_first": {
+        "builtin": "gru",
+        "placement": "first",
+        "position": "alibi"
+      },
+      "gru_both": {
+        "builtin": "gru",
+        "placement": "both",
+        "position": "alibi"
+      },
+      "gru_plain": {
+        "builtin": "gru",
+        "placement": "last",
+        "position": "none"
+      },
+      "liquid_last": {
+        "builtin": "liquid",
+        "placement": "last",
+        "position": "alibi"
+      },
+      "liquid_first": {
+        "builtin": "liquid",
+        "placement": "first",
+        "position": "alibi"
+      },
+      "liquid_both": {
+        "builtin": "liquid",
+        "placement": "both",
+        "position": "alibi"
+      },
+      "liquid_plain": {
+        "builtin": "liquid",
+        "placement": "last",
+        "position": "none"
+      },
+      "two_stage_last": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "TwoStage",
+          "placement": "last",
+          "position": "alibi"
+        }
+      },
+      "two_stage_first": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "TwoStage",
+          "placement": "first",
+          "position": "alibi"
+        }
+      },
+      "two_stage_both": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "TwoStage",
+          "placement": "both",
+          "position": "alibi"
+        }
+      },
+      "two_stage_plain": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "TwoStage",
+          "placement": "last",
+          "position": "none"
+        }
+      }
+    },
+    "seeds": [
+      7801,
+      7823,
+      7841,
+      7867,
+      7883,
+      7907,
+      7927,
+      7949,
+      7963,
+      7987,
+      8009,
+      8039
+    ],
+    "training": {
+      "width": 64,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 432,
+      "sha256": "e3ee7abbe5f6264073b23c71b2c3a12609b7a3112c7e4d5fe052ff9b05cba9e0"
+    },
+    "attempts.csv": {
+      "rows": 432,
+      "sha256": "e3ee7abbe5f6264073b23c71b2c3a12609b7a3112c7e4d5fe052ff9b05cba9e0"
+    },
+    "metrics.csv": {
+      "rows": 10512,
+      "sha256": "fa98d10567b3bf160dc9d117fc186154ae9dae0c076d6c091bdd292efbdd3042"
+    },
+    "summary.csv": {
+      "rows": 36,
+      "sha256": "d70ec5f02efd9313c4a5dc5368d31676d0cb756b6da779887fb4cafb2ad1862b"
+    },
+    "paired.csv": {
+      "rows": 33,
+      "sha256": "5b51bd6f2a4ced6c0b7d3c78d06e55cf2eee41ae435b129da3543c8dd3d4ee5b"
+    },
+    "pairs.csv": {
+      "rows": 396,
+      "sha256": "e11431b35b01326c575ce0e30d57bcae9cb63a2f1f5e0fc3e33f425bc3cf3568"
+    },
+    "curves.csv": {
+      "rows": 228,
+      "sha256": "5e0745df5a251cdbd66bf90767fdeb152cb9e7288567ce9530a0e7d0dffff8b8"
+    }
+  }
+}

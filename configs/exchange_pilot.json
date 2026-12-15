@@ -1,0 +1,108 @@
+{
+  "tasks": [
+    "exchange_anchor_nominal",
+    "exchange_anchor_end",
+    "exchange_anchor_mid"
+  ],
+  "models": {
+    "phase": {
+      "factory": "exchange.models:Model",
+      "kwargs": {
+        "kind": "phase"
+      }
+    },
+    "fixed": {
+      "factory": "exchange.models:Model",
+      "kwargs": {
+        "kind": "fixed"
+      }
+    },
+    "shared": {
+      "factory": "exchange.models:Model",
+      "kwargs": {
+        "kind": "shared"
+      }
+    },
+    "swiglu": {
+      "factory": "exchange.models:Model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "exchange.models:Model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "cfc": {
+      "factory": "exchange.models:Model",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "affine": {
+      "factory": "exchange.models:Model",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "liquid": {
+      "factory": "exchange.models:Model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "plain_swiglu": {
+      "factory": "exchange.models:Model",
+      "kwargs": {
+        "kind": "plain_swiglu"
+      }
+    },
+    "plain_gru": {
+      "factory": "exchange.models:Model",
+      "kwargs": {
+        "kind": "plain_gru"
+      }
+    },
+    "plain_cfc": {
+      "factory": "exchange.models:Model",
+      "kwargs": {
+        "kind": "plain_cfc"
+      }
+    },
+    "plain_affine": {
+      "factory": "exchange.models:Model",
+      "kwargs": {
+        "kind": "plain_affine"
+      }
+    },
+    "plain_liquid": {
+      "factory": "exchange.models:Model",
+      "kwargs": {
+        "kind": "plain_liquid"
+      }
+    }
+  },
+  "baseline": "shared",
+  "seeds": [
+    18301
+  ],
+  "case_seed": 984051,
+  "eval_size": 256,
+  "eval_batch": 256,
+  "training": {
+    "width": 32,
+    "batch_size": 128,
+    "steps": 512,
+    "warmup": 32
+  },
+  "extra_sources": [
+    "notes/exchange_pilot.md",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py"
+  ]
+}

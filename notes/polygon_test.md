@@ -1,0 +1,13 @@
+# Counting periods and signs without sampling error
+
+15 December 2026 UTC. The first Turn results from the [late input pilot](innovation_pilot.md) are visible. This independent calculation tests the [invariant polytope construction](polytopes.md) on the ideal Gaussian sign problem. There is no neural fitting. Results describe what a restricted architecture can express when supplied with the law and the length.
+
+Use powers $n=4^j$, $j=2,\ldots,40$, with the five switching and gain settings of the [two-sum test](bridge_test.md). Every implementation observes only $b_i=\operatorname{sign} X_i$. Use desired positive rotation step $\omega=0.7/\sqrt n$ for a positive bit, and its negative otherwise. For the disk take the exact angle. For the polygons with 8, 32 and 128 vertices interpolate adjacent vertices as in the pilot. Use one to four regular polygons in different planes with pairwise coprime sizes near $(2\pi/\omega)^{1/r}$ and a degree-$r$ head. Compute actual vertex totals, per-plane steps, product period, effective angle and amplitude. At small sizes the minimum three vertices and integer constraint can produce a large angle error.
+
+For each design let the output be $\rho^n\sin(\alpha\sum b_i)$ where $\rho$ is the per-step radius multiplier and $\alpha$ the resulting positive-bit angle. Compute correlation with the terminal sign and second moment analytically. Record risk for the unscaled output and the improvement over zero using the best scalar multiplier in $[0,1]$ chosen with population knowledge. This is a feasibility test. A learned model has no access to the population optimizer. Include the physical step and the optimal scale in the export.
+
+Use binary64 comparison with short enumerated paths and verify every long computation independently at 64 and 96 decimal digits. For each set of integer periods evaluate an actual product of complex rotations in binary32 and binary64 at a representative signed count near one standard deviation via repeated squaring. Also record phase error when accumulating residues in integer arithmetic and converting just once. This separates floating point implementations from the exact real calculation at large $n$. Long lengths refer to population expectations by a two-state matrix power. No claim of running an actual sequence of this size.
+
+Allow a single low-priority, single-thread CPU worker with CUDA disabled up to 5 minutes. Save all designs and numeric outputs. No sampled draws to archive.
+
+Normalize each floating rotation after multiplication so that radial overflow cannot mask angular error. Report absolute chord distance to the ideal unit complex result. The representative signed count is $\sqrt n$ for every power of four tested.

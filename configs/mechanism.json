@@ -1,0 +1,77 @@
+{
+  "study": "mechanism",
+  "protocol": "notes/confirmation.md",
+  "seeds": [
+    1031,
+    1061,
+    1091,
+    1123,
+    1151,
+    1181,
+    1213,
+    1249,
+    1279,
+    1307,
+    1331,
+    1367
+  ],
+  "tasks": [
+    "switching"
+  ],
+  "arms": [
+    "swiglu",
+    "gru",
+    "affine",
+    "split_none",
+    "split_rate",
+    "split_value",
+    "split_both",
+    "liquid_const",
+    "affine_const"
+  ],
+  "training": {
+    "steps": 1024,
+    "warmup": 64,
+    "batch_size": 64,
+    "width": 64,
+    "eval_size": 512,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0,
+    "placement": "last",
+    "position": "alibi"
+  },
+  "variants": {
+    "matched_swiglu": {
+      "steps": 3584,
+      "warmup": 224,
+      "arms": [
+        "swiglu"
+      ]
+    },
+    "matched_gru": {
+      "steps": 3072,
+      "warmup": 192,
+      "arms": [
+        "gru"
+      ]
+    },
+    "matched_affine": {
+      "steps": 1536,
+      "warmup": 96,
+      "arms": [
+        "affine"
+      ]
+    },
+    "mechanism": {
+      "arms": [
+        "split_none",
+        "split_rate",
+        "split_value",
+        "split_both",
+        "liquid_const",
+        "affine_const"
+      ]
+    }
+  }
+}

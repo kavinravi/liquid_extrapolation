@@ -1,0 +1,25 @@
+{
+  "tasks": [
+    "single_mixed_probe_echo8", "single_staged_probe_echo8",
+    "single_mixed_probe_echo12", "single_staged_probe_echo12",
+    "single_mixed_probe_echo16", "single_staged_probe_echo16",
+    "single_mixed_probe_erase12", "single_staged_probe_erase12"
+  ],
+  "models": {
+    "linear": {"factory": "research.policies:Simplex"},
+    "square": {"factory": "research.policies:Simplex", "kwargs":{"power":2}},
+    "fourth": {"factory": "research.policies:Simplex", "kwargs":{"power":4}},
+    "logit": {"factory": "research.policies:Simplex", "kwargs":{"logits":true}},
+    "point_gru": "point_gru",
+    "point_cfc": "point_cfc",
+    "point_lstm": {"factory":"research.policies:point","kwargs":{"kind":"lstm"}},
+    "attn_gru": "gru",
+    "attn_cfc": "cfc",
+    "swiglu": "swiglu"
+  },
+  "baseline":"point_gru",
+  "seeds":[2519,2531,2543,2557,2579,2591,2609,2621,2647,2659,2671,2689],
+  "case_seed":902261, "eval_size":128,
+  "training":{"width":32,"steps":768,"batch_size":64,"warmup":48},
+  "extra_sources":["notes/action_protocol.md","scripts/simplex_certificate.py","scripts/action_analysis.py"]
+}

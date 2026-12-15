@@ -1,0 +1,94 @@
+{
+  "identity": "3debe4277421e69956b5c27701c234b4c3fba79a8c7bab7e19b4f8115d5e7168",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": 900071,
+    "baseline": "gru",
+    "extra_sources": [],
+    "tasks": [
+      "register",
+      "pendulum",
+      "switching",
+      "dihedral",
+      "permutation",
+      "oscillator",
+      "duffing",
+      "dense_square8"
+    ],
+    "models": {
+      "swiglu": {
+        "builtin": "swiglu"
+      },
+      "gru": {
+        "builtin": "gru"
+      },
+      "cfc": {
+        "builtin": "cfc"
+      },
+      "affine": {
+        "builtin": "affine"
+      },
+      "liquid": {
+        "builtin": "liquid"
+      },
+      "candidate": {
+        "cell": "examples.plugins:Decay",
+        "placement": "last",
+        "kwargs": {
+          "rate": 2.0
+        }
+      }
+    },
+    "seeds": [
+      2011,
+      2039,
+      2063,
+      2087,
+      2099
+    ],
+    "training": {
+      "width": 64,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 240,
+      "sha256": "7cb969af67d1c726287cf24940b6a8356cc36d5d9cad2a6ce09db076f7d23b87"
+    },
+    "attempts.csv": {
+      "rows": 240,
+      "sha256": "7cb969af67d1c726287cf24940b6a8356cc36d5d9cad2a6ce09db076f7d23b87"
+    },
+    "metrics.csv": {
+      "rows": 8310,
+      "sha256": "1b5b06a62e0992dde8ceebce5a099bc0baba0197718062cf0b8b88d902e15075"
+    },
+    "summary.csv": {
+      "rows": 48,
+      "sha256": "dedab54b00ce553ddad0e3b9b8c96d04f02af58941f3bb88a97b9133951455ea"
+    },
+    "paired.csv": {
+      "rows": 40,
+      "sha256": "8525ac86c80141f5004bb74eafe2f97ec825b9db6f187c01e1f5a28ed3990051"
+    },
+    "pairs.csv": {
+      "rows": 200,
+      "sha256": "d030ed2292e0e9a5035c612c2326745f344742df382cc486a804455f711b29bc"
+    },
+    "curves.csv": {
+      "rows": 396,
+      "sha256": "b19a35d7c5e661338d386dfd7db187c1c964f6555b3b03416c1306e5d100a090"
+    },
+    "shared_prefix.csv": {
+      "rows": 350,
+      "sha256": "6ed4d1c6048e6c85bb014c05e87aa1ac3a4a3de3077bbe0f80993e1c65da03cc"
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "tasks": [
+    "feature_local",
+    "feature_poly",
+    "feature_wave",
+    "feature_radial"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "feedback": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "feedback"
+      }
+    },
+    "raw_feedback": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "rule": "feedback",
+        "kind": "raw",
+        "table": false
+      }
+    },
+    "stein_feedback": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "rule": "feedback",
+        "kind": "stein",
+        "table": false
+      }
+    },
+    "raw_table_feedback": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "rule": "feedback",
+        "kind": "raw",
+        "table": true
+      }
+    },
+    "stein_table_feedback": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "rule": "feedback",
+        "kind": "stein",
+        "table": true
+      }
+    },
+    "large_raw": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "kind": "raw",
+        "large": true
+      }
+    },
+    "large_stein": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "kind": "stein",
+        "large": true
+      }
+    },
+    "free_stein": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "kind": "stein",
+        "free": true
+      }
+    },
+    "free_large": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "kind": "stein",
+        "large": true,
+        "free": true
+      }
+    },
+    "cosine": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "kind": "cosine"
+      }
+    },
+    "free_cosine": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "kind": "cosine",
+        "free": true
+      }
+    },
+    "fixed_cosine": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "kind": "cosine",
+        "fixed": true
+      }
+    },
+    "linear_cosine": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "kind": "cosine",
+        "rule": "linear"
+      }
+    },
+    "late_large": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "kind": "stein",
+        "large": true,
+        "table": false
+      }
+    },
+    "late_cosine": {
+      "factory": "harmonic:model",
+      "kwargs": {
+        "kind": "cosine",
+        "table": false
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    28103,
+    28177,
+    28242,
+    28326,
+    28389,
+    28391,
+    28459,
+    28467,
+    28507,
+    28545,
+    28640,
+    28682,
+    28711,
+    28743,
+    28864,
+    28987
+  ],
+  "case_seed": null,
+  "eval_size": 128,
+  "eval_batch": 32,
+  "training": {
+    "width": 32,
+    "batch_size": 32,
+    "steps": 768,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/harmonic_replication.md",
+    "curved/__init__.py",
+    "curved/__main__.py",
+    "feature/__init__.py",
+    "feature/__main__.py",
+    "scripts/harmonic_scores.py",
+    "innovation/__init__.py",
+    "sensor/__init__.py",
+    "sensor/__main__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "scripts/feature_scores.py"
+  ]
+}

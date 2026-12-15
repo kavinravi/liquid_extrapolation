@@ -1,0 +1,46 @@
+{
+  "study": "position",
+  "protocol": "notes/confirmation.md",
+  "seeds": [
+    1031,
+    1061,
+    1091,
+    1123,
+    1151,
+    1181,
+    1213,
+    1249,
+    1279,
+    1307,
+    1331,
+    1367
+  ],
+  "tasks": [
+    "register"
+  ],
+  "arms": [
+    "swiglu",
+    "gru",
+    "cfc",
+    "delta",
+    "affine",
+    "liquid"
+  ],
+  "training": {
+    "steps": 1024,
+    "warmup": 64,
+    "batch_size": 64,
+    "width": 64,
+    "eval_size": 512,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0,
+    "placement": "last",
+    "position": "alibi"
+  },
+  "variants": {
+    "no_pos": {
+      "position": "none"
+    }
+  }
+}

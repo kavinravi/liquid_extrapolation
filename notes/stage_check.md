@@ -1,0 +1,7 @@
+# Two-stage replication at small width
+
+Written 14 December 2026 UTC. In [the one-seed pilot](../results/sweeps/hybrid_pilot/contrasts.csv), the two-stage arm led switching on the coarse grid but was essentially tied with the GRU on the fine grid. This motivates a focused CPU replication during the ml2 connection outage. No CUDA devices are visible. Keep one low-priority thread for training and all raw observations on disk.
+
+Use the [pilot width and update budget](../configs/stage_check.json) on **12 different training seeds**, with one fresh evaluation bank of 192 examples, excluding the old final conditions. Preserve the seven prespecified switching contrasts and thresholds from the [hybrid protocol](hybrid_sweep.md), including the fine GRU contrast. The ordinary harness comparisons to coarse GRU form a separate family. The specific question is whether the first stage carries useful history. The drop-carry control keeps both projections and the second recurrence and uses the same initial parameters as two stage. The other key intervention is removing elapsed time from the two gates. Check dt1 as the mild shift. Summarize dwell2 and long as descriptive diagnostics and retain any failures.
+
+Do not merge this study with the larger-width ml2 grid. The GPU config, seeds, cases, width, update count and comparisons were fixed separately. This result is conditional on a known synthetic law, a single case bank and the optimization schedule. The first apparent winner was chosen on a pilot seed.

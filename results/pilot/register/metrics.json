@@ -1,0 +1,230 @@
+{
+  "task": "register",
+  "config": {
+    "seed": 17,
+    "width": 64,
+    "steps": 512,
+    "batch_size": 64,
+    "eval_size": 512,
+    "warmup": 32,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0
+  },
+  "environment": {
+    "start_utc": "2026-12-13T23:48:26.508796+00:00",
+    "commit": null,
+    "dirty": true,
+    "source_sha256": {
+      "__init__.py": "ef1192c65be04983bf2a5262cb769f65c000eb8d87cddf133b40a5d3a4d985b3",
+      "evaluate.py": "406648dfb1086c4c9b16aeb02e1ad7e6d59875555fd90a9c7bc407388d4495c7",
+      "models.py": "36a0f475eaa054a8d36d16cd79697ccad34aa03c4524138bd243b6268b52b046",
+      "pilot.py": "a05ab77d654a9008a4f8d67fdb0d3b47a0a021f5bcb7d6255f2b4eca16f33911",
+      "tasks.py": "76b8fb0c42b416f442840628111bf9cf5f60195abb79768baab466ffece45354"
+    },
+    "protocol_sha256": "5441ef4f4bc59dcce726ce7b837708fef48a8d42ac5b047e710623806c8b72df",
+    "python": "3.12.3",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "torch": "2.13.0+cu130",
+    "numpy": "2.3.5",
+    "cuda_build": "13.0",
+    "cudnn": 92000,
+    "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+    "cpu_threads": 1,
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "cublas_workspace_config": ":4096:8",
+    "precision": "float32",
+    "deterministic": true
+  },
+  "examples": 32768,
+  "tokens": 786432,
+  "data": {
+    "train": {
+      "shape": [
+        32768,
+        24,
+        11
+      ],
+      "sha256": "45a0c82184ad7cde3f30307075d5d21bc74ea4a0328053ed090de5190f7a563f"
+    },
+    "id": {
+      "shape": [
+        512,
+        24,
+        11
+      ],
+      "sha256": "57df66589cdfd5b8aa3670f58c000824bfd52605c75c5d993f3bce584e5be148"
+    },
+    "gap1": {
+      "shape": [
+        512,
+        36,
+        11
+      ],
+      "sha256": "3aa159593b147d064a6de81b774b4f6a52f8ad639ed6f7890279f6036233e05b"
+    },
+    "gap2": {
+      "shape": [
+        512,
+        48,
+        11
+      ],
+      "sha256": "fc2327650db33811a71c2bca28ad1a4467bd772b3147e0e3d29ccab07db9a458"
+    }
+  },
+  "references": {
+    "id": {
+      "chance_final_accuracy": 0.5,
+      "last_write_accuracy": 1.0
+    },
+    "gap1": {
+      "chance_final_accuracy": 0.5,
+      "last_write_accuracy": 1.0
+    },
+    "gap2": {
+      "chance_final_accuracy": 0.5,
+      "last_write_accuracy": 1.0
+    }
+  },
+  "runs": {
+    "swiglu": {
+      "train_seconds": 5.005296669000018,
+      "tokens_per_second": 157119.9575183457,
+      "loss_by_quarter": [
+        0.08332207798957825,
+        0.0037939883768558502,
+        0.0004066594410687685,
+        7.256727258209139e-05
+      ],
+      "grad_norm_max": 8.251962661743164,
+      "grad_norm_median": 0.014957399107515812,
+      "clipped_steps": 41,
+      "parameters": 84610,
+      "train_peak_cuda_bytes": 83924992,
+      "median_latency_ms": 2.663090000169177,
+      "metrics": {
+        "id": {
+          "final_accuracy": 1.0,
+          "accuracy": 1.0,
+          "permuted_final_accuracy": 0.52734375
+        },
+        "gap1": {
+          "final_accuracy": 0.98828125,
+          "accuracy": 0.9985893964767456
+        },
+        "gap2": {
+          "final_accuracy": 0.853515625,
+          "accuracy": 0.9845377802848816
+        }
+      },
+      "checkpoint": "swiglu.pt",
+      "checkpoint_sha256": "9da5a52bfce6a8e5e18f3712d8fb0acdf9790c8831b7d0331da49c0e50ea28dd",
+      "total_seconds": 5.447272294999948,
+      "peak_cuda_bytes": 164508672
+    },
+    "gru": {
+      "train_seconds": 3.2191896849999466,
+      "tokens_per_second": 244295.01736553092,
+      "loss_by_quarter": [
+        0.07986613363027573,
+        0.0001171462718048133,
+        6.913374090800062e-05,
+        6.858738197479397e-05
+      ],
+      "grad_norm_max": 9.503592491149902,
+      "grad_norm_median": 0.0010811786632984877,
+      "clipped_steps": 32,
+      "parameters": 84674,
+      "train_peak_cuda_bytes": 99735040,
+      "median_latency_ms": 0.6718859999637061,
+      "metrics": {
+        "id": {
+          "final_accuracy": 1.0,
+          "accuracy": 1.0,
+          "permuted_final_accuracy": 0.52734375
+        },
+        "gap1": {
+          "final_accuracy": 0.9921875,
+          "accuracy": 0.9993489384651184
+        },
+        "gap2": {
+          "final_accuracy": 0.958984375,
+          "accuracy": 0.9954427480697632
+        }
+      },
+      "checkpoint": "gru.pt",
+      "checkpoint_sha256": "30933c59620a84949fd16de3f994729e64b4e0da324e5b56afa0134d5c986567",
+      "total_seconds": 3.26226841100015,
+      "peak_cuda_bytes": 242992640
+    },
+    "cfc": {
+      "train_seconds": 10.419376296999872,
+      "tokens_per_second": 75477.83836412965,
+      "loss_by_quarter": [
+        0.09020031988620758,
+        0.0001449820410925895,
+        7.531075971201062e-05,
+        6.0760015912819654e-05
+      ],
+      "grad_norm_max": 12.91437816619873,
+      "grad_norm_median": 0.0010409718379378319,
+      "clipped_steps": 30,
+      "parameters": 84610,
+      "train_peak_cuda_bytes": 83827712,
+      "median_latency_ms": 5.819792999773199,
+      "metrics": {
+        "id": {
+          "final_accuracy": 1.0,
+          "accuracy": 1.0,
+          "permuted_final_accuracy": 0.52734375
+        },
+        "gap1": {
+          "final_accuracy": 0.998046875,
+          "accuracy": 0.9998915195465088
+        },
+        "gap2": {
+          "final_accuracy": 0.990234375,
+          "accuracy": 0.9990641474723816
+        }
+      },
+      "checkpoint": "cfc.pt",
+      "checkpoint_sha256": "afeb148743c86fd2ad386827b1ed3d889bf8c711a7350f4508af987b40c64066",
+      "total_seconds": 10.65197132000003,
+      "peak_cuda_bytes": 164508672
+    }
+  },
+  "dense_forward_flops_per_example": 4267008,
+  "cfc_benefit_ci95": {
+    "swiglu": {
+      "id": [
+        0.0,
+        0.0
+      ],
+      "gap1": [
+        0.001953125,
+        0.01953125
+      ],
+      "gap2": [
+        0.10546875,
+        0.169921875
+      ]
+    },
+    "gru": {
+      "id": [
+        0.0,
+        0.0
+      ],
+      "gap1": [
+        -0.001953125,
+        0.015625
+      ],
+      "gap2": [
+        0.013671875,
+        0.048828125
+      ]
+    }
+  },
+  "elapsed_seconds": 19.527749188000143,
+  "process_peak_rss_kib": 2021224
+}

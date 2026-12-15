@@ -1,0 +1,76 @@
+{
+  "tasks": [
+    "lifting"
+  ],
+  "models": {
+    "stable": {
+      "factory": "lifting:model",
+      "kwargs": {
+        "kind": "stable"
+      }
+    },
+    "loose": {
+      "factory": "lifting:model",
+      "kwargs": {
+        "kind": "loose"
+      }
+    },
+    "lift": {
+      "factory": "lifting:model",
+      "kwargs": {
+        "kind": "lift"
+      }
+    },
+    "swiglu": {
+      "factory": "lifting:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "lifting:model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "lifting:model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    }
+  },
+  "seeds": [
+    8231,
+    8233,
+    8237,
+    8243,
+    8263,
+    8269,
+    8273,
+    8287,
+    8291,
+    8293,
+    8297,
+    8311
+  ],
+  "case_seed": 901409,
+  "eval_size": 192,
+  "baseline": "gru",
+  "training": {
+    "width": 12,
+    "steps": 512,
+    "batch_size": 32,
+    "warmup": 32
+  },
+  "extra_sources": [
+    "notes/root_floor.md",
+    "notes/lifting.md",
+    "scripts/root_floor.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py"
+  ]
+}

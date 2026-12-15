@@ -1,0 +1,115 @@
+{
+  "identity": "c751bd5d0f6782085295c468e6f4d5596020c2e46348bbafbb42870555dff81c",
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "linear",
+    "extra_sources": [
+      "deformations/__init__.py",
+      "deformations/__main__.py",
+      "aliasing/__init__.py",
+      "dynamics/clock.py",
+      "notes/transport.md",
+      "notes/deformations.md",
+      "notes/coordinates.md",
+      "notes/time_input.md"
+    ],
+    "tasks": [
+      "plain_low",
+      "plain_high",
+      "sensor_low",
+      "sensor_high",
+      "twist_low",
+      "twist_high"
+    ],
+    "models": {
+      "linear": {
+        "factory": "transport:Transport"
+      },
+      "warp": {
+        "factory": "transport:Transport",
+        "kwargs": {
+          "nonlinear": true
+        }
+      },
+      "linear_shear": {
+        "factory": "coordinates:Control",
+        "kwargs": {
+          "kind": "linear"
+        }
+      },
+      "global": {
+        "factory": "coordinates:Control",
+        "kwargs": {
+          "kind": "global"
+        }
+      },
+      "swiglu": {
+        "factory": "time_input:standardize",
+        "kwargs": {
+          "model": "swiglu"
+        }
+      },
+      "liquid": {
+        "factory": "time_input:standardize",
+        "kwargs": {
+          "model": "liquid"
+        }
+      }
+    },
+    "seeds": [
+      5407,
+      5417,
+      5431,
+      5443,
+      5471,
+      5501,
+      5521,
+      5531,
+      5557,
+      5573,
+      5591,
+      5623
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 432,
+      "sha256": "f80ef72553d7a4be0df4dc0767c82d35911ad047b201be0d06aae32770e6b995"
+    },
+    "attempts.csv": {
+      "rows": 433,
+      "sha256": "3c1d2704995a92878859fab7d1da03b07868a5b198d77f87103915121a8a0e92"
+    },
+    "metrics.csv": {
+      "rows": 19008,
+      "sha256": "0a5bad9271dde9d66d543394d6148403a6f8d6e3e449d37d447b49454cfc17c0"
+    },
+    "summary.csv": {
+      "rows": 36,
+      "sha256": "1fbed3b8ccc602b5eff2425cd3f0f6920e9dbe4fbb0e87801fed4eeb659f9ef6"
+    },
+    "paired.csv": {
+      "rows": 30,
+      "sha256": "000a30ce18d97d3f4775a19af66f4d2778963eb9917d09c3851d4cee0a16f53f"
+    },
+    "pairs.csv": {
+      "rows": 360,
+      "sha256": "9c5c84807ad8c7a089ce39a6322883dbc20d87b2c3b5cc32c6efb9c4b11c8b7f"
+    },
+    "curves.csv": {
+      "rows": 396,
+      "sha256": "f562004ac8bf4fa0ac5e1a9044d9bd56eeb996284248c8fdf930203ef98bcdf1"
+    }
+  }
+}

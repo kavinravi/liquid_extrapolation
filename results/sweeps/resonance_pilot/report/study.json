@@ -1,0 +1,146 @@
+{
+  "identity": "fa808657675c1f40c980198580247ad22a93cc24dc75d795ceb80749f677bdd7",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "gru",
+    "extra_sources": [
+      "notes/resonance.md",
+      "latent/__init__.py",
+      "retime/__init__.py",
+      "time_input/__init__.py",
+      "transport/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py"
+    ],
+    "tasks": [
+      "kick_linear",
+      "kick_nonlinear"
+    ],
+    "models": {
+      "swiglu": {
+        "builtin": "swiglu"
+      },
+      "gru": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "gru",
+          "local": false
+        }
+      },
+      "liquid": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "liquid",
+          "local": false
+        }
+      },
+      "affine": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "affine",
+          "local": false
+        }
+      },
+      "point_gru": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "gru",
+          "local": true
+        }
+      },
+      "point_liquid": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "liquid",
+          "local": true
+        }
+      },
+      "stable": {
+        "factory": "contractive:hybrid"
+      },
+      "shear": {
+        "factory": "dynamics.clock:paired",
+        "kwargs": {
+          "shear": "tanh"
+        }
+      },
+      "free": {
+        "factory": "resonance:Switched",
+        "kwargs": {
+          "nonlinear": false
+        }
+      },
+      "free_nl": {
+        "factory": "resonance:Switched",
+        "kwargs": {
+          "nonlinear": true
+        }
+      },
+      "same": {
+        "factory": "resonance:Oscillator",
+        "kwargs": {
+          "vary": false,
+          "nonlinear": true
+        }
+      },
+      "turn": {
+        "factory": "resonance:Oscillator",
+        "kwargs": {
+          "vary": true,
+          "nonlinear": false
+        }
+      },
+      "turn_nl": {
+        "factory": "resonance:Oscillator",
+        "kwargs": {
+          "vary": true,
+          "nonlinear": true
+        }
+      }
+    },
+    "seeds": [
+      6719
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 26,
+      "sha256": "80d9a48bd015393f3a49c098b7066408620a955f6413a7174d1b41100e20da6d"
+    },
+    "attempts.csv": {
+      "rows": 26,
+      "sha256": "80d9a48bd015393f3a49c098b7066408620a955f6413a7174d1b41100e20da6d"
+    },
+    "metrics.csv": {
+      "rows": 1352,
+      "sha256": "f395830484089632c1951badcf075ae8b5af05bc0260300e7b90983469fcbda7"
+    },
+    "summary.csv": {
+      "rows": 26,
+      "sha256": "1dbf3b5e0fb839864bf34f8ce6513376fabeffd1c95033b1eaca92325894e323"
+    },
+    "paired.csv": {
+      "rows": 24,
+      "sha256": "330e01202924f15350a9d7402424f4c1f01deb3910cfbd05bc07bbc0ee59a4c9"
+    },
+    "pairs.csv": {
+      "rows": 24,
+      "sha256": "b6a6fd34704a229aeee4e714f7f2e0521e654c1775dcff1bb29de99ef8d95da3"
+    },
+    "curves.csv": {
+      "rows": 338,
+      "sha256": "8bf68b297e9865621dad42b398d9ec2c27bc4d90b0eef74525e889d2104b6d71"
+    }
+  }
+}

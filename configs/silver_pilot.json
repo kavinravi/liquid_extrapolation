@@ -1,0 +1,23 @@
+{
+  "tasks":["silverbox_dev"],
+  "models":{
+    "tcn":"tcn",
+    "parallel_fir":"parallel_fir",
+    "delay":"delay_mlp",
+    "point_gru":"point_gru",
+    "point_cfc":"point_cfc",
+    "swiglu":"swiglu",
+    "gru":"gru",
+    "cfc":"cfc",
+    "liquid":"liquid",
+    "two_stage":{"factory":"hybrids.cells:hybrid","kwargs":{"kind":"TwoStage"}},
+    "rate":{"factory":"cascade.integral:integrated","kwargs":{"route":"rate"}},
+    "target":{"factory":"cascade.integral:integrated","kwargs":{"route":"target"}},
+    "paired":{"factory":"silverbox.models:local","kwargs":{"kind":"paired"}},
+    "nonlinear":{"factory":"silverbox.models:local","kwargs":{"kind":"nonlinear"}},
+    "damped":{"factory":"silverbox.models:local","kwargs":{"kind":"damped"}}
+  },
+  "baseline":"tcn","seeds":[4211],"case_seed":909431,"eval_size":60,
+  "training":{"width":32,"steps":384,"batch_size":32,"warmup":24},
+  "extra_sources":["dynamics/clock.py","notes/silverbox.md"]
+}

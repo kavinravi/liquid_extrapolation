@@ -1,0 +1,153 @@
+{
+  "tasks": [
+    "delay"
+  ],
+  "models": {
+    "token_swiglu": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "token_swiglu"
+      }
+    },
+    "token_gru": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "token_gru"
+      }
+    },
+    "token_cfc": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "token_cfc"
+      }
+    },
+    "token_liquid": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "token_liquid"
+      }
+    },
+    "point_gru": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "point_gru"
+      }
+    },
+    "point_liquid": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "point_liquid"
+      }
+    },
+    "swiglu_zero": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "swiglu",
+        "history": "zero"
+      }
+    },
+    "swiglu_fixed": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "swiglu",
+        "history": "fixed"
+      }
+    },
+    "gru_zero": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "gru",
+        "history": "zero"
+      }
+    },
+    "gru_fixed": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "gru",
+        "history": "fixed"
+      }
+    },
+    "liquid_zero": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "liquid",
+        "history": "zero"
+      }
+    },
+    "liquid_fixed": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "liquid",
+        "history": "fixed"
+      }
+    },
+    "local_zero": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "local",
+        "history": "zero"
+      }
+    },
+    "local_fixed": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "local",
+        "history": "fixed"
+      }
+    },
+    "local_learned": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "local",
+        "history": "learned"
+      }
+    },
+    "linear_fixed": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "linear",
+        "history": "fixed"
+      }
+    },
+    "linear_learned": {
+      "factory": "delay:model",
+      "kwargs": {
+        "kind": "linear",
+        "history": "learned"
+      }
+    }
+  },
+  "seeds": [
+    8341,
+    8353,
+    8363,
+    8369,
+    8387,
+    8389,
+    8419,
+    8423,
+    8429,
+    8431,
+    8443,
+    8447
+  ],
+  "case_seed": 956591,
+  "eval_size": 192,
+  "eval_batch": 48,
+  "baseline": "token_gru",
+  "training": {
+    "width": 16,
+    "steps": 768,
+    "batch_size": 32,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/delay.md",
+    "notes/delay_protocol.md",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py"
+  ]
+}

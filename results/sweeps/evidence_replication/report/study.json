@@ -1,0 +1,243 @@
+{
+  "identity": "5fdc316af5132dfadb5ec1b45b86fb2bcd2b7cc8b9617fdd50e9e3614a7fdfcf",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 32,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "notes/evidence_replication.md",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py"
+    ],
+    "tasks": [
+      "evidence_turn",
+      "evidence_still",
+      "evidence_drift",
+      "evidence_array"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "cfc": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "affine": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "affine"
+        }
+      },
+      "liquid": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "delta": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "delta"
+        }
+      },
+      "flat": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "flat"
+        }
+      },
+      "feedback": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "feedback"
+        }
+      },
+      "bounded": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "bounded"
+        }
+      },
+      "linear": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "linear"
+        }
+      },
+      "table_feedback": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "table",
+          "rule": "feedback"
+        }
+      },
+      "table_bounded": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "table",
+          "rule": "bounded"
+        }
+      },
+      "table_linear": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "table",
+          "rule": "linear"
+        }
+      },
+      "table_sum": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "table",
+          "rule": "sum"
+        }
+      },
+      "swiglu_feedback": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "swiglu",
+          "rule": "feedback"
+        }
+      },
+      "swiglu_bounded": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "swiglu",
+          "rule": "bounded"
+        }
+      },
+      "swiglu_linear": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "swiglu",
+          "rule": "linear"
+        }
+      },
+      "swiglu_sum": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "swiglu",
+          "rule": "sum"
+        }
+      },
+      "gru_feedback": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "gru",
+          "rule": "feedback"
+        }
+      },
+      "liquid_feedback": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "liquid",
+          "rule": "feedback"
+        }
+      },
+      "cfc_feedback": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "cfc",
+          "rule": "feedback"
+        }
+      },
+      "fast_feedback": {
+        "factory": "sensor:table",
+        "kwargs": {
+          "rule": "feedback"
+        }
+      },
+      "fast_bounded": {
+        "factory": "sensor:table",
+        "kwargs": {
+          "rule": "bounded"
+        }
+      },
+      "fast_linear": {
+        "factory": "sensor:table",
+        "kwargs": {
+          "rule": "linear"
+        }
+      },
+      "fast_sum": {
+        "factory": "sensor:table",
+        "kwargs": {
+          "rule": "sum"
+        }
+      }
+    },
+    "seeds": [
+      22728,
+      23577,
+      22814,
+      23466,
+      22797,
+      22635,
+      23518,
+      23442,
+      22662,
+      23009,
+      22995,
+      23160,
+      22870,
+      22988,
+      23223,
+      23340
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 1600,
+      "sha256": "b2e9cc3c4849748804e39bdf9f39cd959d2e26931a596ce8137b28b0acacbfda"
+    },
+    "attempts.csv": {
+      "rows": 1600,
+      "sha256": "b2e9cc3c4849748804e39bdf9f39cd959d2e26931a596ce8137b28b0acacbfda"
+    },
+    "metrics.csv": {
+      "rows": 44800,
+      "sha256": "b4929e8bd7f1b5ecd2a4d412e00d5b028268756eae9161749c0b1cf99564d50e"
+    },
+    "summary.csv": {
+      "rows": 100,
+      "sha256": "680712eda0c13bd40f9cfce407434c53eb14c2962c8fbfbc70c61977c5977281"
+    },
+    "paired.csv": {
+      "rows": 96,
+      "sha256": "8b85086ab597be0ecb6496be68f9d61484e6f4bac1cbd3dfb29f0882e89930e1"
+    },
+    "pairs.csv": {
+      "rows": 1536,
+      "sha256": "cc5f5ced2ba0e108095228d71908759f88fe25629b5b711736fe6a5790a1929d"
+    },
+    "curves.csv": {
+      "rows": 700,
+      "sha256": "dc69152c5356eb991d426b3eda3a9c28618b77298aaecfdf0b1fe8212e4c1317"
+    }
+  }
+}

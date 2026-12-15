@@ -1,0 +1,25 @@
+{
+  "tasks": ["register", "switching", "pendulum"],
+  "models": {
+    "swiglu": "swiglu",
+    "gru": "gru",
+    "cfc": "cfc",
+    "affine": "affine",
+    "liquid": "liquid",
+    "low_rank": {"factory": "hybrids.cells:hybrid", "kwargs": {"kind": "LowRank"}},
+    "two_stage": {"factory": "hybrids.cells:hybrid", "kwargs": {"kind": "TwoStage"}},
+    "no_carry": {"factory": "hybrids.cells:hybrid", "kwargs": {"kind": "TwoStage", "carry": false}},
+    "constant": {"factory": "hybrids.cells:hybrid", "kwargs": {"kind": "TwoStage", "constant": true}},
+    "stack": {"factory": "hybrids.cells:hybrid", "kwargs": {"kind": "Stack"}},
+    "iterated": {"factory": "hybrids.cells:hybrid", "kwargs": {"kind": "Depth", "gated": false}},
+    "depth": {"factory": "hybrids.cells:hybrid", "kwargs": {"kind": "Depth"}},
+    "paired": {"factory": "hybrids.cells:hybrid", "kwargs": {"kind": "Paired"}},
+    "conjugate": {"factory": "hybrids.cells:hybrid", "kwargs": {"kind": "Paired", "shear": "tanh"}}
+  },
+  "baseline": "gru",
+  "seeds": [3301, 3313, 3323, 3331, 3343, 3359, 3371, 3389, 3391, 3407, 3413, 3433],
+  "case_seed": 907921,
+  "eval_size": 256,
+  "training": {"width": 64, "steps": 768, "batch_size": 64, "warmup": 48},
+  "extra_sources": ["dynamics/clock.py", "notes/hybrid_sweep.md"]
+}

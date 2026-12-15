@@ -1,0 +1,61 @@
+{
+  "tasks": [
+    "clock_regular"
+  ],
+  "models": {
+    "swiglu": "swiglu",
+    "unit": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "unit"
+      }
+    },
+    "affine": "affine",
+    "liquid": "liquid",
+    "two_stage": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage"
+      }
+    },
+    "branch0": {
+      "factory": "aliasing:Phase",
+      "kwargs": {
+        "branch": 0
+      }
+    },
+    "branch1": {
+      "factory": "aliasing:Phase",
+      "kwargs": {
+        "branch": 1
+      }
+    }
+  },
+  "baseline": "unit",
+  "seeds": [
+    5101,
+    5119,
+    5147,
+    5153,
+    5171,
+    5209,
+    5227,
+    5237,
+    5261,
+    5273,
+    5297,
+    5309
+  ],
+  "case_seed": 915611,
+  "eval_size": 192,
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 64,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "dynamics/clock.py",
+    "notes/aliasing.md"
+  ]
+}

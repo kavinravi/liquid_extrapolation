@@ -1,0 +1,9 @@
+# Replicating the finite-state boundary
+
+Development follow-up on 14 December 2026 UTC. The [pilot](boundary.md) and [12-draw suffix study](identification.md) are known. Use the exact same 12 draws of the eight-state law at 24,576 labels. These draws are independent of the pilot. They have already been examined for eight-state recovery. This is a new analysis of the observations. No new fits or claims about other laws.
+
+For mixed and uniform labels repeat the [access-forest enumeration](../scripts/conformance.py) through eleven states with no identity assumption. If it finds an alternative at an earlier size, record the smallest such size. Otherwise try to construct an alternative by splitting a marker and diverting one prefix at depth four, then five, then six. Record an interval if the lower and upper bounds do not match. For each witness run both machines against every original constraint and use breadth-first product search for a shortest difference. Report counts for each draw. The original law and a matched negative control with the identity replaced by the inverse cycle are separate.
+
+For tail-only observations the earlier direct suffix algorithm abstained. Use the training-only eight-state table from the identity-assisted method as a fitting example, then drop the identity assumption. Check a nine-state alternative that changes the color of one marker, keeps its new state on the old identity symbol, and rejoins the original machine at the first nonidentity command. Check the full training set, the shortest discrepancy and arbitrarily long discrepancies on repeats. The negative control has no identity and is excluded from this construction. Do not assume a failed uniqueness test is evidence of ambiguity at eight states.
+
+Store the training rows with multiplicities, both tables, all counts and a short witness per draw in a compact archive. Preserve raw input hashes. Check each answer from the stored labeled prefixes alone.

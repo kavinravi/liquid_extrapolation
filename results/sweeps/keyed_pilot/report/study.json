@@ -1,0 +1,220 @@
+{
+  "identity": "22acc23bfbf81322f83a8f4bbbe28b91baba770514fd59207596cdf07057fdba",
+  "config": {
+    "eval_size": 64,
+    "eval_batch": 64,
+    "case_seed": 982133,
+    "baseline": "gru",
+    "extra_sources": [
+      "notes/keyed_pilot.md",
+      "phase/__init__.py",
+      "phase/models.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py"
+    ],
+    "tasks": [
+      "keyed_iso",
+      "keyed_spin",
+      "keyed_soft",
+      "keyed_duff",
+      "keyed_wave"
+    ],
+    "models": {
+      "raw_swiglu": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "raw_swiglu"
+        }
+      },
+      "raw_gru": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "raw_gru"
+        }
+      },
+      "swiglu": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "cfc": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "affine": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "affine"
+        }
+      },
+      "liquid": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "fourier_swiglu": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "fourier_swiglu"
+        }
+      },
+      "fourier_gru": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "fourier_gru"
+        }
+      },
+      "hybrid_input": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "rule": "input"
+        }
+      },
+      "hybrid_scan": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "rule": "scan"
+        }
+      },
+      "hybrid_energy": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "rule": "energy"
+        }
+      },
+      "bank_input": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "bank",
+          "rule": "input"
+        }
+      },
+      "bank_scan": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "bank",
+          "rule": "scan"
+        }
+      },
+      "bank_energy": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "bank",
+          "rule": "energy"
+        }
+      },
+      "single_input": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "single",
+          "rule": "input"
+        }
+      },
+      "single_scan": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "single",
+          "rule": "scan"
+        }
+      },
+      "single_energy": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "single",
+          "rule": "energy"
+        }
+      },
+      "rational_input": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "rational",
+          "rule": "input"
+        }
+      },
+      "rational_scan": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "rational",
+          "rule": "scan"
+        }
+      },
+      "rational_energy": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "rational",
+          "rule": "energy"
+        }
+      },
+      "flex": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "flex"
+        }
+      },
+      "warp": {
+        "factory": "keyed.models:model",
+        "kwargs": {
+          "kind": "warp"
+        }
+      }
+    },
+    "seeds": [
+      15731
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 115,
+      "sha256": "c22f473be39f5f301986a21ffdb841cbaf7c5f4b8cdf088471e0dbe7a945be5f"
+    },
+    "attempts.csv": {
+      "rows": 115,
+      "sha256": "c22f473be39f5f301986a21ffdb841cbaf7c5f4b8cdf088471e0dbe7a945be5f"
+    },
+    "metrics.csv": {
+      "rows": 4140,
+      "sha256": "8372acaceea794d7c1277b2451ddda11a467decf8e3b25f2c284ef5b14b12f09"
+    },
+    "summary.csv": {
+      "rows": 115,
+      "sha256": "e00438af1e2479c04a75b7a656ae83397ebc5585225cc00fe1674585a5dea915"
+    },
+    "paired.csv": {
+      "rows": 110,
+      "sha256": "6eac4f3f2d9430b47f1279bd54867e33dae1f47a407c82582814b1f6cf76a42f"
+    },
+    "pairs.csv": {
+      "rows": 110,
+      "sha256": "db94a27567d5d291d927ac2e740d0c3be0a42ff5444547b2fafc7e2d5d87c74c"
+    },
+    "curves.csv": {
+      "rows": 1035,
+      "sha256": "05401d4a041f1424d6a046fd881d3cbaac2e536fc0c2102ce5ff1da193a335e2"
+    }
+  }
+}

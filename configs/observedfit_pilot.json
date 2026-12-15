@@ -1,0 +1,279 @@
+{
+  "tasks": [
+    "exposure_linear",
+    "exposure_abs",
+    "exposure_cubic",
+    "exposure_skew"
+  ],
+  "models": {
+    "token_gru": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_gru"
+      }
+    },
+    "local_feedback": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_feedback"
+      }
+    },
+    "linear_feedback": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "linear_feedback"
+      }
+    },
+    "constant_diag_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "constant",
+        "law": "diag",
+        "objective": "roll"
+      }
+    },
+    "constant_diag_pair": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "constant",
+        "law": "diag",
+        "objective": "pair"
+      }
+    },
+    "constant_diag_scan": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "constant",
+        "law": "diag",
+        "objective": "scan"
+      }
+    },
+    "constant_abs_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "constant",
+        "law": "abs",
+        "objective": "roll"
+      }
+    },
+    "constant_abs_pair": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "constant",
+        "law": "abs",
+        "objective": "pair"
+      }
+    },
+    "constant_abs_scan": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "constant",
+        "law": "abs",
+        "objective": "scan"
+      }
+    },
+    "constant_cubic_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "constant",
+        "law": "cubic",
+        "objective": "roll"
+      }
+    },
+    "constant_cubic_pair": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "constant",
+        "law": "cubic",
+        "objective": "pair"
+      }
+    },
+    "constant_cubic_scan": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "constant",
+        "law": "cubic",
+        "objective": "scan"
+      }
+    },
+    "point_diag_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "point",
+        "law": "diag",
+        "objective": "roll"
+      }
+    },
+    "point_diag_pair": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "point",
+        "law": "diag",
+        "objective": "pair"
+      }
+    },
+    "point_diag_scan": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "point",
+        "law": "diag",
+        "objective": "scan"
+      }
+    },
+    "point_abs_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "point",
+        "law": "abs",
+        "objective": "roll"
+      }
+    },
+    "point_abs_pair": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "point",
+        "law": "abs",
+        "objective": "pair"
+      }
+    },
+    "point_abs_scan": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "point",
+        "law": "abs",
+        "objective": "scan"
+      }
+    },
+    "point_cubic_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "point",
+        "law": "cubic",
+        "objective": "roll"
+      }
+    },
+    "point_cubic_pair": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "point",
+        "law": "cubic",
+        "objective": "pair"
+      }
+    },
+    "point_cubic_scan": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "point",
+        "law": "cubic",
+        "objective": "scan"
+      }
+    },
+    "event_diag_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "diag",
+        "objective": "roll"
+      }
+    },
+    "event_diag_pair": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "diag",
+        "objective": "pair"
+      }
+    },
+    "event_diag_scan": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "diag",
+        "objective": "scan"
+      }
+    },
+    "event_abs_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "abs",
+        "objective": "roll"
+      }
+    },
+    "event_abs_pair": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "abs",
+        "objective": "pair"
+      }
+    },
+    "event_abs_scan": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "abs",
+        "objective": "scan"
+      }
+    },
+    "event_cubic_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "cubic",
+        "objective": "roll"
+      }
+    },
+    "event_cubic_pair": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "cubic",
+        "objective": "pair"
+      }
+    },
+    "event_cubic_scan": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "cubic",
+        "objective": "scan"
+      }
+    }
+  },
+  "seeds": [
+    12811
+  ],
+  "case_seed": 978001,
+  "eval_size": 64,
+  "eval_batch": 64,
+  "baseline": "token_gru",
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 32,
+    "warmup": 32
+  },
+  "extra_sources": [
+    "notes/exposure_pilot.md",
+    "pulses/__init__.py",
+    "pulses/systems.py",
+    "volume/__init__.py",
+    "scripts/clock_witness.py",
+    "delay/__init__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "notes/interval_controls.md",
+    "contractive/__init__.py",
+    "scripts/exposure_scores.py",
+    "volume/diagnostics.py",
+    "scripts/duration_embedding.py",
+    "notes/duration_embedding.md",
+    "notes/exposure_replication.md",
+    "observedfit/__main__.py",
+    "notes/observedfit_pilot.md"
+  ]
+}

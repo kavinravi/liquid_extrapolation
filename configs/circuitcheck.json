@@ -1,0 +1,31 @@
+{
+  "study": "circuitcheck",
+  "experiment": "circuit",
+  "protocol": "notes/circuit.md",
+  "primary": "a5",
+  "seeds": [
+    13
+  ],
+  "tasks": [
+    "parwh_check"
+  ],
+  "arms": [
+    "delay_mlp",
+    "tcn",
+    "parallel_fir",
+    "point_liquid"
+  ],
+  "training": {
+    "steps": 8,
+    "warmup": 2,
+    "batch_size": 8,
+    "width": 32,
+    "eval_size": 16,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0
+  },
+  "variants": {
+    "base": {}
+  }
+}

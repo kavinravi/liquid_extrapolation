@@ -1,0 +1,95 @@
+{
+  "tasks": [
+    "latent_low",
+    "latent_high",
+    "latent_cascade"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "latent:transformer",
+      "kwargs": {
+        "model": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "latent:transformer",
+      "kwargs": {
+        "model": "gru"
+      }
+    },
+    "affine": {
+      "factory": "latent:transformer",
+      "kwargs": {
+        "model": "affine"
+      }
+    },
+    "liquid": {
+      "factory": "latent:transformer",
+      "kwargs": {
+        "model": "liquid"
+      }
+    },
+    "rank1": {
+      "factory": "latent:Switched",
+      "kwargs": {
+        "rank": 1
+      }
+    },
+    "rank2": {
+      "factory": "latent:Switched",
+      "kwargs": {
+        "rank": 2
+      }
+    },
+    "rank4": {
+      "factory": "latent:Switched",
+      "kwargs": {
+        "rank": 4
+      }
+    },
+    "rank3": {
+      "factory": "latent:Switched",
+      "kwargs": {
+        "rank": 3
+      }
+    },
+    "rank8": {
+      "factory": "latent:Switched",
+      "kwargs": {
+        "rank": 8
+      }
+    }
+  },
+  "seeds": [
+    5711,
+    5737,
+    5741,
+    5749,
+    5779,
+    5801,
+    5821,
+    5839,
+    5843,
+    5857,
+    5867,
+    5881
+  ],
+  "eval_size": 192,
+  "baseline": "gru",
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 64,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "time_input/__init__.py",
+    "transport/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "notes/latent.md",
+    "notes/latent_replication.md",
+    "notes/realization.md",
+    "scripts/realize.py"
+  ]
+}

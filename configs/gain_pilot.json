@@ -1,0 +1,94 @@
+{
+  "tasks": [
+    "kick_linear",
+    "kick_nonlinear"
+  ],
+  "models": {
+    "sq2": {
+      "factory": "amplitude:Turn",
+      "kwargs": {
+        "rate": 2
+      }
+    },
+    "free2": {
+      "factory": "amplitude:Free",
+      "kwargs": {
+        "rate": 2
+      }
+    },
+    "sq4": {
+      "factory": "amplitude:Turn",
+      "kwargs": {
+        "rate": 4
+      }
+    },
+    "free4": {
+      "factory": "amplitude:Free",
+      "kwargs": {
+        "rate": 4
+      }
+    },
+    "sq8": {
+      "factory": "amplitude:Turn",
+      "kwargs": {
+        "rate": 8
+      }
+    },
+    "free8": {
+      "factory": "amplitude:Free",
+      "kwargs": {
+        "rate": 8
+      }
+    },
+    "sq16": {
+      "factory": "amplitude:Turn",
+      "kwargs": {
+        "rate": 16
+      }
+    },
+    "free16": {
+      "factory": "amplitude:Free",
+      "kwargs": {
+        "rate": 16
+      }
+    },
+    "sig16": {
+      "factory": "amplitude:Turn",
+      "kwargs": {
+        "rate": 16,
+        "square": false
+      }
+    },
+    "sig32": {
+      "factory": "amplitude:Turn",
+      "kwargs": {
+        "rate": 32,
+        "square": false
+      }
+    }
+  },
+  "seeds": [
+    6719
+  ],
+  "eval_size": 128,
+  "baseline": "sq4",
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 64,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "notes/resonance.md",
+    "latent/__init__.py",
+    "retime/__init__.py",
+    "time_input/__init__.py",
+    "transport/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "resonance/__init__.py",
+    "resonance/__main__.py",
+    "notes/gain.md",
+    "scripts/pulse_reference.py"
+  ]
+}

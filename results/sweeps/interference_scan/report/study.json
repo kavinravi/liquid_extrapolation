@@ -1,0 +1,206 @@
+{
+  "identity": "2e74b124369ff4eaeaf5ab03d7b57a1950017291dea8c5a6dd4d628243dc3eb3",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 256,
+    "case_seed": 984121,
+    "baseline": "shared",
+    "extra_sources": [
+      "notes/interference_pilot.md",
+      "exchange/__init__.py",
+      "exchange/models.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py",
+      "notes/interference_replication.md",
+      "notes/interference_passes.md",
+      "scripts/interference_scores.py",
+      "scripts/interference_depth.py"
+    ],
+    "tasks": [
+      "interference_scan_blind",
+      "interference_scan_cross"
+    ],
+    "models": {
+      "shared": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "shared"
+        }
+      },
+      "memory": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "memory"
+        }
+      },
+      "state": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "state"
+        }
+      },
+      "power": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "power"
+        }
+      },
+      "local": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "local"
+        }
+      },
+      "swiglu": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "cfc": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "liquid": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "affine": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "affine"
+        }
+      },
+      "scan_swiglu": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "scan_swiglu"
+        }
+      },
+      "scan_gru": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "scan_gru"
+        }
+      },
+      "scan_cfc": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "scan_cfc"
+        }
+      },
+      "scan_liquid": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "scan_liquid"
+        }
+      },
+      "scan_affine": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "scan_affine"
+        }
+      },
+      "plain_swiglu": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "plain_swiglu"
+        }
+      },
+      "plain_gru": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "plain_gru"
+        }
+      },
+      "plain_cfc": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "plain_cfc"
+        }
+      },
+      "plain_liquid": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "plain_liquid"
+        }
+      },
+      "plain_affine": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "plain_affine"
+        }
+      }
+    },
+    "seeds": [
+      19747,
+      19758,
+      19764,
+      19804,
+      19836,
+      19876,
+      19979,
+      20009,
+      20107,
+      20115,
+      20137,
+      20146,
+      20150,
+      20156,
+      20184,
+      20195
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 128,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 640,
+      "sha256": "f51515d29481b183cbd966bbb7a6fdbee9d98f35ed271f459c2afa7372c68151"
+    },
+    "attempts.csv": {
+      "rows": 640,
+      "sha256": "f51515d29481b183cbd966bbb7a6fdbee9d98f35ed271f459c2afa7372c68151"
+    },
+    "metrics.csv": {
+      "rows": 40960,
+      "sha256": "9843b8935204c0e52397f7864fb50a6439f571a3be3a086aecc5ce1883e2b699"
+    },
+    "summary.csv": {
+      "rows": 40,
+      "sha256": "8c5cee130a209ca29c5b2bb294ddd502081dd111687a563ab786547b0bbe8652"
+    },
+    "paired.csv": {
+      "rows": 38,
+      "sha256": "015b95804f6d359fce579400e54fbaf5044f6ca0d72fc504175d6a14e0264abc"
+    },
+    "pairs.csv": {
+      "rows": 608,
+      "sha256": "e21a7abf578d9cd921bd1e36de2d3d9502960520c1021a8c76b6390ea21caf63"
+    },
+    "curves.csv": {
+      "rows": 640,
+      "sha256": "31f84be068a2dfe3f59dce78a1ac70dc39c0b5cb80c14f7622cedffd3809cee6"
+    }
+  }
+}

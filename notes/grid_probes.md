@@ -1,0 +1,10 @@
+# Dissecting the observation grid result
+
+These are **post-hoc checks** on frozen models. They were chosen after the first cascade runs separated token and event encoders, before viewing the relay or oscillator summary. Retain the original outcomes. Perform all checks for every available seed and system, with no selection or fit. Use the same measured coarse and fine x8 paths. Report RMS output error at aligned endpoints. The first two controls isolate exposure to unfamiliar times in the embedding. The third changes how often a control participates in attention. The last removes elapsed-time scaling from the state itself.
+
+1. For each token model, clamp the normalized interval entering the embedding to [0.75,1.25]. Leave elapsed time in any explicit state update unchanged.
+2. Replace that embedding coordinate with its training mean, one. In GRU, delta and SwiGLU this is their only clock. In token CfC, exponential relaxation and spiral the additional direct time input remains.
+3. For each event model, recompute the same fine inputs with ordinary per-token ALiBi attention, no event deduplication. On the coarse view all events are already distinct, checked by comparing outputs. Use refined measurements from the original paired data. No re-training is required because distinct-event training masks coincide.
+4. For event models replace every direct cell duration by 0.24 physical units (one normalized unit) in the coarse call. Events are defined from the command coordinates only.
+
+Retain raw intervention outputs. Reload weights and compare the unperturbed predictions and all common-endpoint metrics first. These are manipulations of already-trained models and can change internal activation distributions. Clamping cannot distinguish preference for clock values on support from other contextual effects. An event-coarse advantage at distinct controls cannot be caused by deduplication alone. Compare with the inexpensive inference baseline of presenting each held control in eight smaller steps, which uses the original model without any intervention.

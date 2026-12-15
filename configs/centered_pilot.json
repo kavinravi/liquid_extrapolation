@@ -1,0 +1,100 @@
+{
+  "tasks": [
+    "keyed_iso",
+    "keyed_spin",
+    "keyed_soft",
+    "keyed_duff",
+    "keyed_wave"
+  ],
+  "models": {
+    "single_quarter": {
+      "factory": "centered:model",
+      "kwargs": {
+        "kind": "single",
+        "strength": 0.25
+      }
+    },
+    "single_unit": {
+      "factory": "centered:model",
+      "kwargs": {
+        "kind": "single",
+        "strength": 1
+      }
+    },
+    "single_four": {
+      "factory": "centered:model",
+      "kwargs": {
+        "kind": "single",
+        "strength": 4
+      }
+    },
+    "basis_quarter": {
+      "factory": "centered:model",
+      "kwargs": {
+        "kind": "basis",
+        "strength": 0.25
+      }
+    },
+    "basis_unit": {
+      "factory": "centered:model",
+      "kwargs": {
+        "kind": "basis",
+        "strength": 1
+      }
+    },
+    "basis_four": {
+      "factory": "centered:model",
+      "kwargs": {
+        "kind": "basis",
+        "strength": 4
+      }
+    },
+    "warp_quarter": {
+      "factory": "centered:model",
+      "kwargs": {
+        "kind": "warp",
+        "strength": 0.25
+      }
+    },
+    "warp_unit": {
+      "factory": "centered:model",
+      "kwargs": {
+        "kind": "warp",
+        "strength": 1
+      }
+    },
+    "warp_four": {
+      "factory": "centered:model",
+      "kwargs": {
+        "kind": "warp",
+        "strength": 4
+      }
+    }
+  },
+  "baseline": "single_unit",
+  "seeds": [
+    15731
+  ],
+  "case_seed": 982133,
+  "eval_size": 64,
+  "eval_batch": 64,
+  "training": {
+    "width": 32,
+    "batch_size": 32,
+    "steps": 768,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/centered_pilot.md",
+    "routing/__init__.py",
+    "keyed/models.py",
+    "keyed/__init__.py",
+    "phase/__init__.py",
+    "phase/models.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py"
+  ]
+}

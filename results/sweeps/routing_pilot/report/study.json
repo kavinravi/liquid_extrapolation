@@ -1,0 +1,109 @@
+{
+  "identity": "0016ca44f141ad5fc9031f3d1319462efa516f8134eb822f61d8665deeeb680d",
+  "config": {
+    "eval_size": 64,
+    "eval_batch": 64,
+    "case_seed": 982133,
+    "baseline": "projected_single",
+    "extra_sources": [
+      "notes/routing_pilot.md",
+      "keyed/models.py",
+      "keyed/__init__.py",
+      "phase/__init__.py",
+      "phase/models.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py"
+    ],
+    "tasks": [
+      "keyed_iso",
+      "keyed_spin",
+      "keyed_soft",
+      "keyed_duff",
+      "keyed_wave"
+    ],
+    "models": {
+      "projected_single": {
+        "factory": "routing:model",
+        "kwargs": {
+          "kind": "single"
+        }
+      },
+      "projected_rational": {
+        "factory": "routing:model",
+        "kwargs": {
+          "kind": "rational"
+        }
+      },
+      "projected_flex": {
+        "factory": "routing:model",
+        "kwargs": {
+          "kind": "flex"
+        }
+      },
+      "projected_warp": {
+        "factory": "routing:model",
+        "kwargs": {
+          "kind": "warp"
+        }
+      },
+      "projected_basis": {
+        "factory": "routing:model",
+        "kwargs": {
+          "kind": "basis"
+        }
+      },
+      "soft_basis": {
+        "factory": "routing:model",
+        "kwargs": {
+          "kind": "basis",
+          "projected": false
+        }
+      }
+    },
+    "seeds": [
+      15731
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 30,
+      "sha256": "0104421b1f22f50d9094a701fbde0af8897401afd0c4f06e5a36bc7a7486fada"
+    },
+    "attempts.csv": {
+      "rows": 30,
+      "sha256": "0104421b1f22f50d9094a701fbde0af8897401afd0c4f06e5a36bc7a7486fada"
+    },
+    "metrics.csv": {
+      "rows": 1080,
+      "sha256": "ebbe19add1de4156a67f867f77475acc7eaff2e51a82fad2d434874b156113d9"
+    },
+    "summary.csv": {
+      "rows": 30,
+      "sha256": "22acd1a1388425779aa5649b41b2f633f52008c155d683fee81e9b6613ef5ed9"
+    },
+    "paired.csv": {
+      "rows": 25,
+      "sha256": "9337b55b6f3f4b64f02be2cd962604ce42ca1944b403278f2579c1f86dffbcf0"
+    },
+    "pairs.csv": {
+      "rows": 25,
+      "sha256": "00668af51a09918bcea306f42cde4a3f137b3b828cc2c01f189d5bf07519218a"
+    },
+    "curves.csv": {
+      "rows": 270,
+      "sha256": "bb4a24ea4b37cfaad054d8848337cc0b7772824350f764569caa82073070e7b6"
+    }
+  }
+}

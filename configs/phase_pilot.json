@@ -1,0 +1,197 @@
+{
+  "tasks": [
+    "phase_iso",
+    "phase_spin",
+    "phase_soft",
+    "phase_duff"
+  ],
+  "models": {
+    "token_swiglu": {
+      "factory": "phase.models:token",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "token_gru": {
+      "factory": "phase.models:token",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "token_cfc": {
+      "factory": "phase.models:token",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "token_affine": {
+      "factory": "phase.models:token",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "token_liquid": {
+      "factory": "phase.models:token",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "hybrid_input": {
+      "cell": "phase.models:Cell",
+      "kwargs": {
+        "rule": "input"
+      }
+    },
+    "event_input": {
+      "factory": "phase.models:Event",
+      "kwargs": {
+        "rule": "input",
+        "point": false
+      }
+    },
+    "point_input": {
+      "factory": "phase.models:Event",
+      "kwargs": {
+        "rule": "input",
+        "point": true
+      }
+    },
+    "single_input": {
+      "factory": "phase.models:Direct",
+      "kwargs": {
+        "rule": "input"
+      }
+    },
+    "bank_input": {
+      "factory": "phase.models:Direct",
+      "kwargs": {
+        "rule": "input",
+        "bank": true
+      }
+    },
+    "rational_input": {
+      "factory": "phase.models:Direct",
+      "kwargs": {
+        "rule": "input",
+        "saturate": true
+      }
+    },
+    "hybrid_scan": {
+      "cell": "phase.models:Cell",
+      "kwargs": {
+        "rule": "scan"
+      }
+    },
+    "event_scan": {
+      "factory": "phase.models:Event",
+      "kwargs": {
+        "rule": "scan",
+        "point": false
+      }
+    },
+    "point_scan": {
+      "factory": "phase.models:Event",
+      "kwargs": {
+        "rule": "scan",
+        "point": true
+      }
+    },
+    "single_scan": {
+      "factory": "phase.models:Direct",
+      "kwargs": {
+        "rule": "scan"
+      }
+    },
+    "bank_scan": {
+      "factory": "phase.models:Direct",
+      "kwargs": {
+        "rule": "scan",
+        "bank": true
+      }
+    },
+    "rational_scan": {
+      "factory": "phase.models:Direct",
+      "kwargs": {
+        "rule": "scan",
+        "saturate": true
+      }
+    },
+    "hybrid_energy": {
+      "cell": "phase.models:Cell",
+      "kwargs": {
+        "rule": "energy"
+      }
+    },
+    "event_energy": {
+      "factory": "phase.models:Event",
+      "kwargs": {
+        "rule": "energy",
+        "point": false
+      }
+    },
+    "point_energy": {
+      "factory": "phase.models:Event",
+      "kwargs": {
+        "rule": "energy",
+        "point": true
+      }
+    },
+    "single_energy": {
+      "factory": "phase.models:Direct",
+      "kwargs": {
+        "rule": "energy"
+      }
+    },
+    "bank_energy": {
+      "factory": "phase.models:Direct",
+      "kwargs": {
+        "rule": "energy",
+        "bank": true
+      }
+    },
+    "rational_energy": {
+      "factory": "phase.models:Direct",
+      "kwargs": {
+        "rule": "energy",
+        "saturate": true
+      }
+    },
+    "bank_square": {
+      "factory": "phase.models:Direct",
+      "kwargs": {
+        "rule": "input",
+        "bank": true,
+        "head": "square"
+      }
+    },
+    "bank_mlp": {
+      "factory": "phase.models:Direct",
+      "kwargs": {
+        "rule": "input",
+        "bank": true,
+        "head": "mlp"
+      }
+    }
+  },
+  "baseline": "token_gru",
+  "seeds": [
+    15061
+  ],
+  "case_seed": 981009,
+  "eval_size": 64,
+  "eval_batch": 64,
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 32,
+    "warmup": 32
+  },
+  "extra_sources": [
+    "notes/phase_pilot.md",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py"
+  ]
+}

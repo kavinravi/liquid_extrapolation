@@ -1,0 +1,19 @@
+{
+  "tasks": ["switching", "pendulum", "register"],
+  "models": {
+    "rate_integral": {"factory": "cascade.integral:integrated", "kwargs": {"state_only": false, "route": "rate", "rule": "integral"}},
+    "rate_end": {"factory": "cascade.integral:integrated", "kwargs": {"state_only": false, "route": "rate", "rule": "end"}},
+    "rate_reset": {"factory": "cascade.integral:integrated", "kwargs": {"state_only": false, "route": "rate", "rule": "reset"}},
+    "rate_local": {"factory": "cascade.integral:integrated", "kwargs": {"state_only": false, "route": "rate", "rule": "local"}},
+    "target_integral": {"factory": "cascade.integral:integrated", "kwargs": {"state_only": false, "route": "target", "rule": "integral"}},
+    "target_end": {"factory": "cascade.integral:integrated", "kwargs": {"state_only": false, "route": "target", "rule": "end"}},
+    "target_reset": {"factory": "cascade.integral:integrated", "kwargs": {"state_only": false, "route": "target", "rule": "reset"}},
+    "target_local": {"factory": "cascade.integral:integrated", "kwargs": {"state_only": false, "route": "target", "rule": "local"}}
+  },
+  "baseline": "rate_local",
+  "seeds": [3217],
+  "case_seed": 907901,
+  "eval_size": 96,
+  "training": {"width": 32, "steps": 384, "batch_size": 64, "warmup": 24},
+  "extra_sources": ["notes/integral.md"]
+}

@@ -1,0 +1,274 @@
+{
+  "tasks": [
+    "exposure_linear",
+    "exposure_abs",
+    "exposure_cubic",
+    "exposure_skew"
+  ],
+  "models": {
+    "token_swiglu": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_swiglu"
+      }
+    },
+    "token_gru": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_gru"
+      }
+    },
+    "token_cfc": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_cfc"
+      }
+    },
+    "token_affine": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_affine"
+      }
+    },
+    "token_liquid": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_liquid"
+      }
+    },
+    "point_gru": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "point_gru"
+      }
+    },
+    "point_liquid": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "point_liquid"
+      }
+    },
+    "direct_diag": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "direct_diag"
+      }
+    },
+    "direct_pair": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "direct_pair"
+      }
+    },
+    "direct_feedback": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "direct_feedback"
+      }
+    },
+    "direct_end": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "direct_end"
+      }
+    },
+    "mlp_diag": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "mlp_diag"
+      }
+    },
+    "mlp_pair": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "mlp_pair"
+      }
+    },
+    "mlp_feedback": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "mlp_feedback"
+      }
+    },
+    "hybrid_diag": {
+      "cell": "exposure:Integrator",
+      "kwargs": {
+        "rule": "diag"
+      }
+    },
+    "hybrid_pair": {
+      "cell": "exposure:Integrator",
+      "kwargs": {
+        "rule": "pair"
+      }
+    },
+    "hybrid_feedback": {
+      "cell": "exposure:Integrator",
+      "kwargs": {
+        "rule": "feedback"
+      }
+    },
+    "hybrid_end": {
+      "cell": "exposure:Integrator",
+      "kwargs": {
+        "rule": "end"
+      }
+    },
+    "event_diag": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "event_diag"
+      }
+    },
+    "event_pair": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "event_pair"
+      }
+    },
+    "event_feedback": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "event_feedback"
+      }
+    },
+    "event_reflect": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "event_reflect"
+      }
+    },
+    "norm_diag": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "norm_diag"
+      }
+    },
+    "norm_pair": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "norm_pair"
+      }
+    },
+    "norm_feedback": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "norm_feedback"
+      }
+    },
+    "norm_reflect": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "norm_reflect"
+      }
+    },
+    "linear_diag": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "linear_diag"
+      }
+    },
+    "linear_pair": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "linear_pair"
+      }
+    },
+    "linear_feedback": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "linear_feedback"
+      }
+    },
+    "linear_reflect": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "linear_reflect"
+      }
+    },
+    "local_diag": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_diag"
+      }
+    },
+    "local_pair": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_pair"
+      }
+    },
+    "local_feedback": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_feedback"
+      }
+    },
+    "local_reflect": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_reflect"
+      }
+    },
+    "direct_reflect": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "direct_reflect"
+      }
+    },
+    "mlp_reflect": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "mlp_reflect"
+      }
+    }
+  },
+  "seeds": [
+    8900,
+    8972,
+    9011,
+    9041,
+    9073,
+    9114,
+    9118,
+    9139,
+    9149,
+    9253,
+    9269,
+    9277,
+    9288,
+    9310,
+    9318,
+    9354
+  ],
+  "case_seed": 968051,
+  "eval_size": 128,
+  "eval_batch": 64,
+  "baseline": "token_gru",
+  "training": {
+    "width": 32,
+    "steps": 768,
+    "batch_size": 32,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/exposure_pilot.md",
+    "pulses/__init__.py",
+    "pulses/systems.py",
+    "volume/__init__.py",
+    "scripts/clock_witness.py",
+    "delay/__init__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "notes/interval_controls.md",
+    "contractive/__init__.py",
+    "scripts/exposure_scores.py",
+    "volume/diagnostics.py",
+    "scripts/duration_embedding.py",
+    "notes/duration_embedding.md",
+    "notes/exposure_replication.md"
+  ]
+}

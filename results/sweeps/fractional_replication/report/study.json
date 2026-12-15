@@ -1,0 +1,128 @@
+{
+  "identity": "2bb753651916d39b64f80fde194c5bade0e84fd3f8e5033e6f71253e1040ae08",
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "gru",
+    "extra_sources": [
+      "notes/fractional.md",
+      "retime/__init__.py",
+      "latent/__init__.py",
+      "time_input/__init__.py",
+      "transport/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "scripts/fractional_scores.py",
+      "notes/fractional_replication.md",
+      "scripts/resumed_study.py",
+      "scripts/alias_scores.py"
+    ],
+    "tasks": [
+      "fixed_cascade",
+      "fixed_oscillator",
+      "fixed_duffing",
+      "fixed_relay"
+    ],
+    "models": {
+      "gru": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "gru",
+          "local": false
+        }
+      },
+      "liquid": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "liquid",
+          "local": false
+        }
+      },
+      "affine": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "affine",
+          "local": false
+        }
+      },
+      "point_gru": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "gru",
+          "local": true
+        }
+      },
+      "point_liquid": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "liquid",
+          "local": true
+        }
+      },
+      "damped": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "damped",
+          "local": false
+        }
+      },
+      "swiglu": {
+        "builtin": "swiglu"
+      }
+    },
+    "seeds": [
+      6073,
+      6079,
+      6101,
+      6121,
+      6131,
+      6143,
+      6151,
+      6163,
+      6197,
+      6211,
+      6221,
+      6247
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 336,
+      "sha256": "671fdd58d7e57a9fed7429731d3b26d6fcda66614b90c129ea32155d8f8b120c"
+    },
+    "attempts.csv": {
+      "rows": 336,
+      "sha256": "671fdd58d7e57a9fed7429731d3b26d6fcda66614b90c129ea32155d8f8b120c"
+    },
+    "metrics.csv": {
+      "rows": 8064,
+      "sha256": "c4f9d9031cee08a5c7a8e7d704d4b25f74c3fb4f09b6c16137ccf0ac9d02d5d2"
+    },
+    "summary.csv": {
+      "rows": 28,
+      "sha256": "d9af650bf674639854bbb837f421d65e35f6592a8aff0dc7dfcbc5593349f80e"
+    },
+    "paired.csv": {
+      "rows": 24,
+      "sha256": "51fe1b4c05657ec0f6381e14411dee982a94501f6841d59831b0e7ecf5081074"
+    },
+    "pairs.csv": {
+      "rows": 288,
+      "sha256": "4bd00603be81ed2120f16b126ea57db51dc78f1a2b412b3d3aea489409a45536"
+    },
+    "curves.csv": {
+      "rows": 168,
+      "sha256": "4377b4d7913de1225382140dfdf497bc5b761c53e5290b4e61cc2f7a24e3031b"
+    }
+  }
+}

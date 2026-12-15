@@ -1,0 +1,283 @@
+{
+  "identity": "c17bfcdda77a4cf9cbf61e2758f59693e5f4d20ce2e739529c60b1409e60369f",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": 984041,
+    "baseline": "centered_gru",
+    "extra_sources": [
+      "notes/displacement_pilot.md",
+      "recall/__init__.py",
+      "centered/__init__.py",
+      "routing/__init__.py",
+      "keyed/models.py",
+      "keyed/__init__.py",
+      "phase/__init__.py",
+      "phase/models.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py",
+      "notes/displacement_replication.md",
+      "scripts/displacement_scores.py",
+      "notes/orientation.md",
+      "scripts/displacement_precision.py",
+      "notes/displacement_precision.md"
+    ],
+    "tasks": [
+      "pulses_line"
+    ],
+    "models": {
+      "centered_swiglu": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "swiglu",
+          "read": "centered",
+          "rule": "energy"
+        }
+      },
+      "centered_gru": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "gru",
+          "read": "centered",
+          "rule": "energy"
+        }
+      },
+      "centered_liquid": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "liquid",
+          "read": "centered",
+          "rule": "energy"
+        }
+      },
+      "centered_hybrid_input": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "read": "centered",
+          "rule": "input"
+        }
+      },
+      "centered_hybrid_scan": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "read": "centered",
+          "rule": "scan"
+        }
+      },
+      "centered_hybrid": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "read": "centered",
+          "rule": "energy"
+        }
+      },
+      "flip_swiglu": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "swiglu",
+          "policy": "flip",
+          "rule": "energy"
+        }
+      },
+      "zero_swiglu": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "swiglu",
+          "policy": "zero",
+          "rule": "energy"
+        }
+      },
+      "skip_swiglu": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "swiglu",
+          "policy": "skip",
+          "rule": "energy"
+        }
+      },
+      "flip_gru": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "gru",
+          "policy": "flip",
+          "rule": "energy"
+        }
+      },
+      "zero_gru": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "gru",
+          "policy": "zero",
+          "rule": "energy"
+        }
+      },
+      "skip_gru": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "gru",
+          "policy": "skip",
+          "rule": "energy"
+        }
+      },
+      "flip_liquid": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "liquid",
+          "policy": "flip",
+          "rule": "energy"
+        }
+      },
+      "zero_liquid": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "liquid",
+          "policy": "zero",
+          "rule": "energy"
+        }
+      },
+      "skip_liquid": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "liquid",
+          "policy": "skip",
+          "rule": "energy"
+        }
+      },
+      "flip_hybrid_input": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "policy": "flip",
+          "rule": "input"
+        }
+      },
+      "zero_hybrid_input": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "policy": "zero",
+          "rule": "input"
+        }
+      },
+      "skip_hybrid_input": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "policy": "skip",
+          "rule": "input"
+        }
+      },
+      "flip_hybrid_scan": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "policy": "flip",
+          "rule": "scan"
+        }
+      },
+      "zero_hybrid_scan": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "policy": "zero",
+          "rule": "scan"
+        }
+      },
+      "skip_hybrid_scan": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "policy": "skip",
+          "rule": "scan"
+        }
+      },
+      "flip_hybrid": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "policy": "flip",
+          "rule": "energy"
+        }
+      },
+      "zero_hybrid": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "policy": "zero",
+          "rule": "energy"
+        }
+      },
+      "skip_hybrid": {
+        "factory": "orientation:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "policy": "skip",
+          "rule": "energy"
+        }
+      }
+    },
+    "seeds": [
+      17213,
+      17285,
+      17288,
+      17299,
+      17325,
+      17340,
+      17348,
+      17355,
+      17468,
+      17472,
+      17509,
+      17511,
+      17521,
+      17553,
+      17589,
+      17690
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 128,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 384,
+      "sha256": "4be7c28124d243c1dac9465bfc93820d740818ed859c18c81f7959c061dba74f"
+    },
+    "attempts.csv": {
+      "rows": 384,
+      "sha256": "4be7c28124d243c1dac9465bfc93820d740818ed859c18c81f7959c061dba74f"
+    },
+    "metrics.csv": {
+      "rows": 18432,
+      "sha256": "8ce4488ff4a2a4feea8cbaa2169a9c97b933733d8c1473657136ec2a1a3dc0df"
+    },
+    "summary.csv": {
+      "rows": 24,
+      "sha256": "fa73db4eddf29cf97629a457ea32ca48c5dedea174192768fd986cb1eb240a77"
+    },
+    "paired.csv": {
+      "rows": 23,
+      "sha256": "46b3484fe1f868204bdeeca2d5d3d2683adfc4966d147661339cdb21952fa124"
+    },
+    "pairs.csv": {
+      "rows": 368,
+      "sha256": "06809eb66f2e3b391b7a1f4d66a91e84bce3376807d120a6676d976383ac4e8c"
+    },
+    "curves.csv": {
+      "rows": 288,
+      "sha256": "c22fcb798233f5aaf3e34e0f8762f949713d78c818e99bf3ab5cfd8d635e684d"
+    }
+  }
+}

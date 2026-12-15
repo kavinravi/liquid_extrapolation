@@ -1,0 +1,18 @@
+{
+  "tasks":["cascade","oscillator","duffing","relay"],
+  "models":{
+    "gru":"gru",
+    "damped":"linear_damped",
+    "frozen":"linear_liquid",
+    "halves":{"factory":"dynamics.feedback:feedback","kwargs":{"method":"halves"}},
+    "midpoint":{"factory":"dynamics.feedback:feedback"},
+    "field":{"factory":"dynamics.feedback:feedback","kwargs":{"method":"field"}},
+    "paired":"dynamics.clock:paired",
+    "shear":{"factory":"dynamics.clock:paired","kwargs":{"shear":"linear"}},
+    "nonlinear":{"factory":"dynamics.clock:paired","kwargs":{"shear":"tanh"}},
+    "point":{"factory":"dynamics.clock:paired","kwargs":{"shear":"tanh","local":true}}
+  },
+  "baseline":"gru",
+  "seeds":[3109],"case_seed":906713,"eval_size":96,
+  "training":{"width":32,"steps":384,"batch_size":64,"warmup":24}
+}

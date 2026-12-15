@@ -1,0 +1,178 @@
+{
+  "identity": "467c93cff0c7e838efeae0fcfe9c6f983fd8bb437d75e1f343e92c4f391f7e95",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "gru",
+    "extra_sources": [
+      "notes/resonance.md",
+      "latent/__init__.py",
+      "retime/__init__.py",
+      "time_input/__init__.py",
+      "transport/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "notes/gain.md",
+      "notes/resonance_replication.md",
+      "scripts/pulse_reference.py"
+    ],
+    "tasks": [
+      "kick_linear",
+      "kick_nonlinear"
+    ],
+    "models": {
+      "swiglu": {
+        "builtin": "swiglu"
+      },
+      "gru": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "gru",
+          "local": false
+        }
+      },
+      "liquid": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "liquid",
+          "local": false
+        }
+      },
+      "affine": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "affine",
+          "local": false
+        }
+      },
+      "point_gru": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "gru",
+          "local": true
+        }
+      },
+      "point_liquid": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "liquid",
+          "local": true
+        }
+      },
+      "stable": {
+        "factory": "contractive:hybrid"
+      },
+      "shear": {
+        "factory": "dynamics.clock:paired",
+        "kwargs": {
+          "shear": "tanh"
+        }
+      },
+      "free": {
+        "factory": "resonance:Switched",
+        "kwargs": {
+          "nonlinear": false
+        }
+      },
+      "free_nl": {
+        "factory": "resonance:Switched",
+        "kwargs": {
+          "nonlinear": true
+        }
+      },
+      "same": {
+        "factory": "resonance:Oscillator",
+        "kwargs": {
+          "vary": false,
+          "nonlinear": true
+        }
+      },
+      "turn": {
+        "factory": "resonance:Oscillator",
+        "kwargs": {
+          "vary": true,
+          "nonlinear": false
+        }
+      },
+      "turn_nl": {
+        "factory": "resonance:Oscillator",
+        "kwargs": {
+          "vary": true,
+          "nonlinear": true
+        }
+      },
+      "free8": {
+        "factory": "amplitude:Free",
+        "kwargs": {
+          "rate": 8
+        }
+      },
+      "free16": {
+        "factory": "amplitude:Free",
+        "kwargs": {
+          "rate": 16
+        }
+      },
+      "sq16": {
+        "factory": "amplitude:Turn",
+        "kwargs": {
+          "rate": 16
+        }
+      }
+    },
+    "seeds": [
+      6733,
+      6751,
+      6761,
+      6779,
+      6803,
+      6827,
+      6841,
+      6863,
+      6883,
+      6907,
+      6947,
+      6959
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 384,
+      "sha256": "476a7d457d8fb94dad78bedcb71fa684129cf758f0c2ea4daeb14379a191696f"
+    },
+    "attempts.csv": {
+      "rows": 384,
+      "sha256": "476a7d457d8fb94dad78bedcb71fa684129cf758f0c2ea4daeb14379a191696f"
+    },
+    "metrics.csv": {
+      "rows": 19968,
+      "sha256": "ebed6a54a3bbb7c6fedc6268c889a1d3fc554fa679b70a488609fdb259b208f0"
+    },
+    "summary.csv": {
+      "rows": 32,
+      "sha256": "f30e46f6a3e704a5145668565245e79953cd0b65fae933144d750b7a879575c1"
+    },
+    "paired.csv": {
+      "rows": 30,
+      "sha256": "f8cb6221abce4a2becd77db9fd1d9be00a80b824f2004d9d54bf3376e3ef23eb"
+    },
+    "pairs.csv": {
+      "rows": 360,
+      "sha256": "861bb8f40e46849e6ec503b14ab9234ca5f38df5da7d57644ebf5e6a6e96bf0d"
+    },
+    "curves.csv": {
+      "rows": 416,
+      "sha256": "df85935bd3896935526337dc0edf4980dc6dcd44b61c1e89577b10b5c168d418"
+    }
+  }
+}

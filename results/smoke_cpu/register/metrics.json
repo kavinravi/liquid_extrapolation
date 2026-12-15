@@ -1,0 +1,230 @@
+{
+  "task": "register",
+  "config": {
+    "seed": 7,
+    "width": 64,
+    "steps": 16,
+    "batch_size": 64,
+    "eval_size": 16,
+    "warmup": 2,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0
+  },
+  "environment": {
+    "start_utc": "2026-12-13T23:47:42.457236+00:00",
+    "commit": null,
+    "dirty": true,
+    "source_sha256": {
+      "__init__.py": "ef1192c65be04983bf2a5262cb769f65c000eb8d87cddf133b40a5d3a4d985b3",
+      "evaluate.py": "406648dfb1086c4c9b16aeb02e1ad7e6d59875555fd90a9c7bc407388d4495c7",
+      "models.py": "36a0f475eaa054a8d36d16cd79697ccad34aa03c4524138bd243b6268b52b046",
+      "pilot.py": "a05ab77d654a9008a4f8d67fdb0d3b47a0a021f5bcb7d6255f2b4eca16f33911",
+      "tasks.py": "76b8fb0c42b416f442840628111bf9cf5f60195abb79768baab466ffece45354"
+    },
+    "protocol_sha256": "5441ef4f4bc59dcce726ce7b837708fef48a8d42ac5b047e710623806c8b72df",
+    "python": "3.12.3",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "torch": "2.13.0+cu130",
+    "numpy": "2.3.5",
+    "cuda_build": "13.0",
+    "cudnn": 92000,
+    "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+    "cpu_threads": 1,
+    "device": "cpu",
+    "gpu": null,
+    "cublas_workspace_config": ":4096:8",
+    "precision": "float32",
+    "deterministic": true
+  },
+  "examples": 1024,
+  "tokens": 24576,
+  "data": {
+    "train": {
+      "shape": [
+        1024,
+        24,
+        11
+      ],
+      "sha256": "a682f40521eb193865be979c226275b61fc3baabab4db4a1abe8ecdf44ab36c5"
+    },
+    "id": {
+      "shape": [
+        16,
+        24,
+        11
+      ],
+      "sha256": "b184a9894f0ee089d4ea44236b57bd636c4a2d4ed36c9f5e391f13d746983634"
+    },
+    "gap1": {
+      "shape": [
+        16,
+        36,
+        11
+      ],
+      "sha256": "76086a310cb4c3d0bee072ec4059f526442cc31006fe36b8278ac0d30470349e"
+    },
+    "gap2": {
+      "shape": [
+        16,
+        48,
+        11
+      ],
+      "sha256": "38a61a03b507229157b90df14169ec81f6daf7b427c9142bdc76dac12f865e81"
+    }
+  },
+  "references": {
+    "id": {
+      "chance_final_accuracy": 0.5,
+      "last_write_accuracy": 1.0
+    },
+    "gap1": {
+      "chance_final_accuracy": 0.5,
+      "last_write_accuracy": 1.0
+    },
+    "gap2": {
+      "chance_final_accuracy": 0.5,
+      "last_write_accuracy": 1.0
+    }
+  },
+  "runs": {
+    "swiglu": {
+      "train_seconds": 0.21739904400010346,
+      "tokens_per_second": 113045.57530615592,
+      "loss_by_quarter": [
+        0.8589469194412231,
+        0.7052647471427917,
+        0.46502092480659485,
+        0.3397265672683716
+      ],
+      "grad_norm_max": 7.553664684295654,
+      "grad_norm_median": 1.8465393781661987,
+      "clipped_steps": 13,
+      "parameters": 84610,
+      "train_peak_cuda_bytes": null,
+      "median_latency_ms": 0.159206000262202,
+      "metrics": {
+        "id": {
+          "final_accuracy": 0.875,
+          "accuracy": 0.859375,
+          "permuted_final_accuracy": 0.5
+        },
+        "gap1": {
+          "final_accuracy": 0.5625,
+          "accuracy": 0.8576388955116272
+        },
+        "gap2": {
+          "final_accuracy": 0.5,
+          "accuracy": 0.7265625
+        }
+      },
+      "checkpoint": "swiglu.pt",
+      "checkpoint_sha256": "f09db4f2d4f72a6ef97d863b5aaebf007877925818256d07e29138020395e812",
+      "total_seconds": 0.2350952619999589,
+      "peak_cuda_bytes": null
+    },
+    "gru": {
+      "train_seconds": 0.23329230399986045,
+      "tokens_per_second": 105344.23801659013,
+      "loss_by_quarter": [
+        0.7592713832855225,
+        0.7470117211341858,
+        0.3863106667995453,
+        0.2882413864135742
+      ],
+      "grad_norm_max": 8.303598403930664,
+      "grad_norm_median": 3.329685926437378,
+      "clipped_steps": 14,
+      "parameters": 84674,
+      "train_peak_cuda_bytes": null,
+      "median_latency_ms": 0.35765199982051854,
+      "metrics": {
+        "id": {
+          "final_accuracy": 0.875,
+          "accuracy": 0.8723958134651184,
+          "permuted_final_accuracy": 0.5
+        },
+        "gap1": {
+          "final_accuracy": 0.75,
+          "accuracy": 0.9322916865348816
+        },
+        "gap2": {
+          "final_accuracy": 0.375,
+          "accuracy": 0.7005208134651184
+        }
+      },
+      "checkpoint": "gru.pt",
+      "checkpoint_sha256": "2ca408e9fa5ef83146eab77d914814ae0c9284b1ac84b89647ff6248886b77cc",
+      "total_seconds": 0.2552944029998798,
+      "peak_cuda_bytes": null
+    },
+    "cfc": {
+      "train_seconds": 0.24219064999988404,
+      "tokens_per_second": 101473.77696047211,
+      "loss_by_quarter": [
+        0.822326123714447,
+        0.6306263208389282,
+        0.5036168098449707,
+        0.40944942831993103
+      ],
+      "grad_norm_max": 7.305542945861816,
+      "grad_norm_median": 1.9823106527328491,
+      "clipped_steps": 15,
+      "parameters": 84610,
+      "train_peak_cuda_bytes": null,
+      "median_latency_ms": 0.6944929996279825,
+      "metrics": {
+        "id": {
+          "final_accuracy": 0.8125,
+          "accuracy": 0.8411458134651184,
+          "permuted_final_accuracy": 0.4375
+        },
+        "gap1": {
+          "final_accuracy": 0.5625,
+          "accuracy": 0.8020833134651184
+        },
+        "gap2": {
+          "final_accuracy": 0.5625,
+          "accuracy": 0.7278645634651184
+        }
+      },
+      "checkpoint": "cfc.pt",
+      "checkpoint_sha256": "7bb764feaffa1c7df018987baaf76ef63f253af886a03119abdb20a3ccf0582d",
+      "total_seconds": 0.2766753190003328,
+      "peak_cuda_bytes": null
+    }
+  },
+  "dense_forward_flops_per_example": 4267008,
+  "cfc_benefit_ci95": {
+    "swiglu": {
+      "id": [
+        -0.1875,
+        0.0
+      ],
+      "gap1": [
+        0.0,
+        0.0
+      ],
+      "gap2": [
+        0.0,
+        0.1875
+      ]
+    },
+    "gru": {
+      "id": [
+        -0.3125,
+        0.125
+      ],
+      "gap1": [
+        -0.5,
+        0.125
+      ],
+      "gap2": [
+        0.0,
+        0.375
+      ]
+    }
+  },
+  "elapsed_seconds": 0.7788196159999643,
+  "process_peak_rss_kib": 885288
+}

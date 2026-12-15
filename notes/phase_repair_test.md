@@ -1,0 +1,13 @@
+# Testing the sharp horizon for phase repair
+
+15 December 2026 UTC. This is a numerical theorem check on deliberately difficult inputs. [The proof](phase_repair.md) gives an envelope for the error with level $r$ proportional to $\min(1,e^{r+2}\phi^n)$. It also predicts a signed coefficient for the unwrapped angle difference. This compares two algorithms on a fixed nonlinear system. There is no training and no cost comparison.
+
+Use the constant gain triple $(.5,0,0)$. Use the two-pulse input in the lower bound, with second angle $\alpha=\pi/8$ and nominal tail lengths $m=144,240,384,576$. An exploratory sum of the first 300 terms at three angles found nonzero coefficients at this angle for $r=1,\ldots,8$ with magnitudes between 1 and 3,000. Compute those eight constants independently from a periodic transfer over twelve steps. Compare them to direct summation. Before running the length panel check agreement of a scalar implementation with independent matrix products on short histories. Include energy conservation, true nonlinear dynamics, the unmodified direction scan, the phase change, the exact prefix through every allowed switch and the finite change predicted by the recursion.
+
+For each $r=1,\ldots,8$ and length, set the first two return cosines equal to
+$$
+ d=\left(\frac{\pi}{|L_r(0,\pi/8)|\phi^m}\right)^{1/(r+2)} .
+$$
+Set the initial angle of the first coordinate near zero by solving for a true terminal phase sum equal to zero modulo a turn. Use a local solve from zero with the nominal slope as the first estimate and retain all residuals. Report failures of the solve or finite-length disagreements. At the predicted boundary the final absolute error for the repaired round $r$ should tend to two, with signed phase difference tending to $\pi\,\mathrm{sign}(L_r)$. Adding a single round should make the error vanish. Compare the uncorrected iteration with the same number of scans, counting each repair as one additional scan and the common initialization separately. Keep all preceding depths. Report the true and predicted terminal values, unwrapped phase differences, maximum discrepancy in norm, and at least one higher-precision evaluation at each length. Recompute from the original complex coordinates, using at least $90+\lceil m\log_{10}\phi\rceil$ decimal digits, exact symbolic return settings converted at working precision and direct multiplication by the unit phases. Provide the computed angles explicitly when describing the needed input precision.
+
+Use one low-priority CPU thread, CUDA hidden, at most 75 minutes and 4 GiB of private intermediate data. Preserve all scalar trajectories by round, input parameters, shooting history, and compact results.

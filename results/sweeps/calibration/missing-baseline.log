@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/aliasing/__main__.py", line 6, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/harness/__main__.py", line 74, in main
+    cfg = load_config(args.pop("config"))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/harness/plan.py", line 45, in load_config
+    return resolve_config(json.loads(Path(path).read_text(), object_pairs_hook=unique))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/harness/plan.py", line 79, in resolve_config
+    raise ValueError("Name a baseline for paired comparisons")
+ValueError: Name a baseline for paired comparisons

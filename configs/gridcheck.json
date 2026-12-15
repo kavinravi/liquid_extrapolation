@@ -1,0 +1,45 @@
+{
+  "study": "gridcheck",
+  "experiment": "paths",
+  "protocol": "notes/grids.md",
+  "primary": "x8",
+  "seeds": [
+    11
+  ],
+  "tasks": [
+    "cascade",
+    "relay",
+    "oscillator"
+  ],
+  "arms": [
+    "token_swiglu",
+    "token_gru",
+    "token_cfc",
+    "token_delta",
+    "token_affine",
+    "token_liquid",
+    "token_spiral",
+    "event_gru",
+    "event_cfc",
+    "event_liquid",
+    "event_affine",
+    "event_cubic",
+    "event_pitchfork",
+    "event_spiral",
+    "point_affine",
+    "point_spiral"
+  ],
+  "training": {
+    "steps": 8,
+    "warmup": 2,
+    "batch_size": 8,
+    "width": 32,
+    "eval_size": 16,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0
+  },
+  "variants": {
+    "base": {}
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "identity": "178b731238942f103261ee87b4c47edd69a5044f34c95dc23d86121141cc5952",
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "gru",
+    "extra_sources": [
+      "time_input/__init__.py",
+      "transport/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "notes/latent.md"
+    ],
+    "tasks": [
+      "latent_low",
+      "latent_high",
+      "latent_cascade"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "latent:transformer",
+        "kwargs": {
+          "model": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "latent:transformer",
+        "kwargs": {
+          "model": "gru"
+        }
+      },
+      "affine": {
+        "factory": "latent:transformer",
+        "kwargs": {
+          "model": "affine"
+        }
+      },
+      "liquid": {
+        "factory": "latent:transformer",
+        "kwargs": {
+          "model": "liquid"
+        }
+      },
+      "rank1": {
+        "factory": "latent:Switched",
+        "kwargs": {
+          "rank": 1
+        }
+      },
+      "rank2": {
+        "factory": "latent:Switched",
+        "kwargs": {
+          "rank": 2
+        }
+      },
+      "rank4": {
+        "factory": "latent:Switched",
+        "kwargs": {
+          "rank": 4
+        }
+      }
+    },
+    "seeds": [
+      5701
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 21,
+      "sha256": "320ef8f31ee45c38b794d41b85d6e505ec194245a592ed5a539cefdc68981e29"
+    },
+    "attempts.csv": {
+      "rows": 21,
+      "sha256": "320ef8f31ee45c38b794d41b85d6e505ec194245a592ed5a539cefdc68981e29"
+    },
+    "summary.csv": {
+      "rows": 21,
+      "sha256": "05fd7bc529eeae5aab9b9f2e080d5059470dfe9b49c35c77b6abbabda1e18df3"
+    },
+    "paired.csv": {
+      "rows": 18,
+      "sha256": "3a9662079fc6d9bdfa44d9bc5269df78870ae8615900228a7614ac495cb316a7"
+    }
+  }
+}

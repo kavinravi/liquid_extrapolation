@@ -1,0 +1,159 @@
+{
+  "identity": "c568fb28dd81d9457c533a235dfbd03c4a1b06405ad92656eaf9b94ebf100558",
+  "config": {
+    "eval_size": 5,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "gru_odd",
+    "extra_sources": [
+      "fractional/__init__.py",
+      "latent/__init__.py",
+      "retime/__init__.py",
+      "time_input/__init__.py",
+      "transport/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "notes/drive.md"
+    ],
+    "tasks": [
+      "drive_dev"
+    ],
+    "models": {
+      "gru_linear": {
+        "factory": "ced:Drive",
+        "kwargs": {
+          "kind": "gru",
+          "readout": "linear"
+        }
+      },
+      "gru_magnitude": {
+        "factory": "ced:Drive",
+        "kwargs": {
+          "kind": "gru",
+          "readout": "magnitude"
+        }
+      },
+      "gru_odd": {
+        "factory": "ced:Drive",
+        "kwargs": {
+          "kind": "gru",
+          "readout": "odd"
+        }
+      },
+      "point_gru": {
+        "factory": "ced:Drive",
+        "kwargs": {
+          "kind": "gru",
+          "readout": "odd",
+          "local": true
+        }
+      },
+      "liquid_linear": {
+        "factory": "ced:Drive",
+        "kwargs": {
+          "kind": "liquid",
+          "readout": "linear"
+        }
+      },
+      "liquid_magnitude": {
+        "factory": "ced:Drive",
+        "kwargs": {
+          "kind": "liquid",
+          "readout": "magnitude"
+        }
+      },
+      "liquid_odd": {
+        "factory": "ced:Drive",
+        "kwargs": {
+          "kind": "liquid",
+          "readout": "odd"
+        }
+      },
+      "point_liquid": {
+        "factory": "ced:Drive",
+        "kwargs": {
+          "kind": "liquid",
+          "readout": "odd",
+          "local": true
+        }
+      },
+      "swiglu": {
+        "factory": "ced:Drive",
+        "kwargs": {
+          "kind": "swiglu",
+          "readout": "odd",
+          "local": false
+        }
+      },
+      "damped": {
+        "factory": "ced:Drive",
+        "kwargs": {
+          "kind": "damped",
+          "readout": "odd",
+          "local": true
+        }
+      },
+      "affine": {
+        "factory": "ced:Drive",
+        "kwargs": {
+          "kind": "affine",
+          "readout": "odd",
+          "local": false
+        }
+      }
+    },
+    "seeds": [
+      6421,
+      6427,
+      6449,
+      6451,
+      6469,
+      6473,
+      6481,
+      6491,
+      6521,
+      6529,
+      6547,
+      6551
+    ],
+    "training": {
+      "width": 12,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 5,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 132,
+      "sha256": "065420662f8867943e6fdf5501b9483b065f0c9195ed6a4ce5d88dfb85bd2ad8"
+    },
+    "attempts.csv": {
+      "rows": 132,
+      "sha256": "065420662f8867943e6fdf5501b9483b065f0c9195ed6a4ce5d88dfb85bd2ad8"
+    },
+    "metrics.csv": {
+      "rows": 528,
+      "sha256": "10a74940959bfda0688c39bdff10e93c8c81f3c2ebddd08ecc190dd6dc72e601"
+    },
+    "summary.csv": {
+      "rows": 11,
+      "sha256": "d09d0d2ce87c13e4f9c84f7bdc1461e3ae293c3c991a48be19584905ef141694"
+    },
+    "paired.csv": {
+      "rows": 10,
+      "sha256": "bdd740a47753894a9c451254d71fe0fafba9d6a45b7a73265818591aee3ee195"
+    },
+    "pairs.csv": {
+      "rows": 120,
+      "sha256": "8712f84db77c627bf1ff082cb1991af3918403bc34946a77e52f1d0521b79f11"
+    },
+    "curves.csv": {
+      "rows": 11,
+      "sha256": "7f6a59181730bde26a7fe00e307b527e329f61c59b26ae428a7f4993c3c2d879"
+    }
+  }
+}

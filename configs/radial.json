@@ -1,0 +1,83 @@
+{
+  "tasks": [
+    "fixed_cascade",
+    "fixed_oscillator",
+    "fixed_duffing",
+    "fixed_relay"
+  ],
+  "models": {
+    "free": {
+      "factory": "radial:hybrid",
+      "kwargs": {
+        "kind": "free"
+      }
+    },
+    "fast": {
+      "factory": "radial:hybrid",
+      "kwargs": {
+        "kind": "fast"
+      }
+    },
+    "slow": {
+      "factory": "radial:hybrid",
+      "kwargs": {
+        "kind": "slow"
+      }
+    },
+    "linear": {
+      "factory": "radial:hybrid",
+      "kwargs": {
+        "kind": "linear"
+      }
+    },
+    "fixed": {
+      "factory": "radial:hybrid",
+      "kwargs": {
+        "mixed": false
+      }
+    },
+    "local": {
+      "factory": "radial:hybrid",
+      "kwargs": {
+        "local": true
+      }
+    }
+  },
+  "baseline": "linear",
+  "seeds": [
+    6073,
+    6079,
+    6101,
+    6121,
+    6131,
+    6143,
+    6151,
+    6163,
+    6197,
+    6211,
+    6221,
+    6247
+  ],
+  "case_seed": null,
+  "eval_size": 192,
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 64,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "notes/fractional.md",
+    "retime/__init__.py",
+    "latent/__init__.py",
+    "time_input/__init__.py",
+    "transport/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "notes/fractional_replication.md",
+    "notes/roots.md",
+    "notes/radial_protocol.md",
+    "contractive/__init__.py",
+    "fractional/__init__.py"
+  ]
+}

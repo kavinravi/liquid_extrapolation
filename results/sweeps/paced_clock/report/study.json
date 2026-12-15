@@ -1,0 +1,106 @@
+{
+  "identity": "e0d7baa7229d108dd741131d3823faa5a6c2ca5fefdccd68c35c0c8874d41ec5",
+  "config": {
+    "eval_size": 96,
+    "eval_batch": 128,
+    "case_seed": 906713,
+    "baseline": "linear_local",
+    "extra_sources": [
+      "dynamics/clock.py",
+      "cascade/integral.py",
+      "notes/paced.md"
+    ],
+    "tasks": [
+      "cascade",
+      "oscillator",
+      "duffing",
+      "relay"
+    ],
+    "models": {
+      "linear_integral": {
+        "factory": "paced:paced",
+        "kwargs": {
+          "square": false,
+          "rule": "integral"
+        }
+      },
+      "linear_end": {
+        "factory": "paced:paced",
+        "kwargs": {
+          "square": false,
+          "rule": "end"
+        }
+      },
+      "linear_local": {
+        "factory": "paced:paced",
+        "kwargs": {
+          "square": false,
+          "rule": "local"
+        }
+      },
+      "square_integral": {
+        "factory": "paced:paced",
+        "kwargs": {
+          "square": true,
+          "rule": "integral"
+        }
+      },
+      "square_end": {
+        "factory": "paced:paced",
+        "kwargs": {
+          "square": true,
+          "rule": "end"
+        }
+      },
+      "square_local": {
+        "factory": "paced:paced",
+        "kwargs": {
+          "square": true,
+          "rule": "local"
+        }
+      }
+    },
+    "seeds": [
+      3109
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 24,
+      "sha256": "6021b428f0bcb9342ad3799a69fc9e1aed259c3517862c2e623fc026d171b8d2"
+    },
+    "attempts.csv": {
+      "rows": 24,
+      "sha256": "6021b428f0bcb9342ad3799a69fc9e1aed259c3517862c2e623fc026d171b8d2"
+    },
+    "metrics.csv": {
+      "rows": 792,
+      "sha256": "3789918158bef6d5e331f8a831afe567b2c15fd1d76f8b87b981e9f2bfc964be"
+    },
+    "summary.csv": {
+      "rows": 24,
+      "sha256": "9e3aa95a1bb6eb5ecc70702e326c6fa1190371f74a6f98ab9ec92b8f5777de46"
+    },
+    "paired.csv": {
+      "rows": 20,
+      "sha256": "dd32ffbbd9dacf1f3de5c8392fcc696a52e7424387652677831001a314b4954f"
+    },
+    "pairs.csv": {
+      "rows": 20,
+      "sha256": "d2df8a342795c5a6f1b86feb2e464224c4c92cd8e32ee5274d7b757371c5ed52"
+    },
+    "curves.csv": {
+      "rows": 144,
+      "sha256": "cefdc0a98749c0428e84f224bae49f70e744f1240af94c91ce3a6ca8c97a10e1"
+    }
+  }
+}

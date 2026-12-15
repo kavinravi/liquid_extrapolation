@@ -1,0 +1,71 @@
+{
+  "tasks": [
+    "switching"
+  ],
+  "models": {
+    "gru": "gru",
+    "affine": "affine",
+    "liquid": "liquid",
+    "low_rank": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "LowRank"
+      }
+    },
+    "two_stage": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage"
+      }
+    },
+    "no_carry": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "carry": false
+      }
+    },
+    "constant": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "constant": true
+      }
+    },
+    "stack": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "Stack"
+      }
+    }
+  },
+  "baseline": "gru",
+  "seeds": [
+    4001,
+    4013,
+    4027,
+    4049,
+    4057,
+    4073,
+    4091,
+    4111,
+    4127,
+    4139,
+    4153,
+    4177
+  ],
+  "case_seed": 909013,
+  "eval_size": 192,
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 64,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "dynamics/clock.py",
+    "notes/stage_check.md",
+    "notes/hybrid_sweep.md",
+    "scripts/sweep_contrasts.py"
+  ]
+}

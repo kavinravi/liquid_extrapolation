@@ -1,0 +1,42 @@
+{
+  "study": "transfercheck",
+  "experiment": "transfer",
+  "protocol": "notes/transfer.md",
+  "primary": "act192",
+  "seeds": [
+    13
+  ],
+  "tasks": [
+    "dense_square8",
+    "single_even12",
+    "dense_vertex8"
+  ],
+  "arms": [
+    "token_swiglu",
+    "token_gru",
+    "token_cfc",
+    "token_direct",
+    "win2_gru",
+    "win2_cfc",
+    "win2_direct",
+    "point_gru",
+    "point_lstm",
+    "point_cfc",
+    "point_direct",
+    "point_gate",
+    "point_product"
+  ],
+  "training": {
+    "steps": 8,
+    "warmup": 2,
+    "batch_size": 8,
+    "width": 32,
+    "eval_size": 12,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0
+  },
+  "variants": {
+    "base": {}
+  }
+}

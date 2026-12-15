@@ -1,0 +1,26 @@
+{
+  "tasks": ["cascade", "duffing", "oscillator", "relay", "hold_cascade", "hold_duffing", "hold_oscillator", "hold_relay"],
+  "models": {
+    "gru": "gru",
+    "cfc": "cfc",
+    "swiglu": "swiglu",
+    "event_residual": "event_liquid",
+    "affine": "linear_affine",
+    "spiral": "linear_spiral",
+    "damped": "linear_damped",
+    "frozen": "linear_liquid",
+    "halves": {"factory": "dynamics.feedback:feedback", "kwargs": {"method": "halves"}},
+    "midpoint": {"factory": "dynamics.feedback:feedback"},
+    "field": {"factory": "dynamics.feedback:feedback", "kwargs": {"method": "field"}},
+    "paired": "dynamics.clock:paired",
+    "shear": {"factory": "dynamics.clock:paired", "kwargs": {"shear": "linear"}},
+    "nonlinear": {"factory": "dynamics.clock:paired", "kwargs": {"shear": "tanh"}},
+    "point": {"factory": "dynamics.clock:paired", "kwargs": {"shear": "tanh", "local": true}}
+  },
+  "baseline": "gru",
+  "seeds": [10004, 10030, 10048, 10050, 10055, 10076, 10129, 10230, 10297, 10299, 10326, 10339, 10355, 10426, 10452, 10466],
+  "case_seed": 972601,
+  "eval_size": 256,
+  "training": {"width": 64, "steps": 768, "batch_size": 64, "warmup": 48},
+  "extra_sources": ["notes/clock_sweep.md", "notes/clock_replication.md", "scripts/sweep_contrasts.py"]
+}

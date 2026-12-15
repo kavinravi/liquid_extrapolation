@@ -1,0 +1,125 @@
+{
+  "identity": "269a8cd35375dbd3801c3ae7c69d013e55e23e45ed8b933bb4fa8e4bcd1e6799",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": 902261,
+    "baseline": "point_gru",
+    "extra_sources": [
+      "notes/action_protocol.md",
+      "scripts/simplex_certificate.py",
+      "scripts/action_analysis.py"
+    ],
+    "tasks": [
+      "single_mixed_probe_echo8",
+      "single_staged_probe_echo8",
+      "single_mixed_probe_echo12",
+      "single_staged_probe_echo12",
+      "single_mixed_probe_echo16",
+      "single_staged_probe_echo16",
+      "single_mixed_probe_erase12",
+      "single_staged_probe_erase12"
+    ],
+    "models": {
+      "linear": {
+        "factory": "research.policies:Simplex"
+      },
+      "square": {
+        "factory": "research.policies:Simplex",
+        "kwargs": {
+          "power": 2
+        }
+      },
+      "fourth": {
+        "factory": "research.policies:Simplex",
+        "kwargs": {
+          "power": 4
+        }
+      },
+      "logit": {
+        "factory": "research.policies:Simplex",
+        "kwargs": {
+          "logits": true
+        }
+      },
+      "point_gru": {
+        "builtin": "point_gru"
+      },
+      "point_cfc": {
+        "builtin": "point_cfc"
+      },
+      "point_lstm": {
+        "factory": "research.policies:point",
+        "kwargs": {
+          "kind": "lstm"
+        }
+      },
+      "attn_gru": {
+        "builtin": "gru"
+      },
+      "attn_cfc": {
+        "builtin": "cfc"
+      },
+      "swiglu": {
+        "builtin": "swiglu"
+      }
+    },
+    "seeds": [
+      2519,
+      2531,
+      2543,
+      2557,
+      2579,
+      2591,
+      2609,
+      2621,
+      2647,
+      2659,
+      2671,
+      2689
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 960,
+      "sha256": "75e419d6e8d0d300b1d30eda5cb7a56f7843d4071e57fea892c5e0ac72e809af"
+    },
+    "attempts.csv": {
+      "rows": 960,
+      "sha256": "75e419d6e8d0d300b1d30eda5cb7a56f7843d4071e57fea892c5e0ac72e809af"
+    },
+    "metrics.csv": {
+      "rows": 40320,
+      "sha256": "7a2519652557f2b16935a6649c4630734e317d3511316d05073e8e658ddcd591"
+    },
+    "summary.csv": {
+      "rows": 80,
+      "sha256": "18837e2b8ad74a585638239cef33c70f8565597adfb961af6ef8bdede020f0d9"
+    },
+    "paired.csv": {
+      "rows": 72,
+      "sha256": "d15f4e34214de634c00340c57656fd6426d3c1a506278f77d8c396360acaa9bd"
+    },
+    "pairs.csv": {
+      "rows": 864,
+      "sha256": "5681c9b1de34bdd8f481222772d6f2479faa15939e2cd9fa0fde06ac73923fcd"
+    },
+    "curves.csv": {
+      "rows": 720,
+      "sha256": "ed54640ac6c9aa09694940f5e3361fa8c3c756c55a1af29262a5732fdc7863a9"
+    },
+    "shared_prefix.csv": {
+      "rows": 5184,
+      "sha256": "a5d310deed250fd94caa311dac68536b1af4bf315ec1adbb2028466356a1110b"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "tasks": [
+    "sparse_dryer_2",
+    "sparse_dryer_4",
+    "sparse_exchanger_2",
+    "sparse_exchanger_4"
+  ],
+  "models": {
+    "block_swiglu": {
+      "factory": "multirate:Fast",
+      "kwargs": {
+        "kind": "swiglu",
+        "fine": false
+      }
+    },
+    "block_gru": {
+      "factory": "multirate:Fast",
+      "kwargs": {
+        "kind": "gru",
+        "fine": false
+      }
+    },
+    "block_affine": {
+      "factory": "multirate:Fast",
+      "kwargs": {
+        "kind": "affine",
+        "fine": false
+      }
+    },
+    "block_liquid": {
+      "factory": "multirate:Fast",
+      "kwargs": {
+        "kind": "liquid",
+        "fine": false
+      }
+    },
+    "fine_swiglu": {
+      "factory": "multirate:Fast",
+      "kwargs": {
+        "kind": "swiglu",
+        "fine": true
+      }
+    },
+    "fine_gru": {
+      "factory": "multirate:Fast",
+      "kwargs": {
+        "kind": "gru",
+        "fine": true
+      }
+    },
+    "fine_affine": {
+      "factory": "multirate:Fast",
+      "kwargs": {
+        "kind": "affine",
+        "fine": true
+      }
+    },
+    "fine_liquid": {
+      "factory": "multirate:Fast",
+      "kwargs": {
+        "kind": "liquid",
+        "fine": true
+      }
+    }
+  },
+  "seeds": [
+    8101,
+    8111,
+    8117,
+    8123,
+    8147,
+    8161,
+    8167,
+    8171,
+    8179,
+    8191,
+    8209,
+    8219
+  ],
+  "eval_size": 50,
+  "baseline": "block_gru",
+  "training": {
+    "width": 16,
+    "steps": 384,
+    "batch_size": 16,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "notes/multirate.md"
+  ]
+}

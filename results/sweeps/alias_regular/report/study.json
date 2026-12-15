@@ -1,0 +1,104 @@
+{
+  "identity": "d66710ea8133f80d97f428287da49ba9942598e431a7643550e29b37f2c98c3b",
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 128,
+    "case_seed": 915611,
+    "baseline": "unit",
+    "extra_sources": [
+      "dynamics/clock.py",
+      "notes/aliasing.md"
+    ],
+    "tasks": [
+      "clock_regular"
+    ],
+    "models": {
+      "swiglu": {
+        "builtin": "swiglu"
+      },
+      "unit": {
+        "factory": "retime:retime",
+        "kwargs": {
+          "rule": "unit"
+        }
+      },
+      "affine": {
+        "builtin": "affine"
+      },
+      "liquid": {
+        "builtin": "liquid"
+      },
+      "two_stage": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "TwoStage"
+        }
+      },
+      "branch0": {
+        "factory": "aliasing:Phase",
+        "kwargs": {
+          "branch": 0
+        }
+      },
+      "branch1": {
+        "factory": "aliasing:Phase",
+        "kwargs": {
+          "branch": 1
+        }
+      }
+    },
+    "seeds": [
+      5101,
+      5119,
+      5147,
+      5153,
+      5171,
+      5209,
+      5227,
+      5237,
+      5261,
+      5273,
+      5297,
+      5309
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 84,
+      "sha256": "51e6fff00a38fc14a99eed0b66419e2dfa7a8dad6e227bf76affc6b2f31d9328"
+    },
+    "attempts.csv": {
+      "rows": 84,
+      "sha256": "51e6fff00a38fc14a99eed0b66419e2dfa7a8dad6e227bf76affc6b2f31d9328"
+    },
+    "metrics.csv": {
+      "rows": 2352,
+      "sha256": "0f5e087b077328c771343684c4d38f5641229ce7bfdd958ee3be135a483fec77"
+    },
+    "summary.csv": {
+      "rows": 7,
+      "sha256": "5ec40f266f681ffb889bf05d7fef7b2d5a772af7f28e45015e68892623984f27"
+    },
+    "paired.csv": {
+      "rows": 6,
+      "sha256": "1711a6e1c14653b78217243573c38a8ce07980ef825faafe51dde88d22aee52b"
+    },
+    "pairs.csv": {
+      "rows": 72,
+      "sha256": "8ca470ec67a11071af62e16eadde44e1a8998aa00543b335fb155805253a2e7b"
+    },
+    "curves.csv": {
+      "rows": 49,
+      "sha256": "e1771747db7c35ef6163813d31a88f6d3ed5efbb8b9b746ed03111f04c8c4e12"
+    }
+  }
+}

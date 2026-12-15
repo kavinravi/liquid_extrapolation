@@ -1,0 +1,73 @@
+{
+  "tasks": [
+    "keyed_iso",
+    "keyed_spin",
+    "keyed_soft",
+    "keyed_duff",
+    "keyed_wave"
+  ],
+  "models": {
+    "projected_single": {
+      "factory": "routing:model",
+      "kwargs": {
+        "kind": "single"
+      }
+    },
+    "projected_rational": {
+      "factory": "routing:model",
+      "kwargs": {
+        "kind": "rational"
+      }
+    },
+    "projected_flex": {
+      "factory": "routing:model",
+      "kwargs": {
+        "kind": "flex"
+      }
+    },
+    "projected_warp": {
+      "factory": "routing:model",
+      "kwargs": {
+        "kind": "warp"
+      }
+    },
+    "projected_basis": {
+      "factory": "routing:model",
+      "kwargs": {
+        "kind": "basis"
+      }
+    },
+    "soft_basis": {
+      "factory": "routing:model",
+      "kwargs": {
+        "kind": "basis",
+        "projected": false
+      }
+    }
+  },
+  "baseline": "projected_single",
+  "seeds": [
+    15731
+  ],
+  "case_seed": 982133,
+  "eval_size": 64,
+  "eval_batch": 64,
+  "training": {
+    "width": 32,
+    "batch_size": 32,
+    "steps": 768,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/routing_pilot.md",
+    "keyed/models.py",
+    "keyed/__init__.py",
+    "phase/__init__.py",
+    "phase/models.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py"
+  ]
+}

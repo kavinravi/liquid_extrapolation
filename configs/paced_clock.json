@@ -1,0 +1,69 @@
+{
+  "tasks": [
+    "cascade",
+    "oscillator",
+    "duffing",
+    "relay"
+  ],
+  "models": {
+    "linear_integral": {
+      "factory": "paced:paced",
+      "kwargs": {
+        "square": false,
+        "rule": "integral"
+      }
+    },
+    "linear_end": {
+      "factory": "paced:paced",
+      "kwargs": {
+        "square": false,
+        "rule": "end"
+      }
+    },
+    "linear_local": {
+      "factory": "paced:paced",
+      "kwargs": {
+        "square": false,
+        "rule": "local"
+      }
+    },
+    "square_integral": {
+      "factory": "paced:paced",
+      "kwargs": {
+        "square": true,
+        "rule": "integral"
+      }
+    },
+    "square_end": {
+      "factory": "paced:paced",
+      "kwargs": {
+        "square": true,
+        "rule": "end"
+      }
+    },
+    "square_local": {
+      "factory": "paced:paced",
+      "kwargs": {
+        "square": true,
+        "rule": "local"
+      }
+    }
+  },
+  "baseline": "linear_local",
+  "seeds": [
+    3109
+  ],
+  "case_seed": 906713,
+  "eval_size": 96,
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 64,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "dynamics/clock.py",
+    "cascade/integral.py",
+    "notes/paced.md"
+  ]
+}

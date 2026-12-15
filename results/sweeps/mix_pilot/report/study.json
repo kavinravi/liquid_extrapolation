@@ -1,0 +1,135 @@
+{
+  "identity": "6ee4cf90c4f98ab43f9365a5312ecd7e05465622438537019a252e562c72a5fd",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": 969859,
+    "baseline": "linear",
+    "extra_sources": [
+      "notes/action_protocol.md",
+      "scripts/simplex_certificate.py",
+      "scripts/action_analysis.py",
+      "notes/vote_pilot.md"
+    ],
+    "tasks": [
+      "single_staged_probe_echo8",
+      "single_staged_probe_erase12",
+      "single_staged_probe_echo16",
+      "single_staged_probe_echo12"
+    ],
+    "models": {
+      "linear": {
+        "factory": "research.policies:Simplex"
+      },
+      "vote1": {
+        "factory": "consensus:Majority",
+        "kwargs": {
+          "rounds": 1,
+          "rows": false
+        }
+      },
+      "carry2": {
+        "factory": "carry:Carry",
+        "kwargs": {
+          "rounds": 2
+        }
+      },
+      "mix": {
+        "factory": "mixture:Mixture",
+        "kwargs": {}
+      },
+      "mix_vote1": {
+        "factory": "mixture:Mixture",
+        "kwargs": {
+          "rounds": 1
+        }
+      },
+      "mix_vote2": {
+        "factory": "mixture:Mixture",
+        "kwargs": {
+          "rounds": 2
+        }
+      },
+      "mix_row2": {
+        "factory": "mixture:Mixture",
+        "kwargs": {
+          "rows": true,
+          "rounds": 2
+        }
+      },
+      "mix_carry1": {
+        "factory": "mixture:Mixture",
+        "kwargs": {
+          "rounds": 1,
+          "early": true
+        }
+      },
+      "mix_carry2": {
+        "factory": "mixture:Mixture",
+        "kwargs": {
+          "rounds": 2,
+          "early": true
+        }
+      },
+      "mix_square": {
+        "factory": "mixture:Mixture",
+        "kwargs": {
+          "square": true
+        }
+      },
+      "mix_early_square": {
+        "factory": "mixture:Mixture",
+        "kwargs": {
+          "square": true,
+          "early": true
+        }
+      }
+    },
+    "seeds": [
+      2819
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 44,
+      "sha256": "17e62cdfd11f29225af49ba45ffa0efbadaf36e2405909fb6900ee526dfe21f3"
+    },
+    "attempts.csv": {
+      "rows": 44,
+      "sha256": "17e62cdfd11f29225af49ba45ffa0efbadaf36e2405909fb6900ee526dfe21f3"
+    },
+    "metrics.csv": {
+      "rows": 1848,
+      "sha256": "b7346fe7ec2c25885cefb2cabec4fc4675e1a066e12ddb45fe66026d183113ef"
+    },
+    "summary.csv": {
+      "rows": 44,
+      "sha256": "e56aad211ee47fa872be2fa5f245c227fea2f55b6a1ec1a228a57e4b585fd61a"
+    },
+    "paired.csv": {
+      "rows": 40,
+      "sha256": "9601ad5db80ba9f27e052db234f3d722b17a76f607b2c12ca08ad57dd6354e2d"
+    },
+    "pairs.csv": {
+      "rows": 40,
+      "sha256": "2e295ef6cd1ec78d4935fcbcfd72782067299690a4f1df924884128444a891cd"
+    },
+    "curves.csv": {
+      "rows": 396,
+      "sha256": "e370ec5eb8a45b440124a88f7107fe4ae85a2302dcf04f91a3215a04f9eb4238"
+    },
+    "shared_prefix.csv": {
+      "rows": 240,
+      "sha256": "3254a030cfaca83ce7659dfc95096b3d5be05d7f4e72148bcc7beb76bf8ca7e0"
+    }
+  }
+}

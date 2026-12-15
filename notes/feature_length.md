@@ -1,0 +1,14 @@
+# Removing an intercept over longer records
+
+15 December 2026 UTC. The [replication](feature_replication.md) is fitting on ML2. Use its three fitted feedback tables with small learned score networks. The [analysis](feature.md) predicts that a nonzero null mean eventually saturates a scalar filter. This follows even with perfectly aligned centered features and positive forgetting rates. Here the four true gains average .375. Each individual network could learn gains with a much smaller or larger mean. Report those values and the actual null bias before attributing a failure to this mechanism.
+
+## Fresh histories and interventions
+
+Use all 16 trained seeds per system with independent evaluation histories. At $n=16,64,256,1024,4096,16384,65536$ take $h=1/n$ and 32 independent histories. Keep the four sensor keys independent across steps, with the same four observation laws and rates as in the [pilot](feature_pilot.md). Use NumPy default_rng seeded with [27787, training seed, system index in the configuration, length]. Draw keys, independent sign uniforms and then the Gaussian or uniform noise. Use real-valued inputs at binary64 precision. Use the exact log likelihood including the duration correction on Radial. Compare with a leading-score reference using the derivative at zero instead of the finite-step formula. Keep every history and prediction.
+
+Reconstruct each table and observation network from the exported ML2 weights with the same seed, promote to binary64, and check the exported score moments. Use exact scalar feedback with the learned per-sensor rates. Check the reduced computations against ordinary forward calls. Evaluate all fitted networks as trained. For the ordinary learned score make the following additional interventions, retaining all other fitted parameters.
+
+1. Subtract its population mean under pure noise, by 64-node product quadrature.
+2. Subtract an empirical mean from $N=256,4096,65536$ independent pure-noise observations, nested in that order. Generate these from [27791, training seed, system index] and use the same calibration record at all deployment lengths. The model sees no sign test labels. This is a test with extra unlabelled samples, beyond the training budget.
+
+For all models save terminal RMSE to the exact posterior, mean prediction power, correlation, squared sign loss, alignment with the leading score and ID status. Include mean differences of terminal RMSE over seeds, with paired marginal 95% Student intervals, for population centering against all other methods and Stein against the unmodified raw score. Inspect the size of $\sqrt n$ times the bias, and the change in prediction power and sign correlation at the finest grid. Include the ID failures in the summaries and treat this analysis as descriptive. Use one low-priority local CPU worker with all GPUs hidden. Limit the study to 80 minutes and 24 GiB of private files.

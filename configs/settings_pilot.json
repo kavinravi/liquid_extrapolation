@@ -1,0 +1,162 @@
+{
+  "tasks": [
+    "settings_level",
+    "settings_slope",
+    "settings_blind",
+    "settings_open"
+  ],
+  "models": {
+    "raw_swiglu": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "raw_swiglu"
+      }
+    },
+    "raw_gru": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "raw_gru"
+      }
+    },
+    "swiglu": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "cfc": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "liquid": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "affine": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "hybrid_input": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "rule": "input"
+      }
+    },
+    "hybrid_scan": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "rule": "scan"
+      }
+    },
+    "hybrid": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "hybrid"
+      }
+    },
+    "constant": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "constant"
+      }
+    },
+    "line": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "line"
+      }
+    },
+    "basis_input": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "basis",
+        "rule": "input"
+      }
+    },
+    "basis_scan": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "basis",
+        "rule": "scan"
+      }
+    },
+    "basis_four": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "basis",
+        "rule": "four"
+      }
+    },
+    "basis": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "basis"
+      }
+    },
+    "soft_basis": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "basis",
+        "soft": true
+      }
+    },
+    "quadratic": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "quadratic"
+      }
+    },
+    "mlp": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "mlp"
+      }
+    },
+    "pooled": {
+      "factory": "settings.models:model",
+      "kwargs": {
+        "kind": "pooled"
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    20887
+  ],
+  "case_seed": 9819831,
+  "eval_size": 128,
+  "eval_batch": 64,
+  "training": {
+    "width": 32,
+    "batch_size": 32,
+    "steps": 768,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/settings_pilot.md",
+    "keyed/__init__.py",
+    "keyed/models.py",
+    "phase/__init__.py",
+    "phase/models.py",
+    "routing/__init__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py"
+  ]
+}

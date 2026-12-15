@@ -1,0 +1,113 @@
+{
+  "identity": "e2be911f959271b9605569784e6cffa7694f8f6be92ce35f7f9a9f24fb0c957e",
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 128,
+    "case_seed": 938341,
+    "baseline": "gru",
+    "extra_sources": [
+      "notes/fractional.md",
+      "retime/__init__.py",
+      "latent/__init__.py",
+      "time_input/__init__.py",
+      "transport/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py"
+    ],
+    "tasks": [
+      "fixed_cascade",
+      "fixed_oscillator",
+      "fixed_duffing",
+      "fixed_relay"
+    ],
+    "models": {
+      "gru": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "gru",
+          "local": false
+        }
+      },
+      "liquid": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "liquid",
+          "local": false
+        }
+      },
+      "affine": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "affine",
+          "local": false
+        }
+      },
+      "point_gru": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "gru",
+          "local": true
+        }
+      },
+      "point_liquid": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "liquid",
+          "local": true
+        }
+      },
+      "damped": {
+        "factory": "fractional:model",
+        "kwargs": {
+          "kind": "damped",
+          "local": false
+        }
+      },
+      "swiglu": {
+        "builtin": "swiglu"
+      }
+    },
+    "seeds": [
+      6037
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 28,
+      "sha256": "84004ead523d38c148929ddbc3ba2442929fdda82ded445f923e56a530a5dcd7"
+    },
+    "attempts.csv": {
+      "rows": 28,
+      "sha256": "84004ead523d38c148929ddbc3ba2442929fdda82ded445f923e56a530a5dcd7"
+    },
+    "metrics.csv": {
+      "rows": 672,
+      "sha256": "1982712e028506ae3b259cb677ba8d9238c9fd526678890bc51427a8bdd88671"
+    },
+    "summary.csv": {
+      "rows": 28,
+      "sha256": "64d5ba77c553dd0107462b5189288c400f5061c6c92bd3578ee528f3ae44b5ba"
+    },
+    "paired.csv": {
+      "rows": 24,
+      "sha256": "097dbfdbe8642ab7c518e692de6f36af28eff3ad44c21127656e0f77f1faf4b2"
+    },
+    "pairs.csv": {
+      "rows": 24,
+      "sha256": "8f901eee0994db11718f38e98a44e8fb9bc161d573754213d972670a57a63174"
+    },
+    "curves.csv": {
+      "rows": 168,
+      "sha256": "13a24925fdcd84b465505c338f3e80b90682d83f23a39280752703a62b35d1a8"
+    }
+  }
+}

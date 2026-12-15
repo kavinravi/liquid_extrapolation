@@ -1,0 +1,209 @@
+{
+  "tasks": [
+    "conditional_level",
+    "conditional_slope",
+    "conditional_blind",
+    "conditional_open",
+    "conditional_tilt",
+    "conditional_notch"
+  ],
+  "models": {
+    "raw_swiglu": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "raw_swiglu"
+      }
+    },
+    "raw_gru": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "raw_gru"
+      }
+    },
+    "swiglu": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "cfc": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "liquid": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "affine": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "hybrid_input": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "rule": "input"
+      }
+    },
+    "hybrid_scan": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "rule": "scan"
+      }
+    },
+    "hybrid": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "hybrid"
+      }
+    },
+    "constant": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "constant"
+      }
+    },
+    "line": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "line"
+      }
+    },
+    "basis_input": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "basis",
+        "rule": "input"
+      }
+    },
+    "basis_scan": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "basis",
+        "rule": "scan"
+      }
+    },
+    "basis_four": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "basis",
+        "rule": "four"
+      }
+    },
+    "basis": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "basis"
+      }
+    },
+    "soft_basis": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "basis",
+        "soft": true
+      }
+    },
+    "quadratic": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "quadratic"
+      }
+    },
+    "mlp": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "mlp"
+      }
+    },
+    "pooled": {
+      "factory": "conditional:model",
+      "kwargs": {
+        "kind": "pooled"
+      }
+    },
+    "quadratic_input": {
+      "kwargs": {
+        "kind": "quadratic",
+        "rule": "input"
+      },
+      "factory": "conditional:model"
+    },
+    "quadratic_scan": {
+      "kwargs": {
+        "kind": "quadratic",
+        "rule": "scan"
+      },
+      "factory": "conditional:model"
+    },
+    "quadratic_four": {
+      "kwargs": {
+        "kind": "quadratic",
+        "rule": "four"
+      },
+      "factory": "conditional:model"
+    },
+    "quadratic_soft": {
+      "kwargs": {
+        "kind": "quadratic",
+        "soft": true
+      },
+      "factory": "conditional:model"
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    21989,
+    21405,
+    21796,
+    21932,
+    21267,
+    21991,
+    21968,
+    21372,
+    21111,
+    21667,
+    21180,
+    21255,
+    21068,
+    21527,
+    21190,
+    21854
+  ],
+  "case_seed": null,
+  "eval_size": 192,
+  "eval_batch": 64,
+  "training": {
+    "width": 32,
+    "batch_size": 32,
+    "steps": 768,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/conditional_replication.md",
+    "settings/__init__.py",
+    "settings/models.py",
+    "keyed/__init__.py",
+    "keyed/models.py",
+    "phase/__init__.py",
+    "phase/models.py",
+    "routing/__init__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "tasks": [
+    "switching"
+  ],
+  "models": {
+    "unit": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "unit"
+      }
+    },
+    "power": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "power"
+      }
+    },
+    "odds": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "odds"
+      }
+    },
+    "linear": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "linear"
+      }
+    },
+    "affine": "affine",
+    "liquid": "liquid",
+    "two_stage": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage"
+      }
+    },
+    "constant": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "constant": true
+      }
+    },
+    "no_carry": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "carry": false
+      }
+    }
+  },
+  "baseline": "unit",
+  "seeds": [
+    4409,
+    4421,
+    4439,
+    4451,
+    4463,
+    4481,
+    4493,
+    4507,
+    4523,
+    4547,
+    4561,
+    4583
+  ],
+  "case_seed": 913871,
+  "eval_size": 192,
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 64,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "dynamics/clock.py",
+    "notes/time_gates.md",
+    "scripts/partition.py"
+  ]
+}

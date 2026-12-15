@@ -1,0 +1,144 @@
+{
+  "identity": "bc3e9cda4bd36ec015006c228b482720e46acb014de7a68e04815afe5979ef4f",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": 972601,
+    "baseline": "gru",
+    "extra_sources": [
+      "notes/clock_sweep.md",
+      "notes/clock_replication.md",
+      "scripts/sweep_contrasts.py"
+    ],
+    "tasks": [
+      "cascade",
+      "duffing",
+      "oscillator",
+      "relay",
+      "hold_cascade",
+      "hold_duffing",
+      "hold_oscillator",
+      "hold_relay"
+    ],
+    "models": {
+      "gru": {
+        "builtin": "gru"
+      },
+      "cfc": {
+        "builtin": "cfc"
+      },
+      "swiglu": {
+        "builtin": "swiglu"
+      },
+      "event_residual": {
+        "builtin": "event_liquid"
+      },
+      "affine": {
+        "builtin": "linear_affine"
+      },
+      "spiral": {
+        "builtin": "linear_spiral"
+      },
+      "damped": {
+        "builtin": "linear_damped"
+      },
+      "frozen": {
+        "builtin": "linear_liquid"
+      },
+      "halves": {
+        "factory": "dynamics.feedback:feedback",
+        "kwargs": {
+          "method": "halves"
+        }
+      },
+      "midpoint": {
+        "factory": "dynamics.feedback:feedback"
+      },
+      "field": {
+        "factory": "dynamics.feedback:feedback",
+        "kwargs": {
+          "method": "field"
+        }
+      },
+      "paired": {
+        "factory": "dynamics.clock:paired"
+      },
+      "shear": {
+        "factory": "dynamics.clock:paired",
+        "kwargs": {
+          "shear": "linear"
+        }
+      },
+      "nonlinear": {
+        "factory": "dynamics.clock:paired",
+        "kwargs": {
+          "shear": "tanh"
+        }
+      },
+      "point": {
+        "factory": "dynamics.clock:paired",
+        "kwargs": {
+          "shear": "tanh",
+          "local": true
+        }
+      }
+    },
+    "seeds": [
+      10004,
+      10030,
+      10048,
+      10050,
+      10055,
+      10076,
+      10129,
+      10230,
+      10297,
+      10299,
+      10326,
+      10339,
+      10355,
+      10426,
+      10452,
+      10466
+    ],
+    "training": {
+      "width": 64,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 1920,
+      "sha256": "a89ad61f01a514ea7b9be80ab298c265648e4fa609034f106b5fe89e8071a9d2"
+    },
+    "attempts.csv": {
+      "rows": 1920,
+      "sha256": "a89ad61f01a514ea7b9be80ab298c265648e4fa609034f106b5fe89e8071a9d2"
+    },
+    "metrics.csv": {
+      "rows": 63360,
+      "sha256": "a1b95000563274bf33811229760144c35cbd907f310abd43e7cb3842b17b42f6"
+    },
+    "summary.csv": {
+      "rows": 120,
+      "sha256": "3593066071ab8124f594e530cf60dee5f98e90cf321f16ecfa7765bf4bc1135a"
+    },
+    "paired.csv": {
+      "rows": 112,
+      "sha256": "24599c482235b605885d31a7037a37b5fb4199a188d0e0101b8df4a301bed48c"
+    },
+    "pairs.csv": {
+      "rows": 1792,
+      "sha256": "2649690b4a2dc100a347cff20eecd37bbe08ef3d1e751a349fa7cad62d390a28"
+    },
+    "curves.csv": {
+      "rows": 720,
+      "sha256": "ffcd2d7aab55c978adca3458ba3fde81476d5a16eb0e0887893c56fa121c53a9"
+    }
+  }
+}

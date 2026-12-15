@@ -1,0 +1,198 @@
+{
+  "tasks": [
+    "feature_correlation",
+    "feature_axes",
+    "feature_wave",
+    "feature_radial"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "cfc": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "affine": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "liquid": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "feedback": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "feedback"
+      }
+    },
+    "raw_feedback": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "feedback",
+        "kind": "raw",
+        "table": false
+      }
+    },
+    "raw_linear": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "linear",
+        "kind": "raw",
+        "table": false
+      }
+    },
+    "raw_table_feedback": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "feedback",
+        "kind": "raw",
+        "table": true
+      }
+    },
+    "rotated_feedback": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "feedback",
+        "kind": "rotated",
+        "table": false
+      }
+    },
+    "rotated_linear": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "linear",
+        "kind": "rotated",
+        "table": false
+      }
+    },
+    "rotated_table_feedback": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "feedback",
+        "kind": "rotated",
+        "table": true
+      }
+    },
+    "stein_feedback": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "feedback",
+        "kind": "stein",
+        "table": false
+      }
+    },
+    "stein_linear": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "linear",
+        "kind": "stein",
+        "table": false
+      }
+    },
+    "stein_bounded": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "bounded",
+        "kind": "stein",
+        "table": false
+      }
+    },
+    "stein_disk": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "disk",
+        "kind": "stein",
+        "table": false
+      }
+    },
+    "stein_liquid": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "liquid",
+        "kind": "stein",
+        "table": false
+      }
+    },
+    "stein_gru": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "gru",
+        "kind": "stein",
+        "table": false
+      }
+    },
+    "stein_table_feedback": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "feedback",
+        "kind": "stein",
+        "table": true
+      }
+    },
+    "stein_table_linear": {
+      "factory": "feature:model",
+      "kwargs": {
+        "rule": "linear",
+        "kind": "stein",
+        "table": true
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    26730,
+    26751,
+    26824,
+    27009,
+    27022,
+    27069,
+    27073,
+    27125,
+    27158,
+    27223,
+    27420,
+    27422,
+    27482,
+    27531,
+    27535,
+    27614
+  ],
+  "case_seed": null,
+  "eval_size": 128,
+  "eval_batch": 32,
+  "training": {
+    "width": 32,
+    "batch_size": 32,
+    "steps": 768,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/feature_replication.md",
+    "innovation/__init__.py",
+    "sensor/__init__.py",
+    "sensor/__main__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "scripts/feature_scores.py"
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "identity": "639d67302aecc114a48f8f519dc4b7b3bca96f2f055a1885f0c9c2d75e2b848e",
+  "config": {
+    "eval_size": 96,
+    "eval_batch": 128,
+    "case_seed": 906713,
+    "baseline": "rate_local",
+    "extra_sources": [
+      "notes/integral.md"
+    ],
+    "tasks": [
+      "cascade",
+      "relay",
+      "oscillator",
+      "duffing"
+    ],
+    "models": {
+      "rate_integral": {
+        "factory": "cascade.integral:integrated",
+        "kwargs": {
+          "state_only": true,
+          "route": "rate",
+          "rule": "integral"
+        }
+      },
+      "rate_end": {
+        "factory": "cascade.integral:integrated",
+        "kwargs": {
+          "state_only": true,
+          "route": "rate",
+          "rule": "end"
+        }
+      },
+      "rate_reset": {
+        "factory": "cascade.integral:integrated",
+        "kwargs": {
+          "state_only": true,
+          "route": "rate",
+          "rule": "reset"
+        }
+      },
+      "rate_local": {
+        "factory": "cascade.integral:integrated",
+        "kwargs": {
+          "state_only": true,
+          "route": "rate",
+          "rule": "local"
+        }
+      },
+      "target_integral": {
+        "factory": "cascade.integral:integrated",
+        "kwargs": {
+          "state_only": true,
+          "route": "target",
+          "rule": "integral"
+        }
+      },
+      "target_end": {
+        "factory": "cascade.integral:integrated",
+        "kwargs": {
+          "state_only": true,
+          "route": "target",
+          "rule": "end"
+        }
+      },
+      "target_reset": {
+        "factory": "cascade.integral:integrated",
+        "kwargs": {
+          "state_only": true,
+          "route": "target",
+          "rule": "reset"
+        }
+      },
+      "target_local": {
+        "factory": "cascade.integral:integrated",
+        "kwargs": {
+          "state_only": true,
+          "route": "target",
+          "rule": "local"
+        }
+      }
+    },
+    "seeds": [
+      3109
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 32,
+      "sha256": "c796dc021624ad5732afa7d96ddb5e6af95ee1b4c143e8d4f44f0d76810c8649"
+    },
+    "attempts.csv": {
+      "rows": 32,
+      "sha256": "c796dc021624ad5732afa7d96ddb5e6af95ee1b4c143e8d4f44f0d76810c8649"
+    },
+    "metrics.csv": {
+      "rows": 1056,
+      "sha256": "cd53504b2c01f99c42252538bf1afa4d11b851d0ec59c2012e0f52fd1af77249"
+    },
+    "summary.csv": {
+      "rows": 32,
+      "sha256": "bfe7c4c480bc7f237d75d94fccd738228b22727c65cc0ca0bf0facd3249480ac"
+    },
+    "paired.csv": {
+      "rows": 28,
+      "sha256": "639ac1c656d56e306060242a258b8ecd75a715474a5e1bd417e094dfa1dc3dec"
+    },
+    "pairs.csv": {
+      "rows": 28,
+      "sha256": "18998f2b8fae18661518c767eccc2ad1a55f5f42c9315c3131c88d0fa1b6f8bc"
+    },
+    "curves.csv": {
+      "rows": 192,
+      "sha256": "5f2a76f68c7d8d4d85954ceb24fc058f964ed3dc9939aa2f511226d1a9e8a17f"
+    }
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "identity": "267a00548f99983811744223c0f17a1a7ee162d66abce6bf5949a849f8268c49",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 64,
+    "case_seed": 976103,
+    "baseline": "token_gru",
+    "extra_sources": [
+      "notes/exposure_pilot.md",
+      "pulses/__init__.py",
+      "pulses/systems.py",
+      "volume/__init__.py",
+      "scripts/clock_witness.py",
+      "delay/__init__.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py",
+      "notes/interval_controls.md",
+      "contractive/__init__.py",
+      "scripts/exposure_scores.py",
+      "volume/diagnostics.py",
+      "scripts/duration_embedding.py",
+      "notes/duration_embedding.md",
+      "notes/exposure_replication.md",
+      "notes/cadence_pilot.md",
+      "notes/cadence_replication.md",
+      "scripts/cadence_scores.py"
+    ],
+    "tasks": [
+      "cadence_linear",
+      "cadence_abs",
+      "cadence_cubic",
+      "cadence_skew",
+      "cadence_slow",
+      "cadence_serial"
+    ],
+    "models": {
+      "token_swiglu": {
+        "factory": "exposure:model",
+        "kwargs": {
+          "kind": "token_swiglu"
+        }
+      },
+      "token_gru": {
+        "factory": "exposure:model",
+        "kwargs": {
+          "kind": "token_gru"
+        }
+      },
+      "token_liquid": {
+        "factory": "exposure:model",
+        "kwargs": {
+          "kind": "token_liquid"
+        }
+      },
+      "hybrid_diag": {
+        "cell": "exposure:Integrator",
+        "kwargs": {
+          "rule": "diag"
+        }
+      },
+      "hybrid_feedback": {
+        "cell": "exposure:Integrator",
+        "kwargs": {
+          "rule": "feedback"
+        }
+      },
+      "fixed_diag": {
+        "factory": "cadence:model",
+        "kwargs": {
+          "kind": "fixed_diag"
+        }
+      },
+      "fixed_pair": {
+        "factory": "cadence:model",
+        "kwargs": {
+          "kind": "fixed_pair"
+        }
+      },
+      "fixed_feedback": {
+        "factory": "cadence:model",
+        "kwargs": {
+          "kind": "fixed_feedback"
+        }
+      },
+      "fixed_riccati": {
+        "factory": "cadence:model",
+        "kwargs": {
+          "kind": "fixed_riccati"
+        }
+      },
+      "fixed_hinge": {
+        "factory": "cadence:model",
+        "kwargs": {
+          "kind": "fixed_hinge"
+        }
+      },
+      "local_diag": {
+        "factory": "intervals:model",
+        "kwargs": {
+          "kind": "local_diag"
+        }
+      },
+      "local_reflect": {
+        "factory": "intervals:model",
+        "kwargs": {
+          "kind": "local_reflect"
+        }
+      },
+      "local_pair": {
+        "factory": "intervals:model",
+        "kwargs": {
+          "kind": "local_pair"
+        }
+      },
+      "local_feedback": {
+        "factory": "intervals:model",
+        "kwargs": {
+          "kind": "local_feedback"
+        }
+      },
+      "local_riccati": {
+        "factory": "cadence:model",
+        "kwargs": {
+          "kind": "local_riccati"
+        }
+      },
+      "local_hinge": {
+        "factory": "cadence:model",
+        "kwargs": {
+          "kind": "local_hinge"
+        }
+      }
+    },
+    "seeds": [
+      12110,
+      12112,
+      12133,
+      12217,
+      12242,
+      12250,
+      12327,
+      12363,
+      12388,
+      12393,
+      12426,
+      12446,
+      12449,
+      12527,
+      12528,
+      12568
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 1536,
+      "sha256": "627758f6f4fee1550154a2427e60095a890616139caa18577358ee0592a5e347"
+    },
+    "attempts.csv": {
+      "rows": 1536,
+      "sha256": "627758f6f4fee1550154a2427e60095a890616139caa18577358ee0592a5e347"
+    },
+    "metrics.csv": {
+      "rows": 55296,
+      "sha256": "a2831e1392e76777c7d13c356196e9deee39484f1e2bf2548b381fbdfa7c617d"
+    },
+    "summary.csv": {
+      "rows": 96,
+      "sha256": "465392f71d8ffa076fd2e9a09d14d68f23981b8f267e732f977b1c015dc7a057"
+    },
+    "paired.csv": {
+      "rows": 90,
+      "sha256": "74987df13ab624d8f2be133cda79b9a409e8e6b3962f6939120f37388e6cde94"
+    },
+    "pairs.csv": {
+      "rows": 1440,
+      "sha256": "ff74f566d2276439f154f914406d0e9840a1c93784caf23d4482341560f41df3"
+    },
+    "curves.csv": {
+      "rows": 864,
+      "sha256": "8f83722701dd9053e8c4a8b98494622db11bc2585c07249eb55bce721bf0f79c"
+    }
+  }
+}

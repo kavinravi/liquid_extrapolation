@@ -1,0 +1,86 @@
+# Liquid extrapolation
+
+A common PyTorch evaluator for testing how sequence models handle longer inputs, unfamiliar time intervals, new physical regimes and repeated operations. Bring a whole model, swap one recurrent cell into the same Transformer, or load saved weights. **23 development tasks** use the same data, scores and logging for each comparison.
+
+[Model integration guide](notes/harness.md) · [Findings and figures](notes/study_results.md) · [Every research attempt](results/study/inventory.csv) · [Reproduction](notes/reproduction.md)
+
+## New architecture experiments
+
+The most promising paper question is **when a learned update can be trusted at a new duration**. An [exact example](notes/root_floor.md) gives a sharp error floor for a scalar model that repeats the same nonexpanding transition twice. One extra hidden coordinate removes the error at full times. Two possible systems can still agree on every training label and disagree halfway. In the [12-seed experiment](notes/sweeps.md#when-one-extra-memory-coordinate-changes-the-answer), one additional bit of measurement reduced joint error from 0.2600 to 0.0060. A table lookup with the same information did even better.
+
+![The two hidden systems agree at full times and separate at half time](results/sweeps/lifting.png)
+
+For models already trained at one duration, the [explicit](notes/staged.md) and [implicit](notes/implicit.md) constructions give sharp accuracy bounds under a stated distance constraint. The [same-weight experiments](notes/sweeps.md#which-intermediate-states-should-a-recurrent-cell-evaluate) show when extra calls help. Ordinary interpolation often gives comparable accuracy at the same call count.
+
+The [post-release report](notes/sweeps.md) separates performance on long intervals from performance with more updates. In a 12-seed switching study, changing how one GRU gate uses elapsed time reduced coarse rollout RMSE from **0.1601 to 0.0683**. The two-stage hybrid reached 0.0619. At a fixed count of 24 updates, both were less sensitive than ordinary GRU to uneven spacing. These results concern one system. See the [paired timing test](notes/time_gates.md) and [gate derivation](notes/gate_interpretation.md).
+
+In the [sparse-label study](notes/sharpening.md) five models learned the right transition table yet each made a provable error on a short word. The [finite-state analysis](notes/boundary.md) also pins down when all future colors follow from the observed labels. The [oscillator study](notes/aliasing.md) gives a continuous counterpart. Two systems agree on every regular training sequence and can require very different predictions at new times.
+
+The [bounded switching challenge](notes/resonance.md) separates stability from the ability to preserve a small signal. There is a [worst-case limit on independent block summaries](notes/pulse_blocks.md) and a [limit from training precision](notes/sweeps.md#when-precision-of-the-data-sets-the-limit). An intervention with just 52 labels resolves the ambiguity under ideal assumptions. Its exact parameter recovery fails with ordinary simulator rounding.
+
+Results on [Silverbox](notes/sweeps.md#results-on-the-two-published-silverbox-test-records) and [Coupled Electric Drives](notes/sweeps.md#held-commands-on-a-measured-motor-system) temper the synthetic results. The motor measurements reversed most of the interpolation gains seen on synthetic systems. On a [dryer and heat exchanger](notes/sweeps.md#fast-commands-and-sparse-temperatures), shifting the input window helped at fourfold output sparsity. None of eight direct feedback versus GRU comparisons passed.
+
+[New study index](results/sweeps/index.csv) · [Design and resources](notes/sweep_protocol.md) · [Experiment log](notes/sweep_log.md) · [Two-pass equations](notes/integral.md)
+
+## Try it on CPU
+
+From the project root on Linux or WSL with [dependencies installed](requirements.txt), this checks three architectures on five synthetic tasks. It tests input and output shapes, causality, example isolation and gradients without fitting weights.
+
+```sh
+CUDA_VISIBLE_DEVICES="" python -m harness check configs/harness_smoke.json
+```
+
+For a complete, intentionally short run with checkpoints and reports, use the following commands. The smoke configuration uses four updates per fit. The second configuration scores ten of those checkpoints without training.
+
+```sh
+export CUDA_VISIBLE_DEVICES=""
+python -m harness list
+python -m harness run configs/harness_smoke.json --out results/local/harness-smoke --resume
+python -m harness report results/local/harness-smoke
+python -m harness run configs/harness_checkpoint.json --out results/local/harness-checkpoint --resume
+python -m harness report results/local/harness-checkpoint
+```
+
+Look first at `report/summary.csv` and `report/paired.csv`. Check short-task performance and the number of qualified pairs before interpreting the change on longer inputs. Keep the trial files for exact replay. Interrupted attempts remain on disk. Resuming verifies the study identity before continuing. Use a new output path when changing code, environment or configuration.
+
+## Plug in a model
+
+Copy the [smoke JSON](configs/harness_smoke.json) and edit `models`. Entries can name a built-in, a local network factory or a cell inside the shared trunk. Both [example implementations](examples/plugins.py) run as written. No registry edit is needed.
+
+```json
+{
+  "baseline": "swiglu",
+  "standalone": "examples.plugins:recurrent",
+  "decay": {"cell": "examples.plugins:Decay", "placement": "last", "kwargs": {"rate": 2.0}}
+}
+```
+
+For an existing PyTorch network, pass it directly to `evaluate`. The example creates a randomly initialized network to illustrate the interface. Reuse the same bank for each model.
+
+```python
+from harness import build_model, evaluate, get_task
+
+task = get_task("switching")
+bank = task.batches(seed=8001, eval_size=64)
+model = build_model(task, "examples.plugins:recurrent", width=32)
+result = evaluate(model, task, bank=bank, batch_size=32)
+print(result.id_ok, result.primary, result.metrics["dt2"])
+```
+
+The [guide](notes/harness.md) covers tensor shapes, every task and endpoint, fit budgets, pairing, CPU and GPU workers, resumption, raw traces, audits and replay. The [eight-task screen](notes/sweeps.md#the-first-240-fits-on-four-gpus) completed all 240 fits on four RTX PRO 6000 Blackwells. Of those, 182 passed the in-distribution check. All 173,165,520 predictions replayed exactly. Use `python -m harness plan configs/harness_screen.json` to count work before launching.
+
+## What we learned
+
+- **One clear coarse-interval result.** On a switching system across 12 new paired seeds, a state-dependent relaxation hybrid reached 0.0908 rollout RMSE vs 0.1685 for GRU and 0.2060 for SwiGLU. Four inference substeps reduced the first two errors to 0.0157 and 0.0159. The distinct CfC arm reached 0.2860 on the coarse grid. The broad two-family hypothesis failed.
+- **Perfect random accuracy can hide short failures.** All 16 point GRUs were perfect on random active words at length 192, yet a repetitive sequence broke each one. The earliest observed failures came at length 24. For 16 point CfCs a [conditional numerical argument](notes/real_certificate.md) supports arbitrary-length tracking on two small actions. This result weakened on larger tasks. Dense labels also let a simple transition table solve every tested task in the follow-up.
+- **Scope matters.** A task-informed damped cell excelled on a linear oscillator and lost on nonlinear systems. A temporal convolution led on a measured circuit. The [report](notes/study_results.md) includes controls, uncertainty, costs, failures and limitations.
+
+![Switching error with a coarse grid and four inference substeps, and the target and rate feedback ablation](results/study/switching.png)
+
+## Evidence and checks
+
+The [12-study index](results/study/inventory_summary.csv) covers 4,296 original ml2 attempts. Six overflowed and are retained as failures. The [checkpoint replay](results/study/replay.csv) reproduced all 4,290 completed development prediction arrays exactly on ml2. The original locked H1/H2 conditions have been evaluated once. They are excluded from the reusable evaluator and cannot serve as fresh confirmation.
+
+The [integration checks](results/study/harness/verification.json) are separate. They include [forward, gradient and causality checks for all 471 supported model–task pairs](notes/reproduction.md#check-every-built-in-pairing), a 368-fit GPU wiring check, CPU smoke fits, checkpoint-only runs and independent replay. Run `CUDA_VISIBLE_DEVICES="" python -m pytest -q` for the local tests. To include every measured-data check, provide the archives for [ParWH](notes/measured.md), [Silverbox](notes/silverbox.md) and [Coupled Electric Drives](notes/drive.md).
+
+[Original plan](plan.md) · [Pilot](notes/pilot_results.md) · [Math](notes/foundations.md) · [Related work](notes/literature.md) · [Research log](notes/research_log.md) · [Cluster log](notes/cluster_log.md) · [Short project update](notes/collaborator_update.md)

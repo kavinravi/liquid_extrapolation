@@ -1,0 +1,18 @@
+# Challenge the measured amplitude result
+
+13 December 2026 Pacific, after seeing the [measured results](measured.md) and before fitting the additional controls or reading any validation targets. The feedback relaxation (0.0812 V at 1.0 V nominal RMS) improved over the feedforward Transformer (0.1153 V). Its lead over the GRU (0.0890 V) fell short of 10%. Add baselines that directly exploit finite memory or the known filter structure. These are post-hoc comparisons at the eight original seeds, with no tuning on the following validation data. Retain all models and failures.
+
+## Fixed controls
+
+Use exactly the same [training and phase split](measured.md), starts, optimizer, warm-up and loss. Audit the hashes against the original ledger. Limit the [four added models](../configs/circuit.json) to 32 runs plus the excluded four-run [check](../configs/circuitcheck.json), at most 30 GPU minutes. One step per measured sample. No model observes a past or future response during prediction.
+
+1. **Delay MLP.** Supply the 32 most recent inputs in chronological order, left-padding missing past inputs with zero. Two SiLU hidden layers of 256 and 291 units and a linear readout.
+2. **Temporal convolutional network.** A 64-channel input projection and five residual blocks, each with one three-tap convolution at dilation 1, 2, 4, 8 or 16, SiLU and a pointwise projection. Scale each residual path by the inverse square root of five. Causal left padding and a final pointwise readout give a 63-sample receptive field. No temporal normalization.
+3. **Parallel filters.** A task-informed model with 64 parallel branches. Each has a 16-tap FIR filter, tanh nonlinearity and 17-tap FIR filter. Sum the outputs linearly. This uses 32 samples of history including the current excitation and far fewer parameters than the neural comparison. Each filter and intercept is learned.
+4. **Point liquid.** The existing feedback relaxation cell with the attention-free pointwise encoder. It controls for relying on causal attention on these same measurements.
+
+## Additional uninspected measurements
+
+After freezing all weights and controls, evaluate all 16 trained arms and both original FIR references on the [dataset's](https://doi.org/10.4121/12950081) separate validation multisine records at all five levels and its growing-amplitude noise record. Use the first period of each multisine, from sample 512 to 16,383 inclusive. Use the full growing-amplitude record from 512 through 32,767 inclusive. Partition into 64-sample nonoverlapping windows, warming up with the first 32 inputs before scoring each last 32. No labels enter the features. Separate amplitude-5 multisine RMSE is the main additional outcome and the growing-amplitude record is a different excitation law. Record correlations with the training inputs and stop for review if a validation phase duplicates training (absolute zero-lag correlation above 0.99). Do not assume independence of different amplitudes or of the windows within one measured record. One plant and one additional validation realization per amplitude do not support a claim across hardware. This custom protocol does not compare with full-sequence leaderboard numbers.
+
+Compare the feedback hybrid with all baselines, including both FIRs. Require a 10% reduction on the primary amplitude, no reversal at level 4, both models passing the original ID criterion and positive lower paired 95% Student bound to call a clear conditional lead. Report all levels, seed differences and failures for every control. Report the same contrasts on the original phase bank separately. Use the same formula for the new validation multisine. P-values here are descriptive.

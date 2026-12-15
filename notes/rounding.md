@@ -1,0 +1,27 @@
+# When every training label agrees
+
+14 December 2026 UTC. A post-hoc, adversarial identification test. The [189-command examples](pulse_bits.md) were solvable by a sufficiently accurate fit of the known equations. Can limited precision of the **training labels** make a longer problem ambiguous even if the correct model family is known?
+
+## What is known
+
+Use the nonlinear [oscillator equation](resonance.md) in its full continuous parameter box. The learner may observe every training input and the corresponding position labels rounded to binary32. It sees the complete new input, with the same binary32 command precision. Neither generating parameters, information from a random seed, hidden velocity, nor access to the simulator as an oracle for the unknown physical system is available. The seed identifies a stored example for us. If a predictor can regenerate the true law from that seed the argument does not apply.
+
+Take the two cohorts of 12 full nonlinear training banks from [the structured](resonance_replication.md) and [hybrid](driven_replication.md) comparisons. Preliminary diagnostics found a nearby gain matching the stored simulator labels for all 12 systems in the first cohort. Verify the underlying **mathematical** rounding separately. Record any failures, including a failure to find an alternative. Do not interpret a failed search as identifiability.
+
+## Construction
+
+For each original gain $G$ search $G\pm2^{-k}$ for $k=41,\ldots,52$ in order of increasing $k$, trying plus first, with $D,\eta$ unchanged. Stay within the stated parameter box. Require identical training label bytes from the actual label generator on all 24,576 training paths. This criterion only checks the implementation. Check both systems independently by the integer calculation below as well. The construction models a different physical system with the same commands, not a second seed of the pseudorandom generator.
+
+Start a common challenge from a positive pulse 0.25, then apply three growing pairs. At each pair choose the same final pulse to cancel the mean of the two systems' unforced positions to the nearest available binary32 value. This is done by the **generator** using both candidate laws. It does not reveal which one is true. Follow with 192 growing pairs with zero further input. Total length is 391 commands, and timing and modes are identical in the two systems. The small discrepancy after the cancellation can grow to opposite saturated responses. Check both true trajectories and compare to the repository's usual binary64 simulation followed by rounding. The test is deliberately chosen after constructing the twins and cannot be interpreted as average risk on random inputs.
+
+For identical training and test inputs a single prediction $p$ for possible rounded labels $a,b$ has paired mean squared error $(p-(a+b)/2)^2+(a-b)^2/4$. The equal-prior RMSE and worst-case absolute error are both at least $|a-b|/2$. This also bounds a randomized learner in expected squared loss. A nontrivial bound for two systems need not describe a prior supported on the specific sampled laws.
+
+## Independent integer enclosure
+
+Regard the stored floating-point $D,G,\eta$ and commands as exact dyadic rationals. Work on a grid of step $\epsilon=2^{-B}$, with $B\ge T+170$. Use nonnegative integer square root and integer floor division. Round $s=\sqrt{G/D}$ or $\sqrt{D/G}$ down to grid, then evaluate $s q^2$ and $v^2/s$ with one floor each. Multiply their sum by $\eta$ with another floor, add one, then evaluate the square root of $D$ over this denominator, with one final floor. Finish $\rho v/s$ and $\rho s q$ each with a single floor. Add the pulse exactly. Every operand of a square root is an integer ratio. Taking integer square root after flooring the squared scaled answer gives the exact lower grid neighbor.
+
+To bound a single numerical update at the same initial point, use $|q|,|v|\le3$, $1/2\le s,\hat s\le2$, and $\rho,\hat\rho\le1$. In units of $\epsilon$, the energy terms differ by at most 10 and 37 since $|1/s-1/\hat s|\le4\epsilon$. The denominator differs by at most 48. The derivative of $\sqrt{D/z}$ for $z\ge1$ has magnitude below $1/2$, so the computed $\rho$ differs by at most 25 units. The two coordinate errors are bounded by $3\cdot2\cdot25+3\cdot4+1=163$ and $3\cdot2\cdot25+3+1=154$ units. Thus the Euclidean error of this update is below $256\epsilon$.
+
+The exact dynamics have Euclidean Lipschitz constant at most $\sqrt G<2$ for a common command. Starting from rest, the error after command $j$ is below $2^{j+8}\epsilon$ by induction. The exact coordinate magnitudes after a command are below $0.601+\sqrt{0.65/0.35}\,3^{1/4}<2.5$ by nonlinear damping. These bounds justify using 3 for the approximate coordinates at every step. The integer checker also tests this range.
+
+For a proposed binary32 label, take exact dyadic midpoints to the adjacent representable numbers. Require the entire enclosure of $q$ to be **strictly inside** the rounding cell. This avoids all tie rules. At zero this test checks numerical zero, ignoring its sign bit. The separate byte comparison includes the sign bit. Intermediate values for converting the supplied commands and rounding midpoints use only binary exponent shifts and exact sums of adjacent binary32 numbers in binary64, in a validated range. The check covers the ideal dynamics with these inputs and parameters. It does not require a correct rounding guarantee for the PyTorch simulator.

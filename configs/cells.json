@@ -1,0 +1,50 @@
+{
+  "study": "cells",
+  "experiment": "cells",
+  "protocol": "notes/cells.md",
+  "primary": "act192",
+  "seeds": [
+    401,
+    419,
+    443,
+    463,
+    487,
+    509,
+    541,
+    563
+  ],
+  "tasks": [
+    "dihedral",
+    "permutation"
+  ],
+  "arms": [
+    "point_elman",
+    "point_lstm",
+    "point_direct",
+    "point_average",
+    "point_multiply",
+    "point_carry",
+    "point_gate",
+    "point_liquid",
+    "win2_cfc",
+    "win2_gru",
+    "win2_direct",
+    "win4_cfc",
+    "win4_gru",
+    "win4_direct",
+    "token_direct"
+  ],
+  "training": {
+    "steps": 1024,
+    "warmup": 64,
+    "batch_size": 64,
+    "width": 64,
+    "eval_size": 512,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0
+  },
+  "variants": {
+    "base": {}
+  }
+}

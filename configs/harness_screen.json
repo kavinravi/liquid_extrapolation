@@ -1,0 +1,17 @@
+{
+  "tasks": ["register", "pendulum", "switching", "dihedral", "permutation", "oscillator", "duffing", "dense_square8"],
+  "models": {
+    "swiglu": "swiglu",
+    "gru": "gru",
+    "cfc": "cfc",
+    "affine": "affine",
+    "liquid": "liquid",
+    "candidate": {"cell": "examples.plugins:Decay", "placement": "last", "kwargs": {"rate": 2.0}}
+  },
+  "baseline": "gru",
+  "seeds": [2011, 2039, 2063, 2087, 2099],
+  "case_seed": 900071,
+  "eval_size": 256,
+  "eval_batch": 128,
+  "training": {"width": 64, "steps": 512, "warmup": 32, "batch_size": 64}
+}

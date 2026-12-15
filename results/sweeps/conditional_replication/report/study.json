@@ -1,0 +1,245 @@
+{
+  "identity": "f30e67c09c281d267cd90f867226d8c1a6a5221d0660698351c9044737a0951a",
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 64,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "notes/conditional_replication.md",
+      "settings/__init__.py",
+      "settings/models.py",
+      "keyed/__init__.py",
+      "keyed/models.py",
+      "phase/__init__.py",
+      "phase/models.py",
+      "routing/__init__.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py"
+    ],
+    "tasks": [
+      "conditional_level",
+      "conditional_slope",
+      "conditional_blind",
+      "conditional_open",
+      "conditional_tilt",
+      "conditional_notch"
+    ],
+    "models": {
+      "raw_swiglu": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "raw_swiglu"
+        }
+      },
+      "raw_gru": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "raw_gru"
+        }
+      },
+      "swiglu": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "cfc": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "liquid": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "affine": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "affine"
+        }
+      },
+      "hybrid_input": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "rule": "input"
+        }
+      },
+      "hybrid_scan": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "rule": "scan"
+        }
+      },
+      "hybrid": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "hybrid"
+        }
+      },
+      "constant": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "constant"
+        }
+      },
+      "line": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "line"
+        }
+      },
+      "basis_input": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "basis",
+          "rule": "input"
+        }
+      },
+      "basis_scan": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "basis",
+          "rule": "scan"
+        }
+      },
+      "basis_four": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "basis",
+          "rule": "four"
+        }
+      },
+      "basis": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "basis"
+        }
+      },
+      "soft_basis": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "basis",
+          "soft": true
+        }
+      },
+      "quadratic": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "quadratic"
+        }
+      },
+      "mlp": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "mlp"
+        }
+      },
+      "pooled": {
+        "factory": "conditional:model",
+        "kwargs": {
+          "kind": "pooled"
+        }
+      },
+      "quadratic_input": {
+        "kwargs": {
+          "kind": "quadratic",
+          "rule": "input"
+        },
+        "factory": "conditional:model"
+      },
+      "quadratic_scan": {
+        "kwargs": {
+          "kind": "quadratic",
+          "rule": "scan"
+        },
+        "factory": "conditional:model"
+      },
+      "quadratic_four": {
+        "kwargs": {
+          "kind": "quadratic",
+          "rule": "four"
+        },
+        "factory": "conditional:model"
+      },
+      "quadratic_soft": {
+        "kwargs": {
+          "kind": "quadratic",
+          "soft": true
+        },
+        "factory": "conditional:model"
+      }
+    },
+    "seeds": [
+      21989,
+      21405,
+      21796,
+      21932,
+      21267,
+      21991,
+      21968,
+      21372,
+      21111,
+      21667,
+      21180,
+      21255,
+      21068,
+      21527,
+      21190,
+      21854
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 2304,
+      "sha256": "894012c24cf1b94937f3ceeebf9a629ba729b1d9f4a83b1a839c6565a57e34c6"
+    },
+    "attempts.csv": {
+      "rows": 2304,
+      "sha256": "894012c24cf1b94937f3ceeebf9a629ba729b1d9f4a83b1a839c6565a57e34c6"
+    },
+    "metrics.csv": {
+      "rows": 110592,
+      "sha256": "1ffee831b3fb84fca04284047fbb14f2225d458e329cddb8d19abbf28846345b"
+    },
+    "summary.csv": {
+      "rows": 144,
+      "sha256": "a3b4c4c8c005c6d15602e5518a39c6fc2e3c012de048e61691c3bdc4fef36e3d"
+    },
+    "paired.csv": {
+      "rows": 138,
+      "sha256": "3c06c3b4429598876c8990cdf2d66764a30ba6717a6a5af7ec372a3c90e007f5"
+    },
+    "pairs.csv": {
+      "rows": 2208,
+      "sha256": "d03ea305a14c116947fbdcfeb58a02d6ab971458a80562fcb5ff2b108e4ff8f3"
+    },
+    "curves.csv": {
+      "rows": 1728,
+      "sha256": "ebb22ce52e6ffffca2de48d3f9c4648027d4b8258770b799f2a3f70682fe0d88"
+    }
+  }
+}

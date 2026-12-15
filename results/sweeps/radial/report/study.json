@@ -1,0 +1,120 @@
+{
+  "identity": "cd5140d49484c4f695aeea35cb2115c80a08ba3a4cbb3c998602549c5b511e8d",
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "linear",
+    "extra_sources": [
+      "notes/fractional.md",
+      "retime/__init__.py",
+      "latent/__init__.py",
+      "time_input/__init__.py",
+      "transport/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "notes/fractional_replication.md",
+      "notes/roots.md",
+      "notes/radial_protocol.md",
+      "contractive/__init__.py",
+      "fractional/__init__.py"
+    ],
+    "tasks": [
+      "fixed_cascade",
+      "fixed_oscillator",
+      "fixed_duffing",
+      "fixed_relay"
+    ],
+    "models": {
+      "free": {
+        "factory": "radial:hybrid",
+        "kwargs": {
+          "kind": "free"
+        }
+      },
+      "fast": {
+        "factory": "radial:hybrid",
+        "kwargs": {
+          "kind": "fast"
+        }
+      },
+      "slow": {
+        "factory": "radial:hybrid",
+        "kwargs": {
+          "kind": "slow"
+        }
+      },
+      "linear": {
+        "factory": "radial:hybrid",
+        "kwargs": {
+          "kind": "linear"
+        }
+      },
+      "fixed": {
+        "factory": "radial:hybrid",
+        "kwargs": {
+          "mixed": false
+        }
+      },
+      "local": {
+        "factory": "radial:hybrid",
+        "kwargs": {
+          "local": true
+        }
+      }
+    },
+    "seeds": [
+      6073,
+      6079,
+      6101,
+      6121,
+      6131,
+      6143,
+      6151,
+      6163,
+      6197,
+      6211,
+      6221,
+      6247
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 288,
+      "sha256": "966a6674963cdc38359c2f9872052fe6e4336fdf2266b892642a27d2e6917256"
+    },
+    "attempts.csv": {
+      "rows": 288,
+      "sha256": "966a6674963cdc38359c2f9872052fe6e4336fdf2266b892642a27d2e6917256"
+    },
+    "metrics.csv": {
+      "rows": 6912,
+      "sha256": "39c5092c7aed99b7de0df2a4cd0cc7b1729eaa46e395cd03f7af678fd85e6886"
+    },
+    "summary.csv": {
+      "rows": 24,
+      "sha256": "1ccbc97ea3750d9394cc801c2e1a919345e4ede1fef07c46b76f0cec50d032f8"
+    },
+    "paired.csv": {
+      "rows": 20,
+      "sha256": "c26dba1397379a9ef46159424a41bf70ce68fc1448f371a777785bf12edfdaf0"
+    },
+    "pairs.csv": {
+      "rows": 240,
+      "sha256": "6e83b20676002462324ad96aecfeaf9d4f0226a58e48390069282b14ebd27011"
+    },
+    "curves.csv": {
+      "rows": 144,
+      "sha256": "26c8012f6d14af58cefe1438f28a5a5dda2cbfe6eda6f45e30daf4bcd98dd50f"
+    }
+  }
+}

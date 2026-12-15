@@ -1,0 +1,123 @@
+{
+  "identity": "9a6170555043b43d974bdafd389dea45b56a2698fb0e3e969092164200283404",
+  "config": {
+    "eval_size": 60,
+    "eval_batch": 128,
+    "case_seed": 909431,
+    "baseline": "tcn",
+    "extra_sources": [
+      "dynamics/clock.py",
+      "notes/silverbox.md"
+    ],
+    "tasks": [
+      "silverbox_dev"
+    ],
+    "models": {
+      "tcn": {
+        "builtin": "tcn"
+      },
+      "parallel_fir": {
+        "builtin": "parallel_fir"
+      },
+      "delay": {
+        "builtin": "delay_mlp"
+      },
+      "point_gru": {
+        "builtin": "point_gru"
+      },
+      "point_cfc": {
+        "builtin": "point_cfc"
+      },
+      "swiglu": {
+        "builtin": "swiglu"
+      },
+      "gru": {
+        "builtin": "gru"
+      },
+      "cfc": {
+        "builtin": "cfc"
+      },
+      "liquid": {
+        "builtin": "liquid"
+      },
+      "two_stage": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "TwoStage"
+        }
+      },
+      "rate": {
+        "factory": "cascade.integral:integrated",
+        "kwargs": {
+          "route": "rate"
+        }
+      },
+      "target": {
+        "factory": "cascade.integral:integrated",
+        "kwargs": {
+          "route": "target"
+        }
+      },
+      "paired": {
+        "factory": "silverbox.models:local",
+        "kwargs": {
+          "kind": "paired"
+        }
+      },
+      "nonlinear": {
+        "factory": "silverbox.models:local",
+        "kwargs": {
+          "kind": "nonlinear"
+        }
+      },
+      "damped": {
+        "factory": "silverbox.models:local",
+        "kwargs": {
+          "kind": "damped"
+        }
+      }
+    },
+    "seeds": [
+      4211
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 15,
+      "sha256": "e9bd9e110bff018b533ba03d6cf9af0bde7670698b2be891481c4d989fc4f20b"
+    },
+    "attempts.csv": {
+      "rows": 15,
+      "sha256": "e9bd9e110bff018b533ba03d6cf9af0bde7670698b2be891481c4d989fc4f20b"
+    },
+    "metrics.csv": {
+      "rows": 270,
+      "sha256": "3a0aa59e570b263ea90e16326e9f72f3a28ef540cbfefde54895cb034fff9d86"
+    },
+    "summary.csv": {
+      "rows": 15,
+      "sha256": "4657d116f4077122434d5fb0c8b464bca2374327f93212008ae2891fe9327aa5"
+    },
+    "paired.csv": {
+      "rows": 14,
+      "sha256": "5705cfa24aeb76e9927899df26a6f03d436a40232cf5b41f6d95e7acb7393de8"
+    },
+    "pairs.csv": {
+      "rows": 14,
+      "sha256": "baa1cd1939eea9b2b04b77db06e2a5af19c257d2af19f963b28a955b7787ae97"
+    },
+    "curves.csv": {
+      "rows": 30,
+      "sha256": "50d584a54bf369595c9225728ec8dcafbf241cff613df5b833406a2106a1ad9a"
+    }
+  }
+}

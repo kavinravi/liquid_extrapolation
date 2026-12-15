@@ -1,0 +1,90 @@
+{
+  "tasks": [
+    "silverbox_dev"
+  ],
+  "models": {
+    "tcn": "tcn",
+    "point_gru": "point_gru",
+    "gru": "gru",
+    "cfc": "cfc",
+    "liquid": "liquid",
+    "swiglu": "swiglu",
+    "two_stage": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage"
+      }
+    },
+    "paired": {
+      "factory": "silverbox.models:local",
+      "kwargs": {
+        "kind": "paired"
+      }
+    },
+    "nonlinear": {
+      "factory": "silverbox.models:local",
+      "kwargs": {
+        "kind": "nonlinear"
+      }
+    },
+    "damped": {
+      "factory": "silverbox.models:local",
+      "kwargs": {
+        "kind": "damped"
+      }
+    },
+    "linear_integral": {
+      "factory": "paced:paced",
+      "kwargs": {
+        "square": false,
+        "rule": "integral"
+      }
+    },
+    "square_integral": {
+      "factory": "paced:paced",
+      "kwargs": {
+        "square": true,
+        "rule": "integral"
+      }
+    },
+    "square_local": {
+      "factory": "paced:paced",
+      "kwargs": {
+        "square": true,
+        "rule": "local"
+      }
+    }
+  },
+  "baseline": "tcn",
+  "seeds": [
+    4621,
+    4637,
+    4651,
+    4663,
+    4679,
+    4691,
+    4703,
+    4721,
+    4733,
+    4751,
+    4783,
+    4799
+  ],
+  "case_seed": 914171,
+  "eval_size": 60,
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 32,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "dynamics/clock.py",
+    "cascade/integral.py",
+    "notes/silverbox.md",
+    "notes/paced.md",
+    "notes/silver_lock.md",
+    "scripts/silver_transfer.py",
+    "scripts/circuit_reference.py"
+  ]
+}

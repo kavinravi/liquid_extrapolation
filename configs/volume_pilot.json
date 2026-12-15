@@ -1,0 +1,151 @@
+{
+  "tasks": [
+    "volume_linear",
+    "volume_abs",
+    "volume_cubic"
+  ],
+  "models": {
+    "token_swiglu": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "token_swiglu",
+        "clock": false
+      }
+    },
+    "token_gru": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "token_gru",
+        "clock": false
+      }
+    },
+    "token_cfc": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "token_cfc",
+        "clock": false
+      }
+    },
+    "token_liquid": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "token_liquid",
+        "clock": false
+      }
+    },
+    "clock_swiglu": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "token_swiglu",
+        "clock": true
+      }
+    },
+    "clock_gru": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "token_gru",
+        "clock": true
+      }
+    },
+    "clock_cfc": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "token_cfc",
+        "clock": true
+      }
+    },
+    "clock_affine": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "token_affine",
+        "clock": true
+      }
+    },
+    "clock_liquid": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "token_liquid",
+        "clock": true
+      }
+    },
+    "clock_point_gru": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "point_gru",
+        "clock": true
+      }
+    },
+    "clock_point_liquid": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "point_liquid",
+        "clock": true
+      }
+    },
+    "clock_local": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "local",
+        "clock": true
+      }
+    },
+    "clock_linear": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "linear",
+        "clock": true
+      }
+    },
+    "clock_adaptive": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "adaptive",
+        "clock": true
+      }
+    },
+    "clock_abs": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "abs",
+        "clock": true
+      }
+    },
+    "clock_cubic": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "cubic",
+        "clock": true
+      }
+    },
+    "clock_end": {
+      "factory": "volume:model",
+      "kwargs": {
+        "kind": "end",
+        "clock": true
+      }
+    }
+  },
+  "seeds": [
+    8461
+  ],
+  "case_seed": 957793,
+  "eval_size": 96,
+  "eval_batch": 48,
+  "baseline": "token_gru",
+  "training": {
+    "width": 16,
+    "steps": 384,
+    "batch_size": 32,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "notes/volume.md",
+    "notes/volume_pilot.md",
+    "delay/__init__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py"
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "tasks": [
+    "drive_dev"
+  ],
+  "models": {
+    "gru_linear": {
+      "factory": "ced:Drive",
+      "kwargs": {
+        "kind": "gru",
+        "readout": "linear"
+      }
+    },
+    "gru_magnitude": {
+      "factory": "ced:Drive",
+      "kwargs": {
+        "kind": "gru",
+        "readout": "magnitude"
+      }
+    },
+    "gru_odd": {
+      "factory": "ced:Drive",
+      "kwargs": {
+        "kind": "gru",
+        "readout": "odd"
+      }
+    },
+    "point_gru": {
+      "factory": "ced:Drive",
+      "kwargs": {
+        "kind": "gru",
+        "readout": "odd",
+        "local": true
+      }
+    },
+    "liquid_linear": {
+      "factory": "ced:Drive",
+      "kwargs": {
+        "kind": "liquid",
+        "readout": "linear"
+      }
+    },
+    "liquid_magnitude": {
+      "factory": "ced:Drive",
+      "kwargs": {
+        "kind": "liquid",
+        "readout": "magnitude"
+      }
+    },
+    "liquid_odd": {
+      "factory": "ced:Drive",
+      "kwargs": {
+        "kind": "liquid",
+        "readout": "odd"
+      }
+    },
+    "point_liquid": {
+      "factory": "ced:Drive",
+      "kwargs": {
+        "kind": "liquid",
+        "readout": "odd",
+        "local": true
+      }
+    },
+    "swiglu": {
+      "factory": "ced:Drive",
+      "kwargs": {
+        "kind": "swiglu",
+        "readout": "odd",
+        "local": false
+      }
+    },
+    "damped": {
+      "factory": "ced:Drive",
+      "kwargs": {
+        "kind": "damped",
+        "readout": "odd",
+        "local": true
+      }
+    },
+    "affine": {
+      "factory": "ced:Drive",
+      "kwargs": {
+        "kind": "affine",
+        "readout": "odd",
+        "local": false
+      }
+    }
+  },
+  "seeds": [
+    6421,
+    6427,
+    6449,
+    6451,
+    6469,
+    6473,
+    6481,
+    6491,
+    6521,
+    6529,
+    6547,
+    6551
+  ],
+  "eval_size": 5,
+  "baseline": "gru_odd",
+  "training": {
+    "width": 12,
+    "steps": 384,
+    "batch_size": 5,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "fractional/__init__.py",
+    "latent/__init__.py",
+    "retime/__init__.py",
+    "time_input/__init__.py",
+    "transport/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "notes/drive.md"
+  ]
+}

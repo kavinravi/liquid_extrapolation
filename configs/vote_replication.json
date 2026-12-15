@@ -1,0 +1,148 @@
+{
+  "tasks": [
+    "single_mixed_probe_echo8",
+    "single_staged_probe_echo8",
+    "single_mixed_probe_echo12",
+    "single_staged_probe_echo12",
+    "single_mixed_probe_echo16",
+    "single_staged_probe_echo16",
+    "single_mixed_probe_erase12",
+    "single_staged_probe_erase12"
+  ],
+  "models": {
+    "linear": {
+      "factory": "research.policies:Simplex"
+    },
+    "square": {
+      "factory": "research.policies:Simplex",
+      "kwargs": {
+        "power": 2
+      }
+    },
+    "fourth": {
+      "factory": "research.policies:Simplex",
+      "kwargs": {
+        "power": 4
+      }
+    },
+    "logit": {
+      "factory": "research.policies:Simplex",
+      "kwargs": {
+        "logits": true
+      }
+    },
+    "point_gru": "point_gru",
+    "row2": {
+      "factory": "consensus:Majority",
+      "kwargs": {
+        "rounds": 2,
+        "rows": true
+      }
+    },
+    "vote1": {
+      "factory": "consensus:Majority",
+      "kwargs": {
+        "rounds": 1,
+        "rows": false
+      }
+    },
+    "vote2": {
+      "factory": "consensus:Majority",
+      "kwargs": {
+        "rounds": 2,
+        "rows": false
+      }
+    },
+    "carry1": {
+      "factory": "carry:Carry",
+      "kwargs": {
+        "rounds": 1
+      }
+    },
+    "carry2": {
+      "factory": "carry:Carry",
+      "kwargs": {
+        "rounds": 2
+      }
+    },
+    "mix": {
+      "factory": "mixture:Mixture",
+      "kwargs": {}
+    },
+    "mix_square": {
+      "factory": "mixture:Mixture",
+      "kwargs": {
+        "square": true
+      }
+    },
+    "mix_vote1": {
+      "factory": "mixture:Mixture",
+      "kwargs": {
+        "rounds": 1
+      }
+    },
+    "mix_vote2": {
+      "factory": "mixture:Mixture",
+      "kwargs": {
+        "rounds": 2
+      }
+    },
+    "mix_carry1": {
+      "factory": "mixture:Mixture",
+      "kwargs": {
+        "rounds": 1,
+        "early": true
+      }
+    },
+    "mix_carry2": {
+      "factory": "mixture:Mixture",
+      "kwargs": {
+        "rounds": 2,
+        "early": true
+      }
+    },
+    "mix_row2": {
+      "factory": "mixture:Mixture",
+      "kwargs": {
+        "rows": true,
+        "rounds": 2
+      }
+    }
+  },
+  "baseline": "square",
+  "seeds": [
+    11050,
+    11185,
+    11194,
+    11202,
+    11226,
+    11257,
+    11290,
+    11304,
+    11341,
+    11352,
+    11386,
+    11411,
+    11449,
+    11479,
+    11493,
+    11500
+  ],
+  "case_seed": 974111,
+  "eval_size": 128,
+  "training": {
+    "width": 32,
+    "steps": 768,
+    "batch_size": 64,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/action_protocol.md",
+    "scripts/simplex_certificate.py",
+    "scripts/action_analysis.py",
+    "notes/vote_pilot.md",
+    "notes/vote_replication.md",
+    "results/sweeps/chosen_words/scores.csv",
+    "scripts/vote_scores.py"
+  ]
+}

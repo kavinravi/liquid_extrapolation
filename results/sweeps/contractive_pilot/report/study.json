@@ -1,0 +1,140 @@
+{
+  "identity": "931262c42883ebe242d5e5cb3badce8ce75db4d41ca0ae70dcbc8f6fc11a673f",
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 128,
+    "case_seed": 938341,
+    "baseline": "mixed",
+    "extra_sources": [
+      "notes/fractional.md",
+      "retime/__init__.py",
+      "latent/__init__.py",
+      "time_input/__init__.py",
+      "transport/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "notes/contractive.md",
+      "fractional/__init__.py",
+      "fractional/__main__.py"
+    ],
+    "tasks": [
+      "fixed_cascade",
+      "fixed_oscillator",
+      "fixed_duffing",
+      "fixed_relay"
+    ],
+    "models": {
+      "fixed": {
+        "factory": "contractive:hybrid",
+        "kwargs": {
+          "nonlinear": false,
+          "mixed": false,
+          "solver": "exact",
+          "local": false
+        }
+      },
+      "fixed_nl": {
+        "factory": "contractive:hybrid",
+        "kwargs": {
+          "nonlinear": true,
+          "mixed": false,
+          "solver": "exact",
+          "local": false
+        }
+      },
+      "mixed": {
+        "factory": "contractive:hybrid",
+        "kwargs": {
+          "nonlinear": false,
+          "mixed": true,
+          "solver": "exact",
+          "local": false
+        }
+      },
+      "mixed_nl": {
+        "factory": "contractive:hybrid",
+        "kwargs": {
+          "nonlinear": true,
+          "mixed": true,
+          "solver": "exact",
+          "local": false
+        }
+      },
+      "mid": {
+        "factory": "contractive:hybrid",
+        "kwargs": {
+          "nonlinear": false,
+          "mixed": true,
+          "solver": "midpoint",
+          "local": false
+        }
+      },
+      "mid_nl": {
+        "factory": "contractive:hybrid",
+        "kwargs": {
+          "nonlinear": true,
+          "mixed": true,
+          "solver": "midpoint",
+          "local": false
+        }
+      },
+      "local_nl": {
+        "factory": "contractive:hybrid",
+        "kwargs": {
+          "nonlinear": true,
+          "mixed": true,
+          "solver": "exact",
+          "local": true
+        }
+      },
+      "shear": {
+        "factory": "dynamics.clock:paired",
+        "kwargs": {
+          "shear": "tanh"
+        }
+      }
+    },
+    "seeds": [
+      6037
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 32,
+      "sha256": "5ee867da087ac4591f62f5b7191d829e2a94f76790d8972a1facbd751ffa3c81"
+    },
+    "attempts.csv": {
+      "rows": 32,
+      "sha256": "5ee867da087ac4591f62f5b7191d829e2a94f76790d8972a1facbd751ffa3c81"
+    },
+    "metrics.csv": {
+      "rows": 768,
+      "sha256": "f8a282cd3f54db27635e14b3cdf3ed8e6b5e84f9ee330e8a5e3fdca3affe0461"
+    },
+    "summary.csv": {
+      "rows": 32,
+      "sha256": "0609ef96978eb1d16a462295e4d425cecbc45e0c7fc6df65cf11f59fd325dda8"
+    },
+    "paired.csv": {
+      "rows": 28,
+      "sha256": "c9fd21a286bb0002c990f90846fb6af707ec762afed9e826d878bb0932da8b7e"
+    },
+    "pairs.csv": {
+      "rows": 28,
+      "sha256": "591c19efb96382b65a7c66c4cba345ad0403fa3bf4eb61e0d23feeaf58adc0b4"
+    },
+    "curves.csv": {
+      "rows": 192,
+      "sha256": "2699f2dfb81bd009f12b8f238a6f08a51d28a9a4c3517e674b364f8a9e148639"
+    }
+  }
+}

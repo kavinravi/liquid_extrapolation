@@ -1,0 +1,94 @@
+{
+  "tasks": [
+    "single_staged_probe_echo8",
+    "single_staged_probe_erase12",
+    "single_staged_probe_echo16",
+    "single_staged_probe_echo12"
+  ],
+  "models": {
+    "linear": {
+      "factory": "research.policies:Simplex"
+    },
+    "vote1": {
+      "factory": "consensus:Majority",
+      "kwargs": {
+        "rounds": 1,
+        "rows": false
+      }
+    },
+    "carry2": {
+      "factory": "carry:Carry",
+      "kwargs": {
+        "rounds": 2
+      }
+    },
+    "mix": {
+      "factory": "mixture:Mixture",
+      "kwargs": {}
+    },
+    "mix_vote1": {
+      "factory": "mixture:Mixture",
+      "kwargs": {
+        "rounds": 1
+      }
+    },
+    "mix_vote2": {
+      "factory": "mixture:Mixture",
+      "kwargs": {
+        "rounds": 2
+      }
+    },
+    "mix_row2": {
+      "factory": "mixture:Mixture",
+      "kwargs": {
+        "rows": true,
+        "rounds": 2
+      }
+    },
+    "mix_carry1": {
+      "factory": "mixture:Mixture",
+      "kwargs": {
+        "rounds": 1,
+        "early": true
+      }
+    },
+    "mix_carry2": {
+      "factory": "mixture:Mixture",
+      "kwargs": {
+        "rounds": 2,
+        "early": true
+      }
+    },
+    "mix_square": {
+      "factory": "mixture:Mixture",
+      "kwargs": {
+        "square": true
+      }
+    },
+    "mix_early_square": {
+      "factory": "mixture:Mixture",
+      "kwargs": {
+        "square": true,
+        "early": true
+      }
+    }
+  },
+  "baseline": "linear",
+  "seeds": [
+    2819
+  ],
+  "case_seed": 969859,
+  "eval_size": 128,
+  "training": {
+    "width": 32,
+    "steps": 768,
+    "batch_size": 64,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/action_protocol.md",
+    "scripts/simplex_certificate.py",
+    "scripts/action_analysis.py",
+    "notes/vote_pilot.md"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "study": "mechanismcheck",
+  "protocol": "notes/confirmation.md",
+  "seeds": [
+    21
+  ],
+  "tasks": [
+    "switching"
+  ],
+  "arms": [
+    "swiglu",
+    "gru",
+    "affine",
+    "split_none",
+    "split_rate",
+    "split_value",
+    "split_both",
+    "liquid_const",
+    "affine_const"
+  ],
+  "training": {
+    "steps": 8,
+    "warmup": 2,
+    "batch_size": 8,
+    "width": 32,
+    "eval_size": 16,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0,
+    "placement": "last",
+    "position": "alibi"
+  },
+  "variants": {
+    "base": {}
+  }
+}

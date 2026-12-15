@@ -1,0 +1,136 @@
+{
+  "identity": "155027e42ac74743ece9d5c786d6dc826d143e8a8b8f3aa5d2127f6e6619c7af",
+  "config": {
+    "eval_size": 64,
+    "eval_batch": 64,
+    "case_seed": 982133,
+    "baseline": "single_unit",
+    "extra_sources": [
+      "notes/centered_pilot.md",
+      "routing/__init__.py",
+      "keyed/models.py",
+      "keyed/__init__.py",
+      "phase/__init__.py",
+      "phase/models.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py"
+    ],
+    "tasks": [
+      "keyed_iso",
+      "keyed_spin",
+      "keyed_soft",
+      "keyed_duff",
+      "keyed_wave"
+    ],
+    "models": {
+      "single_quarter": {
+        "factory": "centered:model",
+        "kwargs": {
+          "kind": "single",
+          "strength": 0.25
+        }
+      },
+      "single_unit": {
+        "factory": "centered:model",
+        "kwargs": {
+          "kind": "single",
+          "strength": 1
+        }
+      },
+      "single_four": {
+        "factory": "centered:model",
+        "kwargs": {
+          "kind": "single",
+          "strength": 4
+        }
+      },
+      "basis_quarter": {
+        "factory": "centered:model",
+        "kwargs": {
+          "kind": "basis",
+          "strength": 0.25
+        }
+      },
+      "basis_unit": {
+        "factory": "centered:model",
+        "kwargs": {
+          "kind": "basis",
+          "strength": 1
+        }
+      },
+      "basis_four": {
+        "factory": "centered:model",
+        "kwargs": {
+          "kind": "basis",
+          "strength": 4
+        }
+      },
+      "warp_quarter": {
+        "factory": "centered:model",
+        "kwargs": {
+          "kind": "warp",
+          "strength": 0.25
+        }
+      },
+      "warp_unit": {
+        "factory": "centered:model",
+        "kwargs": {
+          "kind": "warp",
+          "strength": 1
+        }
+      },
+      "warp_four": {
+        "factory": "centered:model",
+        "kwargs": {
+          "kind": "warp",
+          "strength": 4
+        }
+      }
+    },
+    "seeds": [
+      15731
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 45,
+      "sha256": "b046cb1dae48ca00f5ca234259dd4af3c9f2ab6e03830eecc797a0a5a532845c"
+    },
+    "attempts.csv": {
+      "rows": 45,
+      "sha256": "b046cb1dae48ca00f5ca234259dd4af3c9f2ab6e03830eecc797a0a5a532845c"
+    },
+    "metrics.csv": {
+      "rows": 1620,
+      "sha256": "d9397c1c4550a01047eb2aabe7e07b0c0fbdff4056e779e0b2711d55e8ace8a3"
+    },
+    "summary.csv": {
+      "rows": 45,
+      "sha256": "bcb01332e2a54da088916fb884015aaf27ca6092adf3bc97d24eb502510990a4"
+    },
+    "paired.csv": {
+      "rows": 40,
+      "sha256": "77339a0d055be882c0a6d873078276ad0538056bcb399caf1e31656c93f45b9c"
+    },
+    "pairs.csv": {
+      "rows": 40,
+      "sha256": "f5f7e32b620dc412181ecafcc8c76857b7cfe5631ff047f0c1a26af22e24d8dc"
+    },
+    "curves.csv": {
+      "rows": 405,
+      "sha256": "881a9df1983e100fd0807f27750aff07033e8cebcf216b6cdddd9dbef0b33231"
+    }
+  }
+}

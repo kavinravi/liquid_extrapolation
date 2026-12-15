@@ -1,0 +1,24 @@
+# Exact memory and state dependent rotation over fresh training draws
+
+14 December 2026 UTC. In [the sparse read pilot](routing_pilot.md), projected attention on a single plane with an affine rate gave terminal error .00394 on spin. Ordinary softmax gave .15293. The projected basis model gave .08953 on spin, .09574 on soft and .07037 on wave. On the quartic spring its .59693 lost to a .16134 warped model. All models here use the same learned four by four read without access to its targets. The five original systems are development conditions. Two new systems are included with only simulator and implementation checks at design time.
+
+## Conditions
+
+Use [the same dictionary, histories, unknown association and losses](keyed_pilot.md). Keep the 20 post-dictionary positions. Use the five earlier systems and two more circular laws. One sets angular velocity to $1+.8\log(1+2P)$ for squared radius $P$. The other uses $1.05+.35P+.16\sin(6P)$, whose derivative changes sign. The latter tests a case where a monotone rate is insufficient. No model receives a system ID or measured state. Fit one model per system. Draw 16 new integers from 16001 through 16500 without replacement with NumPy default_rng(982207). Use fresh evaluation seed 982211 with 128 histories on every split. The evaluation cases remain common across seeds. Use 768 batches of 32 length-24 sequences, 48 warmup updates and width 32 for the Transformers. This gives 2,240 fits with 1,321,205,760 training tokens.
+
+[All arms and seeds](../configs/routing_replication.json) · [Implementation](../recall/__init__.py)
+
+Use the projected read for every model except explicit soft and sharp controls. The latter use softmax on 32 and 128 times the score matrix. The larger scale can approach an exact read faster, with four times the initial derivative of the other two. The softmax can still assign a positive mass to an irrelevant key. Check the actual weights and commands. For soft and sharp controls retain all original outputs and additionally re-evaluate after changing only the read to its argmax. Test whether this gives the correct command. The primary metric always uses the original read.
+
+Keep SwiGLU, GRU, liquid, and the matched input-only, two-pass and state-dependent 16-plane sublayers in the Transformer as in the pilot. These use the same residuals, duration input and learned observation. For the specialized single-plane cell and the Gaussian basis cell, repeat the input-only and two-pass controls. All three within each family start with identical frequency parameters and use identical output maps. A two-pass estimate gets the first release right with correct parameters. Its second release can use the wrong angular velocity. Keep the remaining specialized laws with state-dependent rates. They use extra knowledge about the center, number of coordinates and observation. A result on a specialized cell cannot establish an advantage for a general Transformer replacement.
+
+## Inference
+
+Use the terminal position RMSE on **change**, a second displacement followed by a free hold of length 32 to 64. The mild check is change16 at 8 to 16. Use 22 directed comparisons per law as one family of 154 two-sided sign randomization tests over all sign patterns. Compute paired differences as control minus candidate over the 16 training seeds, a paired Student 95% interval for the mean difference and the Holm-adjusted probability. Require successful single attempts, ID passes on all 16 pairs, adjusted probability below .05, positive lower endpoint, no reversal in mean on the mild test, and improvement of at least .01 and at least 10% of mean control error. Assign probability one for adjustment to comparisons missing eligibility. A missing arm blocks a positive decision involving it. Report every failure. Analyze the new laws separately. Include uncensored raw differences.
+
+* Projected single against its soft and sharp alternatives and against its input and two-pass rules (4).
+* Projected basis against its soft and sharp alternatives, its input and two-pass rules, and the projected single, flex, rational, warp, GRU, liquid, SwiGLU and rotation hybrid with feedback (12).
+* Projected rotation hybrid with feedback against its input and two-pass rules, SwiGLU, GRU and liquid (5).
+* Projected warp against soft warp (1).
+
+Retain ID, split durations, one pulse, subdivision into 256 short commands, repeated query, very long wait and the trained association matrices as diagnostics. Count argmax ties as ambiguous. Report command and position errors. Keep exact checkpoint replay, every attempt and the training traces. This comparison uses one low-priority CPU thread with CUDA hidden. Allow up to six hours for fitting and two further hours for reporting, replay and interventions, within 18 GiB. The small recurrent cells take a few CPU seconds each. The four ML2 devices have a separate budget.

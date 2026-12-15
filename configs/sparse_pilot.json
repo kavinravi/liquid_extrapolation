@@ -1,0 +1,13 @@
+{
+  "tasks": ["single_staged_probe_echo8", "single_mixed_probe_echo8", "single_uniform_probe_echo8", "single_tail_probe_echo8"],
+  "models": {
+    "linear": {"factory": "research.policies:Simplex"},
+    "square": {"factory": "research.policies:Simplex", "kwargs":{"power":2}},
+    "fourth": {"factory": "research.policies:Simplex", "kwargs":{"power":4}},
+    "logit": {"factory": "research.policies:Simplex", "kwargs":{"logits":true}},
+    "gru": {"factory": "research.policies:point", "kwargs":{"kind":"gru"}},
+    "cfc": {"factory": "research.policies:point", "kwargs":{"kind":"cfc"}}
+  },
+  "baseline":"gru","seeds":[2421],"case_seed":902211,"eval_size":64,
+  "training":{"width":32,"steps":384,"batch_size":64,"warmup":16}
+}

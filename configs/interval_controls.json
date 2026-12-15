@@ -1,0 +1,150 @@
+{
+  "tasks": [
+    "exposure_linear",
+    "exposure_abs",
+    "exposure_cubic",
+    "exposure_skew"
+  ],
+  "models": {
+    "event_diag": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "event_diag"
+      }
+    },
+    "event_pair": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "event_pair"
+      }
+    },
+    "event_feedback": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "event_feedback"
+      }
+    },
+    "event_reflect": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "event_reflect"
+      }
+    },
+    "norm_diag": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "norm_diag"
+      }
+    },
+    "norm_pair": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "norm_pair"
+      }
+    },
+    "norm_feedback": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "norm_feedback"
+      }
+    },
+    "norm_reflect": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "norm_reflect"
+      }
+    },
+    "linear_diag": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "linear_diag"
+      }
+    },
+    "linear_pair": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "linear_pair"
+      }
+    },
+    "linear_feedback": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "linear_feedback"
+      }
+    },
+    "linear_reflect": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "linear_reflect"
+      }
+    },
+    "local_diag": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_diag"
+      }
+    },
+    "local_pair": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_pair"
+      }
+    },
+    "local_feedback": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_feedback"
+      }
+    },
+    "local_reflect": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_reflect"
+      }
+    },
+    "direct_reflect": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "direct_reflect"
+      }
+    },
+    "mlp_reflect": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "mlp_reflect"
+      }
+    }
+  },
+  "seeds": [
+    8837
+  ],
+  "case_seed": 967109,
+  "eval_size": 96,
+  "eval_batch": 48,
+  "baseline": "linear_diag",
+  "training": {
+    "width": 16,
+    "steps": 384,
+    "batch_size": 32,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "notes/exposure_pilot.md",
+    "pulses/__init__.py",
+    "pulses/systems.py",
+    "volume/__init__.py",
+    "scripts/clock_witness.py",
+    "delay/__init__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "notes/interval_controls.md",
+    "contractive/__init__.py",
+    "exposure/__init__.py",
+    "exposure/__main__.py",
+    "scripts/exposure_scores.py",
+    "volume/diagnostics.py"
+  ]
+}

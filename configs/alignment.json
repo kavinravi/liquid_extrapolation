@@ -1,0 +1,207 @@
+{
+  "tasks": [
+    "align_linear_uniform",
+    "align_linear_hold",
+    "align_linear_reverse",
+    "align_abs_uniform",
+    "align_abs_hold",
+    "align_abs_reverse",
+    "align_cubic_uniform",
+    "align_cubic_hold",
+    "align_cubic_reverse",
+    "align_skew_uniform",
+    "align_skew_hold",
+    "align_skew_reverse",
+    "align_edge_uniform",
+    "align_edge_hold",
+    "align_edge_reverse"
+  ],
+  "models": {
+    "token_swiglu": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_swiglu"
+      }
+    },
+    "token_gru": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_gru"
+      }
+    },
+    "hybrid_diag": {
+      "cell": "exposure:Integrator",
+      "kwargs": {
+        "rule": "diag"
+      }
+    },
+    "hybrid_feedback": {
+      "cell": "exposure:Integrator",
+      "kwargs": {
+        "rule": "feedback"
+      }
+    },
+    "local_feedback": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "local_feedback"
+      }
+    },
+    "linear_feedback": {
+      "factory": "intervals:model",
+      "kwargs": {
+        "kind": "linear_feedback"
+      }
+    },
+    "point_diag_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "point",
+        "law": "diag",
+        "objective": "roll"
+      }
+    },
+    "point_abs_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "point",
+        "law": "abs",
+        "objective": "roll"
+      }
+    },
+    "point_cubic_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "point",
+        "law": "cubic",
+        "objective": "roll"
+      }
+    },
+    "event_diag_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "diag",
+        "objective": "roll"
+      }
+    },
+    "event_diag_pair": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "diag",
+        "objective": "pair"
+      }
+    },
+    "event_diag_scan": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "diag",
+        "objective": "scan"
+      }
+    },
+    "event_abs_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "abs",
+        "objective": "roll"
+      }
+    },
+    "event_abs_pair": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "abs",
+        "objective": "pair"
+      }
+    },
+    "event_abs_scan": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "abs",
+        "objective": "scan"
+      }
+    },
+    "event_cubic_roll": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "cubic",
+        "objective": "roll"
+      }
+    },
+    "event_cubic_pair": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "cubic",
+        "objective": "pair"
+      }
+    },
+    "event_cubic_scan": {
+      "factory": "observedfit:Sensor",
+      "kwargs": {
+        "view": "event",
+        "law": "cubic",
+        "objective": "scan"
+      }
+    }
+  },
+  "seeds": [
+    13004,
+    13006,
+    13026,
+    13031,
+    13064,
+    13129,
+    13131,
+    13154,
+    13201,
+    13225,
+    13234,
+    13303,
+    13324,
+    13341,
+    13380,
+    13469
+  ],
+  "case_seed": 978103,
+  "eval_size": 128,
+  "eval_batch": 64,
+  "baseline": "token_gru",
+  "training": {
+    "width": 32,
+    "steps": 768,
+    "batch_size": 32,
+    "warmup": 32
+  },
+  "extra_sources": [
+    "notes/exposure_pilot.md",
+    "pulses/__init__.py",
+    "pulses/systems.py",
+    "volume/__init__.py",
+    "scripts/clock_witness.py",
+    "delay/__init__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "notes/interval_controls.md",
+    "contractive/__init__.py",
+    "scripts/exposure_scores.py",
+    "volume/diagnostics.py",
+    "scripts/duration_embedding.py",
+    "notes/duration_embedding.md",
+    "notes/exposure_replication.md",
+    "observedfit/__main__.py",
+    "notes/observedfit_pilot.md",
+    "alignment/__init__.py",
+    "alignment/__main__.py",
+    "reversals/__init__.py",
+    "notes/alignment.md"
+  ]
+}

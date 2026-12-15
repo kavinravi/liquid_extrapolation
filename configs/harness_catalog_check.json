@@ -1,0 +1,55 @@
+{
+  "tasks": [
+    "register",
+    "pendulum",
+    "switching",
+    "dihedral",
+    "permutation",
+    "grid_cascade",
+    "grid_relay",
+    "grid_oscillator",
+    "cascade",
+    "hold_cascade",
+    "relay",
+    "hold_relay",
+    "oscillator",
+    "hold_oscillator",
+    "duffing",
+    "hold_duffing",
+    "dense_square8",
+    "single_square8",
+    "dense_vertex8",
+    "single_vertex8",
+    "dense_even12",
+    "single_even12",
+    "parwh"
+  ],
+  "models": {
+    "swiglu": "swiglu",
+    "gru": "gru",
+    "cfc": "cfc",
+    "liquid": "liquid",
+    "affine": "affine",
+    "delta": "delta",
+    "native_plugin": "examples.plugins:recurrent",
+    "cell_plugin": {
+      "cell": "examples.plugins:Decay",
+      "placement": "both",
+      "position": "none"
+    }
+  },
+  "baseline": "gru",
+  "seeds": [
+    41,
+    59
+  ],
+  "case_seed": 88447,
+  "eval_size": 4,
+  "training": {
+    "width": 16,
+    "steps": 3,
+    "warmup": 1,
+    "batch_size": 4
+  },
+  "eval_batch": 64
+}

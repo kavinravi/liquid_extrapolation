@@ -1,0 +1,84 @@
+{
+  "identity": "751c35d1bbbab32d32163230aa3843742ceef0abc9a6afb3e6a6b9a01501feda",
+  "config": {
+    "eval_size": 96,
+    "eval_batch": 128,
+    "case_seed": 906713,
+    "baseline": "joint",
+    "extra_sources": [],
+    "tasks": [
+      "switching",
+      "pendulum",
+      "cascade",
+      "duffing",
+      "oscillator",
+      "relay"
+    ],
+    "models": {
+      "joint": {
+        "factory": "fields.controls:Controlled"
+      },
+      "mode": {
+        "factory": "fields.controls:Controlled",
+        "kwargs": {
+          "basis": "mode"
+        }
+      },
+      "bilinear": {
+        "factory": "fields.controls:Controlled",
+        "kwargs": {
+          "basis": "bilinear"
+        }
+      },
+      "midpoint": {
+        "factory": "fields.controls:Controlled",
+        "kwargs": {
+          "basis": "mode",
+          "solver": "midpoint"
+        }
+      }
+    },
+    "seeds": [
+      3109
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 24,
+      "sha256": "c24e7e9a623d3829a5a9f7e7ef8589e9d099fc59d3f16f28623bf545893a5598"
+    },
+    "attempts.csv": {
+      "rows": 24,
+      "sha256": "c24e7e9a623d3829a5a9f7e7ef8589e9d099fc59d3f16f28623bf545893a5598"
+    },
+    "metrics.csv": {
+      "rows": 704,
+      "sha256": "9c0c5c26c3084cc1ebfa005f276b5ef3b1c8111b4a3237b54f192e29ae505971"
+    },
+    "summary.csv": {
+      "rows": 24,
+      "sha256": "8a3a30aef47dd182e5daec97f445fd04400ca5d8c6c31fe55400bdb047d0c84f"
+    },
+    "paired.csv": {
+      "rows": 18,
+      "sha256": "417a89fa738a35f5fbe1e8316ad8edb07b037cbe22964787759598af5347dd36"
+    },
+    "pairs.csv": {
+      "rows": 18,
+      "sha256": "e7e19b7df43970723907650c3dc0cb5cc0dd4202006d0213b267cc1c2dfd7ef9"
+    },
+    "curves.csv": {
+      "rows": 136,
+      "sha256": "9cdf16f1c957e639fe3b62dfc51264fe9e4eea6a7ff76509f127580bf463aa15"
+    }
+  }
+}

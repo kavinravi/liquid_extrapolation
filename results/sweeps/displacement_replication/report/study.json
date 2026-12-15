@@ -1,0 +1,242 @@
+{
+  "identity": "3697243baa01c3faadf252a9d06adff8d79dc4a42a3f844f646267179eb5cd79",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": 984041,
+    "baseline": "centered_gru",
+    "extra_sources": [
+      "notes/displacement_pilot.md",
+      "recall/__init__.py",
+      "centered/__init__.py",
+      "routing/__init__.py",
+      "keyed/models.py",
+      "keyed/__init__.py",
+      "phase/__init__.py",
+      "phase/models.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py",
+      "notes/displacement_replication.md",
+      "scripts/displacement_scores.py"
+    ],
+    "tasks": [
+      "pulses_line",
+      "pulses_ripple",
+      "pulses_decay"
+    ],
+    "models": {
+      "centered_swiglu": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "swiglu",
+          "read": "centered",
+          "rule": "energy"
+        }
+      },
+      "centered_gru": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "gru",
+          "read": "centered",
+          "rule": "energy"
+        }
+      },
+      "centered_liquid": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "liquid",
+          "read": "centered",
+          "rule": "energy"
+        }
+      },
+      "centered_hybrid_input": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "read": "centered",
+          "rule": "input"
+        }
+      },
+      "centered_hybrid_scan": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "read": "centered",
+          "rule": "scan"
+        }
+      },
+      "centered_hybrid": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "hybrid",
+          "read": "centered",
+          "rule": "energy"
+        }
+      },
+      "centered_single_scan": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "single",
+          "read": "centered",
+          "rule": "scan"
+        }
+      },
+      "centered_single": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "single",
+          "read": "centered",
+          "rule": "energy"
+        }
+      },
+      "projected_single": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "single",
+          "read": "projected",
+          "rule": "energy"
+        }
+      },
+      "soft_single": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "single",
+          "read": "soft",
+          "rule": "energy"
+        }
+      },
+      "centered_basis_input": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "basis",
+          "read": "centered",
+          "rule": "input"
+        }
+      },
+      "centered_basis_scan": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "basis",
+          "read": "centered",
+          "rule": "scan"
+        }
+      },
+      "centered_basis": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "basis",
+          "read": "centered",
+          "rule": "energy"
+        }
+      },
+      "projected_basis": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "basis",
+          "read": "projected",
+          "rule": "energy"
+        }
+      },
+      "sharp_basis": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "basis",
+          "read": "sharp",
+          "rule": "energy"
+        }
+      },
+      "soft_basis": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "basis",
+          "read": "soft",
+          "rule": "energy"
+        }
+      },
+      "centered_damped_scan": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "damped",
+          "read": "centered",
+          "rule": "scan"
+        }
+      },
+      "centered_damped": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "damped",
+          "read": "centered",
+          "rule": "energy"
+        }
+      },
+      "soft_damped": {
+        "factory": "displacements.models:model",
+        "kwargs": {
+          "kind": "damped",
+          "read": "soft",
+          "rule": "energy"
+        }
+      }
+    },
+    "seeds": [
+      17213,
+      17285,
+      17288,
+      17299,
+      17325,
+      17340,
+      17348,
+      17355,
+      17468,
+      17472,
+      17509,
+      17511,
+      17521,
+      17553,
+      17589,
+      17690
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 128,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 912,
+      "sha256": "38d1ae010445e40d716fefb726c4695da788beeaee873b90abd2fa3a9dc1b0c6"
+    },
+    "attempts.csv": {
+      "rows": 912,
+      "sha256": "38d1ae010445e40d716fefb726c4695da788beeaee873b90abd2fa3a9dc1b0c6"
+    },
+    "metrics.csv": {
+      "rows": 43776,
+      "sha256": "2b75e1044e5f0942faca210e52f51c7a4d3a9a5c11b8cebcf2ed1432155c685a"
+    },
+    "summary.csv": {
+      "rows": 57,
+      "sha256": "0deac3b7f35924ad44afed94cf24890da0b67d2829857e60fc622ee8f6c4b167"
+    },
+    "paired.csv": {
+      "rows": 54,
+      "sha256": "19ad22be7e1ae8310ff3e6a3d7f53c8905a8d3cf0dd6ae182247cb7ee8c129f2"
+    },
+    "pairs.csv": {
+      "rows": 864,
+      "sha256": "4f85e9e037cbded1029419cfd453f3ca61ea7634d0262618553bd156cd55f0e7"
+    },
+    "curves.csv": {
+      "rows": 684,
+      "sha256": "2947490c650c780a134cf69f386f06654bdc130d62919e473f4802c8d692e147"
+    }
+  }
+}

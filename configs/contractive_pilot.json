@@ -1,0 +1,103 @@
+{
+  "tasks": [
+    "fixed_cascade",
+    "fixed_oscillator",
+    "fixed_duffing",
+    "fixed_relay"
+  ],
+  "models": {
+    "fixed": {
+      "factory": "contractive:hybrid",
+      "kwargs": {
+        "nonlinear": false,
+        "mixed": false,
+        "solver": "exact",
+        "local": false
+      }
+    },
+    "fixed_nl": {
+      "factory": "contractive:hybrid",
+      "kwargs": {
+        "nonlinear": true,
+        "mixed": false,
+        "solver": "exact",
+        "local": false
+      }
+    },
+    "mixed": {
+      "factory": "contractive:hybrid",
+      "kwargs": {
+        "nonlinear": false,
+        "mixed": true,
+        "solver": "exact",
+        "local": false
+      }
+    },
+    "mixed_nl": {
+      "factory": "contractive:hybrid",
+      "kwargs": {
+        "nonlinear": true,
+        "mixed": true,
+        "solver": "exact",
+        "local": false
+      }
+    },
+    "mid": {
+      "factory": "contractive:hybrid",
+      "kwargs": {
+        "nonlinear": false,
+        "mixed": true,
+        "solver": "midpoint",
+        "local": false
+      }
+    },
+    "mid_nl": {
+      "factory": "contractive:hybrid",
+      "kwargs": {
+        "nonlinear": true,
+        "mixed": true,
+        "solver": "midpoint",
+        "local": false
+      }
+    },
+    "local_nl": {
+      "factory": "contractive:hybrid",
+      "kwargs": {
+        "nonlinear": true,
+        "mixed": true,
+        "solver": "exact",
+        "local": true
+      }
+    },
+    "shear": {
+      "factory": "dynamics.clock:paired",
+      "kwargs": {
+        "shear": "tanh"
+      }
+    }
+  },
+  "baseline": "mixed",
+  "seeds": [
+    6037
+  ],
+  "case_seed": 938341,
+  "eval_size": 192,
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 64,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "notes/fractional.md",
+    "retime/__init__.py",
+    "latent/__init__.py",
+    "time_input/__init__.py",
+    "transport/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "notes/contractive.md",
+    "fractional/__init__.py",
+    "fractional/__main__.py"
+  ]
+}

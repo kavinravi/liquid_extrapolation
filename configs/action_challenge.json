@@ -1,0 +1,10 @@
+{
+  "tasks": ["single_challenge_mixed_probe_erase12"],
+  "models": {"point_gru": "point_gru", "square": {"factory":"research.policies:Simplex","kwargs":{"power":2}}},
+  "baseline": "point_gru",
+  "seeds": [2791],
+  "case_seed": 902261,
+  "eval_size": 128,
+  "training": {"width":32,"steps":768,"batch_size":64,"warmup":48},
+  "extra_sources": ["challenge/__init__.py","challenge/__main__.py","challenge/minima.json","research/evaluate.py","notes/action_transfer.md"]
+}

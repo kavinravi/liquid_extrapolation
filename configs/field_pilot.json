@@ -1,0 +1,11 @@
+{
+  "tasks":["switching","pendulum","cascade","duffing","oscillator","relay"],
+  "models":{
+    "joint":{"factory":"fields.controls:Controlled"},
+    "mode":{"factory":"fields.controls:Controlled","kwargs":{"basis":"mode"}},
+    "bilinear":{"factory":"fields.controls:Controlled","kwargs":{"basis":"bilinear"}},
+    "midpoint":{"factory":"fields.controls:Controlled","kwargs":{"basis":"mode","solver":"midpoint"}}
+  },
+  "baseline":"joint","seeds":[3109],"case_seed":906713,"eval_size":96,
+  "training":{"width":32,"steps":384,"batch_size":64,"warmup":24}
+}

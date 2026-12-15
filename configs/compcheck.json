@@ -1,0 +1,42 @@
+{
+  "study": "compcheck",
+  "experiment": "composition",
+  "protocol": "notes/composition.md",
+  "primary": "act192",
+  "seeds": [
+    13
+  ],
+  "tasks": [
+    "dihedral",
+    "permutation"
+  ],
+  "arms": [
+    "token_swiglu",
+    "token_gru",
+    "token_cfc",
+    "token_delta",
+    "token_product",
+    "token_affine",
+    "token_liquid",
+    "token_spiral",
+    "token_pitchfork",
+    "token_bistable",
+    "point_gru",
+    "point_cfc",
+    "point_product",
+    "point_bistable"
+  ],
+  "training": {
+    "steps": 8,
+    "warmup": 2,
+    "batch_size": 8,
+    "width": 32,
+    "eval_size": 16,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0
+  },
+  "variants": {
+    "base": {}
+  }
+}

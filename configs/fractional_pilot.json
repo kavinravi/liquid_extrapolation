@@ -1,0 +1,74 @@
+{
+  "tasks": [
+    "fixed_cascade",
+    "fixed_oscillator",
+    "fixed_duffing",
+    "fixed_relay"
+  ],
+  "models": {
+    "gru": {
+      "factory": "fractional:model",
+      "kwargs": {
+        "kind": "gru",
+        "local": false
+      }
+    },
+    "liquid": {
+      "factory": "fractional:model",
+      "kwargs": {
+        "kind": "liquid",
+        "local": false
+      }
+    },
+    "affine": {
+      "factory": "fractional:model",
+      "kwargs": {
+        "kind": "affine",
+        "local": false
+      }
+    },
+    "point_gru": {
+      "factory": "fractional:model",
+      "kwargs": {
+        "kind": "gru",
+        "local": true
+      }
+    },
+    "point_liquid": {
+      "factory": "fractional:model",
+      "kwargs": {
+        "kind": "liquid",
+        "local": true
+      }
+    },
+    "damped": {
+      "factory": "fractional:model",
+      "kwargs": {
+        "kind": "damped",
+        "local": false
+      }
+    },
+    "swiglu": "swiglu"
+  },
+  "baseline": "gru",
+  "seeds": [
+    6037
+  ],
+  "case_seed": 938341,
+  "eval_size": 192,
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 64,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "notes/fractional.md",
+    "retime/__init__.py",
+    "latent/__init__.py",
+    "time_input/__init__.py",
+    "transport/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py"
+  ]
+}

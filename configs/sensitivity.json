@@ -1,0 +1,76 @@
+{
+  "study": "sensitivity",
+  "protocol": "notes/sensitivity.md",
+  "seeds": [
+    31,
+    53,
+    79,
+    101
+  ],
+  "tasks": [
+    "register",
+    "pendulum",
+    "switching"
+  ],
+  "arms": [
+    "swiglu",
+    "gru",
+    "lstm",
+    "cfc",
+    "affine",
+    "liquid",
+    "delta"
+  ],
+  "training": {
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 64,
+    "width": 64,
+    "eval_size": 512,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0,
+    "placement": "last",
+    "position": "alibi"
+  },
+  "variants": {
+    "lr1": {
+      "learning_rate": 0.001
+    },
+    "lr6": {
+      "learning_rate": 0.006
+    },
+    "wide": {
+      "width": 128
+    },
+    "no_pos": {
+      "position": "none"
+    },
+    "first": {
+      "placement": "first",
+      "arms": [
+        "gru",
+        "lstm",
+        "cfc",
+        "affine",
+        "liquid",
+        "delta"
+      ]
+    },
+    "both": {
+      "placement": "both",
+      "arms": [
+        "gru",
+        "lstm",
+        "cfc",
+        "affine",
+        "liquid",
+        "delta"
+      ]
+    },
+    "long_fit": {
+      "steps": 1024,
+      "warmup": 64
+    }
+  }
+}

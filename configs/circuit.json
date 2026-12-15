@@ -1,0 +1,38 @@
+{
+  "study": "circuit",
+  "experiment": "circuit",
+  "protocol": "notes/circuit.md",
+  "primary": "a5",
+  "seeds": [
+    571,
+    593,
+    619,
+    641,
+    673,
+    701,
+    733,
+    757
+  ],
+  "tasks": [
+    "parwh"
+  ],
+  "arms": [
+    "delay_mlp",
+    "tcn",
+    "parallel_fir",
+    "point_liquid"
+  ],
+  "training": {
+    "steps": 768,
+    "warmup": 48,
+    "batch_size": 32,
+    "width": 64,
+    "eval_size": 992,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0
+  },
+  "variants": {
+    "base": {}
+  }
+}

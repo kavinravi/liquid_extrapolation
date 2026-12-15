@@ -1,0 +1,181 @@
+{
+  "tasks": [
+    "evidence_turn",
+    "evidence_still",
+    "evidence_drift",
+    "evidence_array"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "cfc": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "affine": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "liquid": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "delta": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "delta"
+      }
+    },
+    "feedback": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "feedback"
+      }
+    },
+    "bounded": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "bounded"
+      }
+    },
+    "linear": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "linear"
+      }
+    },
+    "swiglu_feedback": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "swiglu",
+        "rule": "feedback"
+      }
+    },
+    "direct_disk": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "direct_disk"
+      }
+    },
+    "late_swiglu": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "late_gru": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "late_cfc": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "late_delta": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "delta"
+      }
+    },
+    "late_affine": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "late_liquid": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "late_feedback": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "feedback"
+      }
+    },
+    "late_linear": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "linear"
+      }
+    },
+    "late_bounded": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "bounded"
+      }
+    },
+    "late_disk": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "disk"
+      }
+    },
+    "polygon_8": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "disk",
+        "vertices": 8
+      }
+    },
+    "polygon_32": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "disk",
+        "vertices": 32
+      }
+    },
+    "polygon_128": {
+      "factory": "innovation:model",
+      "kwargs": {
+        "kind": "disk",
+        "vertices": 128
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    23761
+  ],
+  "case_seed": 1051341,
+  "eval_size": 128,
+  "eval_batch": 32,
+  "training": {
+    "width": 32,
+    "batch_size": 32,
+    "steps": 768,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/innovation_pilot.md",
+    "sensor/__init__.py",
+    "sensor/__main__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py"
+  ]
+}

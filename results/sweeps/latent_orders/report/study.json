@@ -1,0 +1,117 @@
+{
+  "identity": "1036f2f5d745d3460cda9e916d0266c8b01217c8f2851cd40282c07acbcf5996",
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "gru",
+    "extra_sources": [
+      "time_input/__init__.py",
+      "transport/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "notes/latent.md",
+      "notes/orders.md",
+      "notes/balance.md",
+      "notes/conditioning.md",
+      "scripts/balancing.py",
+      "scripts/latent_replay.py",
+      "scripts/resumed_study.py"
+    ],
+    "tasks": [
+      "order1_clean",
+      "order1_noise",
+      "order3_clean",
+      "order3_noise",
+      "order4_clean",
+      "order4_noise",
+      "order6_clean",
+      "order6_noise"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "latent:transformer",
+        "kwargs": {
+          "model": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "latent:transformer",
+        "kwargs": {
+          "model": "gru"
+        }
+      },
+      "liquid": {
+        "factory": "latent:transformer",
+        "kwargs": {
+          "model": "liquid"
+        }
+      },
+      "known": {
+        "factory": "orders:known"
+      },
+      "rank8": {
+        "factory": "latent:Switched",
+        "kwargs": {
+          "rank": 8
+        }
+      },
+      "continuous": {
+        "factory": "orders:Continuous"
+      }
+    },
+    "seeds": [
+      6299,
+      6301,
+      6311,
+      6323,
+      6329,
+      6337,
+      6343,
+      6353,
+      6359,
+      6361,
+      6367,
+      6373
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 576,
+      "sha256": "172f9b3a2de9060c81dc7cd5ff1562f6ad246b71136da6d0feb3a13886321603"
+    },
+    "attempts.csv": {
+      "rows": 576,
+      "sha256": "172f9b3a2de9060c81dc7cd5ff1562f6ad246b71136da6d0feb3a13886321603"
+    },
+    "metrics.csv": {
+      "rows": 15624,
+      "sha256": "26cff13bea82c7b4efc8e6570cc236527393aae8fb2621bcfdd27b88fb4ef7d4"
+    },
+    "summary.csv": {
+      "rows": 48,
+      "sha256": "0c23f975e4210db82276f707e3a26e2537e13db9bcf1dce85776b895aedb4815"
+    },
+    "paired.csv": {
+      "rows": 40,
+      "sha256": "8cc8821189e5d140af50c3054313091eb148d6c001923c2d2911c043fb9cea86"
+    },
+    "pairs.csv": {
+      "rows": 462,
+      "sha256": "376d93eeab6754b959987c2c1c3932d38bacebc340ef9dad0c62efe940f4ce3b"
+    },
+    "curves.csv": {
+      "rows": 336,
+      "sha256": "ec253937217cf9a057ca6323c0552b30300187a31d059e560651b524483d82d0"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# Enforcing rest and sign symmetry in the hybrid
+
+14 December 2026 UTC. Pilot on the same seed as the [earlier oscillator runs](resonance.md), disjoint from the 12 systems in their replication. A generic hybrid can fit random trajectories and diverge from zero during the alternating schedule even when starting at rest. Compare architectures that remove this particular error source by design.
+
+All [models](../configs/driven_pilot.json) use width 32, 384 updates and a bias-free linear state readout. Use the existing two-block event Transformer to output context $c$ at each command, or the pointwise control that excludes attention. In the usual arms the encoder sees $(u^2,m)$, ensuring invariance under negating every pulse $u$. Multiply the input to the state by the signed pulse. In mode-only controls the encoder sees $(0,m)$. Raw ablations receive the original $(u,m)$ with a free additive impulse in place of the proportional injection. This simultaneously relaxes symmetry and changes the available context. The original command duration always equals one normalized step here.
+
+### Recurrent choices
+
+In the paired models use $d/2$ independent planes. For each, a two-layer SiLU network of the context emits physical coefficients and a two-dimensional impulse direction $B$ with tanh outputs. The final kick is $B u$. The hidden width of the coefficient network targets $6d^2$ weights in total.
+
+- **Radial.** Write $y=(\sqrt{s}q,v/\sqrt{s})$. The exact autonomous step in this frame follows $\dot y=\omega J y-(\alpha+\beta\|y\|^2)y$ with $J(q,v)=(v,-q)$. Rotate by $\omega t$ clockwise and multiply by $e^{-\alpha t}/\sqrt{1+\beta(1-e^{-2\alpha t})\|y\|^2/\alpha}$. Transform back and add the kick. For separate raw logits $a,b,r,w$ use $\alpha=0.01+\mathrm{softplus}(a-1)$, $\beta=\mathrm{softplus}(b)$, $s=\exp(1.5\tanh r)$ and $\omega=\pi\sigma(w)$. The true law can be embedded in a single plane for suitable parameters. A whole neural encoder for these quantities is deliberately overparameterized.
+- **Common.** Set $s=1$. This prevents changes of metric that can amplify the hidden state under zero input.
+- **Linear.** Set $\beta=0$ while still allowing changes of metric. The autonomous step is linear in state, with coefficients that can depend on the history of input magnitudes and modes.
+- **Free and damped.** Learn four numbers for an unconstrained matrix per plane. For the damped model divide the matrix output by $\sqrt{1+w_q q^2+w_v v^2}$ before adding the kick, with positive softplus weights.
+- **Odd GRU control.** For input projections $(r,z,n)$ of $c$ and bias-free projections $(a,b,w)$ of $h$, move toward $\tanh(u n+\sigma(r+a^2)w)$ with update fraction $\sigma(-z-b^2)$. This changes the feedback gates of [the original GRU](resonance.md) so that the state remains odd.
+- **Odd feedback.** Predict vectors $(r,n)$ from a two-layer SiLU network of $(c,h^2)$. Use update fraction $1-\exp(-t\,\mathrm{softplus}(r))$ toward $\tanh(u n+W h)$ with no bias on $W h$.
+
+For the signed arms, $h=0$ is invariant under zero pulses even if mode switches change the context. Negating all inputs negates each hidden state by induction. These properties imply zero midpoint drift on the paired challenge but give no guarantee of the right gain. The exact flows describe autonomous transitions with a fixed context. Splitting an input must apply the kick only once at the end. This [implementation](../driven/__init__.py) consumes complete commands. The [tests](../tests/test_driven.py) check oddness, rest, gradients, equivalence to the generating law and partition of the autonomous step. This is an informed family. The pilot does not support a general ranking.

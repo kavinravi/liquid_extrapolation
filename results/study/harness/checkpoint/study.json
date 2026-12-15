@@ -1,0 +1,58 @@
+{
+  "identity": "8645bcd966e44e4a6105364523b68c4369584d7da7359c919c07ac696dc47b45",
+  "config": {
+    "eval_size": 8,
+    "eval_batch": 128,
+    "case_seed": 88447,
+    "baseline": null,
+    "extra_sources": [],
+    "tasks": [
+      "register",
+      "pendulum",
+      "switching",
+      "dihedral",
+      "oscillator"
+    ],
+    "models": {
+      "saved": {
+        "factory": "examples.plugins:recurrent",
+        "checkpoint": "results/local/harness-smoke/trials/{task}/{seed}/standalone/attempt-001/weights.pt"
+      }
+    },
+    "seeds": [
+      11,
+      29
+    ],
+    "training": {
+      "width": 16,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 10,
+      "sha256": "b6533d2199d56a7b6031cbe7f79e5727806e841c1b4f6032c06f78fd90b69ea7"
+    },
+    "attempts.csv": {
+      "rows": 10,
+      "sha256": "b6533d2199d56a7b6031cbe7f79e5727806e841c1b4f6032c06f78fd90b69ea7"
+    },
+    "metrics.csv": {
+      "rows": 322,
+      "sha256": "a6ad838117a192fffdb65e6038ed63e3eb40535b5a71f15211163345521badec"
+    },
+    "summary.csv": {
+      "rows": 5,
+      "sha256": "2e95a29cb651b1b01c8ef70b7217ae2c4f49f7f7b22bfc63b2cb98fed0465588"
+    },
+    "curves.csv": {
+      "rows": 40,
+      "sha256": "f7c78faf0a938dd9d12f6058a7cbd6940c5a953bc37a5cfdc7b1f1aaf976c645"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# Short resets and long oscillator forecasts
+
+14 December 2026 UTC, before computing this panel. Test the [data bound](phase_precision.md), following the noiseless [identification reference](phase_identify.md). These are structured estimators with the position equation and phase branch given. No gradient fitting, hidden observations at test time, simulator labels in the predictor, or claim about a generic Transformer. Use the first release only. An additional hold at a displaced center would introduce another source of error in the radius. Report the complete grid, including misses and censored horizons. These are explanatory simulations.
+
+## Grid
+
+Use 32 independent draws, IDs 15401 to 15432. Use resets $n=8,16,\ldots,2048$ doubling each time, observation-noise SD 0, .003 and .03. Use $m=\min(n,\max(2,\lceil(n/\sigma^2)^{1/5}\rceil))$ at positive noise and $m=n$ otherwise. Use $m$ equally spaced energies on $[a,b]=[1/4,3/4]$ including the endpoints. Distribute the $n$ training samples cyclically across these values. Every sample is one reset, one hold centered on $\sqrt P$ with duration one, and one noisy scalar position. For all laws with the same $n$ and seed, reuse standard normal perturbations before scaling by the noise. For testing use 256 uniform strata with independently jittered energy, fixed per draw across all training conditions. Average squared position error in binary64 analytically over time uniformly in $[0,T]$. Save the data, test energy, fitted and true rates and the integrals at every energy. The rates and starting phase specify the entire predicted waveforms.
+
+## Rate functions
+
+Let $r=\nu(a)$ for $\nu(P)=\pi/4+\pi P/2$ and $x=(P-a)/(b-a)$.
+
+* **Line.** $f(P)=r+\lambda(P-a)$, $\lambda$ uniform from 1.1 to 1.9.
+* **Smooth.** Start with $r+\lambda(P-a)$, $\lambda$ uniform from 1.35 to 1.65. Add $0.04[\sin(2\pi x+\theta)-\sin\theta]+0.012[\sin(4\pi x+\psi)-\sin\psi]$ with independent uniform phases. Its derivative stays between .54 and 2.46 and it respects the curvature limit in the proof. Hold this same function fixed across sample sizes and noise at a given draw. It generally lies outside the earlier finite library.
+* **Between nodes.** Start with $\nu$. In each grid interval of width $\ell$ add a fresh random sign times $.75\ell^2\sin^4(\pi u)$ for local coordinate $u$ in $[0,1]$. The added term and its first two derivatives are zero at both ends. This is a different law as resolution changes. It stress-tests the curvature constraint at the sampling scale.
+* **Missing interval, both signs.** Instead use $f_\pm=\nu\pm .05\sin^4(\pi u)$ on [.375,.625] with the same local coordinate, and $\nu$ elsewhere. For these two laws omit the open interval from training. Put the first half of the $m$ nodes uniformly on the left accessible interval and the rest on the right, including both boundaries. Keep $n$ unchanged and the training data identical within each pair. Use the midpoint of the two true position signals only for the exact lower bound on average squared risk. It receives both laws, so this is an information bound. Require every predictor's average on the indistinguishable pair to meet the lower bound.
+
+## Estimators and comparisons
+
+At each node invert the clipped mean as in the proof. Use piecewise-linear interpolation of the recovered rates, an affine slope fit anchored at $r$, and a least-squares cubic anchored at $r$. The polynomial fits have one row per observed node. Clip predicted frequencies to [1,2.2]. All three use the same training inputs and labels. A separate parametric design spends all $n$ samples at $b$ and interpolates between its estimate and $r$. It has the **same number** of samples with different locations. Save its inputs and observations separately. Use the correct known rate on the first hold and the fitted one at release. No per-test fit.
+
+Use $T=1,2,4,\ldots,2^{30}$. Define a horizon as the crossing of .10 RMSE in the first pair of grid times bracketing the threshold, with lower endpoint zero for the first interval. Use 28 bisections. A later recovery does not erase a crossing. Report right censoring if none was observed. Compare median horizons and descriptive log-log slopes across all nine $n$ at fixed noise, treating the seed as the repeated unit. Inspect the end-only design on lines and the interpolant on smooth and between-node releases, plus transfer of the wrong slope prior. The asymptotic bound is a worst-case order. A slope here need not equal the limit, especially when the best node count is rounded or the data are too sparse. The between-node perturbation vanishes in height with $\ell^2$. In contrast the unobserved interval stays fixed. This difference is deliberate.
+
+One low-priority CPU thread, 20 minutes and 2 GiB. The algebraic integral, indistinguishable inputs, training budget, derivative bounds, missing-interval lower bound, reproducibility and grid shapes need independent checks.

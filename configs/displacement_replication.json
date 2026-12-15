@@ -1,0 +1,206 @@
+{
+  "tasks": [
+    "pulses_line",
+    "pulses_ripple",
+    "pulses_decay"
+  ],
+  "models": {
+    "centered_swiglu": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "swiglu",
+        "read": "centered",
+        "rule": "energy"
+      }
+    },
+    "centered_gru": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "gru",
+        "read": "centered",
+        "rule": "energy"
+      }
+    },
+    "centered_liquid": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "liquid",
+        "read": "centered",
+        "rule": "energy"
+      }
+    },
+    "centered_hybrid_input": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "read": "centered",
+        "rule": "input"
+      }
+    },
+    "centered_hybrid_scan": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "read": "centered",
+        "rule": "scan"
+      }
+    },
+    "centered_hybrid": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "read": "centered",
+        "rule": "energy"
+      }
+    },
+    "centered_single_scan": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "single",
+        "read": "centered",
+        "rule": "scan"
+      }
+    },
+    "centered_single": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "single",
+        "read": "centered",
+        "rule": "energy"
+      }
+    },
+    "projected_single": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "single",
+        "read": "projected",
+        "rule": "energy"
+      }
+    },
+    "soft_single": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "single",
+        "read": "soft",
+        "rule": "energy"
+      }
+    },
+    "centered_basis_input": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "basis",
+        "read": "centered",
+        "rule": "input"
+      }
+    },
+    "centered_basis_scan": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "basis",
+        "read": "centered",
+        "rule": "scan"
+      }
+    },
+    "centered_basis": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "basis",
+        "read": "centered",
+        "rule": "energy"
+      }
+    },
+    "projected_basis": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "basis",
+        "read": "projected",
+        "rule": "energy"
+      }
+    },
+    "sharp_basis": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "basis",
+        "read": "sharp",
+        "rule": "energy"
+      }
+    },
+    "soft_basis": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "basis",
+        "read": "soft",
+        "rule": "energy"
+      }
+    },
+    "centered_damped_scan": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "damped",
+        "read": "centered",
+        "rule": "scan"
+      }
+    },
+    "centered_damped": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "damped",
+        "read": "centered",
+        "rule": "energy"
+      }
+    },
+    "soft_damped": {
+      "factory": "displacements.models:model",
+      "kwargs": {
+        "kind": "damped",
+        "read": "soft",
+        "rule": "energy"
+      }
+    }
+  },
+  "baseline": "centered_gru",
+  "seeds": [
+    17213,
+    17285,
+    17288,
+    17299,
+    17325,
+    17340,
+    17348,
+    17355,
+    17468,
+    17472,
+    17509,
+    17511,
+    17521,
+    17553,
+    17589,
+    17690
+  ],
+  "case_seed": 984041,
+  "eval_size": 128,
+  "eval_batch": 128,
+  "training": {
+    "width": 32,
+    "batch_size": 128,
+    "steps": 768,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/displacement_pilot.md",
+    "recall/__init__.py",
+    "centered/__init__.py",
+    "routing/__init__.py",
+    "keyed/models.py",
+    "keyed/__init__.py",
+    "phase/__init__.py",
+    "phase/models.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "notes/displacement_replication.md",
+    "scripts/displacement_scores.py"
+  ]
+}

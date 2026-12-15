@@ -1,0 +1,188 @@
+{
+  "identity": "f985dd1e4fab9ce97375c60935155bb2375bdeee8597b33b181b02005c56d7e9",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 256,
+    "case_seed": 984113,
+    "baseline": "shared",
+    "extra_sources": [
+      "notes/interference_pilot.md",
+      "exchange/__init__.py",
+      "exchange/models.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py"
+    ],
+    "tasks": [
+      "interference_anchor_blind",
+      "interference_anchor_cross",
+      "interference_anchor_random"
+    ],
+    "models": {
+      "shared": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "shared"
+        }
+      },
+      "memory": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "memory"
+        }
+      },
+      "state": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "state"
+        }
+      },
+      "power": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "power"
+        }
+      },
+      "local": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "local"
+        }
+      },
+      "swiglu": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "cfc": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "liquid": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "affine": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "affine"
+        }
+      },
+      "scan_swiglu": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "scan_swiglu"
+        }
+      },
+      "scan_gru": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "scan_gru"
+        }
+      },
+      "scan_cfc": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "scan_cfc"
+        }
+      },
+      "scan_liquid": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "scan_liquid"
+        }
+      },
+      "scan_affine": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "scan_affine"
+        }
+      },
+      "plain_swiglu": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "plain_swiglu"
+        }
+      },
+      "plain_gru": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "plain_gru"
+        }
+      },
+      "plain_cfc": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "plain_cfc"
+        }
+      },
+      "plain_liquid": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "plain_liquid"
+        }
+      },
+      "plain_affine": {
+        "factory": "interference.models:Model",
+        "kwargs": {
+          "kind": "plain_affine"
+        }
+      }
+    },
+    "seeds": [
+      19601
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 128,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 60,
+      "sha256": "74e014befe8f64e9518c489012b4bb2ac8733e903ee98fd18031a9f7636abfcc"
+    },
+    "attempts.csv": {
+      "rows": 60,
+      "sha256": "74e014befe8f64e9518c489012b4bb2ac8733e903ee98fd18031a9f7636abfcc"
+    },
+    "metrics.csv": {
+      "rows": 3840,
+      "sha256": "9d4893f8cea5e14312edb0bf3f73d8b8a69dffdbc314844ac8c04a980b304300"
+    },
+    "summary.csv": {
+      "rows": 60,
+      "sha256": "5a1e607f9f29f94dd7c6088f7cec7268d9c9222805649e09ed4394fa3a55069f"
+    },
+    "paired.csv": {
+      "rows": 57,
+      "sha256": "4cc1af40af800b46bc6406f23d5bf446dce38d54c178daaf761b1f5afe188976"
+    },
+    "pairs.csv": {
+      "rows": 57,
+      "sha256": "96c59913189e1ebec69868049532427bf1fe8658126550ac9e3da33b76c9d564"
+    },
+    "curves.csv": {
+      "rows": 960,
+      "sha256": "3727cd411980128b8fe5d0c0ecb227c408a67ccce34fab9297e7326a25e11bab"
+    }
+  }
+}

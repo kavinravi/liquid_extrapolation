@@ -1,0 +1,83 @@
+{
+  "identity": "08169f126d9e7d226c4abe80ff9b181ea4a2d12f75fd1d930bec892ffac24672",
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 128,
+    "case_seed": 915611,
+    "baseline": "linear",
+    "extra_sources": [
+      "aliasing/__init__.py",
+      "aliasing/__main__.py",
+      "notes/aliasing.md",
+      "notes/transport.md"
+    ],
+    "tasks": [
+      "clock_low",
+      "clock_high"
+    ],
+    "models": {
+      "linear": {
+        "factory": "transport:Transport"
+      },
+      "warp": {
+        "factory": "transport:Transport",
+        "kwargs": {
+          "nonlinear": true
+        }
+      }
+    },
+    "seeds": [
+      5101,
+      5119,
+      5147,
+      5153,
+      5171,
+      5209,
+      5227,
+      5237,
+      5261,
+      5273,
+      5297,
+      5309
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 48,
+      "sha256": "04179d05ffae97689a86a333e7ddeef00795e54e90aa67802adfa56a8eccb6c0"
+    },
+    "attempts.csv": {
+      "rows": 48,
+      "sha256": "04179d05ffae97689a86a333e7ddeef00795e54e90aa67802adfa56a8eccb6c0"
+    },
+    "metrics.csv": {
+      "rows": 1344,
+      "sha256": "001a68b6c1e64db23dd8cdd0a63d2cbf2041cc11180cb30fe31a3a606beee83e"
+    },
+    "summary.csv": {
+      "rows": 4,
+      "sha256": "7aaa9c890cc575c9c65678c04ced23435d4a168c2d1cdbbb18b89bb360e18dba"
+    },
+    "paired.csv": {
+      "rows": 2,
+      "sha256": "dc9b3caad052d1e8b84c7bf3bec92833d3ffabd1aa6bce9da63425e1ccc0aa83"
+    },
+    "pairs.csv": {
+      "rows": 24,
+      "sha256": "b217cc8c08e25529fa6de7d7fefc5d83d1cb94776691ee1da7af02cfdc1876b5"
+    },
+    "curves.csv": {
+      "rows": 28,
+      "sha256": "fa87e2365c7fb657c50e487d7fe3ce5420d3d857b019f07f51efeafc3c9c509f"
+    }
+  }
+}

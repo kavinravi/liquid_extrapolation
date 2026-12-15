@@ -1,0 +1,72 @@
+{
+  "identity": "38bfb496f6e5b94342684c83e5c4db2df3e8d1ef8b8de2c2bdcf497c6549114c",
+  "config": {
+    "eval_size": 8,
+    "eval_batch": 128,
+    "case_seed": 88447,
+    "baseline": "baseline",
+    "extra_sources": [],
+    "tasks": [
+      "switching"
+    ],
+    "models": {
+      "baseline": {
+        "builtin": "swiglu",
+        "checkpoint": "results/local/harness-smoke/trials/switching/11/baseline/attempt-001/weights.pt"
+      },
+      "standalone": {
+        "factory": "examples.plugins:recurrent",
+        "checkpoint": "results/local/harness-smoke/trials/switching/11/standalone/attempt-001/weights.pt"
+      }
+    },
+    "seeds": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "training": {
+      "width": 16,
+      "steps": 4,
+      "warmup": 1,
+      "batch_size": 8,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 16,
+      "sha256": "f51b132d1cb6aba65446ec81b1d7c4c537b04905676678ab57c18f1dd82e6121"
+    },
+    "attempts.csv": {
+      "rows": 16,
+      "sha256": "f51b132d1cb6aba65446ec81b1d7c4c537b04905676678ab57c18f1dd82e6121"
+    },
+    "metrics.csv": {
+      "rows": 448,
+      "sha256": "d35d67cec5d175f75a9a8622dc2fd7fdf0e426e5f572e3b525cd4faf168582ee"
+    },
+    "summary.csv": {
+      "rows": 2,
+      "sha256": "78a40ec81765567a71846cafeec51eccfcb79742beaefdadb3923143255c1c04"
+    },
+    "paired.csv": {
+      "rows": 1,
+      "sha256": "711cc4f945a02dddf36b13fbeb6b36dae8c2bd915effac7e92166007fb385ad8"
+    },
+    "pairs.csv": {
+      "rows": 8,
+      "sha256": "9f00e38ba6c03c912fb318a052996ad013004c21838309991d3bc1d6176511ec"
+    },
+    "curves.csv": {
+      "rows": 12,
+      "sha256": "0d3c55d9f5ea19d3a4b4fb5e1eeeef0da00aded7cf7ccd204acaad1d51f0791f"
+    }
+  }
+}

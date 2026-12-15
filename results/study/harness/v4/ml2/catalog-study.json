@@ -1,0 +1,76 @@
+{
+  "identity": "f656c49614e89d29cdafa8fac93934668f395a46fac770cafc1d48c38e6464d7",
+  "config": {
+    "eval_size": 4,
+    "eval_batch": 64,
+    "case_seed": 88447,
+    "baseline": "gru",
+    "extra_sources": [],
+    "tasks": [
+      "register",
+      "pendulum",
+      "switching",
+      "dihedral",
+      "permutation",
+      "grid_cascade",
+      "grid_relay",
+      "grid_oscillator",
+      "cascade",
+      "hold_cascade",
+      "relay",
+      "hold_relay",
+      "oscillator",
+      "hold_oscillator",
+      "duffing",
+      "hold_duffing",
+      "dense_square8",
+      "single_square8",
+      "dense_vertex8",
+      "single_vertex8",
+      "dense_even12",
+      "single_even12",
+      "parwh"
+    ],
+    "models": {
+      "swiglu": {
+        "builtin": "swiglu"
+      },
+      "gru": {
+        "builtin": "gru"
+      },
+      "cfc": {
+        "builtin": "cfc"
+      },
+      "liquid": {
+        "builtin": "liquid"
+      },
+      "affine": {
+        "builtin": "affine"
+      },
+      "delta": {
+        "builtin": "delta"
+      },
+      "native_plugin": {
+        "factory": "examples.plugins:recurrent"
+      },
+      "cell_plugin": {
+        "cell": "examples.plugins:Decay",
+        "placement": "both",
+        "position": "none"
+      }
+    },
+    "seeds": [
+      41,
+      59
+    ],
+    "training": {
+      "width": 16,
+      "steps": 3,
+      "warmup": 1,
+      "batch_size": 4,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  }
+}

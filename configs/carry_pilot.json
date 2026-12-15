@@ -1,0 +1,75 @@
+{
+  "tasks": [
+    "single_staged_probe_echo8",
+    "single_staged_probe_erase12",
+    "single_staged_probe_echo16",
+    "single_staged_probe_echo12"
+  ],
+  "models": {
+    "linear": {
+      "factory": "research.policies:Simplex"
+    },
+    "square": {
+      "factory": "research.policies:Simplex",
+      "kwargs": {
+        "power": 2
+      }
+    },
+    "vote1": {
+      "factory": "consensus:Majority",
+      "kwargs": {
+        "rounds": 1,
+        "rows": false
+      }
+    },
+    "vote2": {
+      "factory": "consensus:Majority",
+      "kwargs": {
+        "rounds": 2,
+        "rows": false
+      }
+    },
+    "carry1": {
+      "factory": "carry:Carry",
+      "kwargs": {
+        "rounds": 1
+      }
+    },
+    "carry2": {
+      "factory": "carry:Carry",
+      "kwargs": {
+        "rounds": 2
+      }
+    },
+    "carry4": {
+      "factory": "carry:Carry",
+      "kwargs": {
+        "rounds": 4
+      }
+    },
+    "pre_square": {
+      "factory": "carry:Carry",
+      "kwargs": {
+        "square": true
+      }
+    }
+  },
+  "baseline": "linear",
+  "seeds": [
+    2797
+  ],
+  "case_seed": 969833,
+  "eval_size": 128,
+  "training": {
+    "width": 32,
+    "steps": 768,
+    "batch_size": 64,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/action_protocol.md",
+    "scripts/simplex_certificate.py",
+    "scripts/action_analysis.py",
+    "notes/vote_pilot.md"
+  ]
+}

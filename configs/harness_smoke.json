@@ -1,0 +1,13 @@
+{
+  "tasks": ["register", "pendulum", "switching", "dihedral", "oscillator"],
+  "models": {
+    "baseline": "swiglu",
+    "standalone": "examples.plugins:recurrent",
+    "decay": {"cell": "examples.plugins:Decay", "kwargs": {"rate": 2.0}}
+  },
+  "baseline": "baseline",
+  "seeds": [11, 29],
+  "case_seed": 88447,
+  "eval_size": 8,
+  "training": {"steps": 4, "warmup": 1, "batch_size": 8, "width": 16}
+}

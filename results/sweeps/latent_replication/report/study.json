@@ -1,0 +1,133 @@
+{
+  "identity": "d046524af351a07df50012511535d309719f90752e22d581b57991fa88b94f28",
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "gru",
+    "extra_sources": [
+      "time_input/__init__.py",
+      "transport/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "notes/latent.md",
+      "notes/latent_replication.md",
+      "notes/realization.md",
+      "scripts/realize.py"
+    ],
+    "tasks": [
+      "latent_low",
+      "latent_high",
+      "latent_cascade"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "latent:transformer",
+        "kwargs": {
+          "model": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "latent:transformer",
+        "kwargs": {
+          "model": "gru"
+        }
+      },
+      "affine": {
+        "factory": "latent:transformer",
+        "kwargs": {
+          "model": "affine"
+        }
+      },
+      "liquid": {
+        "factory": "latent:transformer",
+        "kwargs": {
+          "model": "liquid"
+        }
+      },
+      "rank1": {
+        "factory": "latent:Switched",
+        "kwargs": {
+          "rank": 1
+        }
+      },
+      "rank2": {
+        "factory": "latent:Switched",
+        "kwargs": {
+          "rank": 2
+        }
+      },
+      "rank4": {
+        "factory": "latent:Switched",
+        "kwargs": {
+          "rank": 4
+        }
+      },
+      "rank3": {
+        "factory": "latent:Switched",
+        "kwargs": {
+          "rank": 3
+        }
+      },
+      "rank8": {
+        "factory": "latent:Switched",
+        "kwargs": {
+          "rank": 8
+        }
+      }
+    },
+    "seeds": [
+      5711,
+      5737,
+      5741,
+      5749,
+      5779,
+      5801,
+      5821,
+      5839,
+      5843,
+      5857,
+      5867,
+      5881
+    ],
+    "training": {
+      "width": 32,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 324,
+      "sha256": "11169ae6476f2a6a8b9b5b2d39a18d3ff4948c6f8b3a112e24559222e537c1d9"
+    },
+    "attempts.csv": {
+      "rows": 324,
+      "sha256": "11169ae6476f2a6a8b9b5b2d39a18d3ff4948c6f8b3a112e24559222e537c1d9"
+    },
+    "metrics.csv": {
+      "rows": 8568,
+      "sha256": "45ae44c277867b10ac7eda3bd4a5ade07b05bce9bfbf1252f159850e6f93a99a"
+    },
+    "summary.csv": {
+      "rows": 27,
+      "sha256": "c7e00c18c8357ebb6fa50cb9324bc950b86781f3a1fa8a6cd2f8b45b3688c1d1"
+    },
+    "paired.csv": {
+      "rows": 24,
+      "sha256": "7556ca62f97c5f61e04f49d469cf421d599c1b595906c208699019fec390f5b1"
+    },
+    "pairs.csv": {
+      "rows": 270,
+      "sha256": "9995c10e7185880882644e1eee319ac76f9e2ec08a880ebe46e67d8ed6b2abbf"
+    },
+    "curves.csv": {
+      "rows": 182,
+      "sha256": "f8020be146646438974458a3df80bc8e215956d3bd186af3450f919f982f17b6"
+    }
+  }
+}

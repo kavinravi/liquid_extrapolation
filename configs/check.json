@@ -1,0 +1,10 @@
+{
+  "study": "check",
+  "protocol": "notes/replication.md",
+  "seeds": [7],
+  "tasks": ["register", "pendulum", "switching"],
+  "arms": ["swiglu", "gru", "lstm", "fixed", "affine", "liquid", "delta", "cfc", "cfc_const"],
+  "switching_only": ["cfc_const"],
+  "training": {"steps": 8, "warmup": 2, "batch_size": 16, "width": 32, "eval_size": 32, "learning_rate": 0.003, "weight_decay": 0.01, "clip": 1.0, "placement": "last", "position": "alibi"},
+  "variants": {"base": {}}
+}

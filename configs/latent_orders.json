@@ -1,0 +1,79 @@
+{
+  "tasks": [
+    "order1_clean",
+    "order1_noise",
+    "order3_clean",
+    "order3_noise",
+    "order4_clean",
+    "order4_noise",
+    "order6_clean",
+    "order6_noise"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "latent:transformer",
+      "kwargs": {
+        "model": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "latent:transformer",
+      "kwargs": {
+        "model": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "latent:transformer",
+      "kwargs": {
+        "model": "liquid"
+      }
+    },
+    "known": {
+      "factory": "orders:known"
+    },
+    "rank8": {
+      "factory": "latent:Switched",
+      "kwargs": {
+        "rank": 8
+      }
+    },
+    "continuous": {
+      "factory": "orders:Continuous"
+    }
+  },
+  "seeds": [
+    6299,
+    6301,
+    6311,
+    6323,
+    6329,
+    6337,
+    6343,
+    6353,
+    6359,
+    6361,
+    6367,
+    6373
+  ],
+  "eval_size": 192,
+  "baseline": "gru",
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 64,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "time_input/__init__.py",
+    "transport/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "notes/latent.md",
+    "notes/orders.md",
+    "notes/balance.md",
+    "notes/conditioning.md",
+    "scripts/balancing.py",
+    "scripts/latent_replay.py",
+    "scripts/resumed_study.py"
+  ]
+}

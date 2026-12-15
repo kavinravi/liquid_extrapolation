@@ -1,0 +1,144 @@
+{
+  "tasks": [
+    "exposure_linear",
+    "exposure_abs",
+    "exposure_cubic",
+    "exposure_skew"
+  ],
+  "models": {
+    "token_swiglu": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_swiglu"
+      }
+    },
+    "token_gru": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_gru"
+      }
+    },
+    "token_cfc": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_cfc"
+      }
+    },
+    "token_affine": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_affine"
+      }
+    },
+    "token_liquid": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "token_liquid"
+      }
+    },
+    "point_gru": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "point_gru"
+      }
+    },
+    "point_liquid": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "point_liquid"
+      }
+    },
+    "direct_diag": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "direct_diag"
+      }
+    },
+    "direct_pair": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "direct_pair"
+      }
+    },
+    "direct_feedback": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "direct_feedback"
+      }
+    },
+    "direct_end": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "direct_end"
+      }
+    },
+    "mlp_diag": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "mlp_diag"
+      }
+    },
+    "mlp_pair": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "mlp_pair"
+      }
+    },
+    "mlp_feedback": {
+      "factory": "exposure:model",
+      "kwargs": {
+        "kind": "mlp_feedback"
+      }
+    },
+    "hybrid_diag": {
+      "cell": "exposure:Integrator",
+      "kwargs": {
+        "rule": "diag"
+      }
+    },
+    "hybrid_pair": {
+      "cell": "exposure:Integrator",
+      "kwargs": {
+        "rule": "pair"
+      }
+    },
+    "hybrid_feedback": {
+      "cell": "exposure:Integrator",
+      "kwargs": {
+        "rule": "feedback"
+      }
+    },
+    "hybrid_end": {
+      "cell": "exposure:Integrator",
+      "kwargs": {
+        "rule": "end"
+      }
+    }
+  },
+  "seeds": [
+    8837
+  ],
+  "case_seed": 967109,
+  "eval_size": 96,
+  "eval_batch": 48,
+  "baseline": "token_gru",
+  "training": {
+    "width": 16,
+    "steps": 384,
+    "batch_size": 32,
+    "warmup": 24
+  },
+  "extra_sources": [
+    "notes/exposure_pilot.md",
+    "pulses/__init__.py",
+    "pulses/systems.py",
+    "volume/__init__.py",
+    "scripts/clock_witness.py",
+    "delay/__init__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py"
+  ]
+}

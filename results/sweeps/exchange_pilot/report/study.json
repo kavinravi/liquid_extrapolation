@@ -1,0 +1,144 @@
+{
+  "identity": "e6904e76186d2ec9666a17cc7559e5dcbc6bfe4ae9411ad55087cd9ee76fcf01",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 256,
+    "case_seed": 984051,
+    "baseline": "shared",
+    "extra_sources": [
+      "notes/exchange_pilot.md",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py"
+    ],
+    "tasks": [
+      "exchange_anchor_nominal",
+      "exchange_anchor_end",
+      "exchange_anchor_mid"
+    ],
+    "models": {
+      "phase": {
+        "factory": "exchange.models:Model",
+        "kwargs": {
+          "kind": "phase"
+        }
+      },
+      "fixed": {
+        "factory": "exchange.models:Model",
+        "kwargs": {
+          "kind": "fixed"
+        }
+      },
+      "shared": {
+        "factory": "exchange.models:Model",
+        "kwargs": {
+          "kind": "shared"
+        }
+      },
+      "swiglu": {
+        "factory": "exchange.models:Model",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "exchange.models:Model",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "cfc": {
+        "factory": "exchange.models:Model",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "affine": {
+        "factory": "exchange.models:Model",
+        "kwargs": {
+          "kind": "affine"
+        }
+      },
+      "liquid": {
+        "factory": "exchange.models:Model",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "plain_swiglu": {
+        "factory": "exchange.models:Model",
+        "kwargs": {
+          "kind": "plain_swiglu"
+        }
+      },
+      "plain_gru": {
+        "factory": "exchange.models:Model",
+        "kwargs": {
+          "kind": "plain_gru"
+        }
+      },
+      "plain_cfc": {
+        "factory": "exchange.models:Model",
+        "kwargs": {
+          "kind": "plain_cfc"
+        }
+      },
+      "plain_affine": {
+        "factory": "exchange.models:Model",
+        "kwargs": {
+          "kind": "plain_affine"
+        }
+      },
+      "plain_liquid": {
+        "factory": "exchange.models:Model",
+        "kwargs": {
+          "kind": "plain_liquid"
+        }
+      }
+    },
+    "seeds": [
+      18301
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 128,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 39,
+      "sha256": "c86504bd5854aff1e73002eb6fd686c2dedc5c02bd51593bac5123522e8cb6db"
+    },
+    "attempts.csv": {
+      "rows": 39,
+      "sha256": "c86504bd5854aff1e73002eb6fd686c2dedc5c02bd51593bac5123522e8cb6db"
+    },
+    "metrics.csv": {
+      "rows": 2496,
+      "sha256": "1429e678d05aa99f4f0a86caacd898c076f6f0285f31f78bf46e59c77aef4a9e"
+    },
+    "summary.csv": {
+      "rows": 39,
+      "sha256": "117df48c07700a6a5f9055dddfa634515fcf057f37a5f50e16d22a6853fa700e"
+    },
+    "paired.csv": {
+      "rows": 36,
+      "sha256": "271a1d23b4418160d62b8e7bf3bb06913203539c6734c14474557f06def689a2"
+    },
+    "pairs.csv": {
+      "rows": 36,
+      "sha256": "7917708f936adfe5a16148ecaab3c521e9b62a0c29e809b48814536f6c3379b1"
+    },
+    "curves.csv": {
+      "rows": 624,
+      "sha256": "f85320a713c2e96c42035f607686cb071546bf810a597dd663e95c47803be3d8"
+    }
+  }
+}

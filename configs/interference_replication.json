@@ -1,0 +1,170 @@
+{
+  "tasks": [
+    "interference_mix_blind",
+    "interference_mix_cross"
+  ],
+  "models": {
+    "shared": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "shared"
+      }
+    },
+    "memory": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "memory"
+      }
+    },
+    "state": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "state"
+      }
+    },
+    "power": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "power"
+      }
+    },
+    "local": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "local"
+      }
+    },
+    "swiglu": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "cfc": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "liquid": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "affine": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "scan_swiglu": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "scan_swiglu"
+      }
+    },
+    "scan_gru": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "scan_gru"
+      }
+    },
+    "scan_cfc": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "scan_cfc"
+      }
+    },
+    "scan_liquid": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "scan_liquid"
+      }
+    },
+    "scan_affine": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "scan_affine"
+      }
+    },
+    "plain_swiglu": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "plain_swiglu"
+      }
+    },
+    "plain_gru": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "plain_gru"
+      }
+    },
+    "plain_cfc": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "plain_cfc"
+      }
+    },
+    "plain_liquid": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "plain_liquid"
+      }
+    },
+    "plain_affine": {
+      "factory": "interference.models:Model",
+      "kwargs": {
+        "kind": "plain_affine"
+      }
+    }
+  },
+  "baseline": "shared",
+  "seeds": [
+    19747,
+    19758,
+    19764,
+    19804,
+    19836,
+    19876,
+    19979,
+    20009,
+    20107,
+    20115,
+    20137,
+    20146,
+    20150,
+    20156,
+    20184,
+    20195
+  ],
+  "case_seed": 984121,
+  "eval_size": 256,
+  "eval_batch": 256,
+  "training": {
+    "width": 32,
+    "batch_size": 128,
+    "steps": 512,
+    "warmup": 32
+  },
+  "extra_sources": [
+    "notes/interference_pilot.md",
+    "exchange/__init__.py",
+    "exchange/models.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "notes/interference_replication.md",
+    "notes/interference_passes.md",
+    "scripts/interference_scores.py",
+    "scripts/interference_depth.py"
+  ]
+}

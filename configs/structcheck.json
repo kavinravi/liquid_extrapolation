@@ -1,0 +1,46 @@
+{
+  "study": "structcheck",
+  "experiment": "structured",
+  "protocol": "notes/structured.md",
+  "primary": "x8",
+  "seeds": [
+    19
+  ],
+  "tasks": [
+    "cascade",
+    "hold_duffing"
+  ],
+  "arms": [
+    "token_swiglu",
+    "token_gru",
+    "token_cfc",
+    "token_liquid",
+    "token_spiral",
+    "event_affine",
+    "event_spiral",
+    "event_liquid",
+    "norm_spiral",
+    "linear_affine",
+    "linear_cubic",
+    "linear_liquid",
+    "linear_spiral",
+    "linear_polar",
+    "linear_damped",
+    "local_spiral",
+    "local_polar",
+    "local_damped"
+  ],
+  "training": {
+    "steps": 8,
+    "warmup": 2,
+    "batch_size": 8,
+    "width": 32,
+    "eval_size": 16,
+    "learning_rate": 0.003,
+    "weight_decay": 0.01,
+    "clip": 1.0
+  },
+  "variants": {
+    "base": {}
+  }
+}

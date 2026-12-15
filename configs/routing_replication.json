@@ -1,0 +1,214 @@
+{
+  "tasks": [
+    "recall_iso",
+    "recall_spin",
+    "recall_soft",
+    "recall_duff",
+    "recall_wave",
+    "recall_log",
+    "recall_turn"
+  ],
+  "models": {
+    "projected_swiglu": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "swiglu",
+        "rule": "energy",
+        "read": "projected"
+      }
+    },
+    "projected_gru": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "gru",
+        "rule": "energy",
+        "read": "projected"
+      }
+    },
+    "projected_liquid": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "liquid",
+        "rule": "energy",
+        "read": "projected"
+      }
+    },
+    "projected_hybrid_input": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "rule": "input",
+        "read": "projected"
+      }
+    },
+    "projected_hybrid_scan": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "rule": "scan",
+        "read": "projected"
+      }
+    },
+    "projected_hybrid": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "hybrid",
+        "rule": "energy",
+        "read": "projected"
+      }
+    },
+    "projected_single_input": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "single",
+        "rule": "input",
+        "read": "projected"
+      }
+    },
+    "projected_single_scan": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "single",
+        "rule": "scan",
+        "read": "projected"
+      }
+    },
+    "projected_single": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "single",
+        "rule": "energy",
+        "read": "projected"
+      }
+    },
+    "soft_single": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "single",
+        "rule": "energy",
+        "read": "soft"
+      }
+    },
+    "sharp_single": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "single",
+        "rule": "energy",
+        "read": "sharp"
+      }
+    },
+    "projected_basis_input": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "basis",
+        "rule": "input",
+        "read": "projected"
+      }
+    },
+    "projected_basis_scan": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "basis",
+        "rule": "scan",
+        "read": "projected"
+      }
+    },
+    "projected_basis": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "basis",
+        "rule": "energy",
+        "read": "projected"
+      }
+    },
+    "soft_basis": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "basis",
+        "rule": "energy",
+        "read": "soft"
+      }
+    },
+    "sharp_basis": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "basis",
+        "rule": "energy",
+        "read": "sharp"
+      }
+    },
+    "projected_rational": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "rational",
+        "rule": "energy",
+        "read": "projected"
+      }
+    },
+    "projected_flex": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "flex",
+        "rule": "energy",
+        "read": "projected"
+      }
+    },
+    "projected_warp": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "warp",
+        "rule": "energy",
+        "read": "projected"
+      }
+    },
+    "soft_warp": {
+      "factory": "recall:model",
+      "kwargs": {
+        "kind": "warp",
+        "rule": "energy",
+        "read": "soft"
+      }
+    }
+  },
+  "baseline": "projected_gru",
+  "seeds": [
+    16380,
+    16108,
+    16379,
+    16140,
+    16443,
+    16363,
+    16303,
+    16402,
+    16425,
+    16445,
+    16298,
+    16292,
+    16189,
+    16488,
+    16036,
+    16040
+  ],
+  "case_seed": 982211,
+  "eval_size": 128,
+  "eval_batch": 128,
+  "training": {
+    "width": 32,
+    "batch_size": 32,
+    "steps": 768,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/routing_replication.md",
+    "routing/__init__.py",
+    "keyed/models.py",
+    "keyed/__init__.py",
+    "phase/__init__.py",
+    "phase/models.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py"
+  ]
+}
