@@ -11441,6 +11441,96 @@ def learning_choices():
     )
 
 
+def rotating_schedule():
+    from scripts.spin_contrasts import BLIND_LOSS, optimal
+
+    fig = page(
+        "A missing timestamp separates the models from the bound",
+        "Rotate a simulated calibration schedule at random before learning the question. Keep one sign from any two of the three allowed times.",
+        h=6.4,
+    )
+    x = np.linspace(0, 1, 501)
+    left = fig.add_axes([0.082, 0.245, 0.35, 0.46])
+    left.set(
+        xlim=(0, 1),
+        ylim=(0, 40),
+        xlabel="Maximum slow fraction",
+        ylabel="Worst relative loss (%)",
+        xticks=[0, 0.25, 0.5, 0.75, 1],
+    )
+    left.set_title("Best possible with one time missing", fontsize=12.6, pad=12)
+    left.axhspan(0, 100 * BLIND_LOSS, color=ACCENT, alpha=0.055)
+    left.axhline(100 * BLIND_LOSS, ls=(0, (3, 3)), color=MUTED, lw=1.3)
+    left.text(0.018, 100 * BLIND_LOSS - 3.15, "One-bit limit", color=MUTED, fontsize=10)
+    for dep, color, title in (
+        (False, ACCENT, "Fixed delays"),
+        (True, WARM, "Varying delays"),
+    ):
+        loss = 50 * (1 - np.array([optimal(b, dep, True) for b in x]))
+        left.plot(x, loss, color=color, lw=2.4)
+        cross = np.interp(BLIND_LOSS * 100, loss, x)
+        left.plot([cross, cross], [0, 100 * BLIND_LOSS], lw=1, ls=":", color=color)
+        left.scatter([cross], [100 * BLIND_LOSS], s=40, color=color, zorder=5)
+        left.text(cross + 0.015, 1.5, f"{cross:.3f}", color=color, fontsize=10)
+        left.text(
+            0.08, 34 if dep else 29, title, color=color, fontsize=11, weight="bold"
+        )
+        left.scatter(
+            np.array([0.25, 0.5]),
+            loss[[125, 250]],
+            color=color,
+            s=30,
+            edgecolors="white",
+            zorder=5,
+        )
+    r = fig.add_axes([0.644, 0.245, 0.282, 0.46])
+    r.set_title("Fixed delays, slow fraction ≤ .25", pad=12, fontsize=12.6)
+    methods = (
+        ("Arc midpoint", "midpoint"),
+        ("Second command", "second"),
+        ("Filter bank", "filters"),
+        ("Timed + frozen rates", "clock_frozen_both"),
+        ("Two stages", "ridge_two_stage_both"),
+        ("Timed feedback", "ridge_liquid"),
+        ("Ordinary SwiGLU", "ridge_swiglu"),
+    )
+    table = {a["model"]: a for a in read(OUT / "spin_means.csv") if a["panel"] == "raw"}
+    r.set(
+        xlim=(0, 37.5),
+        ylim=(-0.6, len(methods) - 0.3),
+        xticks=np.arange(0, 36, 5),
+        yticks=np.arange(len(methods)),
+        yticklabels=[name for name, _ in methods],
+        xlabel="Worst relative loss (%)",
+    )
+    r.invert_yaxis()
+    r.axvline(BLIND_LOSS * 100, color=MUTED, ls=(0, (3, 3)), lw=1.4)
+    r.axvspan(0, 100 * BLIND_LOSS, color=ACCENT, alpha=0.055)
+    r.tick_params(axis="y", length=0, labelsize=10.8)
+    for i, (_, m) in enumerate(methods):
+        a, b = (
+            100 * float(table[m]["fixed25_" + g + "_loss"]) for g in ("three", "two")
+        )
+        r.plot([a, b], [i, i], lw=2, color=RULE)
+        r.scatter([a], [i], color=INK, s=45, zorder=3)
+        r.scatter(
+            [b], [i], color=ACCENT if b < 100 * BLIND_LOSS else WARM, s=45, zorder=3
+        )
+        r.text(b + 1.15, i, f"{b:.1f}", color=INK, va="center", fontsize=10)
+    fig.text(
+        0.553,
+        0.116,
+        "Navy uses all three times. Labels give the worst result after deletion.",
+        fontsize=10,
+        color=MUTED,
+    )
+    finish(
+        fig,
+        "rotating_schedule.png",
+        "Left uses continuous rotations. Right uses 360, with the worst request and missing time for each fit, averaged over 32 draws. Lower is better.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -11450,6 +11540,7 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    rotating_schedule()
     learning_choices()
     matched_attention()
     sampling_limit()

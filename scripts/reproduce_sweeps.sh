@@ -102,6 +102,8 @@ python -m scripts.crossover_limit
 python -m scripts.stair_contrasts
 python -m scripts.learning_contrasts
 python -m scripts.sector_contrasts
+python -m scripts.spin_contrasts
+python -m scripts.slot_contrasts
 python -m scripts.arrival_contrasts
 python -m scripts.sensing_contrasts
 python -m scripts.device_view

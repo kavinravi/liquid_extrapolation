@@ -458,6 +458,20 @@ This gives 30.12% for two times, *21.79% for three*. The same design minimizes w
 On 720 programs per draw the two-stage model covered 45.30% of programs, requiring both questions and all operating mixtures to pass. Giving it the minimum transport delay raised coverage to 47.38%. Ordinary SwiGLU with the same extra information reached 67.29%. Assuming just the second command mattered reached 88.59%. The geometric rule covered every program. Only the latter has the guarantee between tested orientations.
 
 #pagebreak()
+#panel[Measurement design  /  One unavailable time][Can random calibration preserve the gain?]
+A fixed calibration with access to two sampling times fails on some program. Suppose we can repeat the calibration for each trial. Rotate the physical calibration commands through a random angle independent of the program, question and missing time. The question must now be answered for every program *in expectation over that angle*. We still select one time and see one sign. A fixed delay law is independent of the angle. A varying law can change with it. In either case average normalized loss after computing it separately for each delay law.
+
+== A guarantee with fewer choices
+Keep the three lines equally spaced. Let $a$ range over half the angular gaps between surviving lines, $pi/6$ and $pi/3$ after one omission. Let $h$ be half the uncertainty arc and $R$ the observation correlation for an aligned command. With continuous rotation the largest guaranteed mean correlation is
+$ (2 R)/pi sum_a G(a), quad G(a)=cases(sin(a) cos(h) & "fixed", sin(min(pi/2 , a+h))-sin(h) & "varying".) $
+Integrate distance to the nearest line over a uniform angle. Under varying delays allow a coin when even that line can mislead. Concavity bounds the average over orientations and omissions for any design. Equal spacing attains it. Mean correlation above $1/sqrt(2)$ also bounds mistakes by 25% via a tangent to the inverse cosine. See notes/spin.md for the proof.
+
+#graph("rotating_schedule","Optimal loss when a timestamp is missing and empirical losses with or without the missing time. Analytic choices are much less affected than the trained models.")
+#caption[Secondary use of existing predictions. For every orientation we checked all 360 rotations, both turns and both requests, including the full half-degree rounding interval.]
+
+With fixed delays and at most one quarter slow mass, the two-stage model reached .1321 loss with all three times. This beat the .14645 limit on 32 of 32 draws. The reduction was 9.78%, below the 10% margin. With one time missing, loss rose to .3061. Removing the first time was worst on 31 draws. No trained model passed the missing-time criterion. The analytic midpoint policy reached .0719, close to the continuous optimum of .0708.
+
+#pagebreak()
 #panel[Reversals  /  32 paired draws][Choosing before the first reversal]
 
 Two input channels compete. A fast one leads at time .30. A slower one may overtake it by .80. Which should we use at each deadline? After one differential pulse, read its noisy response at .20 and .40. The first reading is identical for opposite late answers. On a quarter of the devices transport delay makes both readings identical. Even a model given the rates cannot do better than chance on that quarter.

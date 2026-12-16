@@ -1602,6 +1602,46 @@ Training improved both coverage and average worst error over initialization on t
 
 [Protocol](sector_transfer.md) · [All 39 methods and two alignments](../results/sweeps/sector_means.csv) · [All 6,310 tests](../results/sweeps/sector_contrasts.csv)
 
+## What happens if one sampling time is unavailable?
+
+With a fixed experiment the two-time impossibility above is a worst-case result. What if the device can repeat calibration on each new trial and **rotate all its calibration commands by one random angle**? Draw that angle independently of the future program, question and missing time. Choose a single reading after learning them and report its sign. Require both passive limits to be beaten for *each* question and orientation in expectation over this public draw. A favorable rotation alone has no such guarantee.
+
+There is a [sharp solution](spin.md) for expected relative loss. If the delay law is fixed independently of the random rotation, any two of three equally spaced lines can achieve .0708 worst-case loss with continuous random rotation. If the delay law can change with the rotation, that number rises to .1031. Even in the latter case beating the passive .14645 loss limit is possible and entails an error probability below 25%. If we allow as much as half of the response to come from the slow delays, the two optima become .0983 and .1755. In this last case no randomized design of three timestamps with a known omission, under the specified decision and information rules, can beat both passive limits against varying delays. A design that knows which time is missing **before setting the commands** has a different optimum. The derivation gives it separately.
+
+![Worst possible losses for two delay assumptions and the measured effect of a missing timestamp](../results/sweeps/rotating_schedule.png)
+
+We [specified a new assessment](spin_protocol.md) after seeing the original deterministic scores. The tables contain 360 equal rotations with a draw-specific starting angle. For an arbitrary request, round its relative angle to the nearest table entry. The sign and selected time are then determined. A half-degree error is possible. Minimizing over the entire range of this error gives a continuous guarantee for each policy, even for requests absent from the grid. We used both directions of turn and both requests, with and without each single timestamp. The reported means average each fit's worst loss over the fixed 32 draws. These are upper bounds, exact whenever the worst expected correlation is positive. The largest possible gap to the exact loss on any reported case was below .000010.
+
+| Raw inputs, maximum slow mass .25 | Fixed, three times | Fixed, worst omission | Varying, three times | Varying, worst omission |
+|---|---:|---:|---:|---:|
+| Midpoint of arc | .0299 | .0719 | .0493 | .1032 |
+| Use only the second command | .0491 | .0894 | .0583 | .1107 |
+| Two stages in both blocks | .1321 | .3061 | .1422 | .3140 |
+| Same, untrained | .3769 | .5929 | .3824 | .6015 |
+| Timed feedback | .1318 | .3012 | .1419 | .3108 |
+| Timed affine | .1394 | .3143 | .1485 | .3241 |
+| Ordinary SwiGLU | .1809 | .2814 | .1910 | .2957 |
+
+**Keeping two choices was insufficient for the trained models.** In the primary Fixed test, the two-stage model failed on all 32 draws. Training still reduced loss by .2868 versus initialization, 95% interval [.2371, .3364]. Its mean loss after deleting the first, middle and last times separately was .3060, .1323 and .2517. The first was worst in 31 draws. None of the 27 trained policies met the criterion with a missing time. Both geometric policies did. Supplying the minimum transport time also let a rule that uses the most recent nonzero command pass. The second-command rule with its original assumptions failed at slow mass .50. Even the original midpoint rule missed at .1500. A control designed for .50 has a lower optimum, shown above.
+
+**With all three choices the picture changed.** Under Fixed with slow mass .25, two stages beat the passive floor on all 32 draws. The mean benefit was .01432, [.01244, .01619], adjusted $p=.00000595$. This is 9.78%, just below the required 10%. Two stages beat ordinary SwiGLU by .04873, [.03757, .05990], on 31 draws, adjusted $p=.000113$. Eleven trained alternatives passed the passive test including the effect-size requirement. These included time-aware attention with affine or two-stage recurrence and a low-rank feedback graft. Two filter banks passed as well. Under Varying with the same bound no trained model passed. A filter bank and the two geometric controls still did. Neither the task nor the observed wins require a liquid update.
+
+The random calibration mechanism, the stronger support condition and the attribution tests answer different questions. These are simulated isotropic gains with matching channels. The guarantees average over the random calibration, and the comparisons reuse one set of trained weights.
+
+[32 draws](../results/sweeps/spin_fits.csv) · [All methods](../results/sweeps/spin_means.csv) · [12,776 comparisons](../results/sweeps/spin_contrasts.csv) · [Exact choices](../results/sweeps/spin_choices.csv.xz)
+
+### Does the position of the reading explain the failure?
+
+Each candidate observation measures the projection of the hidden gain onto a line. The lines are 60 degrees apart and guaranteed to represent those directions whatever the allowed calibration delay. Consider the first line. Rotate a question about the second line back by 60 degrees, ask the model to score it at the first line and use this score for the second. This is a change to the *public* calculation. The model can still choose only a physically available reading. No additional private data enter the decision. The [intervention](slot_protocol.md) uses the rotational symmetry of this simulated device. It reuses the frozen scores. We chose First after seeing the omission results.
+
+**The primary explanation failed.** With raw times, fixed delays and one unavailable reading, scoring every candidate at First changed the two-stage model's loss from .3061 to .2997. The mean improvement was .0064, 95% interval [−.0013, .0142]. Using Middle gave .2085 and averaging signed responses over all three positions gave .1505. Only six of the 32 averaged policies passed the individual bound. Reversing the required angular adjustment gave .6159. A consistent direction mattered, but it did not suffice.
+
+**A different result after accounting for transport.** Remove the known minimum delay from both histories as in the original alignment control. First now reduced two-stage losses from .2618 to .1303, below the passive limit in all 32 draws. With varying delays this count fell to 29. Ordinary SwiGLU reached .0911 under Fixed and .1127 under Varying, passing on all draws and beating two stages on 31 draws each. Timing and rotation are doing substantial work. Neither model cleared the adjusted test against its own initialization on either outcome. The recent-command control had slightly lower means than ordinary SwiGLU and the midpoint control retained .0719 and .1032.
+
+There was a recovery with **no supplied minimum delay**. Score each line in all three positions and average the signed square roots of predicted variance reduction. With relative-time attention and ordinary feedforward layers the loss fell from .2405 to .1091 on Fixed and .2555 to .1247 on Varying. Both comparisons and the comparisons with the passive limit passed on 32 of 32 draws, with adjusted $p=.00000792$. There was no saved initialization for this encoder. The midpoint control beat it under both conditions. This is a secondary result about using the known geometry. The model did not learn that transformation.
+
+[Every policy](../results/sweeps/slot_fits.csv) · [Means and deterministic checks](../results/sweeps/slot_means.csv) · [17,004 comparisons](../results/sweeps/slot_contrasts.csv) · [Per-request choices](../results/sweeps/slot_choices.csv.xz)
+
 ## A different result with several changing inputs
 
 How far can we take the water result? We tried the same simulated encoders on a [thermal apparatus](https://doi.org/10.5281/zenodo.22753301) and [three flow settings of a pressure apparatus](https://doi.org/10.17632/r92bsc5ksw.2). Each network encoded each control separately, then concatenated the features for one linear fit per sensor. There were four inputs and four temperatures, or two inputs and two pressures. Results below divide each sensor's squared errors by those of persistence **before averaging**, then take the square root. A value of one corresponds to forecasting no change. Each trial uses twelve held settings to predict changes at the end of the next three. Their median historical duration sets the clock. [Protocol and data references](rig_transfer.md)
