@@ -1,0 +1,201 @@
+{
+  "tasks": [
+    "curves_circle_mild",
+    "curves_circle_strong",
+    "curves_ripple_mild",
+    "curves_ripple_strong",
+    "curves_loops_mild",
+    "curves_loops_strong"
+  ],
+  "models": {
+    "full_free_slow_swiglu": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "full_free_slow_swiglu"
+      }
+    },
+    "full_free_slow_liquid": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "full_free_slow_liquid"
+      }
+    },
+    "full_free_slow_gru": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "full_free_slow_gru"
+      }
+    },
+    "full_free_slow_cfc": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "full_free_slow_cfc"
+      }
+    },
+    "full_cap_base_swiglu": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "full_cap_base_swiglu"
+      }
+    },
+    "full_cap_base_liquid": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "full_cap_base_liquid"
+      }
+    },
+    "full_cap_base_gru": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "full_cap_base_gru"
+      }
+    },
+    "full_cap_base_cfc": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "full_cap_base_cfc"
+      }
+    },
+    "full_cap_slow_swiglu": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "full_cap_slow_swiglu"
+      }
+    },
+    "full_cap_slow_liquid": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "full_cap_slow_liquid"
+      }
+    },
+    "full_cap_slow_gru": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "full_cap_slow_gru"
+      }
+    },
+    "full_cap_slow_cfc": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "full_cap_slow_cfc"
+      }
+    },
+    "cross_free_base_swiglu": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_free_base_swiglu"
+      }
+    },
+    "cross_free_base_liquid": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_free_base_liquid"
+      }
+    },
+    "cross_free_base_gru": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_free_base_gru"
+      }
+    },
+    "cross_free_base_cfc": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_free_base_cfc"
+      }
+    },
+    "cross_free_slow_swiglu": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_free_slow_swiglu"
+      }
+    },
+    "cross_free_slow_liquid": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_free_slow_liquid"
+      }
+    },
+    "cross_free_slow_gru": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_free_slow_gru"
+      }
+    },
+    "cross_free_slow_cfc": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_free_slow_cfc"
+      }
+    },
+    "cross_cap_base_swiglu": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_cap_base_swiglu"
+      }
+    },
+    "cross_cap_base_liquid": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_cap_base_liquid"
+      }
+    },
+    "cross_cap_base_gru": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_cap_base_gru"
+      }
+    },
+    "cross_cap_base_cfc": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_cap_base_cfc"
+      }
+    },
+    "cross_cap_slow_swiglu": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_cap_slow_swiglu"
+      }
+    },
+    "cross_cap_slow_liquid": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_cap_slow_liquid"
+      }
+    },
+    "cross_cap_slow_gru": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_cap_slow_gru"
+      }
+    },
+    "cross_cap_slow_cfc": {
+      "factory": "velnorm:model",
+      "kwargs": {
+        "kind": "cross_cap_slow_cfc"
+      }
+    }
+  },
+  "seeds": [
+    61092
+  ],
+  "baseline": "full_free_slow_swiglu",
+  "eval_size": 512,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 64
+  },
+  "extra_sources": [
+    "notes/curves_pilot.md",
+    "notes/velnorm_pilot.md",
+    "mixing/__init__.py",
+    "readouts/__init__.py",
+    "curves/__init__.py",
+    "curves/models.py",
+    "curves/__main__.py",
+    "scripts/velnorm_replay.py"
+  ]
+}

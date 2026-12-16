@@ -1,0 +1,171 @@
+{
+  "tasks": [
+    "context_exchange",
+    "context_valve",
+    "context_lag",
+    "context_direct"
+  ],
+  "models": {
+    "ridge_swiglu": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "swiglu",
+        "rule": "ridge"
+      }
+    },
+    "ridge_gru": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "gru",
+        "rule": "ridge"
+      }
+    },
+    "ridge_liquid": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "liquid",
+        "rule": "ridge"
+      }
+    },
+    "ridge_affine": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "affine",
+        "rule": "ridge"
+      }
+    },
+    "ridge_two_stage_both": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": {
+          "factory": "hybrids.cells:hybrid",
+          "kwargs": {
+            "kind": "TwoStage",
+            "placement": "both"
+          }
+        },
+        "rule": "ridge"
+      }
+    },
+    "ridge_power": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": {
+          "factory": "retime:retime",
+          "kwargs": {
+            "rule": "power"
+          }
+        },
+        "rule": "ridge"
+      }
+    },
+    "ridge_liquid_const": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "liquid_const",
+        "rule": "ridge"
+      }
+    },
+    "ridge_cfc": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "cfc",
+        "rule": "ridge"
+      }
+    },
+    "ridge_low_rank": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": {
+          "factory": "hybrids.cells:hybrid",
+          "kwargs": {
+            "kind": "LowRank"
+          }
+        },
+        "rule": "ridge"
+      }
+    },
+    "ridge_standalone_gru": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "standalone_gru",
+        "rule": "ridge"
+      }
+    },
+    "ridge_standalone_liquid": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "standalone_liquid",
+        "rule": "ridge"
+      }
+    },
+    "match_swiglu": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "swiglu",
+        "rule": "match"
+      }
+    },
+    "match_gru": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "gru",
+        "rule": "match"
+      }
+    },
+    "match_liquid": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "liquid",
+        "rule": "match"
+      }
+    },
+    "match_affine": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "affine",
+        "rule": "match"
+      }
+    },
+    "match_two_stage_both": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": {
+          "factory": "hybrids.cells:hybrid",
+          "kwargs": {
+            "kind": "TwoStage",
+            "placement": "both"
+          }
+        },
+        "rule": "match"
+      }
+    }
+  },
+  "baseline": "ridge_swiglu",
+  "seeds": [
+    75087,
+    75088,
+    75089,
+    75090
+  ],
+  "eval_size": 512,
+  "training": {
+    "width": 48,
+    "steps": 2048,
+    "batch_size": 32,
+    "warmup": 128,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "plants/__init__.py",
+    "retime/__init__.py",
+    "grafts/__init__.py",
+    "hybrids/cells.py",
+    "dynamics/clock.py",
+    "notes/context_pilot.md",
+    "notes/plant_pilot.md",
+    "contexts/__init__.py",
+    "contexts/__main__.py",
+    "notes/context_basis.md"
+  ]
+}

@@ -1,0 +1,13 @@
+# Correcting two reference durations
+
+15 December 2026 UTC. During replay of [the 96-system study](surface_replication.md) I found that the two polynomial controls named **pivot_linear** and **pivot_learn** in both surface configs inherited the lower reference, $\beta=0$. The surface factory defaults to 0. The signed factory used in the earlier study defaults to .5. At initialization $p=.5$, so the equality check of initial predictions was insensitive to the error. The midpoint treatment itself, both endpoints, Fixed, RMS, all MLP references and all other models have their intended configurations.
+
+Keep the original files, order of analysis and 128-test family unchanged. Interpret the two names as lower-reference linear and lower-reference learned strength wherever the source is a surface pilot or replication. The comparisons to these models in the original panel conflate two changes. Withhold any conclusion about isolating the contribution of strength from those comparisons. This correction is a follow-up on the same systems after inspecting original results.
+
+## Matched refits
+
+Use [a three-arm configuration](../configs/surface_midpoint.json) with explicit $\beta=.5$ in every arm, identical seed list, data, optimization and evaluation. Check the realized model at a noninitial power. Repeat Pivot as a positive control. Require identical data hashes across arms and panels, exact replay and exact agreement with the original Pivot predictions. Check both fitted coefficients and predictions. Call the two corrected controls **mid_linear** and **mid_learn**. Compare Pivot to each with the same Weak, Mild and Weak minus ID statistics. Compare each corrected control to its original lower counterpart. Include Joint versus each corrected control as well. Report the same gates and an additional Holm adjustment within these twelve follow-up tests. Keep the original estimates, including misnamed controls, in the export. No pooling or replacement. These paired follow-ups are descriptive.
+
+Include both extra controls in the [post-fit calibration diagnostic](surface_calibration.md), with their own interventions and the same counterpart comparisons to Pivot under Original and All. The planned same-reference test of strength will use the explicit midpoint variants. The number of scalar models grows from 17 to 19 per system. The repeat of Pivot is a reproducibility check and has zero additional weight. No new system, initialization, training data or test histories enter the diagnostic as a result of this change.
+
+Allow one low-priority CPU worker for the 288 fits, maximum 35 minutes, followed by at most 30 minutes for the replay and checks. Hide every GPU. Keep all training arrays, states, predictions and scores.

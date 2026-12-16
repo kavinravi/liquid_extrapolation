@@ -1,0 +1,150 @@
+{
+  "tasks": [
+    "readouts_slow",
+    "readouts_linear",
+    "readouts_cross",
+    "readouts_ripple",
+    "readouts_fullp",
+    "readouts_fullm",
+    "readouts_weakp",
+    "readouts_weakm",
+    "readouts_blindp",
+    "readouts_blindm"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "cfc": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "affine": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "delta": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "delta"
+      }
+    },
+    "spiral": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "spiral"
+      }
+    },
+    "standalone": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "standalone"
+      }
+    },
+    "shear": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "shear"
+      }
+    },
+    "translation": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "translation"
+      }
+    },
+    "left": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "left"
+      }
+    },
+    "parallel": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "parallel"
+      }
+    },
+    "tangent": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "tangent"
+      }
+    },
+    "uniform": {
+      "factory": "readouts.models:Motion",
+      "kwargs": {
+        "kind": "uniform"
+      }
+    },
+    "shear1": {
+      "factory": "readouts.models:Motion",
+      "kwargs": {
+        "kind": "shear1"
+      }
+    },
+    "shear2": {
+      "factory": "readouts.models:Motion",
+      "kwargs": {
+        "kind": "shear2"
+      }
+    },
+    "negative": {
+      "factory": "readouts.models:Motion",
+      "kwargs": {
+        "kind": "negative"
+      }
+    },
+    "zero": {
+      "factory": "readouts.models:Motion",
+      "kwargs": {
+        "kind": "zero"
+      }
+    },
+    "euler": {
+      "factory": "readouts.models:Motion",
+      "kwargs": {
+        "kind": "euler"
+      }
+    },
+    "held": {
+      "factory": "readouts.models:Motion",
+      "kwargs": {
+        "kind": "held"
+      }
+    }
+  },
+  "seeds": [
+    50991
+  ],
+  "baseline": "swiglu",
+  "eval_size": 256,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 64
+  },
+  "extra_sources": [
+    "notes/readout_pilot.md"
+  ]
+}

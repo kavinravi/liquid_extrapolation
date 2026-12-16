@@ -1,0 +1,13 @@
+# Recovery of the stopped measurement draw
+
+15 December 2026, 20:41 UTC. [Original design](switch_acquisition_replication.md)
+
+After eight complete draws on worker 0, draw 57717 stopped on the second continuous generator of Grid Plus, unit step with 4,840 readings, Path Full. Its parent Gram matrix has extreme eigenvalues about 3.89 and $2.84\times10^{-9}$. After 100,000 iterations the upper bound on excess squared loss was $4.02742\times10^{-11}$, above the required $4\times10^{-12}$. Keep that run with all 1,011 files, including the measurements for the stopped fit. Keep the original log.
+
+A diagnostic on the archived measurement reproduced the exact stopping value. Restarting just this block of the same diagonal least-squares problem with a fixed penalty equal to the geometric mean of the extreme Gram eigenvalues gave a certificate at 274,625 iterations after restart. In the restart use a minimum eigenvalue floor of $10^{-12}$ times the largest for choosing the **penalty only**. The objective and bound use the original eigenvalues. Check every 25 steps up to one million, with the same target and feasible set. Stop on any other error. No changes to the measurements, noise, random seeds, accuracy targets or contrasts.
+
+Repeat the entire draw in a separate directory. Invoke this restart only if the original fit reaches the stopping limit. Require exactly the recorded failure and require bitwise equality of **all** preceding archives. Count total iterations including the original 100,000. Exclude the affected fit from passing the first-attempt qualification even if it meets the Repeat criterion after recovery. Scores remain in every mean. All tests using this panel, method, clock and budget receive probability one. Every other estimate uses the original solver, and a previously unreached fit counts as its own first attempt. Run every other draw as originally planned. Stay inside the original two-worker budget and replay every draw.
+
+## Second interrupted draw
+
+At 20:44 UTC a second stop was found on 57719, Lossless at .35 with 32,768 readings, Path Full, first continuous generator. A diagnostic reproduced the bound $5.82169\times10^{-11}$ and certified the same fixed-penalty restart after 727,225 additional steps. The extreme eigenvalues were about 3.93 and $2.94\times10^{-10}$. The first 501 archives and worker log are preserved. Use the same continuation policy on each interrupted draw, with the matching key and stopping value read from the individual first-attempt manifest. Any new stop must be diagnosed and archived separately before attempting the continuation.

@@ -1,0 +1,27 @@
+Tue Dec 15 20:45:33 UTC 2026
+57717 Uncertified regression gap 4.027420352044939e-11 recovered [np.float64(2.8393441451372963e-09), np.float64(3.8924841900438873), 374625, np.float64(3.995237177362112e-12), np.float64(0.020065124264633027)]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/switch_acquisition_continuation.py", line 88, in <module>
+    recover(seed, args.replay)
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/switch_acquisition_continuation.py", line 76, in recover
+    run(CONTINUATION, seed, replay)
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/switch_acquisition.py", line 131, in run
+    tables = draw(book, seed)
+             ^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/switch_acquisition.py", line 100, in draw
+    fit = sm.active.recover(values, tau, skew, o, tol=sm.TOL)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/switch_active.py", line 126, in recover
+    rate, stats2 = regression(x, a @ x / tau, skew, tol)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/switch_active.py", line 95, in regression
+    matrix, stats = fit_block(np.diag(scales), target, skew, tol)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/switch_acquisition_continuation.py", line 65, in solve
+    return fit_block(x, y, skew, tol)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/motifs_fit.py", line 159, in fit_block
+    raise RuntimeError(f"Uncertified regression gap {gap}")
+RuntimeError: Uncertified regression gap 4.02742034758303e-11

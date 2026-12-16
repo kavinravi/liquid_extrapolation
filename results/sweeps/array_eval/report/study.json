@@ -1,0 +1,150 @@
+{
+  "identity": "5b4074d944593103eadde876065591392d4114459c46637a5bdc2e0ddaca42c6",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "dynamics/clock.py",
+      "transients/__init__.py",
+      "transients/__main__.py",
+      "transients/record.py",
+      "notes/array_data.md",
+      "notes/array_calibration.md",
+      "notes/array_confirmation.md"
+    ],
+    "tasks": [
+      "array_co",
+      "array_methane"
+    ],
+    "models": {
+      "swiglu": {
+        "builtin": "swiglu"
+      },
+      "swi_decay": {
+        "factory": "grafts:model",
+        "kwargs": {
+          "timed": true,
+          "carry": true,
+          "feedback": false
+        }
+      },
+      "swi_liquid": {
+        "factory": "grafts:model",
+        "kwargs": {
+          "timed": true,
+          "carry": true,
+          "feedback": true
+        }
+      },
+      "gru": {
+        "builtin": "gru"
+      },
+      "power": {
+        "factory": "retime:retime",
+        "kwargs": {
+          "rule": "power"
+        }
+      },
+      "affine": {
+        "builtin": "affine"
+      },
+      "liquid": {
+        "builtin": "liquid"
+      },
+      "liquid_const": {
+        "builtin": "liquid_const"
+      },
+      "cfc": {
+        "builtin": "cfc"
+      },
+      "low_rank": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "LowRank"
+        }
+      },
+      "two_stage_both": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "TwoStage",
+          "placement": "both"
+        }
+      },
+      "constant_both": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "TwoStage",
+          "constant": true,
+          "placement": "both"
+        }
+      }
+    },
+    "seeds": [
+      230834,
+      230835,
+      230836,
+      230837,
+      230838,
+      230839,
+      230840,
+      230841,
+      230842,
+      230843,
+      230844,
+      230845,
+      230846,
+      230847,
+      230848,
+      230849,
+      230850,
+      230851,
+      230852,
+      230853,
+      230854,
+      230855,
+      230856,
+      230857
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 48,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 576,
+      "sha256": "59035e4152bd8bae58ca8ef5137a0d366f4733c8af7dcfcaa3a1fd91a0786662"
+    },
+    "attempts.csv": {
+      "rows": 576,
+      "sha256": "59035e4152bd8bae58ca8ef5137a0d366f4733c8af7dcfcaa3a1fd91a0786662"
+    },
+    "metrics.csv": {
+      "rows": 44928,
+      "sha256": "e5ae8bd5db8fdd1aacf736e6f45059120e44f5aa993d7049637f0dcf1bb6f83c"
+    },
+    "summary.csv": {
+      "rows": 24,
+      "sha256": "be3de4eb6337a77da732dd0c66d28242417499ca5a52036856ffcb15d12491d3"
+    },
+    "paired.csv": {
+      "rows": 22,
+      "sha256": "45fb80189e53bd8803c33c5382fc84ce79f9206140ca454aeef08968fc3e6663"
+    },
+    "pairs.csv": {
+      "rows": 528,
+      "sha256": "af4c3746f53f6ff5da4cb9fd15856e2835d8b4dc05a16bfa3b09f7aec3812fee"
+    },
+    "curves.csv": {
+      "rows": 144,
+      "sha256": "fec976901a05a4c7e5e29f90e05d00cdc8dd51a81056acf0cb907e94c9a614ee"
+    }
+  }
+}

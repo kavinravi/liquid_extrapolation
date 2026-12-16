@@ -1,0 +1,272 @@
+{
+  "identity": "e57d7bc3a9e9e9cff2a544fcc101309d2dc26c40ea181c871a997f56cc16d87a",
+  "config": {
+    "eval_size": 512,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "full_free_slow_swiglu",
+    "extra_sources": [
+      "notes/curves_pilot.md",
+      "notes/velnorm_pilot.md",
+      "mixing/__init__.py",
+      "readouts/__init__.py",
+      "curves/__init__.py",
+      "curves/models.py",
+      "curves/__main__.py",
+      "scripts/velnorm_replay.py",
+      "notes/velnorm_replication.md",
+      "notes/curves_replication.md"
+    ],
+    "tasks": [
+      "curves_circle_mild",
+      "curves_circle_strong",
+      "curves_ripple_mild",
+      "curves_ripple_strong",
+      "curves_loops_mild",
+      "curves_loops_strong"
+    ],
+    "models": {
+      "full_free_slow_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_free_slow_swiglu"
+        }
+      },
+      "full_free_slow_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_free_slow_liquid"
+        }
+      },
+      "full_free_slow_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_free_slow_gru"
+        }
+      },
+      "full_free_slow_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_free_slow_cfc"
+        }
+      },
+      "full_cap_base_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_base_swiglu"
+        }
+      },
+      "full_cap_base_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_base_liquid"
+        }
+      },
+      "full_cap_base_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_base_gru"
+        }
+      },
+      "full_cap_base_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_base_cfc"
+        }
+      },
+      "full_cap_slow_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_slow_swiglu"
+        }
+      },
+      "full_cap_slow_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_slow_liquid"
+        }
+      },
+      "full_cap_slow_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_slow_gru"
+        }
+      },
+      "full_cap_slow_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_slow_cfc"
+        }
+      },
+      "cross_free_base_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_base_swiglu"
+        }
+      },
+      "cross_free_base_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_base_liquid"
+        }
+      },
+      "cross_free_base_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_base_gru"
+        }
+      },
+      "cross_free_base_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_base_cfc"
+        }
+      },
+      "cross_free_slow_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_slow_swiglu"
+        }
+      },
+      "cross_free_slow_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_slow_liquid"
+        }
+      },
+      "cross_free_slow_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_slow_gru"
+        }
+      },
+      "cross_free_slow_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_slow_cfc"
+        }
+      },
+      "cross_cap_base_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_base_swiglu"
+        }
+      },
+      "cross_cap_base_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_base_liquid"
+        }
+      },
+      "cross_cap_base_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_base_gru"
+        }
+      },
+      "cross_cap_base_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_base_cfc"
+        }
+      },
+      "cross_cap_slow_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_slow_swiglu"
+        }
+      },
+      "cross_cap_slow_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_slow_liquid"
+        }
+      },
+      "cross_cap_slow_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_slow_gru"
+        }
+      },
+      "cross_cap_slow_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_slow_cfc"
+        }
+      }
+    },
+    "seeds": [
+      61101,
+      61102,
+      61103,
+      61104,
+      61105,
+      61106,
+      61107,
+      61108,
+      61109,
+      61110,
+      61111,
+      61112,
+      61113,
+      61114,
+      61115,
+      61116,
+      61117,
+      61118,
+      61119,
+      61120,
+      61121,
+      61122,
+      61123,
+      61124,
+      61125,
+      61126,
+      61127,
+      61128,
+      61129,
+      61130,
+      61131,
+      61132
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 5376,
+      "sha256": "4644eac61487ab57f200a6c88a3f81b1839460bd3114d9ef4f7f18ba3b886496"
+    },
+    "attempts.csv": {
+      "rows": 5376,
+      "sha256": "4644eac61487ab57f200a6c88a3f81b1839460bd3114d9ef4f7f18ba3b886496"
+    },
+    "metrics.csv": {
+      "rows": 234692,
+      "sha256": "d026a60c57607d2cfa71347b7829488663af3abec5c3608c064d140d92e50709"
+    },
+    "summary.csv": {
+      "rows": 168,
+      "sha256": "17e1954fc22e2a438376cdc3d80d17a8cbf7c0ab4b1b5cf911a13481bcdef159"
+    },
+    "paired.csv": {
+      "rows": 162,
+      "sha256": "834f27d005650dbee8b84605267cb0338466952cce2975fc4fba0673de80d204"
+    },
+    "pairs.csv": {
+      "rows": 4910,
+      "sha256": "60578fc198bc0247ddaa2d9a75f4aae497b03aecd292953d13bc80e08109fa5e"
+    },
+    "curves.csv": {
+      "rows": 1485,
+      "sha256": "c95f91151701aed08d6f1de6ffa4d452aaf2d3cb020f4fce63f763ee7a5577ca"
+    }
+  }
+}

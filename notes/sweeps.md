@@ -40,6 +40,43 @@ The [released evaluator](harness.md) is ready. This page covers the new studies 
 | How many readings does the filter need? | [Irregular durations](#when-to-spend-more-measurements-on-the-end) · [Reusing two measurements](#how-much-can-the-decoder-improve-at-a-fixed-measurement-budget) · [Signed pairing](#what-adaptive-measurements-buy) |
 | What if we have to learn the duration law? | [Calibration data and measurement budgets](#more-calibration-examples-or-more-test-measurements) · [Smooth spacing](#changing-the-spacing-continuously) |
 | What replicated when measurements get weak? | [Training and statistical controls](#independent-sign-filter-replication) · [Costs on four GPUs](#does-the-update-need-a-sequential-implementation) · [One change per block](#averaging-over-possible-change-times) |
+| Does the reading have to pass through attention? | [Placement and architecture](#when-to-show-the-model-the-measurement) · [An exponent intervention](#a-small-error-in-the-exponent) |
+| Can the model learn the measurement itself? | [Raw channels](#learning-the-measurement-from-two-raw-channels) · [A small intercept](#what-a-small-intercept-costs) · [Initialization](#when-the-easiest-shape-to-fit-is-wrong) · [Model selection](#can-short-validation-pick-the-observation-map) |
+| What if the instruments change? | [Additive offset](#switching-the-polarity-before-recording) · [Known calibration times](#relearning-monotone-sensor-scales) · [A marginal signal](#when-one-channel-carries-the-signal) · [Unknown calibration times](hidden_changes.md) |
+| Can a fitted measurement survive recalibration? | [Interaction replication](#learning-interactions-under-changes-to-sensor-scales) · [Long records](#balance-at-acquisition) · [Hidden change times](#without-change-locations) · [Learning the law and clock](learning_changes.md) |
+| How much nonlinear feedback is necessary? | [Interaction order](order_filter.md) · [Leading coefficient](order_constant.md) · [All short sequences](#how-well-could-any-linear-memory-have-done) · [Prior work](clock_related.md) |
+| What can short data establish about a long prediction? | [Transfer from two grids](clock_certificate.md) · [Validation sample size](short_validation.md) · [Designing the training clocks](extrapolation_design.md) |
+| Can the same model learn two very different clocks? | [Reference duration](#a-different-reference-duration-in-exactly-the-same-model) · [Short validation](#choosing-a-filter-without-looking-at-long-records) · [Changing input scales](#when-each-input-channel-changes-calibration) |
+| Which data break a timing ambiguity? | [Training intervals](#how-far-can-a-better-model-get-with-the-same-two-durations) · [Independent test on 256 sensors](#the-independent-test-on-256-sensors) · [Unlabelled target histories](#when-earlier-unlabelled-records-are-available) · [Learning rates](target_repeats.md) |
+| Does the optimization effect generalize? | [96 new sensor laws](#changing-the-reference-on-96-new-sensors) · [Corrected controls](#two-controls-at-the-wrong-reference) · [One-parameter refit](#what-repairing-one-parameter-can-do) |
+| What if the detector response is unknown? | [Whole and fractional iterations](unknown_link.md) · [Near alignment](near_alignment.md) · [A million labels](#a-million-labels-at-the-wrong-intervals) · [Random spacing](random_spacing.md) · [Finite accuracy](#testing-three-training-designs) |
+| Which durations can a fit certify? | [Learned time coordinate](#learning-a-change-of-time-between-two-fitted-functions) · [Frequency criterion](duration_spectrum.md) · [Unequal steps](unequal_durations.md) · [One extra duration](frequency_design.md) · [128 new systems](#which-extra-duration-should-we-measure) |
+| Which times identify a general flow? | [Full-state transfer](#predicting-a-new-time-with-an-ordinary-flow) · [Sampling design](flow_design.md) · [Noisy observations](#noisy-transitions-and-the-choice-of-design) · [512 draws](#testing-the-worst-case-prediction-against-noisy-training) |
+| What changes when we integrate in learned coordinates? | [A paired ambiguity](#learning-from-two-identical-training-worlds) · [Matched solvers](orbit_integrators.md) · [8,448 fits](#when-the-same-equations-learn-different-motion) · [Reverse lookup](#a-shorter-prediction-from-an-observed-forward-step) |
+| How can the solver itself introduce an error? | [Numerical resonance](#a-wrong-answer-at-a-time-of-perfect-cancellation) · [Sharp rates](solver_transfer.md) · [Solver literature](solver_related.md) |
+| When does changing solvers help? | [Training or deployment](#changing-the-solver-before-and-after-training) · [New equations](#a-test-in-physical-coordinates) |
+| How can a long observation support a shorter forecast? | [Unknown velocity](#learning-physical-motion-from-longer-observations) · [One optical projection](#one-scalar-from-a-measured-rotation) · [Independent summaries](rotation_order.md) |
+| What persists in a new model of physics? | [Frozen velocities](#changing-the-physical-solver-after-fitting) · [Calibration after compression](#calibrating-motion-after-compression) · [Nine numbers](#testing-how-to-spend-nine-numbers) |
+| How much can a single late reading tell us? | [Fitting the field](#fitting-the-field-from-late-measurements) · [Recovery equation](endpoint_identity.md) · [Forecast risk](endpoint_rates.md) · [Testing](endpoint_validation.md) · [Model choice](endpoint_selection.md) |
+| What can a single sensor learn? | [Two hidden choices](#learning-from-a-sensor-that-sees-one-coordinate) · [20 architectures](#what-the-architecture-learned) · [Probe failures](#checks-and-disqualifications) |
+| Can a single scalar after one command teach a switch? | [Model comparison](#learning-a-new-command-order-from-one-final-reading) · [Unknown sensor](endpoint_sensor.md) · [Which motion it can see](readout_rank.md) · [Training-only fit](readout_identification.md) · [A fixed budget](#spending-a-fixed-number-of-scalar-readings) |
+| What survives changing the estimation method? | [Lifting the motion assumptions](#which-motion-assumptions-did-the-recovery-need) · [Same physical cell](#copying-the-estimated-motion-into-an-unchanged-model) · [Penalty for one trajectory](readout_invariants.md) |
+| How much space does an uncertain velocity need? | [Sharp memory rates](readout_memory.md) · [Two readouts](#approximating-the-mean-and-predicting-the-world) · [Optimized weights](#when-a-weighted-average-competes-with-interpolation) |
+| Which model component needs the command history? | [18 architectures](#keeping-a-physical-state-through-a-switch) · [Controller interventions](#giving-the-controller-just-one-command) · [Estimating the sensor shift](#removing-the-controller-after-fitting) · [Changing how we fit the field](#fitting-the-same-106-parameters-from-the-same-labels) |
+| Would the same intervention fix an ordinary Transformer? | [4,672 saved models](#hiding-the-switch-inside-a-direct-transformer) |
+| How much is norm preservation worth? | [Orthogonal updates](#keeping-the-recurrent-state-orthogonal) · [Switch coverage](switch_orders.md) · [Scalar reset design](switch_resets.md) · [Linear estimation](switch_fit.md) |
+| How much initial variation is needed? | [Fixed starts](switch_scalar.md) · [Partial starts](switch_partial.md) · [A fractional law](switch_odd.md) · [Unequal speeds](switch_multiscale.md) |
+| Can we choose the next command? | [One reading per parameter](switch_active.md) · [Fixed versus adaptive](switch_adaptation.md) · [Which lengths to test](switch_depth.md) · [All 108 hidden pairs](switch_active.md#an-exhaustive-clock-check) · [Equal noisy budgets](#choosing-the-next-measurement) |
+| Can we learn a command order from just one other order? | [Matched orders](#when-the-missing-pattern-first-appears) · [Fitting the same physical model](#fitting-the-generators-from-integrated-equations) · [Population test](switch_instance.md) |
+| Is the fitting procedure decisive? | [Optimizer comparison](#what-another-optimizer-can-do) · [Noisy proposals](#averaging-before-enforcing-stability) · [Why damping appears](switch_projection.md) · [96 fresh draws](#what-replicated-on-96-fresh-draws) |
+| What if the input features are unknown? | [Alignment](switch_encoder.md) · [The missing rotation column](switch_metric.md) · [Statistical rates](switch_smooth.md) · [Repeat counts](switch_repeats.md) · [Two-world experiment](#how-often-to-repeat-a-starting-point) |
+| Can we learn the initial coordinates? | [17 architectures](#learning-the-coordinates-of-the-reset) · [Joint estimates](#fitting-the-coordinates-and-motion-together) |
+| How far should a forecast be trusted? | [Random shears](mixing.md) · [18 architectures](#random-commands-and-a-single-noisy-reading) · [When to reduce the forecast](#predicting-through-uncertainty) · [Numerical stability](#the-same-path-in-a-different-batch) |
+| Can the next command improve the forecast? | [Choosing measurements](#choosing-the-next-command-using-earlier-answers) · [Adaptive bound](mixing_design.md) · [Four directions](#four-directions-and-one-reading) · [Actuator noise](#when-the-apparatus-changes-a-command) |
+| How much of a random sequence did the learner use? | [A million fixed features](#what-a-million-features-of-the-start-can-predict) · [Replacing the commands](#holding-the-start-and-question-fixed) · [Interaction order](mixing_interactions.md) |
+| What explains the gain from using state? | [Changing the evaluation point](#updating-the-predicted-position-or-changing-the-cell) · [Reducing the network](impact_reduction_pilot.md) · [Unknown motion laws](curves.md) · [Sensitivity and input errors](curves_robust.md) |
+| Which word lengths can expose a hidden displacement? | [Exact and stable recovery](count_design.md) · [Noisy measurements](count_noise.md) · [All 255 supports](count_spectrum.md) · [Optimal fractions](count_spectrum.md#if-we-can-choose-fractions-of-the-training-data) · [A matched experiment](#seven-or-eight-tokens-for-the-same-observation) |
+| How well can long labels evaluate an unobserved time? | [Shifted weights](#estimating-a-short-step-without-a-velocity-fit) · [Blind selection](#selecting-a-model-without-seeing-any-short-labels) · [Equal budgets](#paying-for-validation-with-training-observations) · [Speed floor](endpoint_speed.md) |
 
 ## The first 240 fits on four GPUs
 
@@ -831,6 +868,147 @@ Matched parameter counts do not imply matched cost. On switching, GRU, feedback 
 The [CPU replication](core_replication.md) preserved one interrupted attempt and completed its replacement on exactly the original bank. All 504 fits passed ID and replayed exactly. The 36 sets of shared training and test files agreed across all 14 arms. These results are descriptive, with separate cases and seeds. They are excluded from the GPU decisions.
 
 On switching, mean rollout RMSE was .0922 for GRU, .0481 for affine, .0361 for feedback and .0376 for low-rank feedback. Full two-stage recurrence scored .0506, compared with .0435 when the first state carried no history and .0951 when the gate ignored duration. On the pendulum, GRU (.1657) again beat liquid feedback (.1795). The fixed-iteration model's .1158 on CPU compared with .1692 on the GPU cases. Its advantage was sensitive to the bank. Register accuracy was .9834 for GRU and .9928 for feedback. See [all results](../results/sweeps/hybrid_cpu/report/summary.csv), [attempts](../results/sweeps/hybrid_cpu/report/attempts.csv) and [case hashes](../results/sweeps/hybrid_cpu/paired_banks.json).
+
+## A clock and state feedback in the Transformer
+
+**On one switching system, the advantage is strongest when each long hold must be processed in one update.** A feedback relaxation in the second feedforward slot reduced mean open-loop error from .08056 for the ordinary Transformer to .02788. It beat a GRU replacement, and even a GRU that uses the same exponential dependence on elapsed time. At three updates per hold the ordinary GRU averaged .01003 and feedback .01037. No difference between the latter two cleared our decision rule there.
+
+We [searched three peak learning rates](graft_tuning.md) for each of 24 architectures on four paired draws. All 288 fits qualified. Each model chose .003 on ordinary-duration validation, at the top of the search range. This gives a shared rate with no guarantee of optimal tuning. We then drew [24 fresh paired training and evaluation seeds](graft_replication.md). All 576 new fits passed ID at the first attempt and replay exactly matched **56,623,104** scalar predictions. The simulation law had been used before. This tests replication on new examples of a known problem.
+
+| Second feedforward sublayer unless indicated | Parameters | Ordinary | Mild | Longer | Longer, three updates |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SwiGLU | 84,097 | .01267 | .03691 | .08056 | .03215 |
+| SwiGLU, elapsed time only | 84,097 | .01274 | .03738 | .08188 | .03340 |
+| SwiGLU, timed carry | 84,097 | .00673 | .02834 | .07696 | .01887 |
+| SwiGLU, timed carry with feedback | 84,097 | .00669 | .02619 | .06492 | .01672 |
+| CfC | 84,097 | .00560 | .03041 | .07440 | .01146 |
+| GRU | 84,161 | .00401 | .02911 | .06570 | .01003 |
+| GRU with power gate | 84,161 | .00344 | .01427 | .03379 | .00934 |
+| GRU with odds gate | 84,161 | .00351 | .01486 | .03439 | .00912 |
+| Timed affine | 84,033 | .00510 | .02166 | .05392 | .01369 |
+| Feedback, fixed interval in gate | 84,001 | .00423 | .02526 | .05319 | .00995 |
+| Timed feedback | 84,001 | .00355 | .01294 | .02788 | .01037 |
+| Low-rank feedback | 83,961 | .00335 | .01185 | .02709 | .00946 |
+| Two-stage, both blocks | 83,969 | .00462 | .01539 | .03184 | .01225 |
+
+All models have two causal attention blocks of width 64 and four heads. They receive elapsed time in their inputs and multiply the output residual by duration. Training intervals range from .15 to .35. Mild holds last .40–.50 and longer holds .55–.65. After the initial observation the model supplies its own predicted sensor readings. All three updates score the original physical endpoints and receive no additional measurements. Each row averages 24 per-seed RMSEs. Every long-hold seed has 256 paths and 24 endpoints per path.
+
+![Paired RMSE reductions from clock, feedback and placement interventions](../results/sweeps/graft.png)
+
+* **Direct comparison.** Feedback reduced long-hold error by .05267 with paired 95% interval [.04612, .05922] versus SwiGLU, .03782 [.03115, .04450] versus GRU and .02603 [.02236, .02971] versus affine. It won 24/24 on each, with Holm-adjusted two-sided sign probability .000263 across all 2,208 planned tests. Relative to affine, the improvement after subtracting the ordinary-duration gap was .02448 [.02080, .02817]. Both parts of the primary test passed.
+* **Clock control.** Against the power GRU, feedback reduced mean long-hold error by .00591 [.00377, .00805], 22/24 wins, adjusted probability .02799, and the improvement survived subtracting the ordinary gap. Against the odds GRU, the mean reduction was .00651 but 20/24 wins did not suffice (adjusted probability .874). The low-rank variant had the lowest mean. Its difference from full feedback was .00079 [−.00084, .00242]. No unique winner follows.
+* **Same SwiGLU weights.** The [new intervention](../grafts/__init__.py) uses the same initial weights and exact nominal first-step map. Simply putting time into the feedforward gate gave 11/24 wins. Adding the previous state's hyperbolic tangent to the gate of timed carry reduced long-hold error by .01204 [.00881, .01527], 24/24 wins and adjusted probability .000263. The gain over timed carry survived subtracting ID. Against plain SwiGLU the timed feedback version improved absolute error but its advantage after ID adjustment did not qualify. It also remained much worse than the larger recurrent change at almost the same parameter count.
+
+The feedback and affine cells differ in how their coefficient networks are wired. The parameter-matched SwiGLU experiment isolates an additional state-dependent rate in a second design. No broad advantage follows for every liquid cell. In particular the standard CfC did not clear the long-hold comparison with SwiGLU. Subdivision changes computational cost, so [cached rollout timing](graft_timing.md) and [tests on different systems](plant_pilot.md) address separate questions.
+
+[Learning-rate decisions](../results/sweeps/graft_tuning.csv) · [All 24 means](../results/sweeps/graft_means.csv) · [All 576 fits](../results/sweeps/graft_fits.csv) · [All 2,208 contrasts](../results/sweeps/graft_contrasts.csv) · [All 1,478 positive or negative decisions are in the direction column](../scripts/graft_replication.py) · [Study receipt](../results/sweeps/graft_rep_high/ml2.json)
+
+### Two updates can beat three
+
+On the original switching simulation **all 168 fitted models had lower error with two updates per hold than with three**. The comparison uses the same weights, durations, commands, starting measurements and physical endpoints. Two equal steps per long hold give individual durations .275–.325. Three give .183–.217. Both subdivisions bring the interval into the training range. Taking more steps also increases the length of the attention history and the number of times the model feeds back its own output.
+
+![Timing and error at one, two and three updates](../results/sweeps/graft_cost.png)
+
+| Feedforward sublayer | One update | Two | Three | Time, one | Time, two | Time, three |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SwiGLU | .08056 | .02740 | .03215 | 6.93 | 13.83 | 20.65 |
+| GRU | .06570 | .00815 | .01003 | 7.71 | 15.31 | 22.80 |
+| Timed affine | .05392 | .01135 | .01369 | 7.92 | 15.68 | 23.58 |
+| Two-stage, last | .04872 | .01007 | .01291 | 8.86 | 17.61 | 26.34 |
+| Two-stage, both | .03184 | .01037 | .01225 | 10.49 | 20.98 | 31.27 |
+| Timed feedback | .02788 | .00726 | .01037 | 8.08 | 16.13 | 23.99 |
+| Low-rank feedback | .02709 | .00685 | .00946 | 8.29 | 16.49 | 24.63 |
+
+Times are milliseconds for a full 24-command rollout, batch of 128 on an RTX PRO 6000 Blackwell, with keys, values and recurrent state cached. Each entry averages 24 per-model medians, seven timed rounds after two warmups. Mean RMSE uses all 256 paths per seed. For one path, one feedback update per command cost 7.29 ms versus 12.37 ms for two SwiGLU updates. Maximum discrepancies from prefix recomputation and from changing batch size were $9.09\times10^{-7}$ and $3.28\times10^{-7}$ respectively.
+
+At batch size 128, taking one feedback update instead of two SwiGLU updates saved **5.75 ms** on average and was faster on every draw. Mean error increased by .00048, paired 95% interval [−.00101, .00197]. This does not establish equivalence. At two updates the ordinary GRU came within .00088 of feedback and was .82 ms faster. The previous one-update error gap was .03782. A fair comparison needs both the desired accuracy and the available time. Rankings may change with a different implementation or device.
+
+The one- and three-update results were known when this [descriptive study](graft_timing.md) was planned. [Every timing round and parent trial](../results/sweeps/graft_timing/scores.csv) · [Pooled times, memory and errors](../results/sweeps/graft_timing/means.csv) · [Verification and private archive receipt](../results/sweeps/graft_timing/ml2.json)
+
+## When an actuator is hidden behind a sensor
+
+Use the [held-duration prediction](held_duration.md) to choose systems in advance. Each of four new draws specifies a plant, an initialization and new histories. Fit a separate model per plant. The [pilot](plant_pilot.md) crossed twenty Transformer variants with four laws and two or three observation schemes. All 800 fits passed the short test. All 48,168,960 predictions reproduced exactly. Here are mean first-channel rollout errors on unfamiliar long holds. Low is better.
+
+| System and observation | SwiGLU | GRU | Timed GRU | Affine | Feedback | Two-stage both |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lag, hidden | .1156 | .1317 | .0621 | .0573 | .0498 | .0450 |
+| Lag, visible | .0925 | .1288 | .0735 | .0793 | .0757 | .0730 |
+| Lag, direct | .0546 | .0646 | .0583 | .0451 | .0544 | .0573 |
+| Valve, hidden | .1125 | .1287 | .0592 | .0568 | .0503 | .0374 |
+| Valve, visible | .0838 | .1345 | .0768 | .0807 | .0788 | .0754 |
+| Valve, direct | .0623 | .0768 | .0706 | .0567 | .0618 | .0561 |
+| Exchange, hidden | .1059 | .1392 | .0712 | .0685 | .0674 | .0626 |
+| Exchange, visible | .0783 | .1392 | .0973 | .0788 | .0781 | .0931 |
+| Spring, hidden | .3044 | .4188 | .2109 | .1083 | .2218 | .0922 |
+| Spring, visible | .3280 | .5010 | .3390 | .3129 | .3235 | .1838 |
+
+Feedback reduced mean error relative to SwiGLU by **57% and 55%** when the reading lagged an unseen linear or nonlinear actuator. The same comparison gave 18% and 6% when also learning to predict the actuator, and less than one percent on each direct actuator reading. The direct intervention changes the target. The visible intervention keeps the target for scoring but gives the model a second channel to predict. A more informative training signal can make the joint task harder.
+
+Each preplanned clock intervention beat its corresponding fixed gate on both absolute error and the increase over ID for all three hidden relaxing systems, in the four-seed means. Nevertheless the timed affine cell beat feedback by a factor of two on hidden Spring. When splitting the long holds into two equal parts, plain SwiGLU reached .0415 on hidden Lag and .0402 on hidden Valve, ahead of one-update feedback on each. At the same number of updates, uneven divisions added .0268 and .0264 for SwiGLU compared with .0238 and .0218 for feedback. These are distinct questions from success on one long hold.
+
+This is a four-seed screen. The proposed use is predicting delayed readings under a strict limit on updates. Whether the effect replicates and whether it buys a better [choice of commands](scheduling.md) are separate tests. [Every draw](../results/sweeps/plant_pilot/fits.csv) · [All means](../results/sweeps/plant_pilot/means.csv) · [Replay and archive](../results/sweeps/plant_pilot/ml2.json)
+
+### Do better forecasts change a choice of commands?
+
+The [ordering pilot](schedule_pilot.md) used a new set of four draws and larger models. All 480 first attempts passed the joint validation gate and reproduced all 80,510,976 predictions. Each model picked an order for three commands to hit a requested reading. We tested each possible request separately. Targets and commands were identical within a problem. None of the longer command orders gave exactly tied readings. This measures a decision made with a forecast model, without training a policy.
+
+**On hidden Lag and Valve, two-stage recurrence in both Transformer blocks changed the fraction of requests that came within tolerance from 28% to 54% and from 33% to 58%.** These are four-draw means. Tolerance is 5% of the attainable range. Each row below shows mean absolute error of the chosen order as a fraction of the range. Zero means all choices were perfect.
+
+| Observation on long holds | SwiGLU | GRU | Power GRU | Feedback | Two-stage both | Quadratic filter | Fitted dynamics |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lag, hidden | .2558 | .2767 | .1526 | .1601 | .1028 | .0000 | .0000 |
+| Valve, hidden | .2392 | .2986 | .1421 | .1275 | .1004 | .0010 | .0262 |
+| Exchange, hidden | .1950 | .2719 | .1363 | .1514 | .1428 | .2530 | .0000 |
+| Spring, hidden | .0926 | .1724 | .1769 | .2128 | .0811 | .0028 | .0000 |
+| Lag, direct | .0003 | .0009 | .0099 | .0093 | .0138 | .0000 | .0000 |
+| Valve, direct | .0020 | .0030 | .0097 | .0072 | .0113 | .0000 | .0132 |
+
+Three qualifications change the interpretation.
+
+* **Extrapolation versus ordinary performance.** On hidden Exchange, feedback reduced long-hold regret relative to SwiGLU by .0436. Its lead on ordinary holds was even larger at .0773. It therefore lost ground with increasing duration, despite having the lower error. On Spring it was much worse, and the sign of the comparison changed between the two exploratory cohorts on forecast error.
+* **Cost of a second step.** Splitting just the three longer commands into equal halves without further observation took feedback to .0018 on hidden Lag and .0035 on hidden Valve. Even the ordinary GRU reached .0298 and .0313. The 8-command prefix was unchanged.
+* **Appropriate controls.** The [eight-filter regression](scheduling.md#linear-and-quadratic-response-filters) lost on Exchange where it could not change the rate of a previous memory in response to the current mode. The [additional physical model](second_order.md) explicitly allows the mode to change coefficients. It was added after observing the pilot. It used only the first transitions of the training histories, fitted at most four coefficients and knew the form of the equilibrium. Its error on Exchange was below $10^{-8}$ and it chose every order correctly. The same model was less accurate on nonlinear Valve where its assumptions fail. The quadratic regression was strongest there.
+
+These results motivate a narrow claim about how neural predictors use a known time budget. On all four systems there was an established alternative that did better than the one-step feedback Transformer. The [32-draw study](schedule_confirmation.md) was specified before inspecting this pilot and keeps its original hypotheses and baselines.
+
+[All 480 fits](../results/sweeps/schedule_pilot/fits.csv) · [Means on all ten tasks](../results/sweeps/schedule_pilot/means.csv) · [Regression controls](../results/sweeps/schedule_pilot/filters.csv) · [Fitted dynamics](../results/sweeps/schedule_pilot/second_order.csv) · [Verified archive](../results/sweeps/schedule_pilot/ml2.json)
+
+## Can the simulator result predict a recorded response?
+
+[Split and timings](array_data.md) · [Methods locked before test](array_confirmation.md) · [Full table](../results/sweeps/array_contrasts.csv) · [Fixed regressions](../results/sweeps/array_response_test.csv)
+
+In the [UCI mixture recordings](https://doi.org/10.24432/C5WP4C), a single observation of 16 channels precedes a known change in the settings by twelve seconds. The model must predict each channel at six post-change times. The last fifth of each recording supplies the 64 and 61 test changes. These are two schedules on the same platform. We know the future settings. This tests the ability to forecast the sensor response. It cannot establish an ability to infer the settings.
+
+The training intervals are one, two or three seconds. Longer allows only a single update per six seconds. The physical endpoints and total horizon stay fixed. Each RMSE pools all six endpoints, events and channels standardized on training, then we average over 24 training draws. Changing the design of the time grid does not create new observations.
+
+**The original claim failed.** With one-step training, the model sees the previous true readings at training time and recursively supplies predictions at test time. Every one of the twelve sublayers had worse average Longer error than persistence on both recordings. The best was two-stage in both blocks at .5881 and .5254, against .5761 and .4759 for copying the initial measurement. Full feedback reached .7419 and .7492. Just 85 of the 576 fits passed the joint one-step and path gate.
+
+Training a forecast of the change from the initial vector gives the model the same inputs at training and inference. All direct models receive the current pair of settings and the interval. Elapsed adds cumulative time. Known adds the settings from before the change as well. Each model receives the same fixed-size input, filling unused columns with zero. This intervention changes both how the target is expressed and which information is available during training. The qualification threshold also changes. The same six endpoint errors let us compare the forecasting methods directly.
+
+### The clock is easiest to see inside a two-stage graft
+
+In one design the first recurrent state summarizes command history. A second recurrence sees the current representation and that summary. This pair of [affine updates](../hybrids/cells.py) replaces the feedforward sublayer in **both** attention blocks. To isolate the clock, compare to a twin that substitutes one for the scaled interval inside each update. Both networks can see the actual interval through the original embedding. Neither recurrence makes its own coefficients depend directly on its own previous state.
+
+| Schedule and information | SwiGLU | Feedback | Two stages | Fixed clock twin | Two stages on Regular | Twin on Regular |
+|---|---:|---:|---:|---:|---:|---:|
+| CO, direct | .4319 | .3992 | **.3454** | .4908 | .3365 | .3397 |
+| CO, elapsed | .3602 | .3642 | **.3412** | .4558 | .3313 | .3313 |
+| CO, known | .3550 | .3641 | **.3382** | .4529 | .3295 | .3293 |
+| Methane, direct | .3626 | .2993 | **.2421** | .4113 | .1935 | .1912 |
+| Methane, elapsed | .2316 | .2246 | **.2117** | .3516 | .1889 | .1867 |
+| Methane, known | .2343 | .2278 | **.2086** | .3578 | .1786 | .1771 |
+
+The first four numerical columns show Longer. Two stages had the lowest mean among all twelve architectures in each row. The six rows reuse **two** schedule records, and several models are close. A rank alone does not establish a win. The timing comparison is much clearer. At ordinary times the twins differed by at most .0032. At six seconds using the actual interval reduced error by .1146 to .1691. Both the error and increase over Regular favored the clock in **all six comparisons** after correction, retention of every seed and removal of each consecutive eighth of the events in turn. Each contrast favored the clock on at least 23 of 24 seed pairs, with adjusted sign probabilities at most .00492. Substituting logged for nominal times changed the 72 direct-model means by less than .000009.
+
+Against **ordinary SwiGLU** the two-stage result is weaker. At matched inputs without elapsed time it improved both outcomes in all 24 draws on both records. The methane comparisons passed. Two CO SwiGLU fits missed the validation gate, which disqualifies those comparisons. Once given elapsed time the ordinary Transformer closed much of the gap. For example, on methane the separation in means fell from .1205 to .0199. Neither record supported both improvements over this stronger control. Feedback improved absolute error on methane without elapsed time. Its change versus Regular missed the correction at .0563.
+
+![Mean forecast errors over the 24 training draws on both later schedules](../results/sweeps/recordings.png)
+
+Of 1,728 direct fits, 1,700 passed the ordinary validation check. Every forecast of the 2,304 neural fits across both methods replayed exactly. Of [1,896 paired comparisons](../results/sweeps/array_contrasts.csv), 289 passed all requirements in one direction. None of the comparisons of one-step training to direct learning passed, since the one-step fits failed their gate. Their large differences in average errors are descriptive.
+
+**Application check.** The radial regression chosen by validation achieved .3117 and .1185 on the later events. Every neural mean was worse. The gaps to the best direct configuration were .0265 and .0900. Only the latter met the prespecified effect size. The first gap persisted in 23 draws out of 24 and under every one-group omission. Neither neural method had a practical advantage over this fixed-schedule predictor. The recordings test a very particular forecast with known settings and a single change. They do not support a general recommendation to replace a Transformer's feedforward layer.
+
+[One-step fits](../results/sweeps/array_eval/fits.csv) · [Direct fits](../results/sweeps/response_eval/fits.csv) · [Direct means](../results/sweeps/response_eval/means.csv) · [First calibration](array_calibration.md) · [Second calibration](response_calibration.md) · [All hypotheses](array_confirmation.md)
 
 ## Where to place the recurrence
 
@@ -2213,3 +2391,2219 @@ At $p=.5$ with just **0.1% excess gain** and 128 measurements, the earlier alloc
 These are counts of marginal 95% paired intervals on 32 seeds. They share random data across settings. At known power zero a few histories can dominate the comparison. For example with 128 measurements the smooth mean loss was $3.36\times10^{-7}$, higher than $1.99\times10^{-8}$ for the earlier allocation. Keeping the earlier suffix and changing only spacing gave $1.44\times10^{-9}$. The choice of suffix matters independently of the spacing. Some values of the spacing scale also performed better than eight, with no separate selection stage.
 
 [28,416 scores](../results/sweeps/spacing/scores.csv) · [All 222 paired intervals](../results/sweeps/spacing/intervals.csv)
+
+## When to show the model the measurement
+
+The [earlier test](#independent-sign-filter-replication) changed the whole model when it put the measurement directly into a scalar feedback head. Can the multi-channel recurrent sublayer of an otherwise ordinary Transformer learn this prediction too?
+
+The [placement experiment](innovation_pilot.md) keeps the two attention layers, residual path, normalization and final readout. Early models see the measurement in the first embedding. Late models see the sensor key and duration in attention. The reading enters the last recurrent sublayer there, through an explicit signed input. On a Feedback channel that input is $g\sqrt h X$, where the context predicts the gain $g$. The channel first decays its preceding state, as in exponential relaxation. It then adds the input in half log odds. Disk rotates a bounded two-dimensional state. Polygon substitutes chords between rotations allowed by a regular polygon. Late Linear stores the accumulated input without a bound and applies a final hyperbolic tangent. See the [equations and differences for conventional layers](innovation_pilot.md#interventions).
+
+In a [96-fit pilot](../results/sweeps/innovation_pilot/report/summary.csv), 92 fits passed ID. All 12,189,696 values matched on replay. Late Feedback reached Weak terminal RMSE .0606 on Turn and .0280 on Still. The corresponding early scores were .3697 and .3839. Late Linear did slightly better on Still at .0230.
+
+### Independent placement test
+
+Each entry below is the mean of 16 seed-level terminal RMSEs to the optimal posterior. Training uses signs and sequences of length 16. Weak has 256 smaller readings in one unit of time. Each of the four systems changes the switching or sensor parameters of a common sign process. All methods in the table passed the full ID gate on every seed.
+
+| Where the reading enters and how it is used | Turn | Still | Drift | Array |
+| --- | ---: | ---: | ---: | ---: |
+| Early SwiGLU | .6045 | .6248 | .5074 | .5066 |
+| Early exponential feedback | .4461 | .5251 | .3844 | .3623 |
+| Early Feedback | .3308 | .3967 | .3711 | .3448 |
+| Late exponential feedback | .4809 | .4189 | .3585 | .4112 |
+| Late GRU | .5889 | .6374 | .4682 | .4569 |
+| Late Bounded | .4135 | .4618 | .2791 | .2919 |
+| Late Linear | .1054 | .0327 | .0626 | .0703 |
+| Late Polygon with 8 vertices | .5281 | .7078 | .3313 | .3369 |
+| Late Polygon with 32 vertices | .1769 | .2829 | .1079 | .1040 |
+| Late Polygon with 128 vertices | .0993 | .0404 | .0561 | .0593 |
+| Late Disk | .0969 | .0370 | .0557 | .0590 |
+| Late Feedback | .0456 | .0334 | .0338 | .0376 |
+| Separate scalar Feedback with SwiGLU controller | .0210 | .0122 | .0090 | .0182 |
+| Estimate gains and one common rate from training signs | .0036 | .0030 | .0029 | .0027 |
+
+The [replication](innovation_replication.md) completed all 1,792 fits. Every one of 227,540,992 saved values matched on replay. **1,728 passed ID.** The 64 exceptions were the late SwiGLU negative control. It has no path from earlier measurements to the prediction. We retained all 184 pairs and used one Holm family for their Weak and Weak-minus-ID benefits. 176 were eligible, 109 passed the Weak criterion and 93 had a larger advantage on Weak than on ID under the second criterion. The training-only statistical estimator in the final row is a reference outside that family.
+
+**Placement mattered for some rules.** Late Feedback, Linear and Disk each beat their early version on all four systems with a larger advantage on Weak. For Feedback on Turn the mean RMSE decrease was .2852 [.2489, .3215]. Subtracting the ID advantage left .2204 [.1863, .2545]. Both adjusted probabilities were .0112. Ordinary exponential feedback improved with late placement under the criteria only on Still. Across the 40 placement comparisons there were 18 wins and 17 larger advantages on Weak.
+
+**Prediction quality and transfer can disagree.** Late Feedback beat late Linear and Disk on three systems, with no qualifying win on Still. For all six wins the advantage on Weak was comparable to or smaller than the ID advantage. On Drift the Weak benefit against Disk was .0220 [.0186, .0253], versus .0301 on ID. Squared loss on the actual sign improved by only .00019. Likewise the scalar Feedback head with a SwiGLU controller beat late Feedback on all four systems but none of the four advantages grew enough on Weak. Directly estimating the scalar likelihood is more accurate still in this known model class. The architecture comparison provides no evidence that such a task requires a large neural state.
+
+**Geometry mattered.** Increasing the vertex count from 8 to 32, then 32 to 128, passed both criteria on all four systems. The disk never passed against 128 vertices. A close score on Weak can hide another failure. On Still, late Disk gave .0370 on Weak and .8671 on Long, where there are 128 ordinary-size observations. The corresponding late Linear errors were .0327 and .0280. Repeated rotations can wrap around as evidence accumulates.
+
+[All 28 arms and timings](../results/sweeps/innovation_replication/report/summary.csv) · [Seed scores and sign losses](../results/sweeps/innovation_replication_scores/scores.csv) · [Training estimates](../results/sweeps/innovation_replication_moments/scores.csv) · [All contrasts](../results/sweeps/innovation_replication/contrasts.csv) · [Paired differences](../results/sweeps/innovation_replication/contrast_seeds.csv)
+
+### A small error in the exponent
+
+Replace $\sqrt h$ by $\sqrt{h_0}(h/h_0)^p$ with $h_0=1/16$. With the wrong fixed powers zero and one, late Feedback scored .3225 to .4823 on Weak. Learning the power from either initialization beat the corresponding fixed initialization under both criteria in all eight comparisons. Supplying the correct power beat **neither learned initialization** under the full Weak criteria in any system. The gain also sees time, so reading off the fitted exponent alone does not identify the response of the trained model.
+
+A [separate intervention](innovation_length.md) holds the strongest sensor constant throughout each record. Both attention layers then see identical tokens and can be evaluated once. We compared this reduction with ordinary double-precision calls on short histories. The largest discrepancy was $3.50\times10^{-14}$. The change of key distribution makes this a new stress test. We kept every weight fixed except for replacing the fitted exponent with one half. This uses knowledge of the true sensor.
+
+![Replacing the exponent after training on four constant-key tests](../results/sweeps/innovation_length.png)
+
+At 16 readings the answers before and after intervention were identical. At **65,536 readings** the intervention decreased RMSE in all eight system and initialization comparisons. All eight unadjusted paired 95% intervals for the decrease excluded zero. For the zero start on Drift the mean fitted exponent was .523. The RMSE fell from .0856 to .0365, a decrease of .0491 [.0188, .0793]. For the same start on Turn the change was .0889 to .0453. These are marginal diagnostic intervals over the same 16 training seeds.
+
+The [power calculation](signal_power.md) predicts eventual loss of the expected product of prediction and sign for **every fixed exponent other than one half** in this fixed-key architecture. It requires strictly positive forgetting in the fitted channels. It gives no short upper bound on the length needed to observe the loss. A useful exception is the known-rate filter on Still. It has zero forgetting and exponent zero gave a mean product of .931 at the longest test, even though it was overconfident. The same exponent in the trained network with positive rates gave .0402.
+
+[Long-grid seed scores](../results/sweeps/innovation_length/scores.csv) · [Paired interventions](../results/sweeps/innovation_length/intervals.csv) · [Calibration sample size](signal_power.md#learning-the-power-while-compressing-the-next-record)
+
+## Learning the measurement from two raw channels
+
+The [first raw-channel pilot](feature_pilot.md) removes the supplied measurement statistic. Each observation has two readings, a key and a duration. The model learns a scalar function of the readings from sign labels. Neither a known sufficient statistic nor a posterior is provided during training. The same scalar can feed a 32-channel Transformer or a small table of sensor rates and gains.
+
+* **Raw** uses an ordinary SiLU network.
+* **Rotated** subtracts its average under the four quarter turns. This centers it under either reference distribution, but removes all rotation-invariant information.
+* **Stein** uses the derivative of a learned vector field and the **known** zero-signal distribution to force exactly zero expectation in real arithmetic. It has a different parameterization from Raw. A [derivation](feature.md#a-zero-integral-for-any-weights) gives the formula, related work and functions representable exactly.
+
+These are four laws for the same latent sign. Correlation and Axes are the same Gaussian problem after rotating the coordinates. Radial uses a sign-dependent common variance. Wave has uniform marginal laws and sinusoidal dependence. The one-seed pilot had 69 ID passes out of 80, with 7,536,640 reproduced predictions. The table gives **16 new seeds** in the [ML2 replication](feature_replication.md). Each entry is mean Weak terminal posterior RMSE. Parentheses count ID passes where fewer than 16 passed.
+
+| Model | Correlation | Axes | Radial | Wave |
+| --- | ---: | ---: | ---: | ---: |
+| Early SwiGLU | .4769 | .4756 | .4946 | .4984 |
+| Early exponential affine | .4065 | .4032 | .3950 | .3978 |
+| Early exponential feedback | .4055 | .4053 | .3984 | .3909 |
+| Raw with late Feedback | .0802 | .0719 | .0708 | .3174 (10) |
+| Rotated with late Feedback | .0710 | .0645 | .5715 (0) | .3144 (9) |
+| Stein with late Feedback | .0498 | .0483 | .0480 | .3356 (11) |
+| Stein with late Linear | .0841 | .0806 | .0835 | .3193 (5) |
+| Stein with late Disk | .0758 | .0733 | .0720 | .3210 (12) |
+| Stein with late exponential feedback | .4727 (15) | .4652 | .4537 | .4782 |
+| Raw with scalar Feedback | .0705 | .0591 | .0606 | .2931 (4) |
+| Stein with scalar Feedback | .0218 | .0218 | .0229 | .2996 (1) |
+
+All 1,280 fits finished, with 1,111 passing ID and all 120,586,240 values replaying exactly. Of 144 pairs tested in a family of 288 hypotheses, 104 were eligible, 78 passed on Weak and 56 had a larger advantage on Weak than on ID. Stein beat Raw with late Feedback on the three Gaussian tests, including the second criterion. The Weak gains were .0304 [.0246, .0362], .0236 [.0174, .0298] and .0228 [.0176, .0280] in table order, with adjusted probabilities .0088. The scalar Stein table did better still. Stein with late Feedback beat its Linear and Disk controls there, but the improvement was already as large or larger on ID.
+
+**Where centering fails.** The inherent cost of restricting a measurement to some feature space is related to the squared distance from the true leading score to its projection onto that space, under the [limiting statistical model](feature.md#how-much-useful-evidence-survives). For Rotated on Radial this projection is exactly zero since the score is invariant to quarter turns. All 48 Rotated fits across the three architectures failed ID there. On Wave the small Stein map learned the wrong shape. Its mean absolute correlation with the true score was .783 with late Feedback, against about .999 on the three Gaussian laws. The comparison against Raw failed the ID eligibility rule. Mean error was higher. On Correlation, the Stein score with the late GRU reached .999 absolute correlation and the combined predictor still gave .4826 RMSE. A good measurement can be used badly.
+
+[All trials and costs](../results/sweeps/feature_replication/report/summary.csv) · [Prespecified contrasts](../results/sweeps/feature_replication/contrasts.csv) · [Measurements and interventions](../results/sweeps/feature_replication_scores/scores.csv) · [Paired seeds](../results/sweeps/feature_replication/contrast_seeds.csv)
+
+### What a small intercept costs
+
+For learned raw score $f$ and gains $g_k$, the mean input from one ideal noise sample is $\overline g\ \mathbb E_0 f/\sqrt n$ at spacing $1/n$. In a record of length $n$ the cumulative spurious signal grows as $\sqrt n$ unless this product vanishes. A [fixed nonzero bias eventually saturates the scalar rule](feature.md#why-a-small-intercept-eventually-dominates). The theory also distinguishes how much of the signal a feature carries from how well the fixed gain and forgetting rate use that signal.
+
+At 256 Weak readings, subtracting the population mean of Raw after training improved late Feedback on Correlation from .0802 to .0729. Stein gave .0498. This correction accounts for only part of that gap. The intervention uses the known reference law. Quadrature at 48 and 64 points per axis differed by at most $9.45\times10^{-14}$ on the reported moments. The largest Weak prediction difference between the CPU intervention baseline and original GPU prediction for these Raw models was .0000335. Both sides of the intervention used the CPU. The separate GPU replay was exact.
+
+We then [redeployed all 192 fitted scalar tables](feature_length.md) with double precision on fresh histories. Each of the 64 Raw tables was also tested with its own noise mean removed, estimated either by quadrature or with a separate sample of pure noise. Across training seeds the mean absolute values of the four-key average fitted gain were .594, .640, .587 and .693 in the table order below. The corresponding mean absolute biases **before** division by $\sqrt n$ were .00453, .00561, .00736 and .00640. The signs vary across models. Averaging signed gains over seeds could obscure this problem.
+
+| At 65,536 readings | Correlation | Axes | Radial | Wave |
+| --- | ---: | ---: | ---: | ---: |
+| Raw as fitted | .2412 | .2871 | .3438 | .4808 |
+| Subtract the known population mean | .0656 | .0574 | .0534 | .2808 |
+| Estimate mean from 256 examples | .5846 | .6060 | .6002 | .7208 |
+| Estimate mean from 4,096 examples | .2374 | .2269 | .1866 | .4124 |
+| Estimate mean from 65,536 examples | .0956 | .0956 | .0856 | .2986 |
+| Rotated | .0615 | .0558 | .5700 | .2820 |
+| Stein | .0213 | .0212 | .0223 | .2882 |
+
+![Paired centering and finite calibration samples across deployment lengths](../results/sweeps/feature_length.png)
+
+On Radial the population correction reduced RMSE by .2904 [.1657, .4150]. Estimating it from only 256 independent examples **increased** error. Even with as many calibration examples as test observations the mean RMSE remained noticeably above population centering. This agrees with the role of the [test length divided by calibration sample size](feature.md#the-cost-of-estimating-a-mean). These diagnostic means deliberately include the ID failures, especially on Wave and Rotated on Radial. They do not replace the replication comparisons.
+
+[Seed results at seven lengths](../results/sweeps/feature_length/scores.csv) · [252 paired intervals](../results/sweeps/feature_length/intervals.csv)
+
+## When the easiest shape to fit is wrong
+
+The Wave failure prompted a [32-fit pilot](harmonic_pilot.md) on Wave and Radial. Multiplying the initial first-layer weights and bias by six and dividing the final layer by six leaves the set of representable functions unchanged. Call this the large initialization. An alternative centered each of 32 cosine features using the noise distribution's characteristic function. We also let otherwise centered models learn a free intercept, initially zero. On Wave, Cosine reached .054 Weak RMSE, against .076 for the large Stein initialization and .290 for ordinary Stein. Radial favored the ordinary Stein map. Of 32 fits, 27 met ID and all 3,014,656 values replayed.
+
+The [replication](harmonic_replication.md) added two laws. Local uses Gaussian noise and a product concentrated near the origin. Poly uses uniform readings with a product of two third-degree Legendre polynomials. In both cases the evidence resides in the dependence between channels. Poly is orthogonal under the reference to all polynomials of total degree below six. Each model trains separately on each law. The model receives the noise family for centering.
+
+### What survived the four-card run
+
+Across 1,024 attempts there were 1,020 complete fits and 706 ID passes. All 96,092,160 completed values replayed exactly on ML2. **Four failures on Local** were retained. Two late Raw Feedback models had nonfinite gradients at steps 421 and 446 and a third had nonfinite loss at step 745. The fourth, late Stein Feedback, completed 768 steps and failed on Coarse. [Replay of failures](../scripts/harmonic_replay.py) reproduced the recorded training traces up to each training failure and the nonfinite evaluation from the saved weights in the fourth case. Ineligible tests stayed in the Holm family at probability one. There were 56 eligible pairs out of 120, 21 passes and 11 larger advantages on Weak.
+
+| Scalar table, mean Weak RMSE | Local | Poly | Wave | Radial |
+| --- | ---: | ---: | ---: | ---: |
+| Raw | .4408 (0) | .5820 (0) | .2815 (1) | .0613 |
+| Large Raw | .1964 | .5569 (0) | .2056 | .0928 |
+| Stein | .2861 (10) | .5820 (0) | .2864 (0) | .0236 |
+| Large Stein | .1121 | .2942 (10) | .0548 | .0359 |
+| Fixed Cosine | .2637 (10) | .4829 (0) | .1934 | .1503 |
+| Cosine | .1000 | .2699 (12) | .0804 | .0856 |
+| Cosine with linear state | .1268 | .2765 (11) | .1095 | .1151 |
+
+Parentheses show ID passes whenever fewer than 16 passed. **No comparison qualified on Poly.** The models with learned trigonometric frequencies did substantially better there than the original Stein model with its near-zero alignment, yet even Cosine failed the ID criterion on four seeds. A centered score with too little alignment can still throw away almost the entire signal.
+
+On Wave the pilot ordering between Cosine and Large Stein reversed. Mean control minus candidate RMSE for Cosine against Large Stein was −.0255 [−.0393, −.0118], adjusted probability .0838. On Radial the same comparison gave −.0497 [−.0559, −.0434], adjusted probability .0073. On Local Cosine led by .0121 [−.0051, .0292]. There is no across-the-board advantage for either feature family. Against its matched linear recurrence Cosine passed the Weak criterion on all three eligible laws, with no larger advantage under the second criterion.
+
+[All 16 models](../results/sweeps/harmonic_replication/report/summary.csv) · [Original attempts](../results/sweeps/harmonic_replication/report/attempts.csv) · [240 tests](../results/sweeps/harmonic_replication/contrasts.csv) · [Observation diagnostics](../results/sweeps/harmonic_replication_scores/scores.csv)
+
+### Can short validation pick the observation map?
+
+The [selection test](harmonic_length.md) uses only ID terminal error at the training length of 16 to choose among the ten scalar tables for each law and seed. This requires posterior validation labels, which are more informative than the sampled training signs. Deploy each choice with the same learned parameters on independent histories. All 640 scalar fits were available on their first attempts. The four Local failures above were in Transformer arms. One selected Poly model across the 16 seeds failed ID under each rule. No seeds were dropped.
+
+| Selection based on 16 readings, tested at 65,536 | Local | Poly | Wave | Radial |
+| --- | ---: | ---: | ---: | ---: |
+| Minimum ID error among all ten models | .1186 | .3153 | .0930 | .3093 |
+| Minimum among five centered models | .0942 | .2644 | .0545 | .0238 |
+| Keep the first choice and remove its intercept | .0942 | .2644 | .0546 | .0277 |
+| Remove intercepts before selecting | .0942 | .2643 | .0546 | .0271 |
+
+![Validation at training length with and without centering constraints](../results/sweeps/harmonic_selection.png)
+
+Radial gives the clearest separation. At 16 readings the first two choices gave .0311 and .0306 on new cases. The unrestricted choice picked a Stein score with a free intercept on 11 seeds, Raw on two and the original Stein score on three. The restricted choice picked the original Stein score every time. At 65,536 readings the paired benefit of restricting the set was .2855 [.1829, .3881]. Simply correcting the chosen model gave .2816 [.1771, .3861]. Only Radial excluded zero for these two contrasts in the four-law panel. These are **marginal** 95% intervals from repeated deployment of the same model seeds.
+
+For unchanged tables used in selection the largest CPU versus original GPU ID discrepancy in the checked interventions was $1.29\times10^{-6}$ or less. The largest discrepancy between the explicit intercept and quadrature mean was $1.01\times10^{-8}$. The largest difference between quadrature orders across the recorded moments was $2.20\times10^{-6}$ or less. Larger differences occurred outside the tables. For example the late Raw fit on Local at seed 28391 differed by .00351 on ID and .00155 on Weak between devices. It did not pass ID. These are checks across deployment implementations. All original same-device replays remained exact.
+
+[All choices by seed](../results/sweeps/harmonic_length/scores.csv) · [Paired intervals and fixed-model controls](../results/sweeps/harmonic_length/intervals.csv)
+
+## Switching the polarity before recording
+
+Can the sensor design itself make calibration easier? Take a Gaussian instrument with unknown constant offset and gain of known magnitude. The sign process has positive switching rate. Let $n$ be the number of signal measurements and $N$ the number of independent noise-only measurements, with $\lambda=n/(n+N)$. The operator chooses each gain sign **before** adding the offset. The question is how much the unknown offset costs in excess squared sign loss relative to the ideal posterior.
+
+The [offset calculation](offset.md) gives matching orders for the worst-case error of the best decoder under each design. Subtracting the grand mean and then filtering attains each order. For lengths divisible by four **no fixed binary schedule improves the fourth-order rate**, even allowing arbitrary decoding. The proof tests posterior derivatives against second-degree polynomials. A second difference of their coefficients recovers each corresponding choice of polarity. This obstructs further cancellation. The four-step order itself is an established [ABBA measurement design](offset.md#experiment-and-claim).
+
+| Schedule | Order of excess mean square | Example at 256 | Exponent range |
+| --- | ---: | ---: | ---: |
+| Constant | $\lambda$ | .4086 | −.025 to .014 |
+| Independent fair signs, averaged over schedules | $\lambda/n$ | .000853 | .975 to 1.065 |
+| Repeat $+,-$ | $\lambda/n^2$ | .00000891 | 1.965 to 2.018 |
+| Repeat $+,-,-,+$ | $\lambda/n^4$ | $3.01\times10^{-8}$ | 3.972 to 4.024 |
+| Append the negated four signs and repeat | Empirical comparison | $5.00\times10^{-8}$ | 3.991 to 4.045 |
+
+The [example](offset_test.md) uses $(\kappa,g^2)=(2,8)$ with no external calibration. Each range covers mean log slopes over 16 simulation seeds from 256 to 16,384 readings in four systems at three budgets. The eight-step sequence sometimes won at fixed length. Across 72 paired comparisons with the four-step schedule the marginal interval favored eight steps in 24, four steps in 15 and included zero in 33. A sharp rate leaves room for differences in constants.
+
+![Polarity schedules give different rates under one common additive offset](../results/sweeps/polarity.png)
+
+Changing the offset while holding noise and signals fixed changed the grand-mean predictions by at most $4.48\times10^{-13}$. On short records, integrating out the missing direction instead had a maximum quadrature discrepancy of $1.04\times10^{-13}$ between orders. For the 256-reading example the four-step rule had squared difference $2.15\times10^{-8}$ on the subsample used for integration. Integrating gave $2.04\times10^{-8}$. The construction needs switching, white noise and control over the real measurement. When the sign is constant, a balanced schedule preserves the sufficient sum exactly. Flipping polarity in a stored file also flips the offset and cannot reproduce this intervention.
+
+[5,760 scores](../results/sweeps/offset/scores.csv) · [528 paired intervals](../results/sweeps/offset/intervals.csv)
+
+## Relearning monotone sensor scales
+
+Now allow arbitrary strictly increasing transformations on each of two channels. Each transform stays fixed within a segment and the changes can repeat. The following tests assume we know the boundaries and the statistic of a correctly calibrated pair. We ask for the posterior **at the current time**. A prediction can rank all observations available through the query, including the available part of the current segment. Reusing ranks computed on a later prefix would leak information.
+
+For a smooth interaction such as Wave or Poly, replace rank $r$ among $m$ readings of one channel in the segment by $(2r-1)/m-1$ and run the ordinary filter on both rank coordinates. The [upper and lower bounds](ranks.md) give a worst-case cost of order $J/n$ in excess squared loss for a query with $J$ segments. This holds even with unequal lengths. The lower bound applies to every predictor. The upper bound uses cancellation between the two channels. It can require revising the estimates for earlier samples of the open segment.
+
+We tested new monotone maps independently drawn for each channel and segment, using the [same 16 simulation seeds](rank_test.md) across methods. Here and in the next subsection the entries are **mean squared discrepancies** to the known-scale posterior, so smaller is better.
+
+| Law and partition at 16,384 readings | Changed raw | Pooled ranks | Ranks per segment | Rank kept at arrival | Zero answer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Wave, one segment | .9776 | .0000833 | .0000833 | .000108 | .3209 |
+| Wave, four segments | .8823 | .8340 | .000356 | .00120 | .3209 |
+| Wave, 16 segments | .7439 | .7720 | .00153 | .00735 | .3209 |
+| Wave, four readings per segment | .4339 | .3859 | .2515 | .3381 | .3209 |
+| Poly, one segment | .7020 | .000256 | .000256 | .000323 | .3304 |
+| Poly, four segments | .7441 | .4747 | .00104 | .00355 | .3304 |
+| Poly, 16 segments | .7380 | .5590 | .00406 | .0178 | .3304 |
+| Poly, four readings per segment | .6394 | .5048 | .3982 | .5028 | .3304 |
+
+![Error falls with the number of observations per known calibration period](../results/sweeps/rank_cost.png)
+
+With four segments the mean log slopes between 256 and 16,384 readings were 1.006 [.971, 1.040] and 1.030 [.997, 1.064]. At four **readings** per segment the slopes were .009 [−.008, .025] and −.010 [−.025, .005]. With only four readings the Poly rule had higher error than answering zero at all six lengths. At one reading per segment both laws give exactly the zero answer. Worst-case rates and these finite examples answer different questions.
+
+[All rank scores](../results/sweeps/rank_test/scores.csv) · [Paired intervals and slopes](../results/sweeps/rank_test/intervals.csv)
+
+### When one channel carries the signal
+
+A [more general calculation](margins.md) prices a marginal signal. Let $\mu$ be the mean of the independently drawn signed gains. For the covered laws with a nonzero marginal component the worst-case cost at time $n$ has order $J/n+\mu^2$, compared with $J/n$ for pure interactions. The upper bound for arbitrary smooth interactions also subtracts a discrete grid mean. The laws tested here have zero grid mean automatically. The proof for both channels uses a direction tangent to a score contour, so separate odd symmetry in both arguments is unnecessary.
+
+A [one-channel test](margins_test.md) varies the mean polarity $b$ of a gain of magnitude 1.5. The sign path, ideal evidence and posterior are identical for each history across all six choices. Only the design of which polarity to use before the unknown transformation changes. For four known segments the results were as follows.
+
+| Mean polarity | 0 | 1/64 | 1/16 | 1/4 | 1/2 | 1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Excess MSE at 16,384 | .0000813 | .000118 | .000745 | .0101 | .0448 | .2972 |
+| Mean log slope from 256 | 1.015 | .921 | .509 | .122 | .050 | .001 |
+
+The balanced design gave a slope of 1.015 [.975, 1.054], while always using one polarity gave .001 [−.012, .015]. At the longest length even $b=1/64$ added .0000366 [.0000280, .0000451] in excess loss. At one reading per segment all designs gave .3148, the error for always predicting zero. This example has no trained component. The balance requirement concerns the acquisition law and exogenous keys.
+
+[All 2,592 scores](../results/sweeps/margins_test/scores.csv) · [489 intervals](../results/sweeps/margins_test/intervals.csv)
+
+## Learning interactions under changes to sensor scales
+
+The [12-model test](interaction_replication.md) compared four two-channel measurement laws. The task is to learn a hidden sign process from 16-step labelled histories on canonical sensor scales. Weak tests 256 weaker observations over one time unit. We then change both sensor scales separately in each of four periods. The model sees the same sensor identity and duration, with no new labels. Treatments include feeding the changed readings directly and estimating each channel's position in its own distribution by its rank in that period. The latter requires change times and **revisits earlier readings** for a terminal prediction.
+
+All [768 CPU fits](interaction_device.md) completed, 552 passed the in-distribution check, and all 72,351,744 ordinary outputs replayed exactly. Recomputing the unmodified Mild and Weak terminal outputs in the intervention code also reproduced the originals exactly. The [pilot](interaction_pilot.md) was separate. Poly was already used in development. The table gives mean terminal RMSE against the ideal posterior over 16 fresh seeds. Numbers in parentheses are the ID pass counts when fewer than 16.
+
+| Model | Twist | Even | Single | Poly |
+| --- | ---: | ---: | ---: | ---: |
+| Direct SwiGLU | .5692 (0) | .5220 (5) | .5099 | .5760 (0) |
+| Direct Feedback | .5495 (0) | .5035 (1) | .3031 | .5760 (0) |
+| Cosine | .1623 | .0702 | .0297 | .2837 (9) |
+| Series 3 | .3184 | .1219 | .5723 (0) | .0171 |
+| Series 8 | .0339 | .0381 | .5722 (0) | .0427 |
+| Series 16 | .0621 | .0650 | .5724 (0) | .0783 |
+| Full 8 | .0377 | .0426 | .0391 | .0458 |
+| Linear 8 | .0771 | .0831 | .5722 (0) | .0925 |
+| Late Feedback | .0533 | .0582 | .5738 (0) | .0654 |
+| Late Linear | .0813 | .0863 | .5738 (0) | .0975 |
+| Late liquid | .4731 | .4797 | .5291 (3) | .4889 |
+| Late GRU | .4742 | .4647 | .5794 (6) | .4802 |
+
+Series 8 learns products of normalized Legendre terms of degrees one to eight on each channel. Full adds terms depending on each channel alone. All late models use the same degree-eight product basis and place the reading after attention. Series 8's mean alignment with the ideal signed evidence exceeded .995 on Twist, Even and Poly. On Single only the second channel matters. The same basis has exactly zero alignment there, and none of its scalar fits passed ID. Full 8 worked on all four, but Series 3 was substantially better on Poly, which is itself a product of two degree-three polynomials.
+
+On Twist the late liquid and GRU both had ID RMSE near .087. Late Feedback reduced Weak error against them by .4198 [.3995, .4401] and .4210 [.4019, .4400]. The corresponding comparison with Late Linear was .0280 [.0228, .0332]. All three cleared the criteria, but only the first two showed the required increase over ID. Late liquid did not beat Late GRU on any of the three eligible tasks. The fourth task had just one seed qualifying for both. Of 76 comparisons on the original scales, 42 qualified, 34 passed and 14 also cleared the extra test for larger gains on the longer histories.
+
+| Law and model | Original | Changed | One pooled ranking | Rank at arrival | Revisit within each period |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Twist, Series 8 | .0339 | .7642 | .7431 | .3364 | .2470 |
+| Even, Series 8 | .0381 | .7548 | .6269 | .2481 | .1707 |
+| Single, Full 8 | .0391 | .6539 | .5218 | .1772 | .1290 |
+| Poly, Series 8 | .0427 | .7989 | .7104 | .3716 | .2591 |
+
+At 64 observations per period, recalibration itself accounted for much of the remaining error. Comparing models after the same rank correction gave 11 passes in 42 eligible comparisons out of 76. Comparing within-period ranks with the three alternatives on the same weights gave 90 passes in 99 eligible comparisons of 144. The three sets and the 76 differences from ID share **one family of 372 tests**. Intervals throughout are marginal.
+
+[Score and intervention rows](../results/sweeps/interaction_replication_scores/scores.csv) · [Parameters](../results/sweeps/interaction_replication_scores/parameters.csv) · [Comparisons](../results/sweeps/interaction_replication/contrasts.csv) · [Seed pairs](../results/sweeps/interaction_replication/contrast_seeds.csv)
+
+### Balance at acquisition
+
+The [long-record experiment](interaction_length.md) froze the six scalar models and gave them up to 65,536 readings. It used binary64 arithmetic and new test histories. The errors of the ideal and fitted laws now separate.
+
+![Long-run sensor errors for an interaction, a single channel, and balanced acquisition](../results/sweeps/learned_ranks.png)
+
+On Twist, with four known periods and 65,536 readings, Series 8 had RMSE .0312 with the original readings and .0342 with ranks. The exact law given the same ranks had .0140. On Even the three numbers were .0367, .0376 and .0101. Adding observations eventually exposes the error in what was learned from the short training histories.
+
+On Single the same test gave .0365, .1072 and .1039 with Full 8. Even knowing the true law left a substantial error. We then changed **how often each sensor was used**, from four equal probabilities to $(16,21,20,7)/64$. This moves mean signed gain from $3/8$ to zero with exactly the same mean squared gain $41/16$. Coupled histories share the uniform draw for the key, but their keys, observations and ideal posterior can differ. The three errors became .0390, .0386 and .0050. Balancing reduced the ranked fitted model's RMSE by .0686 [.0622, .0750] and the ranked ideal model's by .0990 [.0924, .1056]. With original readings the fitted model's estimated reduction was −.0025 [−.0061, .0012]. This intervention requires control at acquisition. It cannot be applied retrospectively to a fixed file.
+
+[8,960 scores](../results/sweeps/interaction_length/scores.csv) · [1,012 paired intervals](../results/sweeps/interaction_length/intervals.csv)
+
+## Without change locations
+
+Suppose the instrument does not report when its scale changes. How much information about **one final answer** is lost? In the [ideal experiment](hidden_changes.md) with fixed sensor law, centered independent signed gains, no rounding and up to $J$ periods, the minimax squared prediction error against the calibrated posterior has order
+$$
+ \frac{\rho(n,J)}n,\qquad
+ \rho(n,J)=
+ \begin{cases}
+ 1 & J=1,\\
+ \log\log(16n) & J=2,\\
+ J\log(en/J) & J\ge 3.
+ \end{cases}
+$$
+This changes the known-location rate $J/n$. The distinction between one and two hidden changes parallels [piecewise constant mean estimation](https://arxiv.org/pdf/1705.06386#page=10). Here both the data seen by the estimator and the answer being evaluated depend on the unknown transformation. The lower bound applies even with arbitrary terminal computation.
+
+There is a streaming construction. At time $i$, estimate the percentile of the reading from the preceding block of readings at each dyadic scale. The next reading will tell us whether it is below the current one. Under the independent reference law, that event's probability is the required percentile unless a change occurs between them. Mix the candidate forecasts over possible partitions with [tree weights](https://arxiv.org/abs/1211.0587), using the settled comparisons to score each partition. Keep separate histories for even and odd forecasts to respect the delay. This requires no known count or location of changes and never revises past estimates. The [bound](hidden_changes.md#likelihood-weighting-on-successive-comparisons) gives order $J\log(en/J)/n$ even for likelihood weights. A compressed version of the squared-loss tree needs only $O(\sqrt n\log^2(2n))$ stored numbers.
+
+### Streaming test
+
+The [simulation](hidden_test.md) used five known laws, common ideal histories and hidden changes of both slope and offset. For each length and segment count we used 512 histories grouped into 16 seeds. Each period had a random length. The results below are **mean squared errors** relative to the ideal posterior, averaged at $n=16{,}384$ and four periods.
+
+| Signal | Pooled | Past 64 | Past 1,024 | Squared-loss tree | Likelihood tree | Known times at arrival | Known times revisited |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Single | .0999 | .00683 | .0178 | .00671 | .00293 | .000510 | .000100 |
+| Twist | .4461 | .06484 | .0572 | .02683 | .01501 | .003301 | .000967 |
+| Even | .2855 | .03180 | .0429 | .02002 | .00858 | .002412 | .000588 |
+| Poly | .4124 | .06939 | .0583 | .03734 | .01807 | .004240 | .001234 |
+| Sine | .3289 | .03929 | .0429 | .02377 | .01063 | .002722 | .000804 |
+
+![Streaming tree, rank and window comparisons across lengths](../results/sweeps/hidden_changes.png)
+
+Across all 140 combinations of length, law and period count, 67 marginal 95% intervals against the 64-reading window favored Likelihood, 12 favored the window. Against zero the counts were 90 and 42. At 4,096 periods and 16,384 readings, Likelihood was worse on average than predicting zero on Twist, Even, Poly and Sine. Its error on Twist reached .5322 against .3095 for zero. The worst-case rate can be constant in this regime. With no change at all, knowing the one period and ranking it in full is a strong special case. These simulations use a particular distribution of increasing transformations. The intervals are descriptive across correlated conditions.
+
+[24,640 streaming scores](../results/sweeps/hidden_test/scores.csv) · [1,400 paired intervals](../results/sweeps/hidden_test/intervals.csv) · [Online implementation](../ranktree/__init__.py)
+
+### A terminal query can revisit earlier estimates
+
+Suppose we can revise the calibration at the end of the sequence. [Pair adjacent readings](revision.md) and assign the first of each pair to one list and the second to another. Compute candidate percentiles independently on each list. Each partner supplies a binary comparison for selecting among the candidates. Under the reference law the conditional expectation is the desired percentile except on pairs straddling a change. This works without the sign labels, the sensor law or the number of changes. With whole-list ranks, an estimator for one change and a streaming tree among the candidates, one procedure reaches all three rates in the display above. The bound also permits averaging estimates from different assignments.
+
+We tested [nine choices](revision_test.md) on fresh data, including three recursive splits and two window widths. We compared the resulting selector to a basic three-choice version, to averaging the outputs under two different pair assignments and to a heuristic that refits the selected methods on the full record. Only the last step reuses observations involved in selecting a procedure to fit that same procedure. The selection bound does not cover that refit. The table gives excess mean squared error on Twist with 16,384 readings and a variable number of periods.
+
+| Periods | Streaming | Basic | Nine choices | Two assignments | Refit | Given times |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | .000455 | .000953 | .001336 | .001003 | .000949 | .000224 |
+| 2 | .006313 | .001660 | .002033 | .001425 | .001024 | .000619 |
+| 4 | .017301 | .02943 | .004379 | .003411 | .002526 | .001472 |
+| 16 | .05232 | .0832 | .01653 | .01400 | .009271 | .004019 |
+| 4,096 | .5092 | .5125 | .4963 | .4917 | .4887 | .3705 |
+
+At four periods on Twist the nine-choice version reduced error versus streaming by .01292 [.01002, .01583]. The refit reduced it by .01477 [.01190, .01764]. At the same length the two-period case favored just searching for one split. Across both lists, both channels and 512 histories the nine-choice selector used the single split 1,807 times in 2,048 selections. At four periods it chose a recursive split in 2,022 selections and a single split just 20 times. The selection counts apply across laws because the input coordinates and calibration changes were coupled.
+
+Across five laws and all 120 conditions the nine-choice selector beat streaming on 89 means, with 68 positive and 21 negative marginal intervals for its improvement. The two-assignment average did so on 94 means with 82 positive and 19 negative intervals. The refit did so on 98 means with 87 positive and 16 negative intervals. No version made fast calibration changes harmless. At 4,096 periods even revisiting every reading with the true change locations on Twist was worse on average than the zero predictor's .2912. These tests continue to supply the true response once coordinates have been estimated.
+
+[38,400 scores](../results/sweeps/revision_test/scores.csv) · [1,152 sets of choices](../results/sweeps/revision_test/choices.csv) · [2,520 paired intervals](../results/sweeps/revision_test/intervals.csv) · [Implementation](../ranktree/revise.py)
+
+## How well could any linear memory have done?
+
+Suppose the final prediction uses a linear recurrence followed by a binary softmax. Give the model the true sensor. Even allow it to compute a different set of weights for each set of readings, as long as those weights do not use the polarity keys. What is the smallest possible error? The answer changes if the output head can multiply several remembered values together.
+
+The [interaction calculation](order_filter.md) takes $n$ readings in one time unit, each with evidence of order $a/\sqrt n$, and a sign with adjacent correlation $e^{-\kappa/n}$. If the half log odds can use products of at most $d$ keys, the optimal squared terminal posterior error is of order $\kappa^2 a^{2q}$, where $q$ is the next odd integer above $d$. Using a polynomial as the answer directly costs order $a^{2q}$. These rates are for bounded $a,\kappa$ and fixed $d$. A single linear memory with a final tanh can implement the static case exactly. A linear state with matrices that depend on each new key can also implement a normalized likelihood product, so the degree restriction matters.
+
+The [numerical check](order_check.md) covers the entire observation space in a binary example. We summed over every effective key sequence for 108 choices of length, strength and rate, giving 2,515,968 sequence evaluations. No sampling intervals are needed. We used two lower bounds based on products absent from a proposed readout, and upper bounds given by actual predictors. A second calculation using positive path weights and extended precision changed the two lower bounds and projection upper bound by at most .0026% in relative terms. These are numerical checks of analytic inequalities.
+
+For $n=16,\kappa=2$, the following intervals enclose the optimal **squared** posterior error up to floating-point accuracy. The readout uses tanh. Endpoints are rounded out for display.
+
+![Degree limits and the effect of keeping the cubic part linear in the keys](../results/sweeps/order_filter.png)
+
+| Amplitude | Degree 1 | Degree 3 | Degree 5 |
+| ---: | ---: | ---: | ---: |
+| 1/16 | [2.62, 2.65] × 10⁻¹⁰ | [4.95, 4.96] × 10⁻¹⁶ | [1.10, 1.11] × 10⁻²¹ |
+| 1/8 | [1.51, 1.64] × 10⁻⁸ | [4.82, 4.83] × 10⁻¹³ | [1.71, 1.72] × 10⁻¹⁷ |
+| 1/2 | [4.00, 38.6] × 10⁻⁶ | [1.34, 2.19] × 10⁻⁷ | [1.42, 1.55] × 10⁻⁹ |
+| 1 | [4.40, 76.4] × 10⁻⁵ | [0.71, 37.2] × 10⁻⁶ | [0.29, 1.91] × 10⁻⁶ |
+
+Doubling $a$ from 1/16 to 1/8 gives log-base-two risk ratios between 5.83 and 5.97, between 9.92 and 9.93 and between 13.90 and 13.92. The predicted limiting exponents are 6, 10 and 14. At larger amplitude the bounds become less informative. For the static case the logit approximation error is zero, and at $a=1/2$ the direct degree-one error was between .00324 and .00366.
+
+**A better linear control.** At $n=16,\kappa=2,a=1/16$, a simple exponential discount gave $1.226\times10^{-9}$ squared error with tanh, over four times the projection upper bound. The [leading coefficient](order_constant.md) explains why. Some of the nominally cubic products have a repeated key whose square is one. Their contribution can be recovered with linear operations on the keys. In a [post hoc calculation](order_correction.md) this correction reached $2.6471\times10^{-10}$. Retaining all cubic terms gave $9.58\times10^{-15}$.
+
+The correction helped in 88 of 90 nonstatic logit comparisons. Both reversals were at $a=1.5$. At that amplitude and the same length and rate the simple discount gave .0312, the corrected variant .0396 and the cubic Taylor map .1666. A linear readout obtained by projecting the true logit across all possible inputs did much better at .00254. Weak-signal expansions can be poor algorithms for strong observations. The unbounded computation of the projection makes it a useful diagnostic on small cubes. The scalar feedback recurrence has zero approximation error throughout when all parameters are supplied.
+
+[All 648 degree comparisons](../results/sweeps/order_check/scores.csv) · [Independent arithmetic](../results/sweeps/order_precision/scores.csv) · [216 corrections](../results/sweeps/order_correction/scores.csv) · [Discrete and limiting coefficients](../results/sweeps/order_correction/limits.csv)
+
+## A different reference duration in exactly the same model
+
+**A large extrapolation gap arose without changing the set of functions the filter can learn.** A 38-parameter model trained for 768 updates reached .1922 terminal posterior RMSE at 256 readings. With the same starting function, minibatches and update count, placing its reference duration halfway between the two training spacings in log time reduced that error to .0465. Short-record error changed by only .0031. The effect held for both studied sensor laws and all three generating exponents.
+
+In the [signed pilot](signed_pilot.md), 16 labels in each record supervise a changing hidden sign. A polarity and two uniform coordinates carry a noisy reading. One law has a nonlinear interaction and no signal from a single coordinate. The other includes a main effect and uses a faster switching rate. The clocks were $h_0=1/16$ and $2h_0$. The terminal tests use 64 or 256 readings spanning one unit of time. The ID score uses all positions in fresh 16-step records. The scores below measure distance to the latent sign's conditional mean, a simulator target withheld during fitting. Every fit had 393,216 sign labels.
+
+For the scalar filter, a learned function $\phi$ with 36 coefficients supplies evidence $S\sqrt{h_*}(h/h_*)^p\phi(X)$ before the last tanh. A nonlinear discount updates the previous log odds at a learned rate. Exponent .5 gives identical initial functions for every $h_*$. At any exponent, a common rescaling of the coefficients changes the reference duration without changing predictions. Holding the coefficients fixed, the gradient in the power is proportional to $\log(h/h_*)$. With an endpoint reference, one of two equally frequent durations therefore has no direct gradient in the power. The other lets the power compensate for a small starting amplitude. The [replication](signed_replication.md) tests this explanation after observing the pilot's fitted exponents.
+
+![Fitted powers and errors at a new duration for three references and a likelihood fit](../results/sweeps/signed_clock.png)
+
+| Model | Passed ID of 96 | ID | 64 | 256 | Mean absolute power error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Early SwiGLU | 71 | .2721 | .4394 | .5909 | — |
+| Early GRU | 94 | .2048 | .3912 | .5963 | — |
+| Early liquid relaxation | 75 | .2429 | .3772 | .6178 | — |
+| Early Feedback | 61 | .2614 | .3866 | .6147 | — |
+| Late liquid relaxation | 96 | .0577 | .2382 | .5085 | .1055 |
+| Late Feedback | 96 | .0448 | .1191 | .2235 | .0513 |
+| Late Disk | 96 | .0701 | .1015 | .1848 | .0405 |
+| Lower reference | 96 | .0377 | .1214 | .1922 | .2197 |
+| Upper reference | 96 | .0385 | .0981 | .1872 | .2226 |
+| Middle reference (Pivot) | 96 | .0347 | .0428 | .0465 | .0262 |
+| Middle, fourfold coefficient scale | 96 | .0376 | .0397 | .0468 | .0268 |
+| Middle, linear memory | 96 | .0775 | .0931 | .1185 | .0746 |
+| Middle, learned strength | 96 | .0397 | .0456 | .0487 | .0250 |
+| Power fixed at .5 | 96 | .0351 | .0511 | .0665 | .0500 |
+| Joint likelihood | 96 | .0116 | .0128 | .0154 | .0102 |
+| Weighted local estimate | 96 | .0545 | .0574 | .0622 | .0126 |
+
+The [26 neural arms](../results/sweeps/signed_replication_scores/scores.csv) completed 2,496 first attempts, with 2,413 ID passes. Replay reproduced all 235,143,168 outputs exactly. Of 306 directed tests, 262 met the ID requirement, 169 passed, and 141 also met the larger-than-ID criterion. This was [one family of 612 tests](../results/sweeps/signed_replication/contrasts.csv) including differences of gains. Estimates here average within-task means. Testing uses 16 paired seeds separately per task.
+
+* **Reference duration.** Pivot beat each endpoint in every paired seed, on every task. Gains ranged from .0876 to .1874 over Lower and .0506 to .2392 over Upper. All 12 comparisons passed both criteria with adjusted $p=.01868$. Lower and Upper fitted mean powers .7197 and .2774 to a balanced set centered on .5. Increasing the coefficient scale fourfold flipped Lower's bias to a mean power of .3690. Choosing a reference interacts with optimization.
+* **Feedback.** With the middle reference, the correctly specified nonlinear discount beat linear memory on all six tasks. Only the two tasks with true power .425 cleared the larger-than-ID test. Against freely learned feedback strength none met the required effect size. Late Feedback improved on late liquid relaxation in six of six but trailed the disk-based recurrence in all six means. The early models frequently failed ID. The evidence does not support a general advantage for the liquid FFN.
+* **Stronger control.** The [six observation estimators](signed_reference.md) have extra structural knowledge and use a different objective and compute budget. The [pairing check](../results/sweeps/signed_controls/intervals.csv) matched all 96 banks by hash. Joint used those signs to estimate both the polynomial response and its clock. It beat Pivot by .0140 to .0472, with all six descriptive paired 95% intervals above zero. Fixing the likelihood fit at .5 helped at the two true .5 settings by .0025 and .0049 but cost .0470 to .0508 on the others. Accurate powers alone are insufficient. Weighted got close to Joint on the power yet lost .0424 to .0535 on the prediction.
+
+These experiments identify one route to failure under fixed optimization. They leave open what happens with a different training schedule, a different sensor or a clock that is not a power law.
+
+## Choosing a filter without looking at long records
+
+In the [short validation experiment](signed_validation.md) each filter was frozen. Eight fresh validation sets per fit supplied additional labels at the original durations only. Short chooses the lowest short sign loss. Transferred first estimates the exponent and rate, then uses the [target-dependent loss](short_validation.md#choosing-from-a-library) on a separate portion of the same validation labels. Assume half fixes the exponent used in that rule. Given supplies the true power and rate. Clean uses a simulator's noiseless conditional means on the short records. The last two require extra information.
+
+![Mean test risk across validation budgets, with two candidate libraries](../results/sweeps/signed_choice.png)
+
+| Candidates | Extra labels | Short | Transferred | Assume half | Clean | Given | Test minimum |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Neural | 4,096 | .08690 | .12964 | .01482 | .01224 | .00304 | .00185 |
+| Neural | 16,384 | .06120 | .06762 | .01497 | .01246 | .00239 | .00185 |
+| Neural | 65,536 | .03289 | .01800 | .01426 | .01132 | .00220 | .00185 |
+| Neural | 262,144 | .02201 | .00565 | .01386 | .01176 | .00207 | .00185 |
+| All | 4,096 | .04694 | .14270 | .01491 | .00063 | .00236 | .00051 |
+| All | 16,384 | .01822 | .07247 | .01459 | .00063 | .00131 | .00051 |
+| All | 65,536 | .00565 | .01745 | .01417 | .00062 | .00067 | .00051 |
+| All | 262,144 | .00187 | .00457 | .01419 | .00062 | .00056 | .00051 |
+
+These are **mean squared errors** in a separate bank of 16,384-reading terminal tests. The test minimum is an unattainable choice for each bank. At the largest budget Transferred improved on Short in all six neural-only means, with three positive [paired intervals](../results/sweeps/signed_validation/intervals.csv). With six statistical candidates added it lost in all six, with four intervals entirely against it. Short then chose one of the two likelihood fits on all 768 draws. Its long-record error was still more than twice the descriptive result of always choosing Joint (.000826). Likewise, always choosing Pivot gave .00436 within the neural library. These two fixed choices were identified after looking at the results.
+
+The [122,880 choices](../results/sweeps/signed_validation/choices.csv) show why a small calibration set is hazardous. Mean absolute power error in validation fell from .167 to .024 across the budget range. With only 4,096 labels, Transferred chose the upper-reference model on 331 of 768 neural-only draws at the longest horizon. At 262,144 it chose one of the two middle-reference models with matched curvature on 502 draws. The asymptotic comparison for validation allows constants. It gives no guarantee of beating ordinary selection in a particular library. All four lengths have [candidate scores](../results/sweeps/signed_validation/scores.csv), with uncertainty across the 16 fitted seeds per task.
+
+## When each input channel changes calibration
+
+The [independent channel test](signed_channels.md) passed 24 fixed predictors through changes in both sensor scales. Each channel changed at its own hidden times during the same test record. Scales were monotone within a period. Reconstruct the two coordinates without looking at signs, sensor laws or polarity keys. Keep the prediction target equal to the true posterior on the original coordinates. The selector uses the full record available at the terminal query. Its refit revisits the detected periods. Both differ from streaming prediction at every position.
+
+| Model | Periods per channel | Changed readings | Pooled ranks | Streaming | Selector | Refit | Given cuts |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Joint | 1 | .60032 | .00094 | .00134 | .00156 | .00133 | .00094 |
+| Joint | 4 | .59316 | .37348 | .01144 | .00357 | .00230 | .00143 |
+| Joint | 16 | .59262 | .49201 | .03565 | .00979 | .00539 | .00286 |
+| Joint | 4,096 | .58199 | .51796 | .50867 | .50192 | .49123 | .31818 |
+| Pivot | 1 | .60555 | .00433 | .00459 | .00491 | .00468 | .00433 |
+| Pivot | 4 | .59820 | .37684 | .01364 | .00670 | .00555 | .00472 |
+| Pivot | 16 | .59203 | .49598 | .03826 | .01352 | .00870 | .00618 |
+| Pivot | 4,096 | .58746 | .52521 | .51551 | .50708 | .49625 | .31856 |
+
+The table gives MSE at 16,384 readings across six tasks and 16 fitted seeds. Without scale changes Joint gave .00081, Pivot .00424 and the lower-reference model .15119. The latter's .15204 with refitted ranks at four periods shows that recovering the inputs cannot repair a bad clock. When the true coordinates went through one monotone change at the very start, one pooled ranking was best among these corrections. At four and 16 periods the selector beat pooled and streaming estimates with positive paired intervals on every task for both fitted models. At 4,096 periods even the true sensor function with refitted ranks gave .49129, worse than zero (.38940). Knowing the cuts helped substantially but still left .31741.
+
+For four periods, Joint with refitted ranks improved from .08705 at 256 readings to .00583 at 4,096 to .00230 at 16,384. With one period per four readings on average, the error instead went from .45368 to .48215 to .49123. The number of observations between changes matters. See all [172,800 scores](../results/sweeps/signed_changes/scores.csv), [22,968 paired intervals](../results/sweeps/signed_changes/intervals.csv) and [coordinate errors](../results/sweeps/signed_channels/scores.csv). The [combined risk calculation](learning_changes.md) describes the large-sample costs of sensor uncertainty, unknown clock and hidden changes under stated regularity conditions.
+
+## How far can a better model get with the same two durations?
+
+The previous experiments assume a power law. Here the response can curve on a log scale. Take the original spacings $1/16$ and $1/8$, with all training records only 16 readings long. Five possible sensors share exactly the same distribution at both. Their evidence on a query of length 16,384 over one time unit differs by a factor of up to $e^{.8}$. The sign rate and physical time of the query remain fixed. No extrapolator can distinguish the five worlds using the training data alone.
+
+**A fresh test history can itself reveal the change.** Give the predictor the true unscaled sensor, power and sign rate, tell it the alternatives are the two opposite shifts with equal probability, and let it use every observation in the new record. Let $m_\pm$ be the two possible posterior means of the last sign and $\pi$ the posterior probability of the positive shift given this record. The minimum expected squared error under the mixture is
+$$
+ B=\mathbb E[\pi(1-\pi)(m_+-m_-)^2].
+$$
+This bounds the worst of the two expected errors from below for **any** predictor restricted to training at the original intervals. It permits any number of original training labels. We compute both likelihoods by integrating over hidden sign paths. A second implementation propagates the two unnormalized masses. The bound concerns a single test record with no previous adaptation to the new spacing.
+
+In the [development run](clock_experiment.md) 96 independent smooth sensors gave an estimated $B=.00913$. Use the first half of the labels at $1/16$ to learn a polynomial sensor and rate. The remaining labels estimate two log gains. Extrapolate their line in log duration and clip. Design chooses two spacings and a split from a [curvature and variance calculation](extrapolation_design.md#exactly-optimizing-a-linear-design-criterion). Wide takes equal calibration groups at the base and the shortest allowed training interval $1/4096$. Near uses the two shortest intervals with ratio two. Flat assumes no curvature when allocating the two calibration groups. The planned primary estimators use no shrinkage.
+
+| Average over five worlds | 16,384 labels | 65,536 labels | 262,144 labels |
+| --- | ---: | ---: | ---: |
+| Original pair | .04049 | .01670 | .01174 |
+| Original joint likelihood | .02852 | .01422 | .01119 |
+| Fixed power .5 | .02088 | .01542 | .01415 |
+| Flat | .02503 | .01076 | .00750 |
+| Wide | .03809 | .01447 | .00483 |
+| Near | .07509 | .04883 | .01750 |
+| Design locations, equal split | .03673 | .01605 | .00556 |
+| Design | .02986 | .01111 | .00434 |
+| Design with shrinkage | .01840 | .00896 | .00445 |
+| Given target gain | .00785 | .00186 | .00044 |
+
+With fewer labels, shrinking the fitted log gain toward zero helped. At the lowest budget the unclipped extrapolation for Near fell outside the allowed range 63% of the time. Design also lost to the fixed power there. At the highest budget Wide was competitive with Design. Their estimated difference was .00049 with marginal 95% interval [−.00035, .00134]. These [40,320 scores](../results/sweeps/clock_experiment/scores.csv) informed the budget choice for the independent test. [Calibration data](../results/sweeps/clock_experiment/calibration.csv) · [Mean and worst cases](../results/sweeps/clock_experiment/summary.csv) · [Intervals](../results/sweeps/clock_experiment/intervals.csv)
+
+## The independent test on 256 sensors
+
+**Two spacings sufficed.** Replace the longer training spacing of $1/8$ with $1/4096$. Give half the labels to the sensor at $1/16$ and all the rest to measuring its response at $1/4096$. Fix the gain at the base interval to one. This simple plan needs one fewer freely estimated gain than Wide. The test observations still arrive four times faster than anything seen during training. The [frozen comparison](clock_holdout.md) used 262,144 sign labels on each new system, 64 queries per endpoint and three methods tested against the bound across five laws. The five-world risks below average within each law over independent sensor, data and fit draws. A given law applies to the whole population in that column.
+
+![Where the training laws agree, and simultaneous intervals for the improvement over the old information bound](../results/sweeps/clock_holdout.png)
+
+| Training rule | Power | Quadratic − | Quadratic + | Late bend − | Late bend + | Mean | Largest mean |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original joint | .00129 | .01333 | .01265 | .01333 | .01265 | .01065 | .01333 |
+| Wide | .00405 | .00525 | .00335 | .00735 | .00753 | .00551 | .00753 |
+| Design | .00404 | .00480 | .00304 | .00633 | .00585 | .00481 | .00633 |
+| Two spacings | .00245 | .00339 | .00226 | .00590 | .00610 | .00402 | .00610 |
+| Given gain | .00044 | .00038 | .00043 | .00038 | .00043 | .00041 | .00044 |
+
+The independent estimate of $B$ was **.009097** with a marginal 95% Monte Carlo interval [.008901, .009293]. For each method and law we estimated $B$ minus its MSE on the same draws. Bonferroni-adjusted two-sided Student intervals across the 15 comparisons gave strictly positive lower endpoints on all five for Design (smallest .001259) and Two spacings (smallest .001905). Wide just missed this criterion on Late bend + (−.000010). All refer to averages over a specified sensor distribution. They give neither a guarantee on every individual sensor nor a lower bound on each law in isolation. Original joint still won among feasible methods on the unmodified power.
+
+Two spacings beat Design by .000792 on the five-world mean with marginal paired 95% interval [.000454, .001130]. The exact linear-design result assumes an unknown intercept and a particular variance law. Fixing the base gain and using the large base sample to anchor the response can do better in this binary experiment. The robust empirical result concerns where the training data were collected.
+
+**The recurrence still matters.** For Two spacings, keep the learned response and gain, then replace only the nonlinear discount with exponential linear memory and a final tanh. MSE rose from .00402 to .06416. Fitting the linear discount and amplitude against short sign loss improved this to .02710. Its paired gap to the nonlinear filter was .02308 [.02027, .02589]. Even with the test gain supplied the refitted linear control gave .02648. This ablation tests a specific linear memory, separate from the [known-system lower bounds](order_filter.md). It cannot distinguish a sequential nonlinear implementation from an exact matrix product computing the same posterior.
+
+[All 6,400 method and law scores](../results/sweeps/clock_holdout/scores.csv) · [Calibration](../results/sweeps/clock_holdout/calibration.csv) · [All intervals](../results/sweeps/clock_holdout/intervals.csv)
+
+## When earlier unlabelled records are available
+
+One unlabelled reading is marginally uninformative about the gain. Correlations between two readings carry its square because the hidden sign persists. On independent data from the new spacing, a discounted sum of all pair products lets us estimate the gain without sign labels. In the [rate calculation](target_repeats.md), the amount of information depends on the number of independent target histories. Even infinitely many such histories cannot resolve the overall sign convention without another source of information.
+
+The [follow-up](target_gain.md) reused the first 96 systems from the independent test with new unlabelled histories. All three adaptation methods had 131,072 short labels at the base spacing and used identical frozen sensor and rate estimates. The new inputs had no labels. Compare using two blocks, all pairs or the marginal likelihood of every polarity under the fitted model. The latter sums over both possible sign states at every position. Each prediction is made on a separate query.
+
+![Error with more unlabelled records and the split by true gain](../results/sweeps/target_gain.png)
+
+| Additional records | Two blocks | All pairs | Likelihood | Likelihood at weaker gain | Likelihood at stronger gain |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | .04107 | .02999 | .03066 | .02835 | .03021 |
+| 4 | .03045 | .01511 | .01394 | .01813 | .00773 |
+| 8 | .02110 | .00956 | .00855 | .01340 | .00395 |
+| 16 | .01590 | .00609 | .00549 | .00907 | .00218 |
+| 64 | .00527 | .00226 | .00216 | .00372 | .00089 |
+| 256 | .00155 | .00081 | .00083 | .00123 | .00052 |
+
+The first three columns weight the three distinct endpoint laws equally. Under this weighting Two spacings gave .00385 and Original joint .00913 on the same 96 systems. With eight histories, exactly matching the number of additional labelled positions, the marginal likelihood lost to Two spacings by .00470 [.00290, .00649]. With 64 histories it beat Two spacings by .00169 [.00094, .00244], using eight times as many calibration readings. At 256 histories the all-pairs rule was within .000015 of the likelihood fit on average. The likelihood grid hit its gain boundary on 46% of the one-history fits and 1.4% at 256.
+
+The [mixture lower bound](../results/sweeps/target_gain/bounds.csv) for the two opposite endpoints fell from .00915 without prior target records to .00270 at eight and .000115 at 64. The empirical estimate at 256 is near zero and unreliable for rare histories that still leave substantial uncertainty. These are descriptive measurements of how the problem changes with additional data. The pure extrapolation comparison above used none. [All fitted outcomes](../results/sweeps/target_gain/scores.csv) · [Intervals](../results/sweeps/target_gain/intervals.csv)
+
+## Changing the reference on 96 new sensors
+
+The [six earlier systems](#a-different-reference-duration-in-exactly-the-same-model) suggest much of the long-record failure is an optimization effect. To test its scope, each of [96 independent draws](surface_replication.md) specifies a new non-polynomial observation function, sign switching rate, power, training and test bank, and initialization seed. Each model learns one sensor from 393,216 sign labels in records of length 16 at intervals $1/16$ and $1/8$. Mild uses 64 readings in one time unit and Weak uses 256. The scalar recurrence has one state. Its polynomial sensor is a 36-dimensional approximation. The [alternative antisymmetric MLP](surface_family.md) learns features from the same two real coordinates. The test measures generalization of the training method across systems. Each model was retrained.
+
+At each polynomial anchor, the trainable parameters specify **exactly the same functions**, with a gain conversion depending on the time exponent. The predictions are identical at initialization. Training at the lower reference drove the power up to .7252 on average. Training at the upper reference drove it down to .2763. The generating powers were between .44 and .56. The midpoint fit averaged .5090. These shifts had small effects on the short validation set.
+
+![Power estimates against truth and matched short and long errors](../results/sweeps/surface_parameters.png)
+
+The entries are averages of within-draw terminal posterior RMSEs. Joint and Half are separate estimators that fit the conditional observation likelihood on signs and count flips. They use the same labels with a different loss, optimizer and structural knowledge. The neural Fixed arm uses the same sign prediction loss as the other neural fits. It and Half both fix the power at .5. The last column is mean absolute error in the exponent.
+
+| Model | ID passes | ID | Mild | Weak | Uneven | Power error |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SwiGLU | 68 | .29295 | .48500 | .62720 | .63216 | — |
+| GRU | 77 | .23985 | .43325 | .65779 | .66836 | — |
+| Liquid | 70 | .25397 | .38801 | .64520 | .58679 | — |
+| Feedback | 69 | .25493 | .38896 | .68103 | .63640 | — |
+| Late GRU | 96 | .07355 | .28569 | .58321 | .61403 | .15557 |
+| Late liquid | 96 | .06330 | .26953 | .53896 | .48951 | .10852 |
+| Late feedback | 96 | .04627 | .11521 | .21450 | .25026 | .04935 |
+| Lower | 96 | .03686 | .11741 | .19327 | .17247 | .22416 |
+| Upper | 96 | .03739 | .09937 | .20392 | .20304 | .22468 |
+| Midpoint | 96 | .03318 | .03603 | .04058 | .03959 | .02458 |
+| Fixed | 96 | .03322 | .03453 | .04013 | .03966 | .03112 |
+| Two thirds | 96 | .03618 | .06230 | .13097 | .12923 | .15908 |
+| RMS | 96 | .03506 | .04650 | .09662 | .09538 | .12436 |
+| Faster RMS | 96 | .03753 | .03574 | .04191 | .04167 | .03564 |
+| MLP lower | 96 | .09108 | .11840 | .16241 | .14928 | .15616 |
+| MLP midpoint | 96 | .09073 | .08480 | .08451 | .08357 | .02219 |
+| MLP Fixed | 96 | .09071 | .08610 | .08809 | .08634 | .03112 |
+| Half likelihood | 96 | .01216 | .01964 | .03024 | .02855 | .03112 |
+| Joint likelihood | 96 | .01178 | .01278 | .01574 | .01527 | .01144 |
+
+The 2,304 original fits finished on their first attempt and 2,204 passed ID. The direct liquid versus GRU, SwiGLU and Feedback comparisons are **ineligible**. Late liquid beat late GRU on 58 of 96 draws. Its .0443 average gain missed the adjusted sign-test gate. Late feedback beat both other late models on at least 95 of 96 draws. These results support exploiting the measurement structure. There is still no general liquid advantage.
+
+The [128-test family](../results/sweeps/surface_replication/contrasts.csv) contains 64 primary comparisons and each gain minus its ID gain, with one Holm adjustment across both. Of 54 eligible primary comparisons, 44 passed the effect, direction and adjusted probability gates. Of these, 34 also passed the larger-than-ID gate. The two misconfigured controls below are counted at the actual settings. Positive numbers are reductions in Weak error. Intervals are marginal paired 95% Student intervals over systems. The exact tests concern the probability of winning a nontied pair.
+
+* **The reference effect survives.** Midpoint won all 96 pairs against Lower, gaining .15269 [.14689, .15848], and all 96 against Upper, gaining .16334 [.15380, .17289]. The MLP midpoint also won every pair against its lower counterpart, gaining .07790 [.07197, .08383]. Each of those gains exceeded its ID effect by at least .0775 on average. Keeping squared evidence fixed across training durations helped relative to Lower, yet RMS lost to Midpoint in 87 pairs. Increasing the coefficient step size improved RMS.
+* **A fixed half power is competitive.** Midpoint won 52 of 96 comparisons against Fixed but its mean gain was −.00045 [−.00498, .00408]. The true powers are concentrated close to .5. Keeping a strong prior is useful at this training budget.
+* **Direct observation fitting still leads.** Joint beat Midpoint on 95 draws, gaining .02484 [.02118, .02850], but its additional gain over ID was only .00344. Joint also beat its own Half control on 78 draws by .01450 [.01157, .01743], with an additional .01411 over ID. Midpoint and Joint had mean sign MSE .58593 and .58346. Differences in excess error can be much larger proportionally than differences in the total noisy sign loss. The latter includes irreducible uncertainty.
+
+[All primary neural scores](../results/sweeps/surface_replication_scores/scores.csv) · [Statistical controls](../results/sweeps/surface_replication_scores/reference.csv) · [Paired draws](../results/sweeps/surface_replication/contrast_seeds.csv) · [Fitted observations](../results/sweeps/surface_replication_scores/parameters.csv) · [Replay](../results/sweeps/surface_replication/replay.json)
+
+### Two controls at the wrong reference
+
+During replay I found that the polynomial controls named **pivot_linear** and **pivot_learn** in the surface configs inherited a lower reference of zero. The earlier signed factory defaulted to a midpoint reference. The predictions at initialization coincide at all references, so the original equality check missed this. The [config](../configs/surface_replication.json) and the original results are preserved. At the lower reference they gave Weak errors .22285 and .18836. Neither original comparison to Pivot isolates feedback strength.
+
+I ran the [explicit midpoint follow-up](surface_midpoint.md) on the same 96 draws. Its three arms each set the reference explicitly. A new test checked the output after moving the exponent away from its initial value. All 96 repeat Pivot models matched the original data, weights and predictions by SHA-256, and all 288 fits passed ID. All 27,131,904 outputs replayed exactly. In a separate family of 12 follow-up tests five of six main effects and four of six additional gains passed the numerical gates. This is a post hoc correction. There are no extra independent systems.
+
+| Midpoint update | ID | Weak | Pivot wins | Mean gain of Pivot on Weak | Extra gain over ID |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fixed correct feedback | .03318 | .04058 | — | — | — |
+| Linear memory | .08149 | .10906 | 94 | .06848 [.06011, .07685] | .02017 |
+| Learned feedback strength | .03709 | .04528 | 72 | .00470 [.00336, .00604] | .00078 |
+
+The matched linear-memory difference persisted. The learned-strength difference fell well below the .01 effect threshold. Both corrected controls improved on all 96 pairs against their own lower-reference versions. [Three-arm scores](../results/sweeps/surface_midpoint_scores/scores.csv) · [All repeated digests](../results/sweeps/surface_midpoint_scores/repeats.csv) · [Corrected comparisons](../results/sweeps/surface_midpoint/contrasts.csv)
+
+## What repairing one parameter can do
+
+Can the learned features be retained? For all 19 scalar models per system, reconstruct each fitted sensor and keep its shape fixed. Reuse the **same** training bank for one pass fitting two scalar gains by the [conditional likelihood](surface_calibration.md). Their ratio supplies the revised exponent. A separate transition count supplies the sign switching rate. Change the exponent, amplitude and rate individually, in pairs and together. No new test records enter fitting. These diagnostics charge the extra work to the revised predictor, typically .026 seconds for a polynomial sensor or .101 seconds for an MLP on one CPU thread. Comparison to a longer training schedule is open.
+
+The endpoint below is now **mean squared error** to the posterior at the last of 16,384 readings, over 64 new records for each of the 96 systems. Short fitting records still contain only 16 positions. All 1,824 scalar fits enter. “Both” changes scale and exponent. “All” also changes the rate. “True power” replaces only the exponent using privileged information. For Fixed, the intervention releases its original constraint.
+
+![Effect of correcting the power, amplitude and sign rate on posterior MSE](../results/sweeps/sensor_calibration.png)
+
+| Fitted model | Original | Exponent | Amplitude | Rate | Both | All | True power |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lower | .162887 | .002330 | .141626 | .164031 | .001280 | .001259 | .001911 |
+| Midpoint | .004895 | .001626 | .003781 | .004955 | .001323 | .001296 | .001076 |
+| Upper | .274018 | .001410 | .265860 | .273125 | .001333 | .001297 | .000652 |
+| Fixed | .005702 | .001534 | .004907 | .005687 | .001318 | .001294 | .001060 |
+| RMS | .077530 | .001340 | .083708 | .077039 | .001338 | .001305 | .000678 |
+| MLP lower | .097894 | .008310 | .083973 | .098553 | .008186 | .008186 | .008203 |
+| MLP midpoint | .009682 | .008173 | .010257 | .009662 | .008375 | .008353 | .007701 |
+| Linear memory, midpoint | .034181 | .014218 | .037109 | .071325 | .015416 | .044924 | .013247 |
+| Learned strength, midpoint | .006086 | .002140 | .005518 | .010045 | .002249 | .006269 | .001514 |
+
+Changing **only the exponent** of Lower reduced MSE on every draw, by .160557 [.150642, .170473] on average, a 98.6% relative drop in the mean. The mean absolute exponent error fell from .22416 to .01141. Changing only the rate increased MSE on 79 of the 96 draws. The original .157993 [.147836, .168149] advantage of Midpoint over Lower changed to −.000037 [−.000065, −.000010] with the three scalar quantities refitted in both. The large gap is therefore contingent on how the clock was estimated. The MLP gains are smaller once it starts at the midpoint. Refitting the exponent cannot replace missing shape information.
+
+These observations depend on the update. For midpoint linear memory, changing the exponent helped on 78 systems, yet replacing the rate and scale as well left higher mean error than the original. A rate inferred from real sign flips need not be the best rate inside a misspecified recurrence. Joint likelihood on the entire polynomial sensor still gave the lowest mean of these comparisons at .000877, against .004906 for Half and .001259 for repaired Lower. The [transfer theorem](clock_certificate.md) concerns ideal population losses under additional assumptions. The experiment uses a particular training algorithm and finite measurements.
+
+[Individual fits](../results/sweeps/surface_calibration/fits.csv) · [52,608 scores](../results/sweeps/surface_calibration/scores.csv) · [680 paired intervals](../results/sweeps/surface_calibration/intervals.csv) · [Script](../scripts/surface_calibration.py). Recomputing losses from every forecast and reconstructing the first history of every cell with a second recursion and independent feature calculation gave a largest forecast difference below $2\times10^{-12}$.
+
+## A million labels at the wrong intervals
+
+Suppose even the mapping from a sensor value to a polarity probability is unknown. In the [one-dimensional model](unknown_link.md) the two observable regression curves encode a contraction $g$. Its whole iterations give test responses exactly on one lattice of log durations. Between these durations an estimator needs a fractional iterate. For a monotone sensor and detector with Lipschitz derivatives, the derivation gives a worst-case terminal squared error of order $N^{-4/5}$ at 64 or 256 readings but $N^{-2/5}$ at 128. This compares fixed lengths as $N$ increases. [Near alignment](near_alignment.md) refines the transition for growing lengths. The exponents follow from proofs under the model, with no independent mathematical review yet. The measurements below concern absolute costs at one budget.
+
+Consider two explicit candidate detectors. Linear has a linear conditional response. Warp has an oscillation periodic in log magnitude and a smooth cutoff near zero. The candidates coincide exactly at $h=1/16$ and on 99.5% or more of the coordinates at $1/4$. At $h=1/8$ their phases separate. With a fair prior, write $B_0$ for the best expected squared error of predicting the true terminal posterior using just the test inputs. At **128 readings** and 1,048,576 labels, [the finite comparison](link_bound.md) gives
+$$
+ B_{\rm Original}>.99982 B_0,\qquad B_{\rm Split}<.00011 B_0.
+$$
+Original allocates half to each endpoint. Split moves one third to the middle. The ratio exceeds 9,000 in this deliberately constructed **two-known-candidate** problem. The result allows any learning architecture and the complete test history. It says nothing comparable about the ratio for fitting an unknown response function. The absolute scale of $B_0$ is small.
+
+![Alternation of the posterior ambiguity and the actual fitted costs](../results/sweeps/detector_gap.png)
+
+In the [replication](link_replication.md) on 96 independent draws of the short and test histories, the two-candidate $B_0$ was .00018714 [.00018019, .00019408] at 128 and about $1.8\times10^{-11}$ and $1.7\times10^{-10}$ at 64 and 256 respectively. With the original labels the estimate at 128 was .00018714 again. **The split estimate is too small for direct sampling.** In the saved calculation the sampled mean squared difference to the true component rounds to zero. The conditional variance remains positive, dominated by rare ambiguous training samples that are essentially absent here. The finite inequality above does not depend on evaluating that tail by simulation. [Training affinities](../results/sweeps/link_replication/affinities.csv) computed by two orders of quadrature agreed within the planned tolerance.
+
+For learning the function, the [six fitted estimators](link_test.md) use paired draws from these two worlds plus a third, Smooth. The harmonic estimator encodes the known log frequency and fits its coefficients. The spline lacks that frequency prior. Each uses the middle curve on Split to take the fractional step. At 128 readings the MSEs are as follows.
+
+| Law | Line, Original | Fixed half, Original | Spline, Original | Spline, Split | Harmonic, Original | Harmonic, Split |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Linear | .000020 | .000004 | .002806 | .001245 | .000547 | .000442 |
+| Warp | .000769 | .000753 | .003248 | .001319 | .001309 | .000524 |
+| Smooth | .002556 | .000923 | .003279 | .001415 | .000645 | .000518 |
+
+For Warp, Split improved harmonic error on 82 of 96 draws by .000785 [.000621, .000949]. At 512 readings the gain fell to .000399 and at 2,048 to .000175. The fixed half-power line beat Split harmonic at both of those longer lengths. At whole steps all composition variants within a basis and design matched as required, and collecting fewer examples at the endpoints could hurt. These outcomes distinguish resolving a particular ambiguity from estimating an entire observation law.
+
+[24,192 fitted errors](../results/sweeps/link_replication/scores.csv) · [4,032 two-world outcomes](../results/sweeps/link_replication/bounds.csv) · [All marginal intervals](../results/sweeps/link_replication/intervals.csv) · [Independent replay](../scripts/link_check.py)
+
+## Testing three training designs
+
+Can a single design give the best worst-case statistical rate without knowing the target grid? For the model above [the random-spacing argument](random_spacing.md) gives a positive answer. Integrating the conditional response over log durations and dividing its coordinate derivative by the response gap at the two endpoints yields a new coordinate. In that coordinate extrapolation is a translation. The formula requires the input coordinate, the binary labels and the range of durations. It needs no calibrated function of the sensor value. Under the smoothness and monotonicity assumptions the rate at every fixed target length in scope is $N^{-4/5}$. This claim concerns an increasing sample size. It does not fix the required budget.
+
+The [practical test](transport_replication.md) offers a counterweight. Each of 96 draws has three sensors, 786,432 training labels per design, nine held-out lengths from 64 to 4,096, and 42 combinations of fitting rule and design. **Ends** uses only the two endpoints. **Middle** moves one third to their geometric mean. **Spread** moves the same third to independent uniformly drawn log spacings between the endpoints. The original endpoints are still longer than any test duration. Controls fit four odd powers, a 16-cell spline or a harmonic basis. The smooth laws here are independently randomized in both the sensor and detector. Stress varies the amplitude and phase of the deliberately hard detector. Linear repeats the exactly half-power linear law.
+
+The table gives mean terminal posterior MSE multiplied by 1,000, weighting all nine lengths equally. All rows except Slope use the four-term odd basis. Steps uses measured maps and interpolates any missing fraction. Integral uses trapezoid, Simpson or measured uniform averages for Ends, Middle or Spread. The last row pulls the log derivative halfway toward the value for half power.
+
+| Design and rule | Smooth | Stress | Linear |
+| --- | ---: | ---: | ---: |
+| Spread integral | 1.887 | 1.241 | .864 |
+| Ends steps | 1.331 | .873 | .485 |
+| Middle with half step | 1.849 | 1.208 | .874 |
+| Middle integral | 1.828 | 1.236 | .843 |
+| Ends slope | 6.823 | .278 | .040 |
+| Ends integral | 1.556 | 1.164 | .751 |
+| Ends fixed half | 3.126 | .252 | .025 |
+| Spread pulled integral | 1.349 | .653 | .402 |
+
+**One of fifteen planned improvements passed.** Spread integral beat Ends slope on Smooth in 74 of 96 draws, with a mean reduction of .004937 [.003438, .006436] and Holm-adjusted sign probability $1.13\times10^{-6}$. Against Ends steps it lost on average in each family. Its deficits were .000556 on Smooth, .000368 on Stress and .000379 on Linear. A step at the geometric mean and a continuum of training spacings were close in this fixed-basis comparison. Shrinking the learned derivative helped, particularly on the linear control. Increasing the number of fitted ordinates in the integral estimator was costly. On Smooth, the estimated MSE went from .001887 with odd powers to .011219 with the 16-cell spline. With this budget both the basis and the estimation variance matter. The derivation gives no guarantee that this finite estimator or even this allocation wins.
+
+[108,864 scores](../results/sweeps/transport_replication/scores.csv) · [All means](../results/sweeps/transport_replication/intervals.csv) · [504 paired comparisons](../results/sweeps/transport_replication/comparisons.csv) · [Fitting and transport code](../scripts/transport_pilot.py)
+
+## Learning a change of time between two fitted functions
+
+We refit the same [96 draws](conjugate_reanalysis.md) using a joint likelihood. The [model](conjugate_model.md) first maps the sensor coordinate through one learned monotone spline, scales it by a power of duration, then applies another monotone spline. A scalar sign filter combines the resulting measurements. An optional change of coordinates has just two learned coefficients. They alter the power rule between the two training intervals while leaving both endpoints **exactly unchanged**. Each model has the same transition-rate estimate and sees the same labels as its controls.
+
+The table shows mean terminal posterior MSE multiplied by 1,000 over all nine lengths. Power uses a linear detector. Detector fixes the input map to be linear. Joint fits both splines. Periodic includes the two timing coefficients. The final two columns fix the exponent to one half, which gives the correct power to Stress and Linear.
+
+| Family and allocation | Power | Detector | Joint | Periodic | Joint half | Periodic half |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Smooth, Ends | 4.848 | 1.439 | 1.037 | 1.037 | .558 | .558 |
+| Smooth, Middle | 5.317 | 1.985 | 1.282 | 1.306 | .657 | .672 |
+| Smooth, Spread | 5.074 | 1.874 | 1.236 | 1.259 | .620 | .647 |
+| Stress, Ends | 6.868 | .397 | .788 | .788 | .395 | .395 |
+| Stress, Middle | 8.017 | .713 | .925 | .586 | .311 | .162 |
+| Stress, Spread | 7.025 | .482 | .802 | .568 | .315 | .161 |
+| Linear, Ends | 6.199 | .166 | .491 | .491 | .143 | .143 |
+| Linear, Middle | 7.240 | .176 | .618 | .612 | .159 | .162 |
+| Linear, Spread | 6.541 | .163 | .593 | .591 | .154 | .160 |
+
+The timing correction helped primarily on the sensor constructed to have that oscillation. At fixed half power with Spread, the posterior MSE reduction on Stress was .000153 [.000127, .000180], with 91 of 96 improvements. Middle and Spread gave almost the same corrected result. On Smooth, including the extra coefficients raised MSE by .000027 [.000011, .000042] with Spread. On Linear they raised it by .000006 [.000002, .000009]. The earlier fixed-half odd polynomial reached .000025 on Linear using Ends. The extra spline flexibility has a cost.
+
+These are retrospective paired estimates with marginal 95% intervals. The same training and query data informed the preceding experiment. The 4,608 distinct optimizations all returned convergence, seven at a parameter bound. Another 576 fitted predictions followed from exact equivalences on the endpoints. Every array and score reproduced exactly. This diagnostic motivates a new experiment where the oscillation frequency is hidden from the fitting rule and can fall outside its dictionary.
+
+[Fit diagnostics](../results/sweeps/conjugate_reanalysis/fits.csv) · [46,656 scores](../results/sweeps/conjugate_reanalysis/scores.csv) · [All intervals](../results/sweeps/conjugate_reanalysis/intervals.csv) · [1,728 paired estimates](../results/sweeps/conjugate_reanalysis/comparisons.csv)
+
+## Which extra duration should we measure?
+
+Suppose the unknown part of the sensor is a sinusoidal distortion with either one or two oscillations per period. Train on the two original durations $h_0=1/16$ and $4h_0$. For the last third of the label budget choose another duration $h_0 4^z$. **At both endpoints every possible oscillation gives identical training data.** Adding the midpoint still conceals the second frequency. A [local information calculation](frequency_design.md) chooses $z=2/3$ as the unique way to maximize the weaker of the first two phase-averaged information values, even among mixtures. It also predicts complete blindness to a third frequency.
+
+![Information at each possible training interval and errors of the resulting fits on fresh test lengths](../results/sweeps/frequency.png)
+
+The [prospective simulation](frequency_replication.md) uses 128 independent draws, 786,432 training labels per design, short histories of 16 measurements and 64 fresh histories at each of 15 new lengths. The predictor knows the family, the scale, the half power and a frequency dictionary. It must infer the transition rate, frequency and two coefficients from sign-labelled data. It can decline to include any oscillation. None of these fits uses the evaluation labels.
+
+The table gives mean **posterior MSE in millionths**, averaging the first 12 lengths, 64 through 228. Either chooses the flat response or one of two frequencies. The worse column is the larger of two mean estimates. All can select any of the three frequencies or the flat response. The flat-law column tests needless complexity. The remaining three lengths are reported separately.
+
+| Extra training group | Either, law 1 | Either, law 2 | Mean | Worse | All, law 3 | All, flat law |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ends | 45.89 | 46.97 | 46.43 | 46.97 | 46.52 | 4.01 |
+| Midpoint | 9.16 | 47.71 | 28.44 | 47.71 | **9.32** | 4.89 |
+| One third | 19.46 | 17.19 | 18.33 | 19.46 | 46.82 | 4.32 |
+| Two thirds | 8.10 | **8.31** | **8.20** | **8.31** | 47.78 | 5.32 |
+| Golden | **8.09** | 14.43 | 11.26 | 14.43 | 29.21 | 5.49 |
+| Spread | 17.03 | 13.57 | 15.30 | 17.03 | 14.20 | 5.69 |
+| Upper spread | 12.90 | 11.53 | 12.21 | 12.90 | 10.47 | 5.95 |
+
+All six planned comparisons for Either passed the 10% reduction, majority and Holm-adjusted sign test gates. Two thirds beat Midpoint in 124 of 128 draws, reducing mean error by 20.23 [18.39, 22.08] millionths. Against Spread it won 101, gaining 7.10 [4.81, 9.39]. Against Golden it won 89, gaining 3.06 [1.85, 4.27]. Against Upper spread it won 80 with adjusted $p=.00593$. These are marginal paired 95% intervals over systems. The model selected the actual frequency in 125 of 128 draws in law 1 and 124 in law 2 with Two thirds.
+
+The stress case reverses the conclusion. Even when the selector had access to the third frequency, it chose that frequency **zero times** in law 3 at Two thirds. It made exactly the same choices as on the flat data, including 12 false selections. At Midpoint it chose frequency three 122 times, cutting error by 38.46 [35.26, 41.65] millionths. Midpoint, Golden, Spread and Upper spread passed the reversed comparison. Ends and One third each had more than 110 ties. Despite small sign probabilities among nonties, neither passed the effect and majority thresholds. On the flat control, fitting extra structure increased mean error in every design with an interior duration.
+
+The absolute effect concerns posterior accuracy for a small, purpose-built ambiguity. The changes are tiny next to the irreducible sign loss. The controlled calculation does not select a universal training interval. In particular, in the [full periodic family](duration_spectrum.md) a finite set of spacings cannot give a uniform linear error guarantee at every finer interval. The [unequal-step calculation](unequal_durations.md) gives a corresponding criterion in which each time increment receives weight proportional to elapsed time.
+
+[All 322,560 scores](../results/sweeps/frequency_replication/scores.csv) · [Optimizer outcomes](../results/sweeps/frequency_replication/fits.csv) · [Intervals](../results/sweeps/frequency_replication/intervals.csv) · [All selections](../results/sweeps/frequency_replication/choices.csv) · [12 planned contrasts](../results/sweeps/frequency_replication/comparisons.csv) · [Independent verifier](../scripts/frequency_verify.py)
+
+## Predicting a new time with an ordinary flow
+
+The [main transfer argument](flow_transfer.md) extends beyond the binary filter. Suppose a true flow and a learned state transition both take an initial state and an elapsed time. Train at duration one and at additional durations from a law $\nu$. How badly can they disagree at an unobserved time $t$? Assume full state observations, bounded distortion of the start distribution, Lipschitz bounds on the model and $s$ derivatives in mean square along the joined trajectory. These assumptions are substantive. In particular a single observed trajectory need not provide the coverage.
+
+For exact flows with squared population training discrepancy at most $\epsilon$, the worst-case squared discrepancy at $0\le t\le2$ is, up to constants and a cap by the squared diameter,
+$$
+ t^2\epsilon+\sup_{j\ge1}\sin^2(\pi jt)\min\left(j^{-2s},
+ \frac{\epsilon}{\int\sin^2(\pi jz)\,d\nu(z)}\right).
+$$
+Allow an infinite quotient for a zero denominator. The proof switches from the true evolution to the fitted evolution at different times. Agreement on the anchor makes the resulting curve almost periodic. Each frequency then has a training cost and a test cost. Neither physical trajectory has to repeat. The lower bounds already hold on smooth area-preserving flows on a two-dimensional torus. For an approximate neural update, a related upper bound includes the error of composing learned updates at the training and query durations. The latter is measurable with **no new true target**.
+
+For a finite set of positive training masses, the exact times with a linear transfer guarantee are integer combinations of the measured durations. For example at durations one and an irrational $\alpha$, perfect population data determine the answer at one half, but arbitrarily small observed errors may be amplified there by an unbounded factor. Even exact composition cannot remove this possibility. A continuous spread of durations restores the uniform linear bound on a bounded horizon.
+
+The [design trade-off](flow_design.md) distinguishes two goals. With two derivatives and two durations besides the anchor, the best worst-case state error over $[0,1]$ has order $\epsilon^{4/5}$. At the best velocity accuracy of order $\epsilon^{1/2}$ the state order degrades to $\epsilon^{3/4}$. Taking $m$ extra durations instead yields the optimal state order $\epsilon^{sm/(sm+1)}$. To keep a uniform linear guarantee as the precision improves requires order $\log(1/\epsilon)$ distinct additional durations. These are draft mathematical results for review. For prior work on semigroup regularization, generator estimation and aliasing, see [the literature comparison](flow_related.md).
+
+## Noisy transitions and the choice of design
+
+For a separate [statistical problem](flow_statistics.md), one coordinate travels at known unit speed around a circle. The other changes by an unknown periodic function evaluated at the two endpoints, plus a constant drift. For each training label observe the starting phase and the vertical displacement with additive Gaussian noise. All training durations are at least one. Queries are at or below one. Estimating velocity here is a periodic boxcar deconvolution problem.
+
+For two derivatives, at most one additional duration besides the one-turn anchor gives optimal worst-case integrated state MSE of order $N^{-2/3}$, two give $(\log(eN)/N)^{4/5}$ and three give $N^{-4/5}$. Here $N$ is the additional label count. Designs can change as $N$ increases. Three suffice for the state rate of a continuous spread even though no fixed finite set suffices for the uniform **population** inequality above. Controlling the sum of the estimation variances and controlling the worst amplification of an arbitrary error are different objectives.
+
+![Worst-case state and velocity errors relative to a uniform spread at different label budgets](../results/sweeps/flow_rates.png)
+
+The [finite calculation](flow_rates.md) uses a fixed Fourier regression estimator and known zero drift, evaluating the expected error including start-position noise. At 49,152 labels the two-duration state design used 1.25 and 1.0625. It reached normalized worst-case state error .000336 versus .000417 under a fine uniform spread. For velocity, the one-duration schedule at $1+1/18$ gave .01374 versus .01650. Normalized state error is half the integrated displacement MSE. Normalized velocity error is velocity MSE divided by $4\pi^2$. Large budgets in the figure are exact formula evaluations only. They do not count as collected or simulated observations.
+
+[480 population calculations](../results/sweeps/flow_rates/population.csv) · [13,047 evaluated cutoff choices](../results/sweeps/flow_rates/curves.csv) · [Minimizing cutoffs and adverse waves](../results/sweeps/flow_rates/optimal.csv)
+
+### Testing the worst-case prediction against noisy training
+
+In the [512-draw check](flow_replication.md) we actually generated 768, 6,144 and 49,152 noisy training positions per design. Each of 60 reported calibration cells uses its own maximizing wave for that estimator and objective. The ratio of measured to calculated error ranged from .9664 to 1.0227, with median .9997. All 60 calculated means lay inside the simultaneous intervals. The only miss among the marginal 95% intervals was at 768 labels for velocity on Quarters, measured .07526 [.07447, .07605] versus .07617 predicted. Its fourth wave is exactly invisible. The formula there consists of .0625 from the missing wave plus .013671875 from fitting observation noise. These intervals quantify Monte Carlo uncertainty for a specified regression rule.
+
+The common Mixed test is more relevant to choosing an estimator. We sampled an independent combination of 16 waves for each draw. Every rule and design saw the same system, start positions and label noise at a given budget. The table reports normalized mean errors at 49,152 labels. Moment uses the theoretically selected cutoff for each objective. LS fits the same modes by least squares. Ridge fits all 16 modes with a penalty that knows the coefficient second moments.
+
+| Additional durations | State, Moment × $10^6$ | State, LS | State, Ridge | Velocity, Moment × $10^3$ | Velocity, LS | Velocity, Ridge |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.5 | 4,893 | 4,892 | 4,007 | 35.49 | 35.49 | 24.72 |
+| 1.25, 1.50 and 1.75 | 507 | 500 | 347 | 14.14 | 14.11 | 8.98 |
+| Golden | 392 | 347 | 210 | 10.90 | 9.78 | 6.91 |
+| Uniform spread | 202 | 186 | 153 | 8.16 | 7.69 | 5.61 |
+| One for states | 367 | 361 | 319 | 6.94 | 6.86 | 5.28 |
+| One for velocity | 591 | 588 | 544 | 7.82 | 7.76 | 5.66 |
+| Two for states | 221 | 211 | 177 | 8.58 | 8.27 | 5.47 |
+| Two for velocity | 278 | 265 | 217 | 9.09 | 8.86 | 6.04 |
+| Three for both | 231 | 216 | 179 | 7.97 | 7.66 | 5.61 |
+
+All three state columns use the same $10^6$ multiplier and all three velocity columns use $10^3$. **Uniform spread had the lowest state error for all three estimators** in this common distribution. In the 32 planned Moment and Ridge comparisons against the spread, 22 passed the regression criterion, nine were inconclusive and just one passed as an improvement. For Moment the one-duration **state** schedule at $1+1/13$ improved velocity by 14.9%, with 361 wins, 151 losses, mean reduction .001214 [.000996, .001431], Holm-adjusted sign probability $1.00\times10^{-19}$. The same schedule increased state error by 81.6%. These observations illustrate the difference between a worst-case design and a preferred allocation under a given signal distribution.
+
+[230,400 model outcomes including duplicate cutoffs](../results/sweeps/flow_replication/scores.csv) · [Mean intervals](../results/sweeps/flow_replication/intervals.csv) · [All calibration checks](../results/sweeps/flow_replication/calibration.csv) · [All 32 comparisons](../results/sweeps/flow_replication/comparisons.csv)
+
+## Learning from two identical training worlds
+
+We trained [22 models](orbit_replication.md) on fully observed transitions from fresh uniform start states. Each transition is an independent problem. A neural sequence model processes eight such problems causally. The last four sublayers under comparison are SwiGLU, GRU, exponential relaxation with a learned state-dependent rate, and CfC. We also tested pointwise networks, three invertible changes of coordinates with several possible equations in the new variables, and a family of numerical solvers. The two [pilots](orbit_pilot.md) use seed 43991 throughout.
+
+In one pair of systems a hidden coordinate travels at unit speed. A change of coordinates involves a wave that completes two oscillations per unit of travel. Reversing its sign changes what happens on a short interval. Training covers one and one and a half units, so this wave always cancels. The other waves give nonzero targets. All 22 methods produced **byte-identical fitted weights and predictions** across the two worlds. Each had 131,072 training transitions in each world.
+
+Write $a,b$ for the two targets, and $u,v$ for predictions made at the same start and duration. With $\mathbb E$ also averaging over the two output components,
+$$
+ \tfrac12\mathbb E[(u-a)^2+(v-b)^2]
+ =\mathbb E[((u+v-a-b)/2)^2]+\mathbb E[((u-v-a+b)/2)^2].
+$$
+When the predictions agree, the second term depends only on the data. Its square root was .015454 on 1,024 short pilot queries. The best pooled RMSE was .015477 with a fixed unit-period law. The best learned integration model reached .015821. The four Transformer variants ranged from .02867 to .02935. Across the two worlds, spending more compute cannot close the first .015454 of RMSE without information that distinguishes them. The quantity bounds a balanced pair evaluated on these queries. It does not limit performance when more informative durations are supplied.
+
+[First 48 fits](../results/sweeps/orbit_pilot/report/trials.csv) · [40 additional fits](../results/sweeps/orbit_integrators/report/trials.csv) · [Paired scores](../results/sweeps/orbit_pilot_scores/scores.csv) · [Paired integration controls](../results/sweeps/orbit_integrators_scores/scores.csv)
+
+## A wrong answer at a time of perfect cancellation
+
+![A narrow but large spurious displacement at the query time, and its dependence on step count](../results/sweeps/solver_rates.png)
+
+The preceding ambiguity is in the data. There is a second way for a model to go wrong even with **complete information about every fitted coefficient**. Let a horizontal drift carry a point through a periodic vertical velocity. Its vertical displacement is $P(x+t)-P(x)$. Fit the unknown periodic function by population least squares through $K$ midpoint steps. Half the labels come from $t=1$, half from a uniform spread on $[1,1+a]$. Any $a>0$ suffices to identify every frequency if the motion is integrated exactly.
+
+For a wave with $j=4K/3$ cycles per unit, at $t=.75$ each numerical step crosses one full cycle. The true motion in the vertical direction cancels exactly. Every midpoint evaluates the velocity at the **same phase**. With $a=.25$ the training intervals miss this numerical resonance. The best fitting velocity amplitude is about $-.201$ times the true one. It even has the wrong sign.
+
+| Steps per prediction | Squared error at .75 with training up to 1.25 | Mean squared error on $(0,1)$ | Squared error at .75 with training up to 2 | Squared error at .75 with two checks and training up to 1.25 |
+| ---: | ---: | ---: | ---: | ---: |
+| 12 | 3.524e−3 | 2.511e−4 | 3.043e−7 | 9.906e−10 |
+| 48 | 2.191e−4 | 3.544e−6 | 1.224e−9 | 1.145e−12 |
+| 192 | 1.369e−5 | 5.395e−8 | 4.816e−12 | 5.678e−16 |
+| 768 | 8.557e−7 | 8.375e−10 | 1.884e−14 | 1.738e−19 |
+| 3,072 | 5.348e−8 | 1.306e−11 | 7.364e−17 | 4.509e−23 |
+
+Each row uses a **different** signal in the same smoothness ball, normalized so the mean square of $P$ is $j^{-4}$. The [derivation](solver_transfer.md) predicts that with the shorter spread the worst squared error over query times decays like $K^{-2}$ even though the worst average over time decays like $K^{-3}$. Widening the spread to a full unit changes both powers to four, with an additional squared logarithm in the worst query. The log factor comes from another wave and may be too small to see at these budgets. The last column uses only model evaluations to check composition with .5 and .75. These two checks differ from the maximum over all times in the rate guarantee.
+
+At 96 steps the narrow-spread fit has training error $2.33\times10^{-11}$ and query error $5.48\times10^{-5}$ on this wave. Accurate deployment of the fitted velocity removes the peak because a full wave always cancels at .75, but leaves the sign error in the velocity. Averaging along the known drift **during fitting and deployment** recovers the exact field here.
+
+The correction can hurt. On all 4,464 combinations of $K\le192$, $1\le j\le3K$ and four spreads, the two checks reduced the time-averaged squared error in 2,868 cases and increased it in 1,596, counting changes below $10^{-18}$ as ties. For $K=12,j=3,a=.75$ the amplitude went from .815 to .139 and average error rose from .000623 to .01810. The velocity error increased in 2,532 cases. These are counts on a chosen deterministic grid, with no probability model over signals. They do not justify selecting these two checks for unknown physical systems.
+
+[Calculation plan](solver_rates.md) · [All 23,220 rows](../results/sweeps/solver_rates/scores.csv) · [Maxima on the tested waves](../results/sweeps/solver_rates/maxima.csv) · [Numerical and model precedents](solver_related.md)
+
+## When the same equations learn different motion
+
+![Short gains and gains after subtracting the change on the training distribution](../results/sweeps/orbit_comparisons.png)
+
+The [replication](orbit_replication.md) crossed 24 fresh draws, four laws, four training schedules and all 22 models. All 8,448 fits completed on their first attempt. Of those, 7,338 beat half the ID error of constant unit motion. The other 1,110 remain in the tables. We recovered every one of the 346,030,080 prediction entries exactly, including two required zero channels.
+
+In each schedule, half the examples last one unit. The other half last 1.5 (Half), 1.25 (Quarter), equal counts at 1.25 and 1.0625 (Pair), or a spread between one and two (Spread). All test durations for Short are below one. Twins averages the squared errors in the two worlds **before** taking a root within each draw. The other two laws change horizontal speed with vertical position. One has a single attracting circle in transformed coordinates (Moving), the other has two (Two).
+
+| Method | Twins, Half | Twins, Quarter | Twins, Pair | Twins, Spread | Moving, Spread | Two, Spread | CPU ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| SwiGLU | 34.71 | 37.88 | 37.81 | 28.60 | 31.78 | 33.22 | .140 |
+| GRU | 34.59 | 37.73 | 37.35 | 29.14 | 32.00 | 34.01 | .193 |
+| Liquid | 34.53 | 37.81 | 37.73 | 28.53† | 31.66 | 33.94 | .281 |
+| CfC | 34.40 | 37.76 | 37.36 | 28.72† | 31.83 | 34.06 | .285 |
+| Point MLP | 35.26 | 35.79 | 34.67 | 31.86† | 33.65 | 36.75 | .029 |
+| With composition loss | 23.12 | 22.99† | 26.00† | 22.33† | 34.20 | 35.59 | .029 |
+| Neural field | 21.44 | 14.01 | 14.78† | 20.71† | 21.67 | 24.82 | .188 |
+| Fixed unit period | **18.01** | **.172** | .216 | .201 | 64.83† | 51.83† | .082 |
+| One-circle equation | 19.53 | 2.36 | .215 | .200 | **.013** | 34.65† | .166 |
+| Learned coordinates | 19.29 | 2.05 | .217 | .200 | 2.44 | **1.95** | .235 |
+| Physical coordinates | 21.17 | 12.47 | 12.43 | 20.58† | 19.44 | 23.60 | .848 |
+| Physical Fourier | 22.51 | 11.23 | 10.99 | 19.86† | 18.11 | 21.83 | .142 |
+| With averaging | 20.88 | 8.28 | 6.35 | 5.96 | 8.15 | 11.38 | .194 |
+
+Entries are mean Short RMSE times 1,000 on selected schedules. A dagger marks at least one ID miss. The last four rows each use four midpoint steps. The last column gives median single-thread latency for one row of eight transitions over the 384 fits per model. In this experiment each transition starts from an independently drawn point. History can distract a recurrent model. It cannot improve the Bayes risk once the motion is known.
+
+**A change of measurement.** The 528 pairs of Half fits agreed exactly on data for training and ID, fitted weights and Short predictions. Across 24 draws the [shared prediction floor](../results/sweeps/orbit_replication_scores/scores.csv) ranged from .015248 to .020522 with mean .017982. A unit-period fit reached .018006. Changing the second measurement from 1.5 to 1.25 at the same number of labels reduced its error by more than a factor of 100. That same change left the four Transformers with slightly higher means. Quarter beat Half on 13 of 22 models, Pair on 12 and Spread on 11 under the joint rule. Spread beat Pair only on SwiGLU and GRU. The more specific one-circle equation was excellent on the matching law. On Two, its ID error ruled it out on every schedule as a fully qualified comparator.
+
+**A change of solver.** The 42-parameter models can represent exactly the same instantaneous velocities. Both learn an invertible transformation of position. One integrates in the transformed coordinates. The other uses the derivative of the inverse at every stage to integrate directly in physical space. The latter has higher cost in this implementation. Learned coordinates won 10 of 12 Short comparisons, including all eight moving cases. In five comparisons the gain on Short also exceeded the gain on ID by the required amount. On Two with Spread, for example, the Short gain was .02165 with a marginal 95% paired interval of [.01952, .02378]. The ID gain was larger by .00508.
+
+The second pair represents a general physical velocity with 162 Fourier coefficients. It can use a point evaluation at each stage or average analytically along the known unit drift. Averaging won on Short in 10 of 12 comparisons. **All ten also passed after subtracting the ID gain.** In both pairs Twins on Half fell short of the relative threshold. Twins on Spread failed full qualification. Liquid over either GRU or SwiGLU, and CfC over GRU, each passed zero times in 12. Adding a composition loss to the point network passed three times. These data favor an inductive bias tied to how the state moves. The synthetic laws were themselves built using invertible coordinates, so an independent family is a critical control.
+
+We applied one Holm correction to 926 paired sign tests. Among 408 model comparisons, 320 had every draw qualified, 226 passed on Short and 161 passed the stricter two-part decision. Of 110 design comparisons, 68 were fully qualified and 47 passed. These counts describe multiple views of the same 24 draws.
+
+[All trials](../results/sweeps/orbit_replication/report/trials.csv) · [Panel errors](../results/sweeps/orbit_replication/panels.csv) · [Paired differences](../results/sweeps/orbit_replication/contrast_seeds.csv) · [Tests](../results/sweeps/orbit_replication/contrasts.csv)
+
+## A shorter prediction from an observed forward step
+
+For a short duration $t$, estimate the state one unit in the past from the measured unit transitions. Ask the frozen forward model to advance it by $1+t$. On Spread this puts the forward duration inside the training range. The [population guarantee](orbit_bridge.md) requires invertibility, control of the distribution shift and a regular forward predictor. In the other schedules the forward query generally still has an unseen duration.
+
+We compared eight ways to use each fitted model on 512 fresh queries per draw. Results below are mean Short RMSE times 1,000 on Spread. The first-position prediction can differ from the average over an eight-token input above. “Exact past” uses an unavailable true inverse as a diagnostic. “Corrected” subtracts the model's own one-unit displacement to enforce identity at zero time.
+
+| Model | Law | Direct | Reverse first | Corrected | Reverse last | Exact past |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| SwiGLU | Moving | 31.93 | 12.02 | 12.83 | 20.54 | 12.04 |
+| Liquid | Moving | 31.73 | 14.47 | 15.79 | 25.84 | 14.49 |
+| Point MLP | Moving | 33.82 | 41.91 | 39.15 | 51.07 | 42.01 |
+| Learned coordinates | Moving | 2.48 | 3.01 | 2.93 | 3.93 | 2.98 |
+| Averaged Fourier | Moving | 8.22 | 12.45 | 13.47 | 15.24 | 12.48 |
+| SwiGLU | Two | 33.33 | 22.35 | 21.36 | 37.68 | 22.72 |
+| Liquid | Two | 33.92 | 27.90 | 26.15 | 45.44 | 28.33 |
+| Point MLP | Two | 36.65 | 52.36 | 40.85 | 69.04 | 52.68 |
+| Learned coordinates | Two | 1.96 | 3.71 | 2.91 | 4.42 | 3.24 |
+| Averaged Fourier | Two | 11.40 | 20.21 | 22.26 | 24.66 | 20.55 |
+
+On Spread the reverse-first gain passed for all four Transformers on Moving, SwiGLU alone on Two, and SwiGLU and GRU on Twins. The method hurt all four on each of the three discrete schedules on Moving and Two. Across all models the 264 reverse-first comparisons gave 12 gains, 142 losses and 110 undecided. The corrected method had those same counts with some different outcomes. Including comparisons against subtraction, reverse last and nearest neighbor, there were 69 gains and 288 losses in the [726-test family](orbit_bridge_replication.md). Correcting the origin can still help near zero. On Two the shortest eighth of durations gave velocity-scaled SwiGLU errors .252 direct, .535 reverse first and .184 corrected.
+
+The reverse fit stores 65,536 examples (2 MiB plus index) and uses local affine regression on 16 neighbors. Its RMSE was .000104 on Moving and .000299 on Two. Median construction took about 11 ms and lookup for 512 queries about 1.8 ms. With the **other** 65,536 labeled examples also available at prediction time, a local fit in two positions and duration replaced the forward network. Short RMSE reached .00645 and .01319, respectively, beating the four Transformer means. This used 2.5 MiB more storage plus the extra index and about 4.3 ms for both lookup stages together. The comparison benefits from dense coverage of a low-dimensional periodic domain. It offers no guarantee at high dimension or under partial observation.
+
+[All scores](../results/sweeps/orbit_replication_bridge/scores.csv) · [System costs](../results/sweeps/orbit_replication_bridge/systems.csv) · [Paired tests](../results/sweeps/orbit_replication_bridge/comparisons.csv) · [Differences by draw](../results/sweeps/orbit_replication_bridge/paired.csv)
+
+## Changing the solver before and after training
+
+![Comparing training with changing the solver at evaluation for the same weights](../results/sweeps/orbit_swap.png)
+
+We used the [frozen fits](orbit_followup.md) in binary64 at 128 new positions per draw. Here are three different questions about the same 42-parameter model. The numbers refer to Two with Spread.
+
+1. **Can we repair the map after training?** After fitting by four physical midpoint steps, changing only deployment to the learned coordinates gave .02402 Short RMSE, a little higher than the .02342 original. This change cleared the improvement rule in zero of the 12 panels and worsened four.
+2. **Does the learned velocity itself change?** Replacing both integrators by high-accuracy DOP853 produced .00192 for training in learned coordinates and .02402 for physical training. The paired gain was .02209 with a marginal interval [.01980, .02439]. Instantaneous velocity RMSE fell from .22136 to .02081. For this pair the common high-accuracy solver retained a Short gain in all 11 fully qualified panels.
+3. **Does deployment still matter given a better velocity?** Holding the fit trained in learned coordinates fixed and switching back to physical integration raised the error from .00189 to .04530. Retaining the learned integration rule on this fit passed in all 12 panels. The rule used for fitting can shape which velocity the optimizer selects. A compatible deployment rule can still be necessary to use it.
+
+The analogous check on 162-parameter physical Fourier fields found that training with averaging helped in ten panels after switching both solvers to high accuracy. Switching to averaging on an ordinary fit won zero times and hurt five times. On a fit trained with averaging, keeping it at deployment won all 12. These effects are conditional on fitting with these objectives, parameterizations and budgets.
+
+The following table uses the same starts and total elapsed times between seven and nine units. Each prediction in a subdivided path starts from the previous prediction. Every model uses the first-position map with memory reset. The entries are mean terminal RMSE, with no clipping or reduction of errors modulo a period.
+
+| Fit on Spread | Moving, 1 call | Moving, 4 | Moving, 64 | Two, 1 call | Two, 4 | Two, 64 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SwiGLU | .285 | .0574 | .189 | .334 | .107 | .188 |
+| GRU | .255 | .0641 | .174 | .290 | .110 | .190 |
+| Liquid | .261 | .0605 | .179 | .301 | .109 | .172 |
+| CfC | .260 | .0613 | .179 | .303 | .105 | .194 |
+| Physical midpoint | .641 | .127 | .0811 | .747 | .187 | .118 |
+| Learned coordinates | .0718 | .00499 | .00497 | .0505 | .00704 | .00700 |
+| Fourier midpoint | .629 | .112 | .0773 | .758 | .154 | .113 |
+| With averaging | .174 | .0626 | .0591 | .190 | .102 | .127 |
+
+For all four Transformers, four calls place the individual durations much closer to training. Subdivision to 64 makes the predictions worse in these examples. The 64-way test retained the gain from learned coordinates in all 11 qualified comparisons. The averaged Fourier model passed twice in 12, both times on Twins. For Liquid over GRU or SwiGLU and CfC over GRU, no comparison cleared the rule for either direction among 180 tests of velocities, reset rollouts and predictive windows of up to eight tokens. Of these, 165 were fully qualified. This gives no strong recurrent ranking on this task.
+
+There were 255 gains, 22 losses and 371 undecided cases across 648 paired tests with a separate Holm correction, including 92 with incomplete qualification. The largest discrepancy in 176 tighter physical-coordinate solver checks was $3.78\times10^{-9}$ or less. The largest difference between extrapolated velocity estimates was below $9.74\times10^{-5}$, and deviations from an available instantaneous field below $2.69\times10^{-7}$. A separate NumPy check covered all 10,223,616 feedback paths. The 513,403,904 entries replayed in this diagnostic include inputs and truth as well as predictions. All of these results reuse the original 8,448 fits.
+
+[Design](orbit_intervention.md) · [Per-model diagnostics](../results/sweeps/orbit_replication_intervention/scores.csv) · [23,040 interventions](../results/sweeps/orbit_replication_intervention/solvers.csv) · [Paired tests](../results/sweeps/orbit_replication_intervention/comparisons.csv) · [By draw](../results/sweeps/orbit_replication_intervention/paired.csv)
+
+## A test in physical coordinates
+
+For a separate test, define four velocities **directly in the original coordinate system**. A shear with a uniform horizontal speed supplies an exactly solvable control. A field of incompressible cells and a compressible coupled equation use only low Fourier modes. Localized vortices include frequencies that exceed the physical models' bandwidths. Each law has two versions, one with unit horizontal drift and the other with a random additional velocity in both coordinates. Training is on Spread. A stronger reference fits the best constant velocity to all the training transitions.
+
+The [first pilot](torus_pilot.md) compared 30 models on the eight problems for seed 45991. The [second pilot](filon_pilot.md) added 16 configurations and repeated one from the first pilot. The eight repeats reproduced inputs, targets, fitted weights, training losses, gradient norms and predictions exactly. The independent simulator agreed on 64 saved transitions per split per problem to within $2.35\times10^{-8}$. Among 376 fits, 363 passed ID and 373 beat fitted constant velocity on ID. The mean errors below use all eight problems and count only the original fit for each model. The two timing columns give medians.
+
+| Method | Mean Short RMSE × 1,000 | Training seconds | Eight transitions, ms |
+| --- | ---: | ---: | ---: |
+| SwiGLU | 16.315 | 1.29 | .141 |
+| Liquid | 16.241 | 1.60 | .329 |
+| Learned coordinates | 7.789 | .91 | .238 |
+| Flexible coordinates | 4.903 | .99 | .239 |
+| Three line substitutions in one step | 3.323 | .66 | .087 |
+| Mean 4 | 2.577 | 1.32 | .199 |
+| RK4 with four steps | 3.952 | 1.59 | .294 |
+| Residual with two steps | 5.283 | 1.76 | .266 |
+| Four substitutions at zero reference, two steps | 11.834 | 2.31 | .345 |
+| Four substitutions at learned mean, two steps | 2.587 | 3.11 | .345 |
+| Ordinary midpoint with eight steps | 2.238 | 1.65 | .274 |
+| Average 8 | 1.093 | 2.05 | .382 |
+| Mean 8 | .946 | 2.80 | .393 |
+
+Average integrates the physical Fourier velocity along the known horizontal drift before correcting at a midpoint. Mean changes the reference to the learned constant part of the velocity. The more elaborate methods integrate the variation along this line by polynomial interpolation with oscillatory weights or integrate the residual of the predicted trajectory. Both have higher asymptotic order at fixed smooth frequencies. In this development panel the simpler Mean 8 gave lower mean error than either. The [replication protocol](torus_replication.md) retains every method on 24 fresh draws. One draw per law cannot tell us if this ordering will repeat.
+
+[First pilot](../results/sweeps/torus_pilot_scores/scores.csv) · [Second pilot](../results/sweeps/filon_pilot_scores/scores.csv) · [Reference checks and constant fits](../results/sweeps/torus_pilot_scores/systems.csv)
+
+## Learning physical motion from longer observations
+
+The [independent physical study](torus_replication.md) compares 46 methods on four laws with two mean velocities and 24 new draws. Draws are paired across conditions. All 8,832 fits completed their first attempt with 131,072 training transitions. Every one of the 361,758,720 scalar predictions matched exactly after reloading the weights. The largest difference from an independent tighter solve on the verification subset was $4.75\times10^{-8}$. Of these models 8,531 passed the original ID criterion, and 8,486 also beat a constant velocity fitted on the training transitions. This second check removes fits that merely find the drift.
+
+**Averaging helped on all eight systems.** Use exactly the same Fourier parameterization with 162 trainable numbers. For the baseline use ordinary explicit midpoint steps during training and evaluation. For Mean 4 integrate each wave analytically along the line given by the learned constant part of the velocity and estimate the residual at a corrected midpoint. Both take four substeps. They fit their coefficients separately. The average Short RMSE over eight conditions fell from .007005 to .002549. Mean 4 had the lower Short error on 191 of the 192 paired comparisons. The sole reversal was on Vortices with unit drift. All eight conditions passed the [joint rule](torus_replication.md#ninety-pairs-in-each-condition). The gain was also larger than on ID in seven conditions, with oblique Shear the exception.
+
+![Paired differences between four-step methods](../results/sweeps/torus_comparisons.png)
+
+On oblique Cells, for example, the Short improvement over ordinary midpoint was .005089, with marginal paired 95% interval [.004757, .005420]. Subtracting the ID gain leaves .002822. Against Average 4, which already integrates oscillations around the reference $(1,0)$, Mean 4 improved Short by .000770 there. Across the four laws, changing from the known horizontal reference to the learned drift helped significantly on all four oblique cases and none of the four unit cases. **None** of these eight comparisons against Average 4 established an incremental gain over the gain on ID. Most of the broader effect thus comes from how the waves are integrated. Causal attribution to the learned coefficients needs a separate intervention.
+
+The table reports means across all 192 fits per method, retaining the disqualified draws. Error columns are physical RMSE multiplied by 1,000. Tiny uses duration $1/128$ and Long uses durations between two and three. Costs are medians on the shared CPU during these experiments. Inference uses one row of eight transitions. Comparing step counts alone omits trigonometric operations, moment generation and the backward pass.
+
+| Method | Parameters | Qualified | ID | Short | Tiny | Long | Train s | Infer ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| SwiGLU | 21,698 | 192 | 5.034 | 16.985 | .861 | 22.167 | 1.305 | .140 |
+| GRU | 21,730 | 192 | 5.880 | 17.165 | .858 | 22.969 | 1.627 | .192 |
+| Liquid | 21,650 | 192 | 5.948 | 17.191 | .870 | 23.062 | 1.728 | .280 |
+| CfC | 21,698 | 192 | 5.877 | 17.242 | .861 | 22.963 | 1.724 | .286 |
+| Neural field | 4,610 | 192 | 10.173 | 11.002 | .529 | 29.798 | 1.124 | .189 |
+| Learned coordinates 4 | 42 | 192 | 7.467 | 8.068 | .359 | 9.644 | .876 | .236 |
+| Physical coordinates 4 | 42 | 191 | 13.076 | 12.401 | .563 | 39.062 | 2.588 | .849 |
+| Flexible learned 4 | 74 | 192 | 4.556 | 5.122 | .279 | 23.419 | .950 | .240 |
+| Flexible physical 4 | 74 | 192 | 6.560 | 7.752 | .444 | 39.466 | 2.749 | .870 |
+| Midpoint 4 | 162 | 192 | 5.407 | 7.005 | .425 | 41.220 | .832 | .142 |
+| Average 4 | 162 | 192 | 3.790 | 3.259 | .218 | 15.615 | 1.016 | .194 |
+| Mean 4 | 162 | 192 | 3.007 | 2.549 | .165 | 10.218 | 1.417 | .197 |
+| RK4 with four steps | 162 | 192 | 3.809 | 4.072 | .317 | 21.752 | 1.612 | .297 |
+| Residual 2 | 162 | 192 | 5.501 | 5.191 | .294 | 24.781 | 1.728 | .267 |
+| Four substitutions at learned mean, two steps | 162 | 192 | 2.930 | 2.580 | .134 | 10.508 | 2.956 | .337 |
+| Midpoint 8 | 162 | 192 | 1.878 | 2.349 | .168 | 21.102 | 1.556 | .277 |
+| Average 8 | 162 | 192 | 1.195 | 1.179 | .092 | 7.405 | 1.930 | .385 |
+| Mean 8 | 162 | 192 | 1.026 | .996 | .072 | 5.732 | 2.713 | .393 |
+
+Of 720 model comparisons, 677 qualified in all draws, 411 supported the candidate, 43 the control and 266 neither direction under the full decision rule. In 243 of these the Short difference exceeded the gain on ID by the required amount in the same direction. Holm adjustment included all 1,440 tests. Repeated comparisons with the same control do not provide independent replications.
+
+Mean 4 beat all four Transformers on all eight systems. Its periodic velocity representation, known reference, semigroup structure of the continuous target and dedicated integrator give it strong prior knowledge. Only the matched comparisons isolate a numerical change. None of Liquid versus GRU, Liquid versus SwiGLU or CfC versus GRU established a Short difference in either direction on any of the eight systems. All these models passed both ID checks. The 42-parameter learned coordinates won against their physical versions at four steps on three conditions. The 74-parameter pair gave five wins. The coordinate effect is less uniform than on the earlier systems generated in the same coordinates.
+
+[All 46 models and errors](../results/sweeps/torus_replication_scores/scores.csv) · [Independent checks and drift estimates](../results/sweeps/torus_replication_scores/systems.csv) · [Paired effects](../results/sweeps/torus_replication/contrasts.csv) · [Every paired draw](../results/sweeps/torus_replication/contrast_seeds.csv) · [Resource measurements](../results/sweeps/torus_replication/report/trials.csv)
+
+## One scalar from a measured rotation
+
+A moving sensor observes angular velocity. At the start give a model a unit vector pointing toward a fixed point at infinity. Predict just its first body-coordinate component at the end, using a single label derived from optical motion capture. Fit on 390 slow windows of 0.896 seconds, all from trials 01–03 of the [BROAD dataset](https://doi.org/10.3390/data6070072) by Laidig, Caruso, Cereatti and Seel. Each model sees the same labels repeatedly. The primary transfer test uses 2,007 fast windows of 0.224 seconds from trials 06–09. Trials 04–05 provide slow motion with breaks. See [attribution, preprocessing and prior work](broad_design.md), [20 models](broad_pilot.md), [locked design](broad_evaluation.md), [independent controls](broad_reference.md), [trial summaries](../results/sweeps/broad_evaluation/summaries.csv) and [paired changes](../results/sweeps/broad_evaluation/comparisons.csv).
+
+| Endpoint RMSE | Slow standard | Slow short | **Fast short** | Fast standard | Fast longer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hold initial value | .4239 | .1263 | .4287 | .5180 | .6203 |
+| SwiGLU | .2085 | .3094 | .4804 | .5907 | .6675 |
+| GRU | .1932 | .2952 | .4653 | .5679 | .6708 |
+| Liquid | .2132 | .3051 | .4786 | .5833 | .6655 |
+| CfC | .2143 | .3047 | .4817 | .5907 | .6764 |
+| Axis with learned phase and rate | .1868 | .3150 | .4685 | .5653 | .6565 |
+| Axis with both fixed by the input | .1852 | .3153 | .4687 | .5612 | .6543 |
+| First-order Euler | .0247 | .0073 | .1952 | 2.2318 | 8,291.89 |
+| Rigid from zero, AdamW | .1117 | .0275 | .1335 | .1847 | .2937 |
+| Rigid from identity, AdamW | .0051 | .0024 | .0232 | .0238 | .0394 |
+| Rigid plus phase and rate | .0051 | .0024 | .0231 | .0236 | .0386 |
+| Rigid plus learned adjacent correction | .0051 | .0024 | .0228 | .0212 | .0284 |
+| Rigid from zero, least squares | .0051 | .0024 | .0231 | .0238 | .0403 |
+| One rotation from the whole mean | .0588 | .0036 | .0589 | .3636 | .4515 |
+| Reverse order | .1191 | .0058 | .1036 | .3894 | .5983 |
+| Direct ordered product | .0052 | .0024 | .0230 | .0238 | .0401 |
+| Direct product plus fixed correction | .0051 | .0024 | .0226 | .0212 | .0288 |
+| Higher rate, extra measurements | .0051 | .0024 | .0221 | .0201 | .0201 |
+
+![Error by recording and effects of temporal resolution](../results/sweeps/broad_comparisons.png)
+
+**The delayed scalar supplied enough information to fit an accurate physical model.** Least squares from either zero or identity reached training RMSE .005496 in 9 or 10 evaluations. The Jacobian of the 390 observations with respect to 12 parameters had condition number 12.26 at both solutions. Their fast Short RMSE was .02305. The known geometry, axes and time units are strong priors. Even before training, directly integrating the observed angular velocity obtained .02298, and the calibration lost ground on three of four fast recordings. Optimizer and initialization matter. The less accurate AdamW fit from zero used the same update count and training order as the other learned models. The unstable first-order approximation passed every ID check before its very large long-window error.
+
+The 480 learned fits all beat persistence on slow Standard and 450 met the stricter ID criterion. Liquid met it in 23 of 24 seeds. GRU and SwiGLU each did so in all 24. Liquid's Short fast RMSE was .47860 ± .02389 optimizer SD, versus .46533 ± .03007 for GRU. Liquid lost on each recording by .00662 to .02108 on average, and its loss persisted whichever single recording we removed. Against SwiGLU the mean gain was .00185. Axis gained .01013 over Liquid but lost .00315 to GRU. Removing its state-dependent phase and rate changed the mean by only .00023, splitting the four records evenly. The equation-informed Both model gained .000013 over Rigid, with two favorable recordings. All four fast records used one device. These are descriptive comparisons. Additional training seeds give no additional sensors or motion trials.
+
+**Order within a measurement matters.** On the same 485 fast Standard windows, replacing sixteen gyro means with four raised error from .02375 to .1161. Repeating the sixteen four times at quarter duration left direct integration unchanged to numerical precision, whereas 64 distinct averages reached .0201. Adding $1/12$ of the cross product of each rotation increment with its predecessor helped direct integration on all four Standard recordings and three of four Short ones. On Short the reduction was .00038, or .00023 to .00047 on omission of one fast recording. On Longer, 106 windows of 3.584 s, the reduction was .01137. When jointly fitting that coefficient and calibration from slow endpoint labels we got .08452 by least squares and .08865 ± .00163 across AdamW fits. This agrees in scale with the [local expansion](broad_pilot.md). The correction changes if one repeats an input. A trained coefficient is specific to a measurement scheme.
+
+The vector RMSE on fast Short was .04218 for direct integration, .04162 with the fixed correction and .04085 with the extra measurements. The unobserved coordinates did not enter training. [Shikder et al., Supplement S10](https://arxiv.org/pdf/2611.17162#page=19) already studied ordered gyroscope products, learned calibration and length generalization on BROAD. We isolate transfer from one scalar to a shorter and faster movement. No comparison to their reported errors or to whole-record fusion is intended. The [storage question](rotation_order.md) follows from the gap between finer observations and repetition.
+
+## Changing the physical solver after fitting
+
+We reloaded all 8,832 fits from the [physical experiment](#learning-physical-motion-from-longer-observations), with no further updates, and made 92,928 solver substitutions. Two workers repeated [the entire intervention](torus_intervention.md) and matched 560,491,008 saved numbers, including inputs, references and checks. Every weights file matched the original digest. New query points and durations explain the small changes from the original table. All averages include every draw. The following is a secondary diagnosis, with [each fit](../results/sweeps/torus_replication_intervention/scores.csv), [each change](../results/sweeps/torus_replication_intervention/solvers.csv), [summary by law](../results/sweeps/torus_replication_intervention/means.csv) and [paired differences](../results/sweeps/torus_replication_intervention/deployment.csv) available.
+
+![The fitted velocity and solver affect the short forecast separately](../results/sweeps/torus_deployment.png)
+
+**The main effect survives a common solver.** On 192 paired fits, using adaptive DOP853 to integrate both learned velocities produced mean Short RMSE .002715 for Mean 4 and .007572 for ordinary midpoint with four steps. Mean 4 won 191 times and had smaller initial velocity error on 191. Simply deploying Mean 4 on the weights fitted with ordinary midpoint raised Short RMSE from .007055 to .007641, improving **zero of 192**. Adaptive integration improved zero of those same fits on Short. On Long it lowered mean error from .04129 to .01103. The precaution against assuming that a more accurate solver always improves predictions matters at particular times.
+
+Why would that happen? Write $a$ for the error integrating the fitted field accurately and $d$ for the numerical model's difference from that solution, both signed. Average squared entries across all examples, coordinates and draws. The total is $E[a^2]+E[d^2]+2E[ad]$. This averaging differs from squaring the mean of per-draw RMSEs.
+
+| Short query, MSE × 1,000,000 | Field | Solver | Cross term | Total | Negative cross term |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Midpoint 4 | 65.722 | 1.264 | −10.033 | 56.953 | 192/192 |
+| Fixed reference 4 | 17.456 | 1.463 | −4.964 | 13.954 | 169/192 |
+| Mean 4 | 11.617 | .624 | −1.832 | 10.408 | 162/192 |
+| Midpoint 8 | 7.553 | .255 | −1.805 | 6.003 | 192/192 |
+| Mean 8 | 1.663 | .044 | −.252 | 1.455 | 165/192 |
+
+The ordinary midpoint solver partly cancels field error here. On the distribution of training durations between one and two, its four-step version has corresponding entries 95.429, 100.793 and −154.296, leaving 41.925. The location of a training minimum may depend strongly on the numerical method. This decomposition alone does not establish how it was reached. Tighter integration of a subset changed the fitted-field reference by at most $6.10\times10^{-10}$. Independent checks of the original physical reference differed by at most $3.55\times10^{-11}$. The right derivative differed from the available exact fitted velocity by at most $2.74\times10^{-6}$.
+
+For total durations between seven and nine, integrating in one shot with Mean 8 gave .06315 RMSE. Splitting into 4, 16 and 64 intervals gave .00849, .00541 and .00597. A small uptick at the last refinement is consistent with the cancellation observed elsewhere. In the same test with 64 intervals, Mean 4 gave .01516 and ordinary midpoint 4 gave .02858, while four steps of RK4 gave .00918 despite its weaker Short prediction. Retaining eight recent state and duration pairs gave .10248 for GRU and .10891 for Liquid, versus .10883 and .12475 respectively with each prediction from the current state alone. Even perfect composition would be insufficient. Joint had a Short composition defect below $3\times 10^{-16}$ and .35926 error regardless of partition, with only 79 of its 192 fits qualified.
+
+## Calibrating motion after compression
+
+What must a model remember if the measurement scale, alignment and offset arrive **after** it has read a motion block? Holding the entire record works and can be expensive. If calibration is fixed beforehand, one rotation matrix suffices. Delaying the choice changes the problem even if the model must report just one scalar.
+
+* For bounded arbitrary motion, [a worst-case argument](rotation_memory.md) gives order $(L/\log L)^6$ real coordinates for unknown linear calibration and $(L/\log L)^9$ with an unknown offset, where $L=\log(1/\epsilon)$. Encoders are continuous. With unrestricted bit codes the costs have an additional factor $L$. This is a proposed theoretical result. The constants do not justify any particular forecast about common sampling rates.
+* On a short block of length $h$, [the exact order calculation](rotation_order.md) gives six or nine coordinates for $O(h^3)$ error respectively. The required dimensions for $O(h^7)$ are 137 and 577. We checked a family of strictly forward records at 36,037 perturbation sites and verified polynomial Lie ranks through degree six with [exact modular arithmetic](../results/sweeps/rotation_order/dimensions.csv).
+* For a [smooth path with bounded derivatives](smooth_rotation.md), the affine case needs just $3r$ real numbers for local error $O(h^{2r+1})$. Thus six and nine can reach fifth and seventh order. This argument concerns exact moments and sufficiently accurate integration. No assumption of smoothness can be inferred from optical benchmark scores alone.
+
+### Testing how to spend nine numbers
+
+The [first experiment](broad_storage.md) on fast BROAD movements used blocks of 64 intervals and four blocks per window. Use all raw gyro samples while encoding, then give the decoder one of 16 changed calibration matrices. For each query the target is the exact high-rate product for that matrix. Six numbers for the mean and oriented area beat two ordered means on all 16 queries, .06482 versus .07357 vector RMSE. With an added offset and a nine-number budget, the area and time moment model **lost on every query** to three means, .07859 versus .03887. At eight intervals per block the ordering reversed, .0000714 versus .000694. The analytical order passed on [the scaled rough paths](../results/sweeps/broad_storage/scaling.csv). Finite block length and smoothness both matter. See the [original summary](../results/sweeps/broad_storage/summary.csv).
+
+For [a new comparison](broad_smooth.md) we kept the recordings and used 64 new paired queries. Keep the zeroth and first Legendre moments to reconstruct a line of angular velocities. Integrate half the line on each side of the middle. To spend three more numbers, record the rotation that must be inserted between those two halves to reproduce the nominal high-rate rotation exactly. At prediction, recalibrate the line and transform that middle correction by the cofactor of the requested matrix. This uses nine numbers for one block independent of the chosen calibration. It also explains this method's advantage over an ordinary line for queries resembling the nominal one. It need not be the best choice far away from that calibration.
+
+![Block resolution, approximation and calibrated motion](../results/sweeps/motion_storage.png)
+
+| Stored per block | Real numbers | Linear change | Affine change | Fitted calibration vs optics, scalar |
+| --- | ---: | ---: | ---: | ---: |
+| Two means | 6 | .07557 | .07927 | .04488 |
+| Projected line | 6 | .05747 | .05859 | .03465 |
+| Three means | 9 | .03788 | .03948 | .02885 |
+| Reconstruct quadratic from those same three means | 9 | .02624 | .02650 | .02408 |
+| Projected quadratic | 9 | .02600 | .02596 | .02470 |
+| Mean, area and time moment | 9 | .06851 | .08112 | .03660 |
+| Nominal correction around the mean and time moment | 9 | .01672 | .04697 | .02029 |
+| Projected line with nominal correction | 9 | .00895 | .01621 | .02029 |
+| Four means | 12 | .02239 | .02324 | .02382 |
+| Projected cubic | 12 | .00986 | .00984 | .02087 |
+| Projected quadratic with nominal correction | 12 | .00258 | .00348 | .02029 |
+| Linearized response around nominal calibration | 39 | .01544 | .02930 | .02029 |
+| Thirteen means | 39 | .00234 | .00242 | .02032 |
+
+First two error columns are the mean of vector RMSE over the 64 queries of each type, with 485 windows for each RMSE. They measure error against high-rate gyro products under the **requested** calibration. The last column uses only the training-derived calibration, scored once against the measured first component. The 64 queries never supply 64 new physical observations. All trials and starting vectors are as in [the measured comparison](broad_design.md). The raw product under the fitted calibration scored .02029 against optics. The same calculation at the nominal identity scored .02007, which one nominal rotation stored as three numbers can reproduce at identity. There is no optical improvement over this simple known-calibration control.
+
+The table uses the [finer computation](storage_accuracy.md) at 224 ms for each polynomial reconstruction. [Original results and flags](../results/sweeps/broad_smooth/summary.csv) use 12 matrix exponentials per block for the polynomial. The [sensitivity check](../results/sweeps/storage_accuracy/scores.csv) used 48 and 96, including recomputing the nominal correction. Increasing from 12 to 96 changed some cubic forecasts by 14% of their vector error. Increasing from 48 to 96 gave discrepancies below .004% of vector error on every perturbed query for all eight methods. The adjusted line beat three means on all 64 affine requests at both the initial and final resolutions, and beat the projected quadratic on 63. Reducing the block size can favor the pure projection. For example at 28 ms the original quadratic gave .00000250 versus .00000914 for the adjusted line on the affine queries. [Smooth test curves](../results/sweeps/broad_smooth/smooth.csv) on 64 artificial paths agreed with the predicted orders until solver precision became limiting. These results compare storage, with different coding costs and computationally expensive decoders.
+
+## Fitting the field from late measurements
+
+On the preceding physical tasks, **how we fit the field** mattered at least as much as which solver we used. The following is a secondary comparison on known systems. It requires the full initial state, a lifted final displacement, a spread of durations, periodic dynamics and a useful dictionary. None of the new methods sees a short transition, instantaneous velocity, repeated trajectory from the same start or a label from a different physical system.
+
+Let $G_r$ denote the flow and $v$ its velocity. Differentiation with respect to the starting position gives $\partial_r G_r(x)=D_xG_r(x)v(x)$. Average with a weight vanishing at the two ends of the observed window. Move the time derivative onto that weight. For a finite expansion of $v$ we can also move spatial derivatives onto known basis functions and tests. This gives a **linear equation in the velocity coefficients**. Its matrix and right hand side use averages of observations. It does not require simulating a candidate to fit the initial estimate. See the [derivation and rank conditions](endpoint_identity.md), [related methods](endpoint_related.md) and [excluded pilot](endpoint_pilot.md).
+
+The [replication](endpoint_replication.md) uses 24 draws of each of eight systems with the exact same training records as the 46-model study. It takes the 65,536 records per system with duration strictly between one and two. The earlier fits also used another 65,536 examples at one. All methods here predict on the [intervention queries](torus_intervention.md) with four groups of 128 independent starts shared across methods. Short durations range from zero to one, Long from two to three. Each value below is the mean of unwrapped two-coordinate RMSEs, first over the queries within a system then averaged over systems. The two ID groups have equal weight. We include every estimate without conditioning on ID. The new estimates use a binary64 adaptive solver.
+
+| Method | ID | Short | Short on 144 systems inside bandwidth four | Short on 48 vortex systems | Long |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Frozen SwiGLU | .004971 | .01712 | .02019 | .007909 | .02190 |
+| Frozen GRU hybrid | .005831 | .01737 | .02049 | .008006 | .02297 |
+| Frozen Liquid hybrid | .005938 | .01744 | .02044 | .008429 | .02269 |
+| Learned mean drift, eight steps | .001026 | .001009 | .000791 | .001663 | .005682 |
+| Fitted constant | .03981 | .02832 | .03341 | .01306 | .06595 |
+| Empirical weak equation | .004086 | .003263 | .003627 | .002173 | .005940 |
+| Weak equation after regression | .000568 | .000344 | .0000251 | .001300 | .000868 |
+| Larger regression, field through four | .000550 | .000329 | .00000370 | .001303 | .000843 |
+| Larger regression, field through eight | .0000147 | .00000952 | .00000637 | .0000190 | .0000229 |
+| Weak start, four projected corrections | .000545 | .000326 | 2.43e−9 | .001305 | .000836 |
+| Weak start, four Gauss–Newton steps | .000396 | .000405 | 1.52e−9 | .001621 | .000503 |
+| Constant start, eight Gauss–Newton steps | .000817 | .000618 | .000269 | .001665 | .001231 |
+
+The regressed weak equation improved on raw moments in **192/192** systems. The regression fits Fourier modes through eight and temporal degrees through eleven before forming the equation. Both final velocity models have 162 real coefficients. The eight-step mean drift was the lowest mean Short error among the 46 prior models and 39 alternative adaptive deployments. The weak equation beat it on 162 of 192 systems and all 24 averages over tasks. The mean reduction was .000665 with a descriptive paired 95% interval [.000618, .000713]. These comparisons are neither blind nor compute matched. The original qualification uses the earlier 2,048 ID transitions. The corresponding diagnostic on the 256 new ID queries requires beating the fitted drift and half the horizontal reference RMSE. All four nonconstant initializations passed on every system. Gauss–Newton from a constant passed on 159, 188 and 191 systems at the first three steps and on all thereafter.
+
+![Four refinements inside and outside a field dictionary](../results/sweeps/endpoint_physics.png)
+
+On the 144 systems whose velocities fit inside bandwidth four, [projecting the simulation residual](endpoint_correction.md) helped at each step on average. Its four-step Short error was 2.43e−9 versus 1.59e−7 using empirical residual moments and 8.89e−6 for a straight-line linearization. Mean velocity error fell from .000272 to 2.32e−8. [Gauss–Newton](endpoint_newton.md) from the same start reached a similar numerical floor after two steps. The difference between the two lowest errors is too small for a substantive ranking.
+
+The vortex controls reveal a different effect. Four Gauss–Newton steps improved ID from .002178 to .001585 and Long from .003337 to .002012. Yet they **increased** Short RMSE on 45 of 48 systems and tripled average velocity error, from .005674 to .01771. The projected correction also increased Short error on 31 of 48. Widening the velocity basis in the [larger grid inversion](endpoint_resolution.md) from 162 to 578 real coefficients helped all 48 vortex systems while hurting all 144 simpler ones. The lower overall RMSE at larger bandwidth conceals this reversal.
+
+**Numerics and effort.** The larger regression used modes through twelve and temporal degrees through nineteen. With the fixed cap of 512 iterations, 15 of 24 joint solves left at least one column above the $10^{-10}$ relative target. In all, 180 of 384 columns missed it. The largest final reported residual was $3.44\,10^{-9}$. The smaller regression met the target on all draws in 40–48 steps. Doubling the grid changed individual coefficients by at most $2.59\,10^{-9}$. The largest check on changing integration and reference tightened or loosened RMSE by $2.57\,10^{-10}$ across 1,536 panels. All proposed coefficient norms were below the clipping limit. All nonlinear derivatives had numerical rank 162. Of 3,072 Gauss–Newton attempts, 83 used a shortened accepted step and 321 rejected all trial steps.
+
+Across the eight systems within a draw the shared observation and design moments took 1.12 and 1.04 seconds on average. The two regressions took another .127 and 6.56 seconds per draw respectively. After that initial work, four projected corrections on 8,192 observations cost 1.38 seconds per system on average versus 1.29 seconds for four Gauss–Newton steps on 512 observations. These are CPU timings of specific implementations. [All 6,336 estimates and 1,536 checks](../results/sweeps/endpoint_replication/) replayed exactly, with timing excluded. See the [118 methods, iterates and deployments](../results/sweeps/endpoint_replication/means.csv), [8,250 paired summaries](../results/sweeps/endpoint_replication/paired.csv) and [timings](../results/sweeps/endpoint_replication/timing.csv). Intervals use 24 draws with equal weight on tasks within each draw. No new significance family was assigned to this secondary analysis.
+
+## Learning from a sensor that sees one coordinate
+
+The [scalar motion replication](turn_replication.md) asks whether the recurrent layer can extrapolate after training measurements have resolved two distinct uncertainties. Three initial calibration readings reveal a point on the sphere. After each command the sensor returns only $x$. The learner has to forecast the whole record from the initial readings and commands. It never receives the intervening observations at prediction time.
+
+Command A rotates the other two coordinates with one unknown direction. Command B rotates $x,y$ and may make one extra full turn per unit time. These two choices remain fixed over a record. The [three laws](turn_pilot.md) use rigid motion, speed depending on the hidden coordinate, or damping depending on that coordinate. All four combinations of direction and winding are evaluated for each draw. They have the same common coefficients and initial conditions. A model does not receive those two choices as features.
+
+* In Hidden order, B B A A, even the last two labels cannot reveal A's direction. Swapping the middle pair to B A B A makes the third observation informative. This is Shown.
+* The Grid uses integer durations 1, 2 and 3. It cannot reveal the extra turn. Stagger uses 1, 1.5, 2.5 and 3 with different probabilities but identical endpoints, mean and variance. It reveals that turn.
+* Every model faces the same primary query. It uses Shown order with durations between 1/8 and 7/8. Each fit uses 384 updates, 12,288 histories and 49,152 labeled tokens. The [seven other extrapolation checks](turn_pilot.md) cover order, timing, a gap, permutations, repeats, chains and subdivision.
+
+With one of four worlds drawn uniformly, a target can be expressed as $u+vS+wK+rSK$ with direction $S$ and winding indicator $K$ both coded as signs. The [conditional squared error floor](turn_reference.md) is the sum of the squared coefficients of components that remain hidden. Thus removing both uncertainties together has an additional value $r^2$ beyond the sum of their separate improvements. This calculation gives the learner all common coefficients. The real problem can be harder. Under Hidden, for instance, **none** of A's coefficients affects a label. The [general transfer argument](predictive_transfer.md) needs additional history and continuation coverage.
+
+![Joint effect of command order and duration, with errors of six models](../results/sweeps/hidden_turns.png)
+
+### What the architecture learned
+
+The common two-block Transformer has width 36, causal attention with ALiBi, elapsed time and full-cycle sine and cosine features. The new [Axis layer](../turns/models.py) rotates triples of hidden coordinates about a learned axis. With fixed features, the component along the axis stays fixed. This makes exact evolution possible even if this component sets transverse damping or instantaneous angular speed. Matched ablations replace the current projection with its initial value in either or both rates. Actual token features can change after subdivision.
+
+Of 23,040 fits, **23,021** passed all execution checks and 21,301 passed ID too. All 1,152 fits each for SwiGLU, Liquid and the GRU hybrid passed ID. The standalone GRU passed just eight. None of the 12 Liquid versus GRU or 12 Liquid versus SwiGLU contrasts met the paired decision rule. Axis beat GRU in three eligible settings, but all eight eligible comparisons of Axis against its static version were inconclusive. It also had no qualifying gain over Liquid. Changing the time grid alone helped on every eligible comparison with command order fixed, 54 of 54 under Hidden and 47 of 47 under Shown. Changing only the order helped on 18 of 59 eligible Grid cases and 47 of 47 Stagger cases.
+
+The table averages each system's four-world RMSE, first within the 24 draws of each law and then equally over laws. Training times are mean seconds per completed fit on CPU over all four designs. Inference is the harness latency per call in milliseconds. Axis means include the marked diagnostic predictions. The lower three methods use the command equations and axes.
+
+| Model | Parameters | Train seconds | Inference ms | Shown Stagger ID | Short | Random chain | Fine |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| SwiGLU | 27,289 | .844 | .139 | .1390 | .4981 | .5730 | .6107 |
+| GRU hybrid | 27,325 | .980 | .175 | .1235 | .4927 | .5622 | .6106 |
+| Liquid hybrid | 27,235 | 1.011 | .213 | .1355 | .4912 | .5652 | .6305 |
+| Axis hybrid | 27,303 | 1.337 | .347 | .08195 | .4941 | .5593 | .6250 |
+| Fixed coefficients within a command, no state feedback | 5 | .487 | .197 | .08783 | .04033 | .1029 | .03876 |
+| Feedback, average after each step | 7 | .421 | .153 | .03401 | .03922 | .1178 | .07467 |
+| Feedback, average complete paths | 7 | .503 | .194 | .03568 | .03357 | .03163 | .03235 |
+
+The seven-parameter model with fixed latent choices through the whole record beat each of the three principal hybrids on Short in all twelve settings, also after subtracting its ID gain. Its advantage over the version with fresh averaging each step passed in eight settings. At the true coefficients with both choices unresolved, the conditional mean on the rigid law gave .4397 mean Short RMSE. Replacing it by stepwise averaging gave .5093. The identity of a hidden command can matter far beyond the command itself.
+
+When Shown and Stagger were both supplied, feedback in the small model helped on Twist (.03091 versus .04631) and Decay (.03889 versus .04378), with negligible change on Rigid. These two gains were smaller than the ID gains. This is evidence that the small model benefits from knowing the form of the dynamics. It does not isolate an OOD benefit of state-dependent rates. The [training-only regression](turn_reference.md#recovering-the-motion-without-optimizing-a-recurrent-network), which knows those equations and possible branches, reached approximately $1.3\,10^{-8}$ on all three laws in that design. Measurement error and model mismatch would make this identification harder.
+
+### Checks and disqualifications
+
+The [analysis](../results/sweeps/turn_replication/contrasts.csv) uses 24 independent draws. It adjusts the 456 method comparisons, 456 additional improvements over ID and 315 design comparisons together. Of the 456 method pairs, 376 qualified, 141 gave a decision on Short and 123 also gave a decision for the gain above ID in the same direction. Of 315 design comparisons, 254 qualified and 213 passed. See the [paired records](../results/sweeps/turn_replication/contrast_seeds.csv), [means](../results/sweeps/turn_replication_scores/means.csv) and [all 59,616 scores](../results/sweeps/turn_replication_scores/scores.csv).
+
+All 530,403,840 ordinary prediction values replayed exactly. Eleven Axis, seven Axis Phase and one CfC attempt failed the existing four-row order probe. The largest binary32 discrepancy was .00041527 on a repeated sequence. All 19 exceptions reproduced. The same check in binary64 and a reversed pass on the full 192 examples in both precisions showed zero order differences. The [first draft of the larger check](turn_failures.md) reversed the output twice. We corrected it and repeated it before accepting these diagnostics. All 19 would have passed ID by error alone. We preserved the failures, used their supplementary verified predictions only for descriptive pooling and disqualified every affected test. Across identical training worlds, the fitted weights, predictions and calibration results matched. The [labeled system table](../results/sweeps/turn_replication_scores/labeled_systems.csv) separates command order from the Order split hash, which occupies the column called order in the original calibration export. The command order was always available in the task name.
+
+## Estimating a short step without a velocity fit
+
+One late observation per start is enough under a specific design. Let $G_r$ be a smooth autonomous flow on the lifted torus. For a time weight $w$ supported inside $[1,1.5]$ write
+$$
+ A(x)=\int w(r)G_r(x)\,dr,\qquad A_t(x)=\int w(r-t)G_r(x)\,dr.
+$$
+For $0<t\le1/2$ both averages use only transitions in the observed time range. Autonomy gives $A_t=A\circ G_t$. A sufficiently narrow nonnegative weight of unit mass makes $A$ invertible. Hence **a short prediction can be made by shifting the weights applied to the same long measurements**, then taking the inverse. No continuation of a high-degree polynomial outside its fitted interval is needed.
+
+In an [excluded eight-system check](endpoint_shift.md) the spatial bandwidth-twelve, degree-nineteen temporal regression had mean Short RMSE of about $3.0\,10^8$ when applied directly outside its fitted interval. The shifted quadratic weight with eight equal steps reached $2.72\,10^{-5}$ on the same queries. No inversion missed its tolerance. See [all 168 rows](../results/sweeps/endpoint_shift/scores.csv). This is a warning about an unstable polynomial, with no inference about the relative merits of two reasonable algorithms. The separate [180 numerical checks](../results/sweeps/endpoint_rate_check/scores.csv) address the hard alternatives in the lower bound. Gaussian relative entropy for changing one bit ranged from .0105 to .0472. The largest relative change in any of the three main integrals on refining quadrature was $1.12\,10^{-11}$.
+
+The [statistical result](endpoint_rates.md) allows noisy endpoint labels at independent random durations uniformly distributed in $[1,2]$ and exact independent uniform starts. For periodic velocities with $s\ge2$ bounded derivatives, squared prediction error at a fixed positive query has the ordinary nonparametric regression order $n^{-2s/(2s+d)}$. When the query shrinks below $n^{-1/(2s+d+2)}$, the squared error divided by $t^2$ instead has the rate $n^{-2s/(2s+d+2)}$ for estimating the velocity. This is a worst-case result. It uses a cancellation of spatial smoothing errors and also needs control of the change of the inverse map. The one-dimensional experiment below isolates a more immediate issue, the variance of two estimated averages.
+
+![Cancellation at short times and the strength of a constant drift](../results/sweeps/endpoint_cancellation.png)
+
+The [32-draw experiment](endpoint_noise_replication.md) trains ten estimates on 1,024 to 524,288 measurements with independent Gaussian errors at two scales. It scores three families at 256 new initial conditions, six fixed query times and one crossover time. For each contrast, average the log MSE ratios across the four budgets and two noise levels within a draw and exponentiate the mean over draws. In the table **above one favors sharing observations**. Half uses the first half-sample for both averages. Split keeps the same number of examples for each average but uses independent halves. Both remove the same full-data fitted linear trend. Shared uses all data for both.
+
+| Field | Split / Half at 1/1024 | Split / Half at 1/2 | Integrated velocity / Shared at 1/2 | Constant / Shared at 1/2 |
+| --- | ---: | ---: | ---: | ---: |
+| Smooth conjugacy | 21,809 | .968 | 2.58 | 46.75 |
+| Small perturbation scale | 41,450 | .979 | 3.72 | .342 |
+| Large perturbation scale | 49,890 | 1.006 | 3.54 | .136 |
+
+All 32 draws favored Half at 1/1024 in every family. At 1/2 the two weights have disjoint interiors and all three intervals for that contrast include one. Integration was competitive with Shared at the shortest time. The narrower cutoff often did better than the proposed default. Drift beat Shared at **both** queried times on both small-amplitude families, whose perturbations change with the sample size. Twenty-three of [30 comparisons](../results/sweeps/endpoint_noise_replication/contrasts.csv) passed the full decision criterion. [All means](../results/sweeps/endpoint_noise_replication/means.csv) include solver and clipping diagnostics. Recomputing 5,376 integrated estimates with half the step changed no decision, with maximum relative MSE change .04051%. All 53,760 scored panels replayed exactly.
+
+## Selecting a model without seeing any short labels
+
+The preceding results favor different estimators on different laws. Could an independent set of long measurements tell us which one to use at a specific short time? On a fixed ten-member list, only the scorer gets the exact short target after the selection. An oracle is the member with the smallest measured MSE for the particular draw, field, noise, sample size and requested time. The reported regret is the geometric mean of actual MSE divided by that oracle MSE.
+
+* The [Fourier score](endpoint_select.md) estimates moments of $A\circ Q-A_t$ for each candidate map $Q$. Changing variables lets us use a long observation at a random start. This requires the inverse of the candidate and its Jacobian. Drift removal improves precision. The main rule squares the empirical mean. Subtracting the diagonal contribution gives an unbiased estimator for a fixed projected squared norm. Minimizing over candidates adds a selection effect.
+* The [direct comparison](endpoint_tournament.md) tests two proposals in the single direction in which they disagree. In one dimension the average $A$ is increasing. If the difference of the candidates is large compared with one candidate's error, the sign of the paired score can identify the better proposal. Return the candidate whose most distant defeat is closest. This also works for cycles of pairwise decisions. The experiment uses the ordinary mean as its primary rule.
+* The [prior choice](../results/sweeps/endpoint_select_replication/prior.csv) chooses a method by its earlier performance for the known sample size, query and noise level. It does not know the field family. All rules use the same adjusted piecewise linear candidates. The [testing calculation](endpoint_validation.md) and [finite-list theorem](endpoint_selection.md) concern uniform smoothness classes. The finite-grid algorithms here test their mechanisms. These are not calibrated hypothesis tests on individual forecasts.
+
+![Prediction regret at five sizes of the late validation sample](../results/sweeps/endpoint_validation.png)
+
+In the [replication](endpoint_select_replication.md), 32 additional independent training and validation draws give 4,608 fixed query conditions. The validation records are extra measurements. With 32,768 long validation records, the Fourier rule reached geometric regret **1.642** against 1.987 for the prior. The prior's MSE divided by the selector's was 1.210 with a paired marginal 95% interval [1.123, 1.304]. The selector won in 26 of 32 draws. Removing the drift control from the unequal-pair score increased its MSE by a factor 2.91. The larger projection size chosen in the pilot had no established advantage over the nominal cutoff. See the [eleven tests](../results/sweeps/endpoint_select_replication/contrasts.csv) and [strata](../results/sweeps/endpoint_select_replication/means.csv).
+
+The direct rule reused those same draws as a separate secondary study. It reached **1.625** and beat the prior on 25 draws. Its comparison with the Fourier rule was inconclusive, ratio 1.011 with interval [.981, 1.041]. See the [ten tests](../results/sweeps/endpoint_tournament/contrasts.csv) and [strata](../results/sweeps/endpoint_tournament/means.csv). No result here shows either procedure to be generally safe. The direct rule's regret was 10.18 at 128 validation examples and the Fourier rule's was 33.81. Even with 32,768 examples they made 407 and 403 choices respectively with MSE over ten times that of the best candidate, despite identifying the best in 3,189 and 3,123 conditions. Their common worst ratio of 578.50 was for 524,288 training records, draw 47601, Large, noise .05, query 1/8. Both selected Split with MSE $1.03\,10^{-6}$ instead of Drift at $1.77\,10^{-9}$. Ratios can become large when the best attainable MSE is very small.
+
+These analyses retain all 53,760 new candidate evaluations, 322,560 Fourier-based decisions and 107,520 direct decisions including the crossover query. The independent unit is a draw. All raw measurements, integrated prediction grids, score statistics, decisions and outcomes were regenerated and matched with timing excluded.
+
+## Paying for validation with training observations
+
+The [equal-budget experiment](endpoint_budget_replication.md) gives every procedure 2,048, 16,384 or 131,072 noisy measurements. It uses the same three laws as before plus a higher-frequency Ripple, Mixture with varying amplitude, and Equilibrium with stationary points. Each of 48 fresh draws supplies 108 settings, with two noise scales and query times 1/128, 1/8 and 1/2. The [pilot and definitions](endpoint_budget.md) specify all six laws. Hold out half the measurements for selection. Use the other half to fit ten candidates, evaluate the choice using only the withheld late labels and **refit the selected method once on the full budget**. The three competitors are as follows.
+
+* **Direct** compares each pair in its direction of disagreement.
+* **Guard** uses the direct winner only when it beats the fitted constant by more than 2.5 estimated standard errors. Otherwise take the constant. This heuristic draws its comparison and threshold from the same observations.
+* **Roll** repeats each proposed short map to the measured duration, interpolating a fractional last step. Choose the smallest observed mean squared error. This control needs no inverse.
+
+![Absolute and relative errors differ across the six fields](../results/sweeps/endpoint_budget.png)
+
+| Procedure | Geometric MSE / best full fit | Mean MSE × 1,000,000 | More than 10× the best of 5,184 decisions | Largest ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Direct with refit | 1.712 | 42.68 | 367 | 11,910 |
+| Guard with refit | 1.514 | 63.47 | 180 | 316 |
+| Roll with refit | 1.505 | 37.07 | 188 | 2,613 |
+| Prior lookup, full fit | 2.579 | 77.19 | 838 | 370 |
+| Fixed Narrow, full fit | 3.192 | 32.38 | 1,043 | 2,539 |
+| Fixed Shared, full fit | 3.844 | 34.49 | 1,107 | 3,052 |
+| Fixed Drift, full fit | 4.849 | 180.9 | 1,634 | 5,648 |
+| Fixed ODE, full fit | 5.888 | 67.53 | 1,470 | 13,670 |
+
+Guard beat the prior in all 48 draws on the primary log scale. The geometric mean prior-to-Guard ratio was **1.703** with marginal paired 95% interval [1.648, 1.760]. Guard also beat Direct, ratio 1.130 [1.057, 1.209] with wins on 34 draws. **No established advantage over Roll** emerged overall or on either three-law group. The overall Roll-to-Guard ratio was .994 [.966, 1.023]. The original group favored Roll and the new group favored Guard on average. Neither subgroup difference reached the prespecified factor 1.10. Refitting improved log error on all 48 draws for each of the three selectors across the six laws. The geometric half-sample to refit ratios were 1.26 for Direct, 1.20 for Guard and 1.25 for Roll.
+
+The metric matters. Guard selected the fitted constant in 3,374 of 5,184 cases. This controlled relative errors on small perturbations. In **absolute** MSE, fixed Narrow had the lowest mean among all 17 reported choices, followed by Shared and then Roll. Equilibrium alone contributed about 79% of Guard's squared error. Its 2,048-observation, high-noise, half-time setting accounted for 28.9% of the total. On this family Narrow's mean MSE was .000132 and Guard's was .000303. On Ripple, the two figures were .0000319 and .0000117. A system designer who cares about absolute error on large signals has a reason to prefer a different choice from one who needs uniformly small relative error.
+
+The [30 paired tests](../results/sweeps/endpoint_budget_replication/contrasts.csv) yielded 26 directional decisions under the joint rule. The [1,440 draw-level differences](../results/sweeps/endpoint_budget_replication/paired.csv), [means and tails](../results/sweeps/endpoint_budget_replication/means.csv) and [48 input manifests and full score tables](../results/sweeps/endpoint_budget_replication/) retain all 51,840 candidate rows, each with both training budgets. Exact replay included the individual validation rollouts. The first pass used about 19.1 worker seconds for half-sample fitting, 1,021 for validation including all repeated rollouts and 23.1 for refitting the whole ten-member gallery. Equal observation budgets still leave very different computation costs.
+
+The [speed-floor analysis](endpoint_speed.md) explains a separate limitation of the unrestricted worst-case forecast result. When speed is uniformly positive and $s\ge d$, moving along each trajectory supplies an additional derivative in local time coordinates. In two dimensions with two bounded derivatives the resulting fixed-query squared risk scales as $n^{-3/4}$ instead of $n^{-2/3}$. There is a separate regime when there are more transverse directions than derivatives. At equality a [multiscale lower bound](endpoint_critical.md) matches the logarithm in the upper bound. The finite design above includes equilibria and size-dependent velocities and does not test those minimax exponents directly.
+
+## Spending a fixed number of scalar readings
+
+Take a point on a torus. Command A translates both coordinates. Command B moves the second while using it to set the speed of the first. Each training record supplies its start, the commands, the elapsed times and **one noisy scalar** after the motion. A blind instrument reads a sinusoid of the first coordinate, so A alone and B alone cannot reveal A's speed in the second coordinate. A short terminal change to B can make this missing motion visible. This experiment gives the learner the mathematical family of the motion and sensor. It tests which measurements to collect.
+
+[Design and estimators](readout_noisy.md) · [96 fresh draws and 64 tests](readout_noisy_replication.md) · [Rate calculation](readout_suffix.md) · [Known-parameter allocation result](readout_allocation.md)
+
+Each fit uses 8,192 readings. Of 4,096 records that would use only A, switch the last $b$ units of $m$ records to B. The total duration and number of readings stay fixed. Evaluate on an equal mix of A then B and B then A, each command lasting half the total time. Forecast error is the MSE of the **noiseless** reading at the end. The unobserved velocity can take just two possible values in one test. In the other it can vary over a positive and a negative interval. The fitted estimator Profile chooses a speed by minimizing squared error on the late readings, optimizing two sensor coefficients for each proposed speed.
+
+![Switch forecast errors over interventions of three lengths with a blind sensor](../results/sweeps/readout_noisy.png)
+
+| Blind sensor, Profile | Changes | Duration | Sign pair, forecast MSE | Continuous speed, forecast MSE | Continuous sign mistakes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| No change | 0 | 0 | .1889 | .2274 | 50% |
+| Long | 4 | 1/2 | .02129 | .05707 | 11.46% |
+| Medium | 64 | 1/8 | .0001283 | .006809 | 0.52% |
+| Short | 1,024 | 1/32 | .0001287 | .003311 | 0% |
+| More long | 64 | 1/2 | .0001294 | .0006731 | 0% |
+| Many long | 1,024 | 1/2 | .0001308 | .0001536 | 0% |
+
+All three highlighted combinations with $mb^2=1$ beat no change for both types of speed on forecast MSE. **The comparison between allocations depends on the parameter being learned.** For continuous speeds, going from four long changes to 64 medium or 1,024 short ones reduced forecast MSE by .0503 and .0538, respectively. Paired wins on 73 and 75 of 96 draws, Holm probabilities $7.46\times10^{-6}$ and $7.31\times10^{-7}$. The improvement from medium to short had a marginal 95% interval of [−.00145,.00845]. For the sign pair, the difference in means between four long and 64 medium looks large but the latter won on just 54 draws. None of the three pairwise sign-setting comparisons met the decision rule for forecast MSE. Sharing one draw across the 19 designs and two signs is essential to this reading of the results.
+
+### Known parameters change the comparison
+
+Suppose only the sign is unknown and the sensor is blind. For perturbations chosen before seeing the starts, the Bayes probability of a sign mistake and the squared prediction risk both have an [exact allocation optimum](readout_allocation.md). At a fixed sum of **squared** terminal durations, use all eligible records and equal durations. The proof couples the squared response differences and uses convexity of the risk under Gaussian noise. It does not optimize total time spent under B. The three equal-budget designs above spend 2, 8 and 32 units under B respectively. This difference may matter in practice.
+
+Averaging known-parameter conditional error over these same 96 training designs gives sign risks of 3.765%, .132% and .062% for 4, 64 and 1,024 changes, respectively. Expected squared forecast errors after integrating out the Gaussian noise are .009746, .000347 and .000164. These are descriptive checks calculated after the pilot. A realized finite experiment can do better or worse. Estimating the other instrument and speed parameters costs additional accuracy.
+
+### What remains after learning the direction
+
+On continuous speeds with 64 or 1,024 changes of length 1/2 there were no sign mistakes in 192 paired worlds at either count. The larger count still reduced forecast MSE on 89 of 96 draws, adjusted probability $1.08\times10^{-17}$. Learning the magnitude matters. Adding a sinusoid of the second coordinate with amplitude $1/32$ to the reading and making **no** command changes also eliminated sign errors, yet left .02985 forecast MSE. The [analytical rates](readout_suffix.md) explain the different roles of precision and classification under noise. The experiment tests fixed sample sizes and cannot establish asymptotic powers.
+
+Over all 95 designs, weighting the two signs equally and using fresh noise across draws, Profile beat direct empirical moments on all 96 draws in both speed classes. For a sign pair, averaging both fitted forecasts by their relative likelihoods reduced MSE from .02269 to .01584, winning 92 of 96 comparisons. True Bayes weights with every nuisance parameter supplied reached .01086. In the continuous case rounding the fitted speed to its sign raised the overall MSE from .03511 to .04822. The improvement from keeping the magnitude failed the multiple comparison requirement (adjusted .0892). This last result pools many settings with little information.
+
+[All means](../results/sweeps/readout_noisy_replication/means.csv) · [All 64 tests](../results/sweeps/readout_noisy_replication/contrasts.csv) · [Paired differences](../results/sweeps/readout_noisy_replication/contrast_seeds.csv) · [Per-draw allocation checks](../results/sweeps/readout_noisy_replication/allocation.csv) · [One complete draw](../results/sweeps/readout_noisy_replication/52101/scores.csv)
+
+## Learning a new command order from one final reading
+
+The start and duration are known. A training example gives **one real number**, measured at the end of the motion. No two commands occur together in training. A new test takes the same cases as the ordinary test and changes only the last two command bits of each four-token input. A A A A becomes A A B B and B B B B becomes B B A A. Can a sequence model infer what the sensor will read?
+
+The two commands move a point around a square with opposite edges identified. Each can change the speed of one coordinate as a function of the other. The sensor can see both coordinates, or only one. Its coefficients and all motion coefficients are unknown. Each fit sees the same 32,768 scalar readings. Token counts and the generic label counts include three masked zeros per reading. The 24 draws each change the motion, starts, schedules and fitting seed. Average the squared errors across the two possible worlds within Full, Weak and Blind **before** taking a square root for each draw. Other panels use one world each.
+
+[Task, models and pilot](readout_pilot.md) · [588 tests on fresh draws](readout_replication.md) · [How the equations estimate motion](readout_identification.md) · [Population observability](readout_rank.md) · [Rates under noise](endpoint_sensor.md)
+
+![Within each panel all twelve Transformers pass the ID gate. After a switch, their error exceeds that of a zero prediction except on Slow.](../results/sweeps/readout_switch.png)
+
+| Mean Switch RMSE | Zero prediction | SwiGLU | GRU | Liquid | Shear | Shear2 | Discover |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Slow | .905 | .459 | .467 | .475 | .480 | 1.103† | $2.20\times10^{-8}$ |
+| Linear | .906 | 1.603 | 1.595 | 1.607 | 1.585 | .120 | $2.20\times10^{-8}$ |
+| Cross | .905 | 1.360 | 1.364 | 1.370 | 1.382 | .211 | $2.19\times10^{-8}$ |
+| Ripple | .939 | 1.391 | 1.411 | 1.392 | 1.411 | .205 | $2.38\times10^{-8}$ |
+| Full | .907 | 1.363 | 1.359 | 1.373 | 1.350 | .641† | $2.20\times10^{-8}$ |
+| Weak | .709 | 1.043 | 1.050 | 1.045 | 1.015 | .467 | $1.82\times10^{-8}$ |
+| Blind | .708 | 1.046 | 1.044 | 1.049 | 1.014 | .470 | .586 |
+
+† Shear2 passed the ID criterion on zero of 24 Slow draws and just one of 24 Full draws when both worlds were required. Its initial speeds are positive and close to the fast systems. All other entries for trained methods in the table passed ID throughout. Zero is a reference. The movement-aware fits have substantial prior information. There is no compute-matching claim across the last two columns and the Transformer columns.
+
+### What failed in the Transformer
+
+Shear is a Transformer with 16 pairs of hidden coordinates in its final recurrent sublayer. For each pair a network infers a direction, speeds and two coefficients from the current token after attention. The update integrates the resulting nonlinear velocity exactly. Four ablations change the direction, the dependence on the incoming hidden state, the quadrature or the linearity. We also ran conventional recurrence, input-conditioned and feedback relaxation, CfC, delta updates, rotations, a feedforward sublayer and a separate GRU without attention. All twelve Transformers passed the ID criterion on all 240 fits per model. The standalone GRU passed on 208.
+
+Across the six panels where both commands are observable, giving each panel equal weight, the mean **ID** RMSE was .0679 for Shear, .0877 for SwiGLU, .0913 for GRU and .1012 for Liquid. On Switch the means were 1.204, 1.203, 1.208 and 1.210. No comparison among the large models cleared the Switch decision rule in either direction. Shear beat GRU on 20 of 24 Weak draws, with a mean benefit of .0348 and a marginal 95% interval [.0114,.0582]. That falls short of the 10% requirement and the adjusted probability was .599. All seven Liquid versus GRU intervals included zero.
+
+On Slow all 288 Transformer and draw combinations beat predicting zero. In the other six panels **every one of the 1,728 combinations did worse than zero**. These are dependent outcomes on 24 shared draws. Even Linear, with no state-dependent speed anywhere in the true law, gave this result. A cell that can integrate a nonlinear equation exactly need not learn a reusable physical state from final sensor readings.
+
+### When the same observations suffice
+
+Shear2 maintains the actual two coordinates, knows the two directions, fits up to two harmonics per command and learns six sensor coefficients. It has 18 parameters. On Ripple, which requires the second harmonic, it beat the one-harmonic version by .132, the left-endpoint version by .0697 and the version holding the initial state fixed by .691. All 24 comparisons per alternative favored the update, with benefits above ID. On Cross it beat the left-endpoint version on 23 draws by an average of .0455 but lost the extra benefit test. On Linear it remained accurate through a single switch and reached **1.268 RMSE** on a chain of six mixed blocks. Small errors in the speeds still matter.
+
+Discover estimates the velocity using weighted integrals of the reading as a function of **starting position and time**, chooses from four candidate directions, then uses the estimated motion to fit a common instrument. Three further corrections use the same observations. No intermediate states or additional measurements enter this fit. It selected the correct axes in all 288 instances where a shear was present. A pure translation needs no axis.
+
+* Across the 192 individual observable worlds, mean Switch error went from .0000376 to $4.62\times10^{-8}$, $2.13\times10^{-8}$ and $2.13\times10^{-8}$ over the four recorded stages. Final velocity RMSE on a separate grid was $8.03\times10^{-10}$. Final mean chain error was $3.60\times10^{-8}$. The labels are stored in single precision. The differences between the last iterations are well below the effect cutoff.
+* A 25-coefficient reading function worked about as well. Deliberately restricting the reading to a single coordinate still gave velocity RMSE $2.98\times10^{-6}$ but Switch RMSE .443. Estimating motion and forecasting a measurement are different tasks. The misspecified fit frequently failed ID.
+* Using raw moments instead of the projection for the initial equations gave mean Switch error .688 on the same worlds. On Ripple dropping the second velocity harmonic gave .335. Discover beat this latter simplification on all 24 draws, paired mean improvement .335 [.313,.356] above an ID gain of .176. The linear system alone offers no guarantee under poor conditioning or a wrong dictionary.
+
+### A reversal under an invisible velocity
+
+In Blind the instrument sees only the first coordinate. A constant velocity in the second coordinate under command A can be reversed without changing any training label. B alone contains no information about this sign either. A then B reveals the difference. All **480** pairs of saved neural or physical fits across the sign change had identical weight and prediction file hashes. The calibration routines also gave identical estimates. The mean paired Switch RMSE floor if everything except the sign is known is .3153. For each draw, the squared error equals the squared floor plus the squared error from the conditional mean.
+
+Discover reached ID error $1.47\times10^{-8}$ yet had .5861 Switch error. Initializing the physical fit near one possible speed and training by ordinary gradient descent reached .4699. The latter was better in **24 of 24** paired comparisons, difference .116 with marginal 95% interval [.094,.138] and adjusted probability .0000701. This reversal also passed the excess-over-ID comparison. The [fixed reading budget study](#spending-a-fixed-number-of-scalar-readings) changes which training measurements are collected to address precisely this ambiguity.
+
+### Accounting
+
+The pilot on draw 50991 produced 200 fits plus 250 calibration stages. Its Shear, GRU and Liquid means across all ten worlds were 1.152, 1.155 and 1.189. The separate replication gave 4,800 completions on first attempts, 4,028 ID passes, 93,388,800 replayed values with zero discrepancy and 6,000 further calibration stages with exact non-timing replay. Across 294 Switch comparisons 237 qualified throughout. The candidate won 75 and the control one. 218 had no decision. Seventy decisions also survived the comparison against ID improvement.
+
+Mean one-thread CPU training times for SwiGLU, GRU, Liquid, Shear and Shear2 were 1.28, 1.44, 1.48, 1.72 and .487 seconds. Counts were 21,793, 21,825, 21,745, 21,784 and 18 parameters. The two-command projection used .566 seconds per draw for the common design, .090 for moments and .025 for projection across all ten responses. Discover used another .185 seconds per system to estimate, correct and calibrate. Its final and intermediate forecasts averaged 4.63 ms per full evaluation over nine conditions. Concurrent low-priority jobs make these workload descriptions approximate.
+
+[Pilot scores](../results/sweeps/readout_pilot_checks/means.csv) · [All trained models](../results/sweeps/readout_replication/report/trials.csv) · [Means](../results/sweeps/readout_replication_checks/means.csv) · [All 7,560 panel scores](../results/sweeps/readout_replication_checks/scores.csv) · [Paired comparisons](../results/sweeps/readout_replication/contrasts.csv) · [All paired effects](../results/sweeps/readout_replication/contrast_seeds.csv) · [Blind checks](../results/sweeps/readout_replication_checks/checks.csv) · [One complete calibration draw](../results/sweeps/readout_recovery/51101/scores.csv)
+
+## Which motion assumptions did the recovery need?
+
+The first recovery method chose from a small list of shear directions. Remove that list. A more general model can fit a two-component velocity field on the torus, using two Fourier modes per coordinate and all their interactions. Another can fit a **short transition** directly without computing any velocity. In either case the learner uses only the same long scalar readings. It still assumes smooth periodic motion in known coordinates.
+
+[Local inversion and velocity fit](readout_maps.md) · [Shared spatial fit](readout_shared.md) · [Replication with 210 tests](readout_transitions.md) · [All means](../results/sweeps/readout_transitions/means.csv) · [Paired tests](../results/sweeps/readout_transitions/contrasts.csv)
+
+For each command, compute several weighted time averages $A$ of the fitted scalar response as a function of starting position. Compute a second set $A_h$ at times shifted forward by $h=1/32$, with both windows inside the training support. If $Q_h$ is the short movement we want, the composition law gives $A(Q_h(x))=A_h(x)$. **Map** solves these equations separately at each site of a grid and projects the resulting displacements onto a spatial basis. **Shared** constrains each iterate of the solution to the same basis, fitting 50 real coefficients jointly. **Field** uses a different equation to fit a time-independent velocity in that basis. It numerically integrates only the short step. All three use the same table of repeated short transitions and the same wide sensor fit for prediction. This separates the estimation approaches from how the learned motion is executed.
+
+| Algorithm | ID RMSE | Switch RMSE | Unwrapped coordinate RMSE on Switch | Chain RMSE |
+| --- | ---: | ---: | ---: | ---: |
+| Map | .01035 | .01297 | .00279 | .08031 |
+| Shared, one time average | .06669 | .2114 | .09189 | .6076 |
+| Shared, two averages | .000237 | .000323 | .0000590 | .00502 |
+| Shared, eight averages | .000147 | .000211 | .0000394 | .00319 |
+| Shared, just one solver update | .1240 | .2609 | .0536 | .7455 |
+| Field, through one | .03935 | .06645 | .01228 | .2015 |
+| Field, through two | .0000952 | .000142 | .0000261 | .00212 |
+
+Means across 24 draws and the six observable panels, each panel weighted equally. All methods shown passed ID everywhere. On the earlier pilot, averaging the eight individual observable worlds instead gave .00660, .000168 and .000118 Switch RMSE for Map, Shared and Field.
+
+* Shared beat Map on all 24 draws on each of Slow, Cross, Full and Weak under the adjusted Switch rule. The excess over the ID improvement passed on the last three. On Ripple the difference of .00511 did not pass. Going from a six-step joint solve to one update lost on all six observable panels. The single-average version passed ID throughout but reached .755 error on Weak. Shared with eight averages improved on it by .755 [.735,.775] there. The pointwise one-average version passed ID on only three of 168 panel draws.
+* The narrower Field fit missed the second harmonic on Ripple. Adding it reduced Switch error by .398 [.379,.417], with 24 wins and adjusted probability .0000250. No Shared versus Field comparison reached the decision threshold in either direction. The same is true of Shared with eight versus two averages. Using a wider common spatial basis actually increased Shared error by .00155 on Ripple. That difference cleared the Switch rule alone.
+* In Blind, all three primary fits remained at about .586 RMSE. The gap comes from lack of information about a speed. Finer integration or more time averages on the same held commands cannot reveal it.
+
+We verified all 3,120 fits and their non-timing replay on the archived training projections. Of 105 adjusted primary contrasts, 97 qualified, 34 favored the candidate and 71 gave no decision. Twenty-seven passed both Switch and the excess over ID requirement. All the true motions in this experiment have a short Fourier representation. These tests remove the list of directions while retaining substantial prior information.
+
+## Copying the estimated motion into an unchanged model
+
+The informed 18-parameter cell can express the laws used to generate the data. Does its poor transfer come from the model itself? Take the recovered **Project** coefficients, which assume the same directions and sensor basis, and load them into exactly that PyTorch module. Use ordinary single precision and pass the original tokens through the same sequence of updates. No fine tuning, new data or extra state. This diagnostic uses the same examples again after inspecting the original results.
+
+| Original fit on observable worlds | Cases | AdamW Switch RMSE | Recovered weights, float32 | Recovered weights, float64 |
+| --- | ---: | ---: | ---: | ---: |
+| Passed ID | 145 | .25890 | $6.43\times10^{-7}$ | $2.19\times10^{-8}$ |
+| Failed ID | 47 | .99835 | $4.66\times10^{-7}$ | $2.21\times10^{-8}$ |
+
+All 192 transferred models passed ID. The full single-precision cell gave mean RMSE $6.00\times10^{-7}$ on Switch and $6.38\times10^{-6}$ on Chain. With no refit, dropping one harmonic, changing the integral to a left endpoint or keeping the initial state throughout increased Switch RMSE to .0345, .333 and .595, with 192, 190 and 48 ID passes respectively. Those are interventions on parameters calibrated for the original equation. They cannot establish the best performance of a retrained alternative. This demonstrates a large effect of **estimation with fixed architecture** in a realizable, essentially noiseless setting.
+
+[Protocol](readout_paths.md) · [Loaded cells](../results/sweeps/readout_paths/cells.csv) · [One draw](../results/sweeps/readout_paths/51101/scores.csv) · [Implementation](../scripts/readout_paths.py)
+
+### A single physical state can be the wrong target
+
+A deterministic model that preserves area at every command and always reads the same sensor preserves the distribution of the reading from uniform starts. A mixture of two possible readings can have **lower variance**. This gives a population lower bound on the cost of fitting a single physical trajectory when the requested answer is the conditional mean. In a smooth rotation example, exact fit to all held commands forces twice the optimal mean squared error at a quarter turn. See [the bound, prior work and an attaining example](readout_invariants.md). A learned network with a more general state or measurement need not preserve area.
+
+The Blind A solve has numerical rank one. With the remaining parameters estimated as before, take the prior on the missing speed to be uniform in magnitude on [.9,1.1] with equal signs. This is additional information. Keep each speed fixed for the entire trajectory, average **final sensor readings**, and compare to fixing the speed to its mean or changing the sign independently on every A token.
+
+![Averaging consistent trajectories helps most on long mixed sequences. A phase interpolation gives a more accurate approximation of the prior mean.](../results/sweeps/readout_uncertainty.png)
+
+| Mean squared error | Switch | Mixed | Fine | Compose | Chain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Speed zero | .34808 | .62285 | .62285 | .44684 | .98364 |
+| Fixed +1 | .21318 | .26181 | .26181 | .29210 | .82991 |
+| Fixed −1 | .21123 | .26445 | .26445 | .29017 | .84436 |
+| Draw ±1 per A token | .16350 | .15536 | .32131 | .26666 | .49818 |
+| Draw ±1 per sequence | .10984 | .13265 | .13265 | .17215 | .58350 |
+| Continuous prior per sequence | .10963 | .13254 | .13254 | .16227 | .42222 |
+| Floor given the true magnitude | .10022 | .12563 | .12563 | .11882 | .25099 |
+
+These are **means of squared errors**, over 24 systems with two equally weighted signs at the realized magnitude. Earlier tables give means of roots. The per-token calculation enumerated all possibilities, up to 4,096 on Chain. It happened to outperform two fixed center speeds on Chain, yet changed under mere temporal subdivision, with RMS disagreement .389 between Mixed and Fine. Both consistent mixtures had disagreements below $3\times10^{-15}$. The continuous prior still lost considerable accuracy to the sign-only floor on Chain, because knowing the magnitude rules out many possible paths.
+
+[All mixture scores](../results/sweeps/readout_paths/means.csv) · [Precision study](readout_resolution.md) · [Convergence table](../results/sweeps/readout_resolution/means.csv)
+
+### Approximating the mean and predicting the world
+
+Averaging over the continuous prior requires an integral. On Chain with eight Gaussian nodes per sign the worst individual error against a 96-per-sign calculation was .0809. At 24 and 32 nodes it fell to $2.45\times10^{-8}$ and $1.03\times10^{-12}$. Across all conditions, 64 and 96 agreed within $4.47\times10^{-15}$. We checked all component paths at 48 with an independent transition. These are convergence checks. The high-order result has no finite-sample exactness guarantee.
+
+One can also keep a smaller **common bank of trajectories** and change just the output layer. Use Gaussian nodes for the entire two-interval speed prior. Fixed reads each of the stored positions before averaging. Lift interpolates positions as a function of speed and then applies the sensor and integrates over that function. Interpolating the readings instead is equivalent to Fixed, verified within $2.34\times10^{-14}$. The turn count in a position matters.
+
+| Chain, number of trajectories | Fixed RMS error | Lift RMS error | Wrap before interpolation | Fixed MSE against truth | Lift MSE against truth |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4 | .216 | .182 | .222 | .47085 | .45497 |
+| 8 | .0805 | .0245 | .137 | .42449 | .42185 |
+| 16 | .00474 | .0000270 | .0807 | .42227 | .42222 |
+| 24 | .000141 | $3.66\times10^{-9}$ | .0629 | .42222 | .42222 |
+
+The first three errors are relative to the numerical conditional mean. Lift reduced mean squared approximation error on all 24 draws at every count shown. At 16 trajectories the common bank took 2.66 ms per 256 cases, then .101 ms to read directly or .716 ms for the interpolating decoder. **The large numerical gain barely affected true prediction error** at that count. These results motivated a separate experiment before making any practical claim.
+
+[Decoder design](readout_decoder.md) · [Results at all orders](../results/sweeps/readout_decoder/means.csv) · [Matched decoder implementation](../scripts/readout_decoder.py) · [Analytical memory bounds](readout_memory.md)
+
+## When a weighted average competes with interpolation
+
+The previous calculation used the same speed distribution for every schedule. Here give the competing readout a stronger option. It can change all its weights every time the durations change. They minimize squared discrepancy to the conditional mean under the **fitted** dynamics, averaged over starting positions. The weights need not be positive or sum to one. They cannot use the true speed, the starting position, test readings or the true law.
+
+Use 64 new systems. Command A translates the unobserved coordinate and B uses that coordinate to set a sinusoidal speed in the visible one. The sensor reads a sinusoid with unknown phase. Training consists of 2,048 held commands per system with durations in $[1,2]$. The two readings per start come from independent resets. The test uses A then B with each duration drawn from the grid 1, 4, 16 and 64. Integrate over the first starting angle and the unobserved speed with the exact conditional risk formula, averaging over the 256 values of the second starting angle. This uses the stipulated speed distribution. Also report observed errors on the actual one speed per system.
+
+[Model and scoring formula](speed_pilot.md) · [306 tests on 64 new systems](speed_replication.md) · [All results](../results/sweeps/speed_replication/means.csv) · [Tests](../results/sweeps/speed_replication/contrasts.csv) · [All paired differences](../results/sweeps/speed_replication/contrast_seeds.csv)
+
+![Average risk and the two-trajectory comparison by duration pair for 64 uncertain systems](../results/sweeps/speed_comparisons.png)
+
+| Trajectories | Fixed risk | Lift risk | Weighted risk | Fixed observed MSE | Lift observed MSE | Weighted observed MSE |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | .48836 | .44294 | .37437 | .50238 | .45309 | .37594 |
+| 4 | .40876 | .36996 | .36533 | .40504 | .37148 | .36483 |
+| 8 | .37733 | .36001 | .35995 | .37646 | .35938 | .35907 |
+| 16 | .36706 | .35779 | .35855 | .36342 | .35706 | .35758 |
+| 32 | .36032 | .35722 | .35757 | .35919 | .35664 | .35711 |
+| 64 | .35889 | .35722 | .35740 | .35843 | .35682 | .35682 |
+
+The integrated floor averaged .35722. The specialist Spectral predictor evaluates a Bessel series specific to this motion and command order. It reached .35722 risk and .35664 observed MSE using fitted parameters. Zero gives .5 risk. All held-command checks passed. The largest RMSE there was below $1.56\times10^{-8}$. These are randomized parameter tests on a small known family.
+
+* **Against fixed quadrature**, Lift cleared the rule on 24 of 102 comparisons, with no reverse decisions. Over the duration grid, with two or four trajectories, it reduced MSE by .0454 and .0388 on average, winning all 64 draws each. The differences also favored Lift on all 64 draws with more trajectories, but fell below the 5% requirement.
+* **Against optimized weights**, Lift had no decisions in its favor. Twelve favored Weighted and 90 were inconclusive. At two trajectories the grid-average gain of Weighted over Lift was .0686 [.0668,.0704], 64 wins, adjusted probability $3.32\times10^{-17}$. At four trajectories the average gain was .00463, below both effect requirements. With 16 trajectories the direction reversed on every draw, but the mean reduction was only .000761. This is a small change relative to the ambiguity in the data.
+* **Against zero**, Lift won 66, lost nine and had no decision in 27. For example at two trajectories, A and B each lasting 16, its risk was .6731. Weighted reached .4981 in the same setting. Avoiding gross errors by shrinking a prediction toward zero can look very different from learning the missing speed.
+
+On a single CPU thread, the 16-trajectory bank took .069 ms per 256 cases. Fixed added .068 ms, Lift 3.19 ms with its high-order decoder, and Weighted .383 ms including the duration-specific solve. Spectral took 1.47 ms. Weighted uses the analytic integrals of this model. It is a privileged control and may be impractical elsewhere. Fixed interpolation matrices and quadrature generation are excluded from the timings.
+
+The full comparison comprised 20,480 scores, 19,584 paired differences and exact non-timing replay. In the numerical checks the largest discrepancy from doubling the Lift quadrature was $2.70\times10^{-14}$. Direct averaging on a separate integration grid verified 768 values of the series mean and 6,912 risks for four draws, with maximum absolute differences below $2.64\times10^{-14}$ and $1.61\times10^{-14}$ respectively.
+
+**What is left of the memory claim?** For a simplified family with bounded total duration, write $L=\log(1/\epsilon)$. Uniform approximation of the conditional mean using a fixed set of speeds **and fixed weights** needs asymptotically $L/(2\log\log L)$ trajectories. Interpolating the unwrapped phase before measuring can achieve the same tolerance with order $L/\log L$ states. Every continuous recurrent representation needs at least that order. For one switch, a duration-specific weighting can also attain this latter order. This distinction between a fixed output rule and one that sees the schedule is essential. See the [derivations, restrictions and prior work](readout_memory.md).
+
+## Keeping a physical state through a switch
+
+[Design](planar_pilot.md) · [32-draw protocol](planar_replication.md) · [All trials](../results/sweeps/planar_replication/report/trials.csv) · [Means](../results/sweeps/planar_replication/means.csv) · [Paired tests](../results/sweeps/planar_replication/contrasts.csv) · [Drift interactions](../results/sweeps/planar_replication/interactions.csv)
+
+For every trial we give the learner the starting point, command and elapsed time. The only measurement is an unknown scalar reading of the final position. All 32,768 training records hold one of two commands for four equal intervals. At test, Switch takes the ID cases and changes just the last two commands. To relax the earlier shear assumption, we use four families of motion, each with two choices of drift. In Unit the initial estimate of the constant drift is correct. In Oblique the true drift differs in speed and direction. The nonconstant motion and sensor are unknown in both.
+
+The direct Transformers map the tokens to a final reading. Field, a 106-parameter alternative, learns a periodic velocity and updates a two-dimensional position with RK4. It also learns the six coefficients of a trigonometric sensor. The **controller** variants instead use each of four Transformers to modify the drift at every token, keeping Field's physical state, its sensor and its update. All models see exactly the same commands and measurements, but the physical ones have stronger prior information.
+
+![Comparison of direct and controller variants with a test of access to earlier commands](../results/sweeps/planar_switch.png)
+
+Mean of per-draw RMSE, with the eight systems pooled by mean square within each draw. The last column counts draws passing the ID criterion in **all eight** systems. For reference the all-zero prediction scores .9374 on Switch.
+
+| Model | ID | Switch | Short | Long | Chain | Draws qualified |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SwiGLU | .088 | 1.258 | .608 | 1.024 | 1.189 | 32 |
+| GRU | .091 | 1.235 | .609 | 1.016 | 1.166 | 32 |
+| Liquid | .097 | 1.254 | .623 | 1.008 | 1.168 | 32 |
+| Shear | .071 | 1.254 | .677 | 1.010 | 1.170 | 32 |
+| Field | .170 | .294 | .446 | .615 | 1.324 | 31 |
+| Refined | .171 | .287 | .439 | .592 | 1.302 | 31 |
+| Field with SwiGLU | .105 | .320 | .506 | .701 | 1.345 | 32 |
+| Field with GRU | .105 | .336 | .509 | .705 | 1.346 | 32 |
+| Field with Liquid | .106 | .327 | .501 | .672 | 1.297 | 32 |
+| Field with Shear | .101 | .330 | .494 | .606 | 1.150 | 32 |
+
+* All four controllers improved on their respective direct Transformers on **all 11 panels**. All 44 differences also passed the test for gains beyond differences in ID. With Liquid the pooled difference was .9264, 32 wins, marginal paired 95% interval [.8685, .9843] and Holm probability $3.37\times10^{-7}$. These are dependent panels on the same draws.
+* The direct Liquid did not beat GRU or SwiGLU in any of the 22 comparisons. No pair of controllers cleared the criterion either. Pooled GRU minus Liquid error with the field was .0083, interval [−.0070, .0235]. No controller cleared a comparison with Field alone. That control qualified on only seven of the eleven panels.
+* The single-draw pilot suggested that learning a correction was more useful with Oblique drift. The pooled estimates all went in the opposite direction in replication. None of 20 interaction tests met the criteria. Only eight were fully qualified. With 24 commands in a chain, errors were large even for the more successful models. Good performance on one change of command does not establish long-horizon transfer.
+
+All 4,608 planned fits completed on the first attempt with 4,299 ID passes. All 89,653,248 saved prediction positions including masks replayed exactly. Of 352 primary comparisons, 286 met the qualification rule, 76 favored the candidate, one favored the control and 275 gave no decision. In 75 the extra gain over ID also passed. The family of 724 tests includes the margins and drift comparisons. The 144 pilot trials are separate.
+
+At width 32, direct Liquid used 21,745 parameters and the controller version 21,882. The median single-thread training times were 1.46 and 2.22 seconds. Field alone used .82 seconds. Median single-example latencies were .209, .485 and .202 ms respectively. Forward matrix counts were 171,008, 173,568 and 2,304 operations per example. These counts exclude elementwise and trigonometric work. The training times include different controller and solver costs, and the CPU measurements do not predict GPU throughput.
+
+### Giving the controller just one command
+
+[Interventions](planar_context.md) · [Comparison family](planar_context_replication.md) · [Panel means](../results/sweeps/planar_context_replication/means.csv) · [Tests](../results/sweeps/planar_context_replication/contrasts.csv) · [Paired changes](../results/sweeps/planar_context_replication/contrast_seeds.csv)
+
+The controller in these experiments has only ever seen one command repeated in training. For a mixed sequence, we can run it once with A throughout and once with B throughout. At each token select the correction corresponding to the current command. Keep the original positions, start and intervals in those two controller inputs. The physical state **continues along the true sequence**. This doubles the number of controller sequences that must be computed, though both can run together. Causality means no future control is required.
+
+This intervention preserves every held-command prediction. On the pilot it changed Switch little. Across 32 independent draws it often helped. Over the 512 trained controllers on the Oblique systems, the ordinary arithmetic mean of individual Switch RMSEs fell from .3894 to .2799. On the 512 Unit fits it went from .2054 to .2031. These descriptive averages give each fit equal weight. The registered tests below use per-draw pooling instead.
+
+| Controller | Full Switch | Held Switch | Draws improved | Reduction and marginal 95% interval | Adjusted probability |
+| --- | ---: | ---: | ---: | --- | ---: |
+| SwiGLU | .320 | .264 | 30/32 | .056 [.037, .075] | .000139 |
+| GRU | .336 | .270 | 30/32 | .066 [.042, .089] | .000139 |
+| Liquid | .327 | .262 | 29/32 | .066 [.041, .091] | .00140 |
+| Shear | .330 | .270 | 26/32 | .060 [.039, .082] | .264 |
+
+The four rows use all eight systems. Despite comparable magnitudes, the last misses the adjusted sign rule. On Oblique alone, Liquid also misses with 27/32 wins and adjusted probability .0573. Across all panels and controllers, Held won 12 of 44 Switch comparisons against Full, with no losses. All twelve met the extra-over-ID test. Dropping all controller corrections or replacing them by a training mean could spoil ID, especially with Oblique drift. Full won 19 Switch comparisons against the mean correction and three against removal. Of 132 Switch comparisons including all three interventions, 79 qualified on every draw. The 660-test family includes long paths and subdivision consistency. We saved and replayed 4,096 evaluations from the 1,024 fitted controllers.
+
+### Removing the controller after fitting
+
+[Procedure](planar_phase.md) · [Registered comparisons](planar_phase_replication.md) · [Forecasts by panel](../results/sweeps/planar_phase_replication/means.csv) · [Tests](../results/sweeps/planar_phase_replication/contrasts.csv) · [Draws](../results/sweeps/planar_phase_replication/contrast_seeds.csv)
+
+A flexible controller can compensate for an incorrect drift and sensor phase over a narrow time range. To check this, use its vector corrections on the first 2,048 training inputs. No additional reading is needed. Regress total correction against an intercept and time under each command. Fold the two slopes into the respective drifts and translate the fitted sensor by the intercept. Drop the entire controller. This Joint rule costs the same as Field at prediction, with the extra cost of fitting the controller and extracting its corrections.
+
+![Estimated drift and phase errors before and after removing the controller, and changes in forecast error](../results/sweeps/planar_phase.png)
+
+The regression explained .880 of the variation in integrated corrections on average for the 512 Oblique fits and .114 on Unit. Using the simulator just for scoring, the corrections reduced estimated drift error significantly under the full rule in **41 of 44** comparisons and phase error in **44 of 44**. For Liquid pooled across both drifts, the error of the mean velocities fell from .0901 to .0254 and the RMS sensor phase discrepancy from .1360 to .0568 turns. Neither diagnostic uses the prediction qualification gate.
+
+Joint improved over the full controller in 30 qualified comparisons on Short, 28 on Long and 29 on Chain, with no reverse decisions on these endpoints. On Switch there were 19 reverse decisions and no positive ones in that pairing. Twenty-five Joint fits on Oblique failed ID. The example at right in the figure uses Unit with no disqualifications. Across the eight baselines 169 of the 352 panels per prediction endpoint qualified. The 1,848 tests also include the two parameter diagnostics. All 7,168 predictions by model and version and 1,024 diagnostic records replayed exactly. These are new evaluations using already trained models, with no new training seeds.
+
+### Fitting the same 106 parameters from the same labels
+
+[Pilot](planar_recovery.md) · [32-draw protocol](planar_recovery_replication.md) · [Means](../results/sweeps/planar_recovery_replication/means.csv) · [Tests](../results/sweeps/planar_recovery_replication/contrasts.csv) · [Every pair](../results/sweeps/planar_recovery_replication/contrast_seeds.csv)
+
+We tested a different estimator in the exact same physical models. Use [integration against time weights](readout_maps.md) to solve for a two-band velocity field from the final readings. The results can be [copied](../scripts/planar_weights.py) into Field or Refined by a change of basis. Fit the last six sensor weights by linear regression on the endpoints predicted by that solver on the training bank. This still gets exactly one scalar per training sequence. No position after the start appears in either regression. Training the same 106 parameters by AdamW remains a separate control.
+
+Wide instead [fits the short displacement](readout_shared.md) on a larger basis, through four frequencies in both directions. It stores maps at 65 times and has a more general 25-coefficient sensor. Field4 estimates velocity through two, uses a wider map for execution and fits the same 25-parameter sensor. Added noise perturbs **training measurements only**. There are no new sequence models trained on this noisy bank.
+
+![Switch changes on eight systems under the two training methods and two noise levels](../results/sweeps/planar_recovery.png)
+
+| Predictor | ID, clean | Switch, clean | Chain, clean | ID, noisy | Switch, noisy | Chain, noisy |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Local inversion | .0563 | .0568 | .195 | .1488 | .1618 | .737 |
+| Shared through two | .0625 | .0649 | .254 | .1578 | .1468 | .930 |
+| Wide | .0153 | **.0172** | **.095** | .1610 | .1795 | .961 |
+| Field4 | .0492 | .0508 | .194 | .0710 | .0712 | **.423** |
+| Inferred Field | .0990 | .0910 | .308 | .1131 | .1027 | .463 |
+| Inferred Refined | .0526 | .0501 | .191 | .0784 | **.0703** | .423 |
+
+Means pool the eight systems by RMS within draw, then average over the 32 draws. In the noisy Chain column Field4 and Refined differ by less than .001. Only Switch and its difference beyond ID have paired hypothesis tests here.
+
+* Using inferred coefficients in Refined instead of fitting by AdamW gave .0501 versus .2866 pooled Switch error. All 32 differences favored inference, but one draw missed ID for AdamW, so **the pooled comparison does not qualify**. Seven panels qualified, including six single systems. Inference won in all seven, including the gain over ID. For Unit pooled the gain was .1590 [.1471, .1708]. Field gave the same seven wins. On Euler and Frozen the training fit won two panels apiece, with no wins for inference. A poor integrator can need different coefficients.
+* The two high-frequency families favored Wide on clean data. Cells and Coupled favored Refined. Clean Wide beat inferred Refined by .0330 [.0310, .0349] pooled and lost to it by .1093 [.0996, .1189] after adding noise of standard deviation .1. Each direction held on all 32 pooled draws with adjusted probability $4.10\times10^{-7}$. Only the noisy difference cleared the extra-over-ID requirement on the pooled panel. The sign change is descriptive. There was no registered interaction test here.
+* Wide and inferred Refined both beat the original Liquid, GRU and their two field controllers on all 11 panels with clean measurements, including the gain beyond ID. For inferred Refined versus the Liquid controller the pooled gain was .2773 [.2341, .3205]. The improvement here comes with a stronger physical assumption and a different estimation procedure. Nothing in that comparison singles out a recurrent cell.
+
+All 9,216 solver evaluations replayed exactly, along with the intermediate arrays. 4,100 clean and 4,094 noisy estimates passed ID out of 4,608 each. The 880-test family gave 369 qualified Switch comparisons out of 440, 263 forward decisions, 49 reverse and 128 undecided. In 150 the gain beyond ID also passed with the same sign. The median time to form projections for all 16 banks in a draw was .746 seconds using shared factors on one CPU thread. Wide fitting then took a median .302 seconds per estimate. Loading and calibrating Refined took .083 seconds *after* estimating the field. The fixed number of steps, unequal numerical costs and priors all matter in these comparisons.
+
+### Hiding the switch inside a direct Transformer
+
+[Eight definitions](readout_routing.md) · [Test family](readout_routing_replication.md) · [Simple motions](../results/sweeps/readout_replication_routing/means.csv) · [Planar motions](../results/sweeps/planar_replication_routing/means.csv) · [All comparisons](../results/sweeps/routing_contrasts.csv) · [Draws](../results/sweeps/routing_seeds.csv)
+
+Can we use the [controller intervention](#giving-the-controller-just-one-command) inside an ordinary Transformer? We took 4,672 saved models and ran each under eight rules. In addition to the true sequence, we can run a version held at A and one held at B. At each step choose the held residual corresponding to the current command. **Cell** routes these selected vectors through the last sublayer while keeping the actual mixed-command residual for the skip connection. **Hidden** sums the increments along the selected held hidden trajectories, then evaluates the original head. The methods have additional inference cost. They preserve the original held-command behavior by construction. All 37,376 evaluations replayed exactly, including checks against the original ID, Short and Long values and every unmodified prediction.
+
+| Systems | Pairs against unchanged | Better | Worse | Pairs against zero | Better | Worse |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ten simple, 24 draws | 588 | 4 | 44 | 672 | 96 | 576 |
+| Eight planar, 32 draws | 539 | 0 | 0 | 616 | 0 | 593 |
+
+All 2,415 comparisons qualified. One Holm correction includes both studies and both columns of reference models. Cases missing from the decision counts did not reach all statistical and practical criteria.
+
+* **All four gains** were from Cell on Slow, where speeds and amplitudes are divided by four. The gains belonged to Shear, Translation, Left and Parallel. On Shear, Switch error fell from .480 to .401, with 23/24 wins, marginal 95% interval [.055, .101] for the gain, and adjusted probability .00323. On that panel every method including Base beat zero. On each other simple panel every method lost to zero.
+* **No intervention rescued Planar.** All 616 means were worse than zero. The most favorable mean across the eight systems was Shear with Hidden at 1.213 versus .937 for zero. Its gain over ordinary Shear of .0405 [.0305, .0505] with 29/32 wins and adjusted probability .00296 missed the registered 10% threshold. The Liquid Cell intervention changed the mean from 1.254 to 1.253, with 15/32 wins. These statements concern these seven modifications of each fitted model. They do not exclude other ways of using the held trajectories.
+
+### Keeping the recurrent state orthogonal
+
+[Calibration equations and pilot](unitary_pilot.md) · [Replication](unitary_replication.md) · [Means](../results/sweeps/unitary_replication/means.csv) · [Individual scores](../results/sweeps/unitary_replication) · [Contrasts](../results/sweeps/unitary_replication/contrasts.csv) · [Draws](../results/sweeps/unitary_replication/contrast_seeds.csv)
+
+How far can a linear recurrence get with only final readings from constant commands? Use the same eight planar systems, 32 draws and fitted time integrals as [the recovery study](#fitting-the-same-106-parameters-from-the-same-labels). Keep an 81-dimensional state initialized at Fourier features of the observed starting point. Every token right-multiplies this row by a learned orthogonal matrix $\exp(tG_a)$ associated with its command. A general skew matrix fixing the constant feature has 3,160 parameters per command. **Fluid** ties many entries together using a single divergence-free velocity field. **Field** estimates an unrestricted field, then takes the skew part of its action. The number after either name is the largest frequency per axis in the shared velocity. Linear reads the resulting state through a fitted linear map. End extracts a position at the end and rebuilds its features for reading. Refresh also rebuilds those features between tokens.
+
+![Comparison of reading the linear state and rebuilding it once or repeatedly](../results/sweeps/unitary_forecasts.png)
+
+| Generator and readout | Clean ID | Switch | Chain | Noisy ID | Switch | Chain |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Free Linear | .281 | .692 | 1.128 | .313 | .718 | 1.141 |
+| Diagonal Linear | .261 | .319 | .820 | .261 | .318 | .821 |
+| Fluid4 Linear | .068 | .089 | .420 | .075 | .096 | .469 |
+| Field2 Linear | .087 | .108 | .443 | .105 | .122 | .532 |
+| Field2 End | .056 | .061 | .425 | .075 | .078 | .519 |
+| Field2 Refresh | .055 | .056 | .223 | .074 | .074 | .429 |
+| Field4 Linear | .083 | .103 | .412 | .202 | .206 | .618 |
+| Field4 End | .041 | .046 | .397 | .141 | .130 | .613 |
+| Field4 Refresh | .037 | .038 | .160 | .114 | .119 | .482 |
+
+Means of the 32 per-draw RMS aggregates. Noisy adds Gaussian training noise of standard deviation .1 and keeps clean evaluation. Complete ID qualification covers every table entry except Free, Diagonal and the noisy Field4 Linear and End. The ID gate requires less than half the zero predictor's RMSE on each system. Keep all draws in descriptive results.
+
+* **A smaller matrix family learned much more from these data.** Fluid4 Linear beat Free Linear on all 32 pooled clean draws. Only 11/32 jointly passed ID so the pooled test did not qualify. It cleared the full rule in five individual system panels and the pooled Unit panel. These were the six fully qualified panels. The median rank of the Free solve on the first command was 604 out of 3,160. Eight integral columns cannot constrain every plane. The median fitted equation residual was actually smaller for Free (.0127) than Fluid4 (.0437). With clean labels Fluid4 Linear beat the original GRU and Liquid Transformers and both field controllers on Switch and Chain in each of 11 panels. Against the Liquid controller the pooled Switch gain was .239 with marginal 95% interval [.196, .282], adjusted probability $1.35\times10^{-6}$. These comparisons include different physical assumptions and estimation procedures.
+* **Reading the same recurrent state differently mattered.** On clean Field4, End gained .0575 [.0547, .0602] on Switch over Linear. It passed on all 11 panels and the pooled improvement beyond ID also passed. Chain improved by .0142, below the pooled practical threshold. Dividing by a transported constant in Ratio helped on Switch but gave Chain .735. Its noisy version clipped 272 of 65,536 Switch denominators at .2.
+* **Feedback helped most on Chain.** Rebuilding at each token in Field4 gained .237 [.223, .251] on clean Chain over End, winning all draws and passing on every panel. Its .00775 Switch gain [.00545, .01005] also passed pooled, with 30/32 wins. The extra-over-ID criterion failed there. There was a cost. Subdividing the same commands changed the resulting predictions by .0232 RMS on average. All versions with linear transitions agreed to below $9.45\times10^{-14}$ RMS. Noise reversed which bandwidth won on Switch under Refresh. Field4 gained .0178 clean and lost .0453 noisy against Field2. The reversal is descriptive. Under both noise conditions rebuilding each step with Free produced **zero** fully qualified draws.
+* **The earlier benchmarks remain competitive.** With clean readings Field4 Refresh lost to Wide on all 32 pooled draws, with Switch disadvantage .0208. Noisy, it won all 32 with gain .0601. Using the same estimated velocity as the earlier inferred Refined model, Reference Refresh lost all 32 pooled Switch comparisons at both noise levels. Those means missed the 10% criterion. Clean Wide (.0172) and noisy inferred Refined (.0703) remain strong pooled baselines.
+
+All 13,824 cases replayed exactly except elapsed time. 12,857 passed ID individually. In the 2,904-test family, 762 of 968 Switch comparisons qualified, 322 favored the listed candidate, 116 its control, and 211 also passed in the same direction beyond ID. Of 968 Chain comparisons, 281 favored the candidate and 107 the control. For clean Fluid4 the median solve took .016 seconds on one CPU thread, generating all state banks .157 seconds, and fitting and applying the Linear read .010 seconds. These reuse the earlier response projection. The figure separates the direct effect on the forecast from the qualification check. The [order criterion](switch_orders.md) examines what could remain unidentifiable even if that projection were perfect.
+
+### Seven or eight tokens for the same observation
+
+[Design](retiming_pilot.md) · [Replication](retiming_replication.md) · [Means](../results/sweeps/retiming_replication/means.csv) · [Paired checks](../results/sweeps/retiming_replication_checks/checks.csv) · [Tests](../results/sweeps/retiming_replication/contrasts.csv) · [Draws](../results/sweeps/retiming_replication/contrast_seeds.csv)
+
+Hold a single command for time $T$ and measure the scalar at the end. Keep the same 32,768 measurements in the same order, but encode the time differently during training. Half always use four equal steps. For the remaining half use **Fixed** with the same four steps, **Jitter** with four unequal steps, **Even** with two or six, or **Adjacent** with three or five. The last three policies have identical multisets of step durations per command. Every test below starts at a new point. ID, Seven and Eight all use **exactly the same physical input and target** on the test side. ID uses four equal steps. Seven uses six equal and one double, in random order. Eight uses eight equal steps.
+
+![Agreement of two fitted models and the opposite changes in seven- and eight-token error](../results/sweeps/retiming.png)
+
+**A case where no amount of optimization can distinguish the two solutions.** Kick learns a constant velocity and a displacement per token under each command. Shifted has an extra half turn per token on one coordinate. Both can represent the same functions by changing the learned displacement. A whole turn vanishes exactly. With exclusively even training lengths their weights, losses, gradient norms and predictions at every tested even length were identical in **432 of 432** pairs. Yet on Seven the Even models had .322 and 1.452 pooled RMSE. Only 7 of 24 draws passed ID on all six systems in both fits. The left panel shows all 144 individual systems for this policy. Their simple averages were .280 and 1.450. In the six fully qualified panels across all four policies, Kick beat Shifted, including the improvement beyond ID.
+
+The Adjacent policy removed the bitwise match in all 144 pairs and exposed a different problem. **Every** Shifted fit there failed ID. Identifiability of the translation model at the population level gives no assurance of finding good weights. The nonlinear systems can also violate the translation assumption.
+
+| Direct Transformer | Seven after Even | Seven after Adjacent | Eight after Even | Eight after Adjacent | Change in Adjacent advantage [95%] |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SwiGLU | .331 | .389 | .909 | .414 | .553 [.530, .576] |
+| GRU | .347 | .413 | .869 | .455 | .479 [.464, .494] |
+| Liquid | .346 | .399 | .885 | .462 | .477 [.461, .494] |
+| Shear | .313 | .347 | .717 | .375 | .376 [.357, .395] |
+
+RMS across six systems within each draw, then the mean of 24 draws. Change is the reduction in error from Even to Adjacent at Eight minus that reduction at Seven. All four changes were positive on all 24 draws, with Holm-adjusted probability .000639 each. The same direction passed on **all 24** combinations of these four models and six panels. At Seven alone Even won 12 of those 24 comparisons, including the first three pooled rows in the table. The pooled Shear gain missed the relative 10% threshold. At Eight Adjacent won all 24. The degree of variation in token count and the joint distribution of adjacent steps also change between these training designs. These tests do not isolate parity as the sole cause.
+
+* **Timing variation helped even without varying the count.** Jitter beat Fixed on Seven in all 24 direct comparisons, including the gain beyond ID. Pooled Liquid changed from .837 to .366, with ID changing from .094 to .149. None of those 24 comparisons gave a decision on Switch. Every direct model's pooled Switch mean was worse than predicting zero (.940).
+* **The physical recurrence made a larger difference than the Transformer variant.** In all 96 tests on Seven, the Transformer used to control a learned velocity field beat the corresponding direct model, also beyond ID. All 96 passed on Eight and Switch too. Pooled Liquid after Even went from .346 to .128 on Seven and from 1.234 to .329 on Switch. Across the 48 direct comparisons of Liquid with SwiGLU or GRU and 72 comparisons of the Liquid controller with other Transformer controllers, **none** passed on Seven or Switch. Direct Liquid lost once on Eight, against SwiGLU on Unit after Adjacent.
+* **History had no clear Switch advantage here.** Clock uses a 122-parameter physical predictor with corrections depending only on command and duration. On Even it gave .278 pooled Switch error, versus .319 to .329 for the four controllers with 21,882 to 21,962 parameters. Of 96 comparisons against Clock, 72 qualified. Controllers won 17 on Seven, none on Switch, and 11 on Long. One controller change between Seven and Eight passed the interaction test, GRU on Linear at .0202. The pooled changes were only .0105 to .0147 and none passed.
+
+All 8,064 first attempts completed and 7,663 passed ID individually. The 187,858,944 stored values replayed exactly. In the family of 5,364 paired tests, 813 of 1,056 comparisons per ordinary endpoint qualified. On Seven 322 favored the candidate, 20 favored the control and 287 also passed in the same direction beyond ID. Of the 84 interactions, 60 qualified, 25 passed forward and two in reverse. The reverse decisions were for Kick on Linear and Vortices. No additional simulator readings were used to change training policy.
+
+## Choosing the next measurement
+
+[Question and systems](switch_acquisition.md) · [32-draw protocol](switch_acquisition_replication.md) · [Measurements](../results/sweeps/switch_acquisition_replication) · [Means](../results/sweeps/switch_acquisition_replication/means.csv) · [Decisions](../results/sweeps/switch_acquisition_replication/contrasts.csv) · [Each contrast on each draw](../results/sweeps/switch_acquisition_replication/contrast_seeds.csv)
+
+A command has one common duration during training. The experimenter can choose the order, the initial vector and the number of repeats. Each reading returns one final scalar plus independent noise of standard deviation .1. How many **different settings** should split a fixed budget? One setting is one word at one starting direction. The [theory](switch_active.md) gives a worst-case count of 52 for a four-dimensional contraction model with three commands and a free sensor. The theory concerns identification and stability up to a constant. It leaves the ranking of noisy procedures open.
+
+**Active Full** chooses what to measure by selecting the next parent word whose estimated column adds the most to the current span. **Fork** always uses the root and its three one-step extensions as parents. **Path** follows a single branch. Each uses 52 scalar settings. **Complete** uses all 40 parents up to three additional steps for 484 settings. The four Full methods use the same two regression problems and allow damping. Every noisy design uses every observation in the budget, with even replication up to rounding. There is one extra terminal token on the ordinary systems. The Grid systems allow a zero-length root.
+
+![RMSE by number of noisy readings, with a reversal at the shorter measurement duration](../results/sweeps/switch_acquisition.png)
+
+**Results with 32,768 readings at unit duration** follow. Probe uses time 1.25 per command on the target order. The entries are mean RMSE over 32 draws after pooling the two systems in each panel by RMS. Repeat tests fresh directions on the measured words, so its distribution depends on the design. Chain and Far average analytically over $6^{27}$ and $6^{81}$ sequences, allowing three commands at times .37 and 1.49. All five panels are development examples.
+
+| Estimator | Sign | Damping | Grid Sign | Grid Damping | Dense |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fork Full | .57593 | .42858 | .11335 | .01020 | .04295 |
+| Path Full | .46980 | .44027 | .09567 | .01094 | .09394 |
+| Complete Full | .01564 | .02748 | .01390 | .00489 | .01456 |
+| Active Full | .01186 | .01381 | .00983 | .00492 | .02072 |
+| Weighted, same readings as Active | .01396 | .01671 | .02516 | .00630 | .02216 |
+| Active Skew, same readings as Active | .00668 | .19049 | .00798 | .82446† | .12477 |
+| Rotation, 22 settings | .00904 | .28498 | .00822 | .82558† | .15271 |
+| Active Full, Repeat | .00851 | .00846 | .00668 | .00340 | .00659 |
+| Active Full, Chain | .09248 | .08613 | .53148 | .00018 | .08760 |
+| Active Full, Far | .24619 | .20404 | 1.03007 | <.00001 | .19682 |
+
+† Failed the Repeat gate. Grid Damping decays strongly with duration. Its small long-run errors can reflect vanishing targets.
+
+* **Order choice.** Over Fork, Active Full gained .5641 on Sign with marginal paired 95% interval [.4750, .6532] and .4148 on Damping [.3462, .4833]. Each difference favored the adaptive design on 32/32 draws, Holm-adjusted probability $2.91\times10^{-6}$ across 6,240 tests. Both also beat Path and improved beyond Repeat. Compared with Dense, the gain over Fork was .5418 larger on Sign and .3925 larger on Damping. No comparison of Active Full against Complete Full on Probe cleared the decision rule at this budget and step.
+* **A reversal.** At 4,840 observations with training time .35, Active Full beat Complete on Sign, .3034 versus .4186. Complete beat Active Full on Dense, .1785 versus .2856. Each direction held in 30/32 draws and cleared the full rule. The difference of the improvements, .2224 [.1853, .2595], passed the registered interaction test, adjusted probability .0000722. At the same budget and unit time Active Full beat Complete on Sign and Grid Sign. The advantage of asking fewer distinct questions depends on what the dynamics hide.
+* **Clock choice.** At all three noisy budgets in all five panels, Active Full at unit time beat the same procedure at .35 on Probe and beyond Repeat. Only seven of those 15 differences passed on Far. Even for the same number of scalar observations, changing the clock changes elapsed time and the signal available in each one.
+* **Prior.** Allowing only rotations helped Active Skew on Sign by .00518 [.00395, .00641] with 32,768 readings at unit time. On Damping it cost .1767 [.1612, .1921]. Using 22 rather than 52 settings with a skew constraint gave no Probe decision on Sign against Active Skew at any noisy setting. The weighted fit used in the theorem did worse than the direct fit on Grid Sign at all three unit-time budgets. No noisy Probe comparison of those two favored Weighted.
+* **What remains invisible.** For Active Full at the largest budget and unit time, the first three hidden pairs beat the common-prediction floor on Probe. Grid Damping had a floor of only .0000252. Active Full exceeded it by .00490 [.00413, .00566]. Even on the unit-duration test its predictions separated the worlds by just .00000125 in half-distance, versus .0000120 for the targets. On Grid Sign that same statistic was .01936 versus .01830, yet Far error exceeded one. Recovering the short answer need not preserve phase at long times.
+
+With exact readings the largest Probe error in the 640 estimates per method was below $4.3\times10^{-12}$ for each of Active Full, Weighted and Complete Full. These use unequal total counts. The fixed fork and path left errors on noiseless data. Median simulation times at 32,768 readings on the unit clock were .48 ms to measure Active Full and 6.30 ms to fit it, versus 2.14 and 8.93 ms for Complete Full on a single CPU thread. This excludes any cost of physically running a system or communicating between rounds.
+
+### Reproduction and failed attempts
+
+The pilot at 57649 had a low-bit replay discrepancy caused by randomized norm estimation in the matrix logarithm. The [full comparison](../results/sweeps/switch_acquisition_precision/changes.csv) against its seeded rerun changed 1,106 of 5,015,213 array entries by at most $1.41\times10^{-14}$. No qualification or query changed. The pilot was excluded from the 32 fresh draws. Their log computations are seeded and every non-timing value replayed.
+
+Four Path Full estimates reached the 100,000-step cap on nearly singular input matrices. Both members of Grid Sign at 4,840 readings, unit time, on 57717 and of Damping at 32,768, .35, on 57719. The [first attempt](switch_acquisition_continuation.md) and [paired recovery](switch_acquisition_pairs.md) reports describe the fixed-penalty restart. Both [complete draws](../results/sweeps/switch_acquisition_pairs) passed the original solver tolerance and reproduced all 2,538 earlier raw archives byte for byte. All four solver stops count as failures for comparison eligibility. They remain in means. Of 25,600 scores, 24,082 passed Repeat and 24,078 also qualified on the first attempt. We retained 12,800 acquisition transcripts with 122,318,080 scalar replies, reusing random draws for pairing, and 51,200 paired decompositions.
+
+Of 1,170 paired Probe tests, 1,063 qualified fully. The candidate won 381 and lost 55. In 345 the difference beyond Repeat passed in the same direction. The full family includes the other metrics, the four floor comparisons per setting and the contrasts against Dense. The methods within a draw share one random input. Neither the number of recorded readings nor the number of forecast sequences is the inference sample size.
+
+## When the missing pattern first appears
+
+[Design](motifs_pilot.md) · [Replication](motifs_replication.md) · [15 architectures](../motifs/models.py) · [All 8,640 fits](../results/sweeps/motifs_replication/report/trials.csv) · [Means](../results/sweeps/motifs_replication/means.csv) · [Paired tests](../results/sweeps/motifs_replication/contrasts.csv) · [All paired changes](../results/sweeps/motifs_replication/contrast_seeds.csv) · [2,880 equality checks](../results/sweeps/motifs_replication_checks/checks.csv)
+
+Take one measurement after nine commands. What can it tell us about the answer after three or four commands? Each fit gets a **single order** of commands, repeated with 32,768 different starting states and durations. For each alternative order we hold fixed the counts of letters, counts of adjacent pairs, endpoints, starting states, durations by command and occurrence, and training seed.
+
+| Name | Order | What changes in the available information |
+| --- | --- | --- |
+| Two | ABACBCBAC | Contains every two-letter change, misses CAB |
+| Three | ABACBACBC | Contains every three-letter pattern without adjacent repeats, misses CABA |
+| Four | ABCBACBAC | Contains every four-letter pattern without adjacent repeats |
+
+Containment is by subsequence. A hidden choice of rotation sign can affect a reading only when C, A and B occur in that order. A separate pair of systems differs by damping that can be measured only when C, A, B and A occur in that order. The Probe is that short sequence with durations between 1 and 1.55. Each of the 32 draws changes the physical law, coordinates, observations and training randomness. The Dense panel uses two general systems, one rotating and one dissipative, with the same two probes. Within a panel, pool squared error over the two systems and take the square root **before** averaging over draws. All are development tests.
+
+![Mean errors by order and method](../results/sweeps/motifs_fit.png)
+
+For the [physical model](switch_orders.md), positive intervals of durations and varied starts suffice in the population whenever the order covers all required patterns. [Integrating the suffix covariance](switch_instance.md) gives the more specific answer for these draws. On Sign, Two leaves a two-dimensional rotation plane unobserved. On Damping, both Two and Three leave one direction unobserved. The corresponding subspaces become fully visible at the indicated change of order. Both Dense systems already have full ranks at Two on all draws.
+
+On the blind orders the two possible labels for every training record coincide exactly. In **all 1,440** paired neural fits the resulting weights, numerical training histories apart from time, and predictions on shared records agreed bit for bit. Each check differed in all 1,440 exposed pairs. For any predictor forced to give the same answer in two worlds, half the RMS separation of the targets is an exact lower bound on pooled RMSE. The mean blind bounds are .6187 for Sign and .2003 for Damping. A predictor with access to both targets could attain these bounds by predicting the midpoint.
+
+### What changed for the Transformers?
+
+All 15 architectures used 512 AdamW updates at batch size 64. The loss has 294,912 slots and only 32,768 nontrivial scalar labels. For brevity the table shows the order with the most coverage. A star includes at least one fit whose ID error was at least half the error of predicting zero. This disqualifies a comparison under the locked rule. All runs stay in the means.
+
+| Model on Four | Parameters | ID on Sign | Probe on Sign | Probe on Damping | Probe on Dense |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Zero | 0 | — | 1.006 | .909 | .896 |
+| SwiGLU | 21,697 | .216 | 1.352 | 1.183 | 1.303* |
+| GRU | 21,729 | .214 | 1.311 | 1.147 | 1.243 |
+| Liquid | 21,649 | .222 | 1.340 | 1.134 | 1.247* |
+| Read Liquid | 21,620 | .148 | 1.607 | 1.592 | 1.542 |
+| Full | 52 | .208 | .580 | .385 | .663* |
+| Full, integrated equations | 52 | .013 | .014 | .017 | .025 |
+
+For the original liquid sublayer, **none of 18** comparisons with the GRU or SwiGLU sublayer on Probe met the decision rule. Twelve fully qualified. Each direct Transformer and each version constrained to be linear in the start had a higher mean Probe error than predicting zero on all nine combinations of panel and order. Read Liquid improved mean ID error on all nine and worsened Probe on all nine. The small Full cell with the correct motion family did much better on Probe. It still struggled, particularly when it needed to learn damping. The standalone GRU and the model that ignores duration each passed ID on just two of 576 fits.
+
+Median single-thread CPU training times were 2.08 seconds for SwiGLU, 2.48 for GRU, 2.61 for Liquid and 1.13 for Full. The 8,640 gradient fits all completed on their first attempt and 7,391 passed ID. Replay matched all 194,641,920 forecast entries. In the 1,554-test Holm family, 212 of 333 Probe contrasts qualified. There were 63 wins and 16 losses for the designated candidates. Of those decisions 76 also passed after subtracting the change in ID error.
+
+## Fitting the generators from integrated equations
+
+[Estimation argument](switch_fit.md) · [Estimator and controls](motifs_recovery.md) · [Replication](motifs_recovery_replication.md) · [Means](../results/sweeps/motifs_recovery_replication/means.csv) · [Contrasts](../results/sweeps/motifs_recovery_replication/contrasts.csv) · [Thresholds](../results/sweeps/motifs_recovery_replication/thresholds.csv) · [Per-draw interaction](../results/sweeps/motifs_recovery_replication/threshold_seeds.csv) · [Per-draw contrasts](../results/sweeps/motifs_recovery_replication/contrast_seeds.csv)
+
+Keep the same 32,768 readings. Integrate the evolution equations against smooth test functions, transferring derivatives onto the known functions. Fit each matrix by bounded linear regression after removing the estimated effect of earlier commands. Use half of the observations to estimate a polynomial correction for the other half, then swap. The correction reduces the variance of the integrals. The final predictor uses just three matrices and a sensor. During fitting the procedure uses auxiliary regressions with 880 coefficients, double precision and known bounds on the sensor and matrices. This comparison holds the deployment form and training records fixed. Compute, parameter constraints, precision and objectives differ.
+
+| Full integral fit, mean Probe RMSE | Two | Three | Four | Where is the large drop? |
+| --- | ---: | ---: | ---: | --- |
+| Sign | .7545 | .0125 | .0138 | Two to Three |
+| Damping | .2747 | .2893 | .0169 | Three to Four |
+| Dense | .0284 | .0253 | .0249 | Neither |
+| Sign, training noise .1 | .7597 | .0365 | .0387 | Two to Three |
+| Damping, training noise .1 | .2937 | .2968 | .0400 | Three to Four |
+| Dense, training noise .1 | .0482 | .0494 | .0450 | Neither |
+
+With the original readings the drop on Sign was .7421 with marginal paired 95% interval [.6970, .7871]. On Damping it was .2725 [.2480, .2969]. Each held on all 32 draws, each passed after subtracting the improvement on ID, and neither adjacent step on Dense passed. Adding training noise left reductions of .7233 and .2569, again on every draw. After training on Four, changing from gradient Full to the integral fit reduced Probe RMSE by .5658 [.5033, .6284] on Sign and by .3679 [.3260, .4098] on Damping. Both passed beyond the improvement in ID. The corresponding comparison on Dense fell one draw short of qualification, despite a gain in all 32.
+
+The longer test concatenates three shuffled nine-token blocks. On this 27-token Chain with Four training, the Full integral errors were .070, .055 and .078 in the same panel order. Gradient Full had 1.088, .892 and .843. For Liquid they were 1.163, 1.100 and .902. With the added observation noise the integral errors rose to .207, .128 and .132. Assuming pure rotation helped Sign, with .0036 on Probe in Four. That assumption excluded actual damping and left .2505 there, worse than the blind reference on all 32 draws.
+
+![Changes in probe error at the two information thresholds](../results/sweeps/motifs_effect.png)
+
+For the interaction, subtract the later drop from the earlier one on Sign and do the reverse on Damping. Sum these two differences. The result was 1.031 [.958, 1.103] with the integral fit, .985 [.892, 1.078] with noisy integral fitting, .285 [.205, .365] with gradient Full and .015 [−.125, .155] with Liquid. The first three passed, with 32, 32 and 29 wins. Liquid had 15. A positive interaction on its own can be driven by one system. Test each component and the absolute levels as well.
+
+Of 45 comparisons between an exposed gradient fit and its corresponding blind bound, none beat the bound, 31 were worse, seven were undecided and seven failed qualification. The Full integral fit beat the bound for Sign in Three and Four and for Damping in Four, in every draw both with and without added noise. This demonstrates predictive use of information absent from the blind experiments.
+
+All 9,216 scores and 3,072 two-world decompositions replayed. Of these scores 9,106 passed ID. Median moment computation was .91 seconds **shared** across all label columns within one draw and order. The median Full control fit was .077 seconds for the matrix solves. Forecasting and auxiliary checks are separate. In the 2,264-test Holm family 323 of 432 ordinary Probe pairs qualified, with 140 candidate wins, 19 losses and 102 same-direction decisions beyond ID. Fifteen of 24 fully qualified interaction tests passed, out of 31 attempted. All paired intervals are marginal and all comparisons reuse the same 32 draws.
+
+## What another optimizer can do
+
+[Pilot](motifs_gauss.md) · [Comparison rules](motifs_gauss_replication.md) · [All panel means](../results/sweeps/motifs_gauss_replication/means.csv) · [Exposed draws](../results/sweeps/motifs_gauss_replication/exposed.csv) · [Contrasts](../results/sweeps/motifs_gauss_replication/contrasts.csv) · [Paired values](../results/sweeps/motifs_gauss_replication/contrast_seeds.csv) · [Threshold changes](../results/sweeps/motifs_gauss_replication/thresholds.csv)
+
+The integral comparison leaves an alternative explanation. The 52-parameter model may be straightforward to fit by ordinary prediction loss given a sufficiently effective optimizer. We took a damped Gauss–Newton step on each of 128 batches of 256 consecutive records from the same observation banks. The last matrix-based method can consume the records once. Constructing an update and checking acceptance both use the current batch.
+
+**Full** uses the original learned skew entries and triangular damping factors. **Direct** takes a step on the matrix entries themselves and projects onto the dissipative cone. Both learn the four sensor entries. Both impose the same physical bounds used by integral fitting. The initial physical models match. The test-time PyTorch implementations can be identical. Even a singular positive semidefinite damping matrix has a lower triangular square root, computed here by symmetric eigendecomposition and QR.
+
+We checked the fitting derivatives against central differences and automatic differentiation. We also copied the integral results into the original models and verified them on **all** development queries. Across 8,640 new fits and 2,304 copies, the largest prediction difference between the original PyTorch class and an independent matrix exponential calculation was below $1.78\times10^{-14}$ in double precision and $6.67\times10^{-6}$ in single precision. All 10,944 scores passed ID. All blinded pairs passed parameter and prediction equality checks. The four workers initially lacked a common output directory. [All 1,368 initial raw arrays](../results/sweeps/motifs_gauss_replication/initial_arrays.json) on the first four draws were preserved and the replacement files agreed byte for byte. All 32 draws and the pilot then replayed exactly.
+
+### The clean result
+
+Changing the optimizer and the training bounds nearly erased the earlier errors where information was available. For example on Four, replacing AdamW by Cold Full reduced Probe error on Sign by .580 [.517, .642] and on Damping by .385 [.343, .426]. These reductions passed on all 32 draws, and after subtracting the ID gain. The median training time for this pass on one CPU thread was .226 seconds for Full and .223 for Direct, excluding separate scoring. The original AdamW run used smaller batches, more parameter updates, single precision and automatic differentiation. This is a comparison at fixed scalar labels, with different computational procedures.
+
+| Cold Direct, mean Probe RMSE | Two | Three | Four |
+| --- | ---: | ---: | ---: |
+| Sign | .661 | $2.52\times10^{-8}$ | $2.55\times10^{-8}$ |
+| Damping | .231 | .217 | $2.37\times10^{-8}$ |
+| Dense | $2.92\times10^{-8}$ | $2.97\times10^{-8}$ | $2.73\times10^{-8}$ |
+| Sign, noise .1 | .650 | .0368 | .0386 |
+| Damping, noise .1 | .215 | .221 | .0443 |
+| Dense, noise .1 | .0715 | .0737 | .0683 |
+
+The three blind conditions remain difficult even with very low ID error. On Sign Two, for example, the .661 error comes with an ID error of .0071. For the **six exposed conditions** count Sign in Three and Four, Damping in Four and all three Dense orders. Each contains two systems. On clean data, Cold Direct beat the integral fit on all 32 draws in each of the six comparisons. They all passed the decision rule. With noise .1 none of these six comparisons passed in either direction. Although the mean errors on Dense were then lower with integral fitting, the adjusted tests were inconclusive.
+
+Across 192 exposed panels the clean Cold Direct mean was $2.68\times10^{-8}$ on Probe, $2.57\times10^{-8}$ on Swap and $4.86\times10^{-8}$ on Chain. All **384 individual exposed scores** on Probe were below $5.5\times10^{-8}$. At these levels, rounding of the simulator's scalar labels matters. A warm start from the integral fit also worked very well. The warm mean Probe score was $3.43\times10^{-7}$. The difference is much smaller than the practical threshold.
+
+![Distribution of clean and noisy probe errors](../results/sweeps/motifs_gauss.png)
+
+In Full, the clean exposed median was $2.34\times10^{-7}$ but three individual fits had Probe RMSE over .1. On Rotation in Three at 57105 the error was .898. On Decay in Two and Rotation in Four at 57114 it was .504 and .314. Their training RMSEs were .428, .327 and .478. Each passed the relatively loose ID criterion. Another pass over the same records left the first of these errors at .785. Starting at the integral estimates brought all Full errors on the 192 exposed panels below .013. Direct from scratch looked better on this tail. Its comparisons with Full on Dense failed the practical and interval rule despite winning in all draws. We keep both that outcome and the rare large errors visible.
+
+In the 2,304-test family, 458 of 468 paired Probe comparisons qualified. Of the directed candidates 127 won and 15 lost. In 97 decisions the improvement beyond ID also passed. All 15 fitted methods passed the interaction between order changes and the two obstructions. Of 45 comparisons with a blind bound, 41 beat that reference, and the four estimates restricted to rotations lost on Damping. Positive interaction alone therefore remains an insufficient diagnostic.
+
+## Averaging before enforcing stability
+
+[Batch design](motifs_batch.md) · [Means](../results/sweeps/motifs_batch_replication/means.csv) · [Contrasts](../results/sweeps/motifs_batch_replication/contrasts.csv) · [Thresholds](../results/sweeps/motifs_batch_replication/thresholds.csv) · [All paired draws](../results/sweeps/motifs_batch_replication/contrast_seeds.csv) · [Errors by condition](../results/sweeps/motifs_batch_replication/exposed.csv) · [Damping argument](switch_projection.md)
+
+The noisy Cold Direct estimate can depend strongly on the last batch. We kept the initial 64 batches fixed in all comparisons. **Large** takes four more steps with batches of 4,096. **Growing** takes four increasingly large batches, ending with 9,216 observations. **Mean** averages the last 64 accepted or retained parameter states of the original run. **Proposals** averages those 64 unconstrained trial states after the step-length cap, including rejected trials, and enforces feasibility once on the resulting average. The optimizer that produces the trials still enforces the constraint at every step. Each method sees the same 32,768 scalar labels once.
+
+| Mean Probe RMSE on Four | Sign | Damping | Dense |
+| --- | ---: | ---: | ---: |
+| Final estimate | .0386 | .0443 | .0683 |
+| Mean | .0323 | .0327 | .0547 |
+| Large | .0391 | .0346 | .0478 |
+| Growing | .0309 | .0271 | .0424 |
+| Proposals | .0188 | .0147 | .0303 |
+
+In the paired comparison with Final on Four, Proposals gained .0198 [.0164, .0231] on Sign, .0297 [.0250, .0343] on Damping and .0380 [.0013, .0747] on Dense. The first two gained on 31 and 32 draws, the third on 31. All passed the decision rule. **None passed as an improvement beyond ID.** On Sign and Damping the reduction in ID error was actually larger. These results support a better fit. The order comparison still determines whether that fit can transfer.
+
+Of 2,304 scores, 2,302 qualified. The 662-test family had 125 fully eligible paired Probe tests out of 135. The designated candidates won 50 and lost five. In 25 of those decisions the change beyond ID passed in the same direction. All predictions and training records replayed exactly.
+
+### Two reasons the order of averaging matters
+
+![Spurious damping and three fits that improved late](../results/sweeps/motifs_window.png)
+
+The [descriptive analysis](motifs_window.md) used the same noisy data and checked 3,456 forecast sets. First, separate feasibility from acceptance. Compare all 64 trial proposals, including rejections in both cases. Project each trial before averaging or project the average once. In each of **512 exposed pure-rotation fits** the second estimate had less false damping, measured by negative trace per coordinate. The mean dropped from .01073 to .00589. This quantity was zero in the true systems. In the [full projection check](../results/sweeps/motifs_damping/projection.csv) the separate radius limit was inactive on every one of those 512. Across all systems and orders, 342 of 221,184 individual command matrices and no final averages required a radius reduction. For the cone alone, convexity forces this direction of change in the trace. Forecast error can still move either way.
+
+Second, estimates early in the averaging window can be very poor. Of the 192 exposed panels on noisy Proposals, three exceeded .1. The individual Rotation fits causing these errors were still at training RMSE above .30 after roughly 100 updates. All ended below .13 on their last eight batches. After examining them, we tried the longest of 8, 16, 32 and 64 final proposals on which the mean squared error of every eight-batch block was at most twice the smallest. The table shows individual Probe errors.
+
+| Draw and order | Fixed 64 | Selected via training loss | Warm start, fixed 64 |
+| --- | ---: | ---: | ---: |
+| 57114 Two | .523 | .020 | .012 |
+| 57128 Two | .889 | .032 | .019 |
+| 57128 Four | .817 | .031 | .007 |
+
+This rule used 16 proposals on the three difficult fits and 64 on the other 573 cold fits. It used 64 throughout for the warm start from the integral estimates. This is an exploratory repair chosen with knowledge of the failure cases. Its independent evaluation follows the [frozen 96-draw protocol](motifs_validation.md).
+
+## What replicated on 96 fresh draws
+
+The [independent check](motifs_validation.md) used 96 fresh systems per condition and paired fits on each system. All 3,456 fits finished on the first attempt. All 10,368 estimates passed ID, including the worst probe miss. Four estimates on each noisy task reuse the trajectory of Final. The unit for inference is the draw. The table instead describes individual errors, with one entry per system and order on which the needed pattern is exposed, plus the general Dense controls. Blind cases are analyzed separately. Each row includes 1,152 errors. Clean uses noiseless labels and the remaining rows have training noise of standard deviation .1.
+
+| Estimate | Mean Probe RMSE | Median | Maximum | Above .1 | Draws affected |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Clean | .000300 | $2.51\times10^{-8}$ | .262 | 1 | 1 |
+| Final | .05210 | .04369 | .376 | 91 | 61 |
+| Mean of post-update states | .03341 | .03154 | .505 | 2 | 2 |
+| Project each proposal first | .03753 | .03487 | .501 | 2 | 2 |
+| Average proposals first | .01519 | .01406 | .511 | 1 | 1 |
+| Select the window from training | .01517 | .01406 | .511 | 1 | 1 |
+
+![Error tails and fitted damping on the independent systems](../results/sweeps/motifs_validation.png)
+
+**The order of operations replicated.** On Sign in Three and Four, Damping in Four and all three Dense panels, Proposals beat each of Final, Mean and Projected. All 18 decisions survived a single correction for 468 tests, with at least 94 of 96 paired wins per comparison. No Probe gain over Final also qualified as a gain beyond ID. Averaging before imposing stability reduced fitted damping on **all 1,728** noisy fits, including the blind ones. A smaller estimated damping need not be more accurate when damping is present. On the 576 dissipative systems mean absolute error in damping fell from .01697 to .01382.
+
+**The training-selected window barely changed anything.** It chose 32 instead of 64 batches just once in 1,728 fits, on Rotation in Two at draw 57884. Probe RMSE fell from .04673 to .01437. It kept 64 on the larger error at 57818. This procedure did not beat the fixed window in any panel. The only two exposed clean fits with Probe error above $10^{-7}$ were also Rotation in Two (.08419 and .26175). The worst error on Four was below $4.2\times10^{-8}$.
+
+**The jump at the predicted order replicated.** With fixed noisy averaging, mean pooled Probe RMSE on Sign was .658, .0159 and .0184 in Two, Three and Four. Damping gave .227, .230 and .0149. The extra improvement at the predicted threshold compared to the other adjacent change was .645 on Sign (marginal 95% interval .626 to .663) and .219 on Damping (.206 to .233). All 96 draws agreed in each case. Other fits, including Clean, also passed both location tests. The average two-world bounds for a common predictor were .629 and .203. This information effect survived the occasional optimization failure.
+
+[Individual exposed measurements](../results/sweeps/motifs_validation/exposed.csv) · [Means](../results/sweeps/motifs_validation/means.csv) · [Paired comparisons](../results/sweeps/motifs_validation/contrasts.csv) · [Threshold tests](../results/sweeps/motifs_validation/thresholds.csv) · [Raw-data generator and fitter](../scripts/motifs_validation.py)
+
+### What happened to the late misses?
+
+After seeing the results I selected the three draws with training RMSE more than .03 above the noise level in any exposed Clean or Proposals fit. The [diagnostic](motifs_continue.md) ran all 36 Dense cases on these draws through two more passes of the same data. It also tried a one-pass restart using a different random initialization. The table gives Probe errors for all five flagged cases. No additional label was supplied.
+
+| Draw | Order | Law | Training noise | First | Twice | Three passes | Restart |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 57818 | Three | Rotation | .1 | .5112 | .01778 | .01757 | .5435 |
+| 57851 | Two | Rotation | 0 | .08419 | .01405 | .000916 | $2.2\times10^{-8}$ |
+| 57851 | Two | Decay | .1 | .09333 | .00430 | .00430 | .00431 |
+| 57884 | Two | Rotation | 0 | .26175 | $2.9\times10^{-8}$ | $2.9\times10^{-8}$ | $2.9\times10^{-8}$ |
+| 57884 | Two | Rotation | .1 | .04673 | .00966 | .00967 | .00949 |
+
+The second pass reduced error on every flagged case. Across the 18 noisy Dense cases the largest error after another pass was .0202 or less. The restart gave three errors over .1. This points to incomplete optimization on these cases. The rates of failure on the original test stand. Replaying the same data cannot separate two systems which always give identical training labels. [All 144 scores and pre-update losses](../results/sweeps/motifs_continue/scores.csv)
+
+## How often to repeat a starting point
+
+If measuring the same input twice merely halves measurement variance, why not always take a fresh input instead? With unknown input features the second label at the same point can also estimate a product of conditional means. For rotations this can distinguish a change in angular speed from a change in the amplitude of a weakly observed feature.
+
+The [rate analysis](switch_repeats.md) predicts a transition under a cap on the number of measurements at each new input. To test the idea without optimizer error, use two possible systems and the exact predictor minimizing expected squared error for that prior. The initial input is a scalar. The two candidate dynamics differ in speed and in how the raw input becomes a pair of initial coordinates. Some inputs contribute an unknown sign to the second coordinate. Both maps have identity second moment. On a short observation, the altered input map almost cancels the change of speed. The cancellation breaks at longer times.
+
+In the [replication](switch_repeat_bayes_replication.md), 256 independent draws paired the same inputs, noise and signed durations across candidate systems. Each label is one scalar reading with unit Gaussian noise. The test scale is fixed at each label budget for the first comparison. The entries below are the percentage of the initial uncertainty about which speed is correct that remains after all labels, averaged over both worlds. A fair guess with no information gives 100%. A posterior concentrated on the right speed gives 0%.
+
+| Labels | One per start | 64 per start | 256 per start | 1,024 per start | One start |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 4,096 | 96.1 | 44.6 | 28.1 | 33.0 | 67.6 |
+| 16,384 | 96.1 | 40.0 | 16.6 | 9.0 | 68.8 |
+| 65,536 | 95.9 | 35.7 | 7.9 | 0.9 | 69.7 |
+
+All six prespecified comparisons passed. The intervals for 256 readings per start lay at least 15.3 percentage points below the intervals at both extremes. These simultaneous 95% Hoeffding bounds across 43 means cover Monte Carlo error. They do not establish the best repeat count in a larger family.
+
+![Posterior uncertainty at three budgets for fixed and changing alternatives](../results/sweeps/switch_repeats.png)
+
+**What this changed in the actual forecast.** At 16,384 observations, integrating over the entire new input space gave the following RMSEs for the two candidate systems together. Common only sees observations on the part of the input domain with no unknown signs. Bit is told the correct speed. Signs knows the sign table and still has to infer the speed. These last two are privileged diagnostics.
+
+| Readings per start | Prior only | Common | Bayes | Bit | Signs | Bayes at time one |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | .1694 | .1692 | .1673 | .1068 | .0068 | .0383 |
+| 256 | .1694 | .1693 | .1188 | .1069 | .0272 | .0383 |
+| 1,024 | .1694 | .1692 | .1148 | .1069 | .0401 | .0383 |
+| 16,384 | .1694 | .1693 | .1529 | .1069 | .1256 | .0383 |
+
+At 1,024 repeats the Bayes predictor nearly reached the forecast accuracy of one told the speed. At a single reading per start the predictor told the signs was especially accurate. Information about the hidden input map can substitute for repetition. Time-one error alone gave little indication of the difference.
+
+**Which part is unavoidable?** In the second comparison the alternative and forecast time both vary with the cap, according to the [two-world construction](switch_repeat_bayes.md). This selects a harder pair as measurements can repeat. Even knowing both possible systems, the optimal predictor retained 94.5% to 96.9% of prior uncertainty across the 23 conditions. Every lower confidence endpoint exceeded 82%. The separate Gaussian likelihood calculation guarantees at least 74.7% in expectation across these specific cases. Here the separation on the two original feature supports ranged from .249 to .431 in RMS units. This is a deliberately constructed case of ambiguity. Neither this calculation nor this experiment says that ordinary sensor readings have these rates.
+
+[All summary statistics](../results/sweeps/switch_repeat_bayes_replication/means.csv) · [Decision intervals](../results/sweeps/switch_repeat_bayes_replication/decisions.csv) · [Likelihood and projection code](../scripts/switch_repeat_bayes.py) · [Checks against exact enumeration and integration](../tests/test_switch_repeat.py)
+
+## Learning the coordinates of the reset
+
+Can a model trained in one command order extrapolate to a new order and a new starting range at the same time? In the [matched orders](motifs_pilot.md), the number of commands and all adjacent pair counts agree. A longer subsequence can reveal a sign or damping effect hidden by another order. Now hide the initial physical coordinates behind an unknown orthogonal projection of 14 degree-one and degree-two features of four recorded variables. Each learner sees just one scalar at the end of a training path. The [17 architectures](encoders_pilot.md) see the raw variables, the features, or an explicit relationship between those features and the output.
+
+In the [32-draw replication](encoders_replication.md), 6,362 of 9,792 fits passed the earlier short-test requirement. All 251,928,576 saved values replayed exactly. **All 1,632 blind pairs** had exactly matching fitted weights, training traces apart from time and predictions under both hidden systems. For all 1,632 pairs where the commands expose the difference, all three checks differed.
+
+![The reset head wins every pair on changed starts and loses every pair when the commands change too](../results/sweeps/encoder_starts.png)
+
+Consider the Sign systems trained on Four. Every draw qualified for the following pair. Lift gives the polynomial features to Liquid on the first token. Head runs Liquid on commands alone, predicts 14 coefficients and takes their inner product with those same features. The table gives mean RMSE and the mean paired reduction with Head. The intervals are marginal 95% Student intervals across 32 draws.
+
+| Test | Lift | Head | Reduction | Head wins |
+| --- | ---: | ---: | --- | ---: |
+| Ordinary order and starts | .332 | .242 | .090 | Descriptive |
+| New starting range, same order | 2.937 | 1.095 | 1.842 [1.716, 1.968] | 32 |
+| New commands, ordinary starts | 1.498 | 1.773 | −.275 [−.357, −.194] | 3 |
+| Both changes | 4.517 | 7.782 | −3.264 [−3.692, −2.837] | 0 |
+
+All three transfer differences survived correction, including the reversal on the joint test. A head with the right dependence on the starting point can multiply a large error in the inferred command coefficients by large feature values outside training. The measurements establish the reversal. They do not attribute all of the error to this mechanism. Among 540 direct Liquid comparisons with corresponding SwiGLU, GRU and raw CfC controls only 84 met the strict all-draw qualification. None passed every decision threshold in either direction. Of the entire 3,496-test family, 81 favored the candidate and 44 the comparator. There were 3,146 incompletely qualified comparisons.
+
+[Every attempt](../results/sweeps/encoders_replication/report/trials.csv) · [All mean errors](../results/sweeps/encoders_replication/means.csv) · [Tests](../results/sweeps/encoders_replication/contrasts.csv) · [Pair checks](../results/sweeps/encoders_replication_checks/checks.csv)
+
+## Fitting the coordinates and motion together
+
+These are the **same 32,768 scalar training observations per system**. The [direct estimator](encoders_identification.md) knows the feature dictionary, latent dimension, matrix exponential evolution and generator class. It estimates an initial subspace from integrated equations and can update it jointly with the sensor and dynamics using damped Gauss–Newton steps. The implementation uses double precision. It has different prior knowledge and optimization cost from a generic sequence model.
+
+![The learned dictionary projection succeeds when the order exposes the necessary physical effect](../results/sweeps/encoder_fit.png)
+
+With clean measurements, joint fitting from the integrated estimate (**Warm**) gave these Probe RMSEs. The new command words are CAB or CABA. Columns average the paired systems within each draw by RMS and then average the 32 draws.
+
+| Training order | Sign | Damping | General |
+| --- | ---: | ---: | ---: |
+| Two | .7165 | .2587 | $3.82\times10^{-8}$ |
+| Three | $3.24\times10^{-8}$ | .3015 | $3.71\times10^{-8}$ |
+| Four | $3.19\times10^{-8}$ | $3.08\times10^{-8}$ | $3.44\times10^{-8}$ |
+
+The change occurs at Three for Sign and at Four for Damping. Across the 384 individual exposed cases (12 per draw), the mean clean Probe RMSE dropped from .06865 with corrected moments to .01046 after refining the motion with the estimated frame fixed. Joint optimization reached $3.37\times10^{-8}$ with a worst case below $7.79\times10^{-8}$. A random start did just as well. The joint test with changed starting ranges also reached a mean of $1.46\times10^{-7}$. These small numbers are close to label rounding. A random motion with just the estimated starting frame occasionally failed badly, with two errors over .1.
+
+After adding independent training noise of standard deviation .1, the fixed frame, Warm, random start and privileged true frame gave mean Probe RMSE .01937, .02161, .02160 and .01545 respectively. The fixed frame's worst error was .1125 against .0511 or less for Warm. Joint refinement improved clean accuracy much more than noisy accuracy. The cold start beat Warm in three clean paired Probe comparisons, all in blind conditions. None can infer the missing sign or damping on those records.
+
+The [replication](encoders_identification_replication.md) included 11,520 estimates from 9,600 distinct fits, all replayed. The family of 3,520 tests produced 979 forward and 126 reverse decisions, with 656 incomplete qualifications. The exposed average weights individual cases equally. Inference always pairs independent draws.
+
+[Every condition](../results/sweeps/encoders_identification_replication/means.csv) · [Case-level errors](../results/sweeps/encoders_identification_replication/exposed.csv) · [Tails](../results/sweeps/encoders_identification_replication/tails.csv) · [Tests](../results/sweeps/encoders_identification_replication/contrasts.csv)
+
+## Random commands and a single noisy reading
+
+A trajectory starts at two angles. A command holds one angle still and moves the other by a sine and cosine of the held angle. The phase varies by command type. At the last token the model learns which angle to read and the phase of the question. Train on 32,768 examples of four commands per system, with one scalar answer corrupted by noise of standard deviation .2. Evaluate against the noiseless answer on fresh paths. The model sees the starting angles only at the beginning. The [pilot](mixing_pilot.md) and [architecture replication](mixing_replication.md) specify the precise law, including two independently trained command strengths with coupled inputs. See [the limiting risk calculation](mixing.md) for the associated prediction problem.
+
+![Mean errors through 96 commands for qualified models including both versions of the field](../results/sweeps/mixing_fit.png)
+
+On Mild, all 32 Liquid, SwiGLU and GRU Transformers passed the training-length check. With 16 commands their mean RMSEs were .7375, .7378 and .7415. The mean improvement of Liquid over SwiGLU had a marginal paired 95% interval of [−.00095, .00140]. The small difference from GRU fell far short of the practical threshold. The matched transformer arms yielded **no reliable advantage for Liquid** here. Liquid beat the standalone GRU at 16. On Strong the entire general group failed the training-length requirement. This comparison therefore cannot establish which extrapolates better after learning the task.
+
+**What mattered on Mild?** Give a network the role of each axis and linear dependence on the two applied control amplitudes. Learn two arbitrary velocity coefficients for each type with a SiLU network. In one version the input angle is always taken at reset. The other reads the current angle at every step. Updating the angle cut 16-command error from .4420 to .0402, with a mean improvement interval of [.3897, .4140]. Both passed ID on every draw. The improvement persisted after subtracting the change on ID. Using a single harmonic and the true coupling of sine and cosine reduced error further to .0104. This eight-parameter prior has a large advantage in physical knowledge.
+
+**What survived stronger motion?** With Strong inputs, the single-harmonic model Tied scored .1777. Adding a second harmonic scored .2719. Approximating each rotation by four normalized Euler steps scored .7893. All three qualified on 32 draws and both gains for Tied passed, including beyond ID. The comparison with Free, which dropped the known coefficient tying, was inconclusive. Tied and the four-step model gave similar 16-command results when both training and test commands were Mild. Keeping Mild training and changing to Strong at test separated them (.399 versus .931). Errors at 96 Strong commands were close to $\sqrt2$, consistent in size with two unrelated readings of variance one.
+
+The 32-draw run recorded 1,152 first attempts. Seven Strong Field fits finished training and failed a numerical check. All 1,145 successful fits replayed exactly over 102,005,760 entries. All seven failures reproduced at the original tolerance. The [compact means](../results/sweeps/mixing_replication/means.csv) include supplementary predictions for failed models. The [540 tests](../results/sweeps/mixing_replication/contrasts.csv) disqualify every pair containing one. The [original ledger](../results/sweeps/mixing_replication/report/trials.csv) retains the failures and has no score for them.
+
+## Predicting through uncertainty
+
+At a long horizon it can be better to predict a smaller signal. This is a statement about squared loss. A single simulated trajectory can look physically correct yet be out of phase by the time of the question.
+
+The [direct estimator](mixing_identification.md) correlates the terminal reading with one marked command and the initial angle, estimates each phase and fits all four jointly by Gauss–Newton. On Strong the average Euclidean phase error across 32 independent draws fell from .11157 to .00134 radians. Starting that solver at zero passed ID only once. Initializing with the fitted Tied coefficients followed by projection to the circle and the same solver achieved almost the same errors as the direct estimator. The result depends on physical knowledge and the fitting procedure.
+
+![Error as a function of horizon and of the estimated growth along the predicted trajectory](../results/sweeps/mixing_risk.png)
+
+For uncertainty estimates, use only the training response derivatives at the fitted phases and the known noise level. At test time compare a point forecast with a cutoff based on trajectory derivatives, a continuous reduction in amplitude based on phase sensitivity, and an average over 32 Gaussian perturbations arranged in opposite pairs. The perturbed forecasts cost additional simulation time. The same 32 systems, training observations and evaluation paths underlie each row of this table. Scores here are **MSE**. Zero has population MSE one.
+
+| Strong commands | Point | Cutoff | Continuous | Average of 32 | Zero on this sample |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 24 | .0555 | .0523 | .0403 | .0386 | 1.0077 |
+| 32 | .2058 | .1935 | .1599 | .1386 | 1.0100 |
+| 48 | .7989 | .5908 | .5415 | .4731 | .9962 |
+| 64 | 1.4054 | .8820 | .8529 | .7869 | 1.0065 |
+| 96 | 1.9279 | 1.0094 | 1.0052 | 1.0041 | 1.0060 |
+
+At the [specified horizon of 48](mixing_identification_replication.md), averaging reduced error against the point forecast on 32 of 32 draws, by .326 on average (marginal paired 95% interval [.287, .365]). It beat both other uncertainty methods on every draw. The cutoff kept 51.9% of predictions. The original error for those retained was .223, compared with 1.421 on the rest. Predicting zero on the latter improved over always using the point estimate on 31 draws. At 64, the averaged estimate still beat zero on every draw. At 96 it beat zero on just 17 draws with an improvement interval of [−.0104, .0141].
+
+All 5,184 scores replayed exactly. These are 320 phase estimates with multiple horizons and prediction rules, with the original unprojected Tied forecasts also scored. The question is whether the trained model should trust its forecast on each particular path. This is separate from whether the equations apply on a new physical system.
+
+[All methods and horizons](../results/sweeps/mixing_identification_replication/means.csv) · [180 paired tests](../results/sweeps/mixing_identification_replication/contrasts.csv) · [Individual differences](../results/sweeps/mixing_identification_replication/contrast_seeds.csv)
+
+## The same path in a different batch
+
+Seven of the 32 Strong Field runs failed the harness check. Does that mean the other 25 produce numerically stable forecasts? The [all-row diagnostic](mixing_precision.md) found that **all 32** gave different predictions above both precision thresholds on some of the 96-command paths. All Mild Field fits stayed within both tolerances. This compares single-row evaluation with the training study's evaluation batch of 128. The original harness checks the first row against a batch of four and can miss rare sensitive paths. These counts measure a related, more extensive check on the saved fits.
+
+![Root mean square discrepancy from batching, and the fraction outside each tolerance](../results/sweeps/mixing_precision.png)
+
+Across all 8,192 Strong inputs, 2,399 single-precision states already differed in their last bits after a single command. By the end, 4,940 **answers** differed by more than .01. The table reports the absolute difference between single-row and batched outputs in RMS, then the count of inputs outside both precision tolerances. The last column counts systems with any such input. No examples were dropped.
+
+| Length | Single precision | Double precision | Inputs over both | Systems |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | $2.96\times10^{-7}$ | $5.11\times10^{-16}$ | 0 | 0 |
+| 16 | $6.38\times10^{-6}$ | $1.19\times10^{-14}$ | 0 | 0 |
+| 32 | .000366 | $8.14\times10^{-13}$ | 0 | 0 |
+| 48 | .01096 | $3.65\times10^{-11}$ | 2 | 2 |
+| 64 | .1242 | $6.50\times10^{-9}$ | 53 | 27 |
+| 96 | .6682 | $2.70\times10^{-6}$ | 1,436 | 32 |
+
+Identical weights can reproduce a bad aggregate error while giving very different individual predictions. At 96 the pooled test RMSE for batches of 128 was 1.411 in single precision and 1.418 in double. Independent evaluation of the learned network in extended precision also gave 1.418. The largest coordinate discrepancy from a 70-digit reference on the selected extreme paths was $3.13\times10^{-8}$ or less. The reference checks arithmetic for the fitted rule. The model can still disagree with the generating equations. The phase estimator in the preceding section is a separate calculation.
+
+[All outputs by precision, including the originally accepted subset](../results/sweeps/mixing_precision/means.csv) · [Batched, individual and extended-precision calculations](../scripts/mixing_precision.py) · [Replay of the original failures](../scripts/mixing_replay.py)
+
+## Choosing the next command using earlier answers
+
+The forecast experiment above used random training paths. If a learner can choose the paths, how much information can it get from short ones? On a synthetic system with **known dynamics up to four phases**, each experiment starts at zero and returns one noisy number. The learner can specify the control angles precisely. The [adaptive design](mixing_design.md) keeps its **predicted** path near zero, where small phase errors are amplified most strongly. It uses the response to revise its estimate and builds the next, slightly longer experiment around that estimate. Spread chooses different angles at random for each group of four readings. Once picks them from the initial coarse fit and never adjusts again. All three have identical counts of tokens and labels and use the same solver. The controls and resets differ from those in the gradient comparison, so the scores should be compared within this experiment.
+
+![Phase errors at four training lengths and prediction risks through 192 commands](../results/sweeps/mixing_active.png)
+
+Training up to length 16 gives the following average test MSE for the uncertainty-weighted Soft forecast. An independent unit is one system with fresh phases, measurement noise and random test words. Each mean averages 64 systems, each with 1,024 words. The [evaluation method](mixing_active.md#how-we-apply-exactly-the-same-test-inputs) integrates over the random question and starting angles. The test words are coupled across policies. Zero has population risk one.
+
+| Design | Labels | Commands | Median phase error | 96 | 128 | 160 | 192 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fixed | 32,768 | 379,328 | .0000355 | .7902 | .9564 | .9943 | .9999 |
+| Once | 32,768 | 379,328 | $2.83\times10^{-7}$ | .3906 | .7922 | .9596 | .9951 |
+| Spread | 32,768 | 379,328 | $2.21\times10^{-8}$ | .1464 | .5588 | .8727 | .9764 |
+| Adaptive | 32,768 | 379,328 | $2.59\times10^{-11}$ | .0011 | .0563 | .3229 | .6807 |
+| Spread | 4,096 | 47,776 | $7.94\times10^{-7}$ | .6439 | .9577 | 1.0160 | 1.0091 |
+| Adaptive | 4,096 | 47,776 | $6.48\times10^{-11}$ | .0027 | .0873 | .4000 | .7476 |
+
+At the [prespecified comparison](mixing_active_replication.md), moving from Spread to Adaptive reduced risk at 128 commands by .5024 on average (marginal paired 95% interval [.4703, .5345]). All 64 systems benefited. The exact two-sided sign test gave $p=8.51\times10^{-17}$ or smaller after Holm correction over 784 tests. With one eighth as many labels, Adaptive still beat the larger Spread design on all 64 by .4715 on average [.4407, .5022]. Stopping adaptation after the initial estimate actually lost to Spread at the larger budget, cap 16 and horizon 128. The choice must be updated as the experiment length grows for this method to work reliably.
+
+All 784 pairs qualified. Of these, 459 favored the candidate, 23 favored the comparator and 302 did not pass all thresholds. The largest mean absolute per-word discrepancy between double and extended precision for Soft in a single system was below $9\times10^{-7}$. The corresponding worst mean for the Point forecast was .014, with a single discrepancy above 3.76. Both use the same double-precision training procedure. These results depend on controlled experiments, a noiseless reset, precise actuation, known equations and noisy scalar readings. They establish no gain for a particular neural architecture.
+
+[All fits](../results/sweeps/mixing_active_replication/fits.csv) · [All forecasts](../results/sweeps/mixing_active_replication/means.csv) · [Paired decisions](../results/sweeps/mixing_active_replication/contrasts.csv) · [Error kernel](mixing_risk.md) · [Unobserved actuator noise](mixing_jitter.md)
+
+## Four directions and one reading
+
+A device can execute an angle accurately and still have a very small menu of directions. Compare rounding the current phase estimate once (**Snap**) with simulating the predicted motion and rounding the current phase **plus the predicted held angle** before each movement (**Track**). The learner sends an entire list before getting any observation. Neither learns the actual state during the list. Both can choose the sign and coordinate of the final sine or cosine reading. Both require the same two magnitudes for calibration and subsequent commands. This [test](mixing_grid_pilot.md) limits the physical controls while leaving the learner's internal arithmetic and the additive-noise scalar report in double precision.
+
+![Increasing the number of control bits and comparing accumulated phase error and prediction](../results/sweeps/mixing_grid.png)
+
+At 32,768 labels and maximum training length 16, the following table shows the mean Soft test MSE at 128 commands on 64 fresh systems. Unrestricted Adaptive achieved .0551. Randomly spreading the centers gave .5702. Lower is better.
+
+| Bits per angle | Directions | Snap | Track |
+| ---: | ---: | ---: | ---: |
+| 2 | 4 | .8630 | .1161 |
+| 3 | 8 | .8179 | .0687 |
+| 4 | 16 | .8041 | .0608 |
+| 6 | 64 | .8049 | .0562 |
+| 12 | 4,096 | .5212 | .0551 |
+| 20 | 1,048,576 | .2496 | .0551 |
+| 28 | 268,435,456 | .0605 | .0551 |
+
+Track beat Snap on the primary two-bit comparison on 64 of 64 systems, by .7469 on average (marginal paired 95% interval [.7186, .7752], exact two-sided sign test corrected over 1,122 decisions $p<1.22\times10^{-16}$). Two bits still lost to unrestricted controls on every system, by .0610 on average. At four bits the average deficit fell to .00575. The latter was detectable but smaller than the prespecified practical threshold. At 4,096 labels with two bits the corresponding results were .1717 with Track and .9228 with Snap. Of [1,122 planned comparisons](mixing_grid_replication.md), 449 went forward, 221 reversed and 452 did not pass all criteria. All qualified. The worst system mean absolute change in Soft loss across precisions was below .000003. The largest individual change was .00305 or less.
+
+Resetting to an exact real-valued position gave .0585 with the four directions. Using the first two commands to mimic that reset with real-valued strengths gave .1625. These use stronger hardware. The [proof](mixing_grid.md) explains why an increasing but small angular alphabet suffices even without either capability. At a fixed two bits it gives an exponential gain bound, with a possible early stopping rule that the empirical version omits.
+
+[Every condition](../results/sweeps/mixing_grid_replication/means.csv) · [Estimation errors](../results/sweeps/mixing_grid_replication/fits.csv) · [Paired tests](../results/sweeps/mixing_grid_replication/contrasts.csv)
+
+## When the apparatus changes a command
+
+A coarse command that is executed exactly is very different from a precise command that arrives at an unknown angle. Now rotate each **training** command by an independent Gaussian error that is invisible to the learner. Test commands remain exact. At a standard deviation of .0001 radians, the strongest training sequences amplify noise so much that the original Adaptive method predicts worse than zero by length 96. A simple response is to stop amplifying sooner. Another is to repeat the initial held movement with independent errors, then amplify the accumulated signal. The [bound](mixing_jitter.md) predicts that this can recover a square-root gain in phase precision as more training commands are made available.
+
+![Repeating the held movement can help under noisy control, with a remaining gap to exact commands](../results/sweeps/mixing_jitter.png)
+
+In this [experiment](mixing_jitter_pilot.md) methods choose a list of up to 16 commands for each of 32,768 independent readings at the primary setting. Stop and Repeat use the known noise scale to bound the predicted noise in a reading. Both reduce the influence of noisy readings using a linearized variance. Discount reweights but continues to alternate the axes at every step. All methods fit the four phases. This table shows average test MSE on 64 fresh systems with training jitter .0001 radians, except for the privileged last row.
+
+| Policy | Active commands | Last calibration experiment | 64 test commands | 96 | 128 |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Spread | 379,328 | Random centers | .5947 | 1.4628 | 1.4525 |
+| Ignore jitter | 379,328 | Alternate all the way | .2642 | 1.2280 | 1.7643 |
+| Discount | 379,328 | Alternate all the way | .2136 | .7859 | .9934 |
+| Stop | 172,088 | Alternate for six commands | .1186 | .6345 | .9343 |
+| Repeat | 379,328 | Repeat 12 times then alternate four | .0540 | .4900 | .8762 |
+| Exact actuation | 379,328 | Alternate all the way | <.0001 | .0011 | .0561 |
+
+On the [primary pair](mixing_jitter_replication.md), Repeat beat Stop by .1445 on average at horizon 96, with a marginal paired 95% interval of [.1313, .1577]. All 64 systems benefited, adjusted $p<8\times10^{-17}$. **Stop could use fewer commands**. These are equal label budgets and equal allowed durations. The comparison with Discount at the same active token count favored Repeat by .2958, [.2757, .3160]. Raising the cap from 16 to 64 brought Repeat down to .3689 at 96, with 1,516,544 active commands. With .01 radians of noise and cap 16, Repeat gave .9995 at horizon 128, essentially losing the useful signal. Even at noise $10^{-8}$ the error there was .1325, compared to .0561 with exact actuation.
+
+All 737 comparisons passed the qualification checks, 326 favored the candidate, 37 the control and 374 missed at least one decision threshold. The maximum mean absolute change in Soft loss between double and extended precision per system was .000493 or less. An individual path differed by .422. These extreme discrepancies merit a separate arithmetic check.
+
+[Every stage and active cost](../results/sweeps/mixing_jitter_replication/schedules.csv) · [All errors](../results/sweeps/mixing_jitter_replication/means.csv) · [Paired tests](../results/sweeps/mixing_jitter_replication/contrasts.csv)
+
+## Do individual arithmetic errors change the comparisons?
+
+Among 8,384 fitted parameter vectors in the last three replications we found 84 individual Soft forecast losses differing by more than .001 between double and extended precision. One came from Grid, 83 from the actuator experiment. For every such path we [reconstructed the physical commands](mixing_extremes.md) and evaluated both absolute trajectories at 80 and 110 decimal digits. The references agreed on rounding to double. At the original rounded phase offsets the worst deviation of extended precision was .0000688, against .422 for double. A separate error source is taking the angle difference in double precision at the beginning. Using the unrounded difference of the saved phase vectors changed eight of these losses by more than .001.
+
+The [subtraction check](mixing_offsets.md) extended this last test to the entire replication. Of 8,384 input differences 2,598 changed in their last digits. Recomputing every affected trajectory gave ten Soft discrepancies above .001. The worst individual Soft shift was .0208. Every corresponding system mean changed by less than .000022. **None of the 2,643 paired decisions changed.** The largest change in mean paired effect was below $2.81\times10^{-7}$. These diagnostics leave the training arithmetic unchanged.
+
+[All 84 extreme cases](../results/sweeps/mixing_extremes/outliers.csv) · [All three heads](../results/sweeps/mixing_offsets/sensitivity.csv) · [Repeated comparisons](../results/sweeps/mixing_offsets/contrasts.csv)
+
+## What a million features of the start can predict
+
+Remove fitting error altogether. On the Strong task, store any $r$ features of the starting angles and predict with an affine readout. The coefficients of that readout may use **all** the commands, the question and the true phases. [Sorting Fourier power](mixing_width.md) gives the optimal MSE in this class. This is also a lower bound for an $r$-dimensional affine recurrent state whose transitions depend only on commands and whose output is affine. Re-reading the start through attention, or using arbitrary nonlinear state updates, takes us outside that claim.
+
+![Best possible prediction from fixed features of the start as a function of command count](../results/sweeps/mixing_width.png)
+
+| Features | First length with MSE at least .5 | Best MSE at 48 | Best MSE at 96 |
+| ---: | ---: | ---: | ---: |
+| 80 | 12 | .981 | 1.000 |
+| 1,088 | 22 | .933 | .998 |
+| 16,640 | 32 | .821 | .994 |
+| 263,168 | 42 | .639–.640 | .980–.982 |
+| 1,000,000 | 47 | .535–.537 | .964–.972 |
+| 1,050,624 | 47 | .531–.533 | .963–.971 |
+
+First crossings agree at both ends of every numerical interval shown. A specific linear streaming implementation with 1,050,624 real state coordinates reaches .583 MSE at 48. Its state cost omits the cost of the transition matrices. In contrast, propagating nonlinear angles with the **true** dynamics in exact arithmetic gives zero error with just two state coordinates. The [larger numerical check](mixing_tail.md) bounded omitted power with a reference square of radius 8,192. The intervals account for truncation analytically. Floating-point error is checked separately, without certified rounding.
+
+[Bounds for 29 widths and 97 lengths](../results/sweeps/mixing_tail/comparison.csv) · [Original transform and alternative padding](../results/sweeps/mixing_width/numerical.csv) · [Growth of the required width](mixing_spectrum.md)
+
+## Holding the start and question fixed
+
+On Mild, predicting from the initial position alone has population RMSE .4124 at four commands. This passes the short-test threshold of half the error of predicting zero. We therefore asked the 1,152 saved models a second question. If **only the commands** change, how well does the prediction change along with them?
+
+Use two independent command lists with the same starting angles and final question. Subtract the predictions for the two lists and compare this difference to the true difference. The [response score](mixing_twins_pilot.md) is one minus the squared error of the difference divided by the squared change of the target, both averaged over 1,024 pairs. Predicting the same thing twice scores zero. The test uses fresh inputs on the same 32 systems, without retraining.
+
+![Ordinary error and scores against paired command replacement](../results/sweeps/mixing_twins.png)
+
+| Model | Mild short tests passed | Mild four-command score | Strong four-command score | Strong 16-command score |
+| --- | ---: | ---: | ---: | ---: |
+| SwiGLU | 32 | .0059 | .0037 | −.0034 |
+| Liquid | 32 | .0045 | .0031 | −.0034 |
+| GRU | 32 | .0082 | .0045 | −.0030 |
+| CfC | 32 | .0044 | .0032 | −.0035 |
+| Additive, true phases | — | .8659 | .1559 | .0001 |
+| Frozen | 32 | .9266 | .1194 | −.9096 |
+| Free | 32 | .9998 | .9999 | .9521 |
+| Tied | 32 | .9999 | .9999 | .9651 |
+
+**All 32 Mild Liquid fits fell below the specified response minimum of .10**. The mean score was .00449 with marginal 95% interval [.00086, .00812]. The adjusted two-sided sign-test probability against the minimum was below $2.74\times 10^{-7}$. Mild SwiGLU, GRU and CfC also missed the minimum on every system. There is no qualifying extrapolation comparison here among these four models. The short tests in the table are the original harness checks. The last column for Frozen and the general networks shows descriptive failures at a new length.
+
+Tied and Free have much stronger structural information. Both update the angles after each command. Frozen uses the starting angles in every speed calculation. Additive knows the exact phases but can only add isolated command effects. Its performance drops sharply as control strength increases, even at the original length. Changing just one random command at 16 Strong steps gives .959 for Tied, .945 for Free and less than .001 in absolute value for Additive. At 32 steps even Tied averages only .324 for a single replacement.
+
+Of [588 specified tests](mixing_twins_replication.md), 334 qualified, 147 favored the candidate, 96 the control and 91 did not meet all decision criteria. Failed Field runs remain in the descriptive tables and disqualify affected decisions. The [interaction analysis](mixing_interactions.md) gives a population interpretation of this test.
+
+[All models and lengths](../results/sweeps/mixing_twins_replication/means.csv) · [Order estimates](../results/sweeps/mixing_twins_replication/interactions.csv) · [Tests](../results/sweeps/mixing_twins_replication/contrasts.csv) · [Matched scores](../results/sweeps/mixing_twins_replication/contrast_seeds.csv)
+
+## How many commands must interact?
+
+Suppose a predictor can use the start and question freely at every step. It can sum as many functions as desired, each using a different selection of at most $d$ of the $m$ commands. How large must $d$ be to explain half the target power? The [marked Fourier calculation](mixing_interactions.md) gives the answer for the best possible predictor of this form. It includes arbitrary adaptive strategies that query at most $d$ commands. It leaves open architectures applying a nonlinear function to a summary that already uses all the commands.
+
+![Interaction order needed to explain half the target energy for two strengths of the same smooth commands](../results/sweeps/mixing_orders.png)
+
+| Length | Minimum order for half, Mild | Minimum order for half, Strong | Maximum Strong power explained using half the commands per term |
+| ---: | ---: | ---: | ---: |
+| 4 | 0 | 3 | .4478 |
+| 8 | 0 | 6 | .2339 |
+| 16 | 1 | 14 | .06736 |
+| 32 | 2 | 29 | .00590–.00591 |
+| 48 | 4 | 45 | .000529–.000644 |
+| 64 | 6 | 61 | .000048–.000424 |
+
+The first three columns agree at both ends of the [numerical bounds](mixing_orders.md). All entries use the true phases. Order zero means predicting from just the start and query. At 32 Strong commands, even omitting only the highest order irreducibly costs about .147 MSE. At 64 the corresponding loss is between .124 and .145. The [proof](mixing_interactions.md#why-only-finitely-many-steps-are-missed) gives a positive limiting cost on Strong and shows that every fixed gain over zero requires interactions that omit only a bounded number of commands.
+
+Two independent checks use the previous experiment. At four Strong commands the calculated powers for orders 0 through 4 are .0691, .1405, .2382, .2926 and .2596. The [16-way combinations](../results/sweeps/mixing_twins_replication/interactions.csv) gave .0729, .1354, .2440, .2932 and .2583. At 32 Strong commands replacing a single uniformly chosen input should give half squared change between .89038 and .89079, compared with .89139 observed. On Mild the values were .08789 and .08847. The observed values have sampling error. The population calculation uses a deterministic recursion with bounded exit terms and ordinary floating-point arithmetic.
+
+[All 4,288 cumulative powers](../results/sweeps/mixing_orders/bounds.csv) · [Both frequency cutoffs and single-command effects](../results/sweeps/mixing_orders/numerical.csv) · [Implementation](../scripts/mixing_orders.py)
+
+## Updating the predicted position or changing the cell
+
+There is a large performance improvement that survives the replacement test. **Where the model evaluates the field** accounts for much of it. The [paired training study](impact_replication.md) used 32 new systems, two amplitudes, three ways of presenting the same number of noisy terminal observations and 27 architectures. Each model saw four commands per training trajectory. With Fixed and Live the only change in the code is which angle supplies the features in the velocity update. Both models are trained from the same initialization. Fixed always uses the start. Live uses the most recent predicted angles. Both predict a matrix of coefficients using just the history of command types and durations.
+
+![Prediction error by model and amplitude, including failures of the short checks](../results/sweeps/impact.png)
+
+With independent training trajectories, mean 16-step RMSE on Mild fell by **.39231** for Liquid, paired 95% interval [.38368, .40093], 32 of 32 improvements. The excess error above four-step RMSE fell by .30115 [.29383, .30846]. Both Holm probabilities were .00000168 over the 3,600 comparisons. Fixed failed the short fit threshold on every Strong draw. Its comparison there cannot establish an extrapolation benefit.
+
+| Model | Mild 4 | Mild response at 4 | Mild 16 | Strong 4 | Strong 16 | Strong 32 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Raw Liquid | .417 | .005 | .739 | .965 | 1.005 | 1.007 |
+| Fixed Liquid | .115 | .922 | .450 | .906 | 1.386 | 1.419 |
+| Live Liquid | .024 | .997 | .058 | .060 | .620 | 1.195 |
+| Live SwiGLU | .024 | .997 | .056 | .060 | .616 | 1.195 |
+| Live GRU | .025 | .996 | .060 | .062 | .635 | 1.212 |
+| Live CfC | .024 | .997 | .057 | .060 | .620 | 1.203 |
+| Live table, 64 parameters | .013 | .999 | .031 | .027 | .400 | 1.062 |
+| Tied, 8 parameters | .005 | 1.000 | .010 | .009 | .184 | .801 |
+
+Entries other than response are mean per-system RMSE. Raw Liquid failed the combined short tests on every draw in this panel. Its longer results are descriptive. The first four Live models differ in the second Transformer sublayer. The table replaces the entire Transformer with four learned arrays, without supplying the true axes. Tied is given the correct wiring and field form. A Live state update still needs sequential evaluation when SwiGLU supplies the coefficients.
+
+Across the two amplitudes and three training designs **none of 18** Live Liquid comparisons with the three other Live hybrids reached a 16-step decision. The Live table beat Live Liquid in all six, including on short error and the excess error. On Strong IID data its 16-step advantage was .22043 [.20494, .23593] in 32 of 32 pairs. Even that table averaged worse than a zero forecast at 32 Strong commands.
+
+Using shared starts in training, or additionally upweighting the difference between responses ninefold, did little for Raw Liquid. The ordinary Mild short RMSE test passed all 96 attempts. The replacement check passed zero, zero and one of the 32 systems with independent, paired and reweighted trajectories respectively. Among 24 comparisons of the four Live hybrids across training methods, the later method improved 16-step predictions in none and worsened them in five. All comparisons use the same number of scalar readings.
+
+[Inputs and architecture changes](impact_pilot.md) · [All means](../results/sweeps/impact_replication/means.csv) · [Paired decisions](../results/sweeps/impact_replication/contrasts.csv) · [Individual differences](../results/sweeps/impact_replication/contrast_seeds.csv)
+
+## What is in the frozen weights?
+
+The [same-weight test](impact_reduction_replication.md) used a fresh bank of paired commands and **zero additional training readings**. Replace each history-dependent coefficient generator by its mean over the distribution of training prefixes at a fixed current type. This gives a 64-number table for each trained network. Then choose the stronger cross-axis block for each command, impose the form of a circle and normalize its radius. The inferred assignment was always correct for the tested Live networks and tables. Neither the axes nor any observations of the true field entered these reductions.
+
+![Each constraint added to a frozen network or table, measured on fresh 16-step and 32-step tests](../results/sweeps/impact_reduction.png)
+
+| Model trained on independent Strong examples | Original | Mean | Axis | Circle | Unit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Live Liquid | .6157 | .6003 | .3986 | .3365 | .2822 |
+| Live SwiGLU | .6125 | .6025 | .4002 | .3392 | .2857 |
+| Live GRU | .6318 | .6037 | .4019 | .3436 | .2857 |
+| Live CfC | .6098 | .5993 | .3953 | .3343 | .2802 |
+| Live table | .3979 | unchanged | .2385 | .1809 | .1277 |
+
+Entries are mean RMSE over 32 systems at 16 Strong commands. The primary Liquid comparison of Unit with Mean improved by **.31816** [.29093, .34539], 32 of 32 wins and Holm probability .00000101 over 2,160 tests. At 32 steps the original and Unit Liquid forecasts gave 1.1966 and .8949. The original and Unit table gave 1.0450 and .6614. These are effects of progressively stronger assumptions on the same fitted tensors.
+
+There is a [projection identity](impact_reduction_pilot.md#one-loss-that-averaging-always-improves) for the local velocity error on true states. In the Strong IID condition, averaging removed 7.6% of that error in Liquid and 13.6% in GRU on average. There is no corresponding theorem for the terminal prediction. Of 48 forecast comparisons of Mean versus the unreduced network at 16 steps only three showed an improvement meeting the criteria. Choosing one cross-axis block improved on Mean in 48, fitting a circle on top of that helped in 39 and constraining its radius helped in 48. All 48 comparisons include the same 32 systems under varied training and testing conditions. They are dependent.
+
+The projected table beat the original Tied model at 16 steps in all 12 panels. In the displayed condition the errors were .1277 and .1907, with the lower error on 31 of 32 draws. The [Tied training rule](../mixing/models.py) fits free sine and cosine coefficients per command. This left an important mismatch in how the two models were scored.
+
+[Reduction means](../results/sweeps/impact_reduction_replication/means.csv) · [Local error components](../results/sweeps/impact_reduction_replication/local.csv) · [Paired decisions](../results/sweeps/impact_reduction_replication/contrasts.csv)
+
+### When both radius constraints match
+
+In a [separate follow-up](impact_radius.md) using the very same test paths, we normalized Tied too. This removed 49.7% of its local squared coefficient error under Strong IID training. At 16 Strong commands the RMSE fell from .1907 to **.1384**, 32 improvements in 32 pairs, mean benefit .05229 [.04033, .06425]. The corresponding comparison with the projected table now gave .1384 versus .1277. Tied won 11 of 32 pairs, a mean disadvantage of .01070 with marginal 95% interval [.00036, .02105]. This missed both the 10% effect size requirement and the corrected probability threshold.
+
+Across all twelve panels at 16 steps the normalized Tied and normalized table comparison passed in neither direction. This does not establish equivalence. Normalized Tied beat each of the four normalized hybrids on all twelve panels and improved on its own unnormalized predictions on eleven. The available evidence favors estimating the motion geometry, with little reason here to prefer a large history-dependent coefficient network.
+
+[Matched scores](../results/sweeps/impact_radius/means.csv) · [All 288 decisions](../results/sweeps/impact_radius/contrasts.csv)
+
+## How many extra steps does one more bit of initial precision buy?
+
+[Two decision problems](mixing_sensitivity.md) · [1,746 numerical intervals](../results/sweeps/mixing_sensitivity/bounds.csv) · [Implementation](../scripts/mixing_sensitivity.py)
+
+Use the exact Strong equations and phases, fully observed commands and a fresh terminal question. In the first problem add a wrapped Gaussian error of standard deviation $1/D$ to each initial angle. In the second give an exact reset but bound the root mean squared norm of a predictor's gradient in that reset by $D$. For each problem price the optimal prediction from the averaged Fourier powers. The Gaussian response attenuates each mode exponentially in squared frequency. The optimal gradient-constrained forecast shrinks each coefficient by a rational factor.
+
+| $D$ | First step with optimal MSE above .5 under reset noise | First step with optimal MSE above .5 under gradient limit |
+| ---: | ---: | ---: |
+| 2 | 4 | 17 |
+| 4 | 9 | 22 |
+| 8 | 14 | 28 |
+| 16 | 19 | 33 |
+| 32 | 24 | 38 |
+| 64 | 29 | 44 |
+| 128 | 34 | 49 |
+| 256 | 39 | 54–56 |
+| 512 | 44 | 59–66 |
+| 1,024 | 49 | 63 or later |
+
+At every doubling in this table the reset-noise horizon increases by **five commands**. For example, at $D=1024$ the intervals for MSE at 48 and 49 are [.4835, .4898] and [.5037, .5104], rounded outwards. In the gradient case a budget of 128 has its transition at the very same step 49. Repeating that numerical ratio at larger sizes would require tighter bounds. The grid loses power on leaving the square of radius 8,192. The uncertainty reflects censoring, aliasing, binning and scalar optimization, with no rigorous floating-point error certificate. The largest mass discrepancy and removed negative mass were each below $4.5\times10^{-15}$.
+
+![Optimal MSE rises with forecast length for a noisy reset or a limit on input gradients.](../results/sweeps/mixing_sensitivity.png)
+
+## From learning a coefficient to learning an entire velocity
+
+[Unknown curves and theorem](curves.md) · [Adaptive experiment](curves_adaptive.md) · [Learning lower bound](curves_lower.md) · [Stability](curves_robust.md) · [Attention depth](curves_depth.md) · [Revisiting past pulses](curves_reads.md) · [Varying memory](curves_schedule.md)
+
+The earlier example required fitting four phases. The new model hides which coordinate moves as well as the direction in five dimensions that turns a supplied control into motion. Norm and speed are both fixed. This keeps the random amounts of local stretching comparable while allowing infinitely many unknowns. A scalar noisy terminal reading can be used to calibrate the flow. The proposed theorem prices the competing demands of spatial coverage, noise and length of the calibration path. Its proof depends on a hidden twist in the tangent field and on a learning strategy that amplifies a measured difference on purpose.
+
+The memory question changes when a recurrent predictor can read a fraction of the original inputs again. At the critical costs for calibration and memory, rereading half the pulses gives proposed limiting MSE $5/8$. Each constraint in isolation gives $1/2$. They act on two overlapping portions of the same growth history. The proof concerns indexed reads and specified forms of raw input retention, with no automatic extension to learned attention keys. These are research drafts pending mathematical review.
+
+### Independent estimate of the horizon
+
+[Two Poisson equations](mixing_growth.md) · [Eight discretizations](../results/sweeps/mixing_growth/growth.csv) · [Three independent checks](../results/sweeps/mixing_growth/errors.csv)
+
+Numerically the log growth per Strong command is $\lambda\simeq .13515872$ and its asymptotic standard deviation is $\nu\simeq .37587431$. We used no forecast errors to obtain these two numbers. On the largest grid the estimated errors from the two equation residuals are below $6.8\times10^{-11}$ and $1.3\times10^{-8}$ respectively, without a formal bound on machine rounding. Integrating the variance of just the first shear would omit serial dependence.
+
+Thus the leading half-error horizon is **5.1284 commands per bit in each angle** in the long-run limit. The finite increments of five are close to that rate. The same calculation gives .3900 working bits per command in the asymptotic peak-storage problem for two angles. For a [schedule that can shrink](curves_storage.md) the leading **sum** of working bits over a word of length $m$ with no rereads is about $.1950m^2$. These statements allow an order-$\sqrt m$ uncertainty region in the location of the forecast transition and do not predict how many fixed-point bits a short practical implementation needs.
+
+### Multiple sources of uncertainty on a single path
+
+[Observation model and error analysis](mixing_kicks.md) · [871 estimates with simultaneous intervals](../results/sweeps/mixing_kicks/means.csv) · [Sampler](../scripts/mixing_paths.py)
+
+How much does the same difficulty affect different parts of a forecast? Take the Strong sine system with **known** dynamics. Hide independent Gaussian shifts in both coordinates from the forecaster. For a perturbation with $j$ commands to go, set its standard deviation per angle to $\exp(-\lambda j)$, matching the usual growth over the remaining commands. The best MSE is a joint expectation over one backward path of integer Fourier frequencies. Independent perturbations act on overlapping portions of that path.
+
+| Commands | Start only | Midpoint only | Both | Both, threshold approximation |
+| ---: | ---: | ---: | ---: | ---: |
+| 16 | .5856 | .6028 | .7550 | .6497 |
+| 64 | .5509 | .5679 | .6969 | .6436 |
+| 256 | .5262 | .5363 | .6598 | .6342 |
+| 1,024 | .5128 | .5192 | .6423 | .6302 |
+| 2,048 | .5084 | .5128 | **.6372** | .6286 |
+| Predicted limit | .5000 | .5000 | .6250 | .6250 |
+
+The fourth data column replaces gradual attenuation by a hard cutoff on log frequency. At 2,048 commands the interval for the two actual shifts is [.6322, .6423]. Even this length **does not reach the limit** to the precision of the calculation. Moving the second perturbation to one quarter or three quarters of the remaining path gives .6816 and .5934, respectively, with predictions of $2/3$ and $7/12$ in the limit.
+
+For perturbations at **every** position including the start and very end, multiply all the standard deviations by $\exp(-\nu\sqrt m)$ for total length $m$. The MSE at 2,048 is .3544 [.3494, .3595], compared with .1634 [.1583, .1685] under only the initial perturbation at that precision. The continuous limit predicts .3173 and .1587 respectively. Counting just whether the log frequency ever exceeds the threshold gives .3141 [.3090, .3191]. A path can accumulate many small losses without ever passing that threshold.
+
+![Single and repeated disturbances in a known system. Shading includes sampling and kernel approximation error.](../results/sweeps/mixing_kicks.png)
+
+The 262,144 paths use integer coordinates with 536,870,912 recorded transitions. We approximate large shift probabilities with a discrete distribution sampled by integer rejection. The largest simultaneous bias allowance is .000592 after rounding up. The two-sided sampling allowance is .004473, jointly across times, questions and approximation costs. This calculation assumes independent random draws and excludes arithmetic roundoff. All 96 overlaps with the separate finite grid calculation passed. No point estimate missed a grid interval by more than .001073. This checks a prediction about how growth accumulates in a known system. Unknown functions and restricted internal memory enter the preceding theoretical argument through additional steps that this simulation cannot validate.
+
+## Does a liquid graft help learn a rule for coupled motion?
+
+In [two linked studies](curves_replication.md) the learner saw noisy terminal readings after four commands. A hidden rule determines which of two angles moves and how that motion depends on the other angle. We drew 32 new systems in each of six conditions. All methods used the same examples within each draw. The [first study](curves_pilot.md) tested 21 architectures. The [second](velnorm_pilot.md) changed three restrictions on a velocity predictor in four Transformer variants, adding 28 architectures.
+
+**The coupling pattern helped.** For Strong Loops, the primary test, restricting learned tables of frequencies through seven to exclude each coordinate's effect on itself (Cross7) lowered 16-command RMSE from .84212 to .62120 compared with the unrestricted Full7. The improvement was .22091 [.19992, .24191], 32/32 wins, Holm-adjusted sign probability .00000350. Four-command RMSE already improved by .14296. The extra improvement over that was .07795 [.05888, .09703], 31 wins and adjusted probability .0000821. Five of six 16-command comparisons passed. On Strong Circle no Full7 fit met both short criteria. The table methods encode domain knowledge about the motion, with no attention or recurrent neural sublayer.
+
+![Matched errors and eligibility after capping the liquid velocity predictor](../results/sweeps/curve_coupling.png)
+
+**The cap prevented specific numerical failures.** All 32 unrestricted Series Liquid fits on Strong Circle failed a double-precision check of whether predictions depend on the size of the batch. Keeping the root mean square field and its derivative within the known bounds changed this to zero failures (adjusted probability .00000350). None of the 32 capped fits met both short criteria on Strong Circle. The same change on Strong Ripple and Strong Loops also eliminated all 32 failures each, with only 5 and 14 eligible fits left. Passing a numerical check says little about learning the short task.
+
+Of 180 matched comparisons of Liquid with SwiGLU, GRU or CfC across heads and conditions, **101** had 32 eligible pairs for long forecasts. No matched 16-command RMSE difference passed. The only decisions among these comparisons were six higher failure rates and nine larger discrepancies under subdivision with Liquid. A missing pair blocks an inference. The result leaves open the performance of more reliably trained variants.
+
+The 9,408 first attempts produced 8,767 successful fits, 6,361 eligible fits and 641 batch-shape failures. Replay reproduced 484,780,032 scalar predictions exactly on completed fits. Failure diagnostics are separate and never upgrade a failed fit. Of the [7,506 planned tests](../results/sweeps/curves_replication/contrasts.csv), 1,914 met the criteria in one direction or the other. [All 26,688 seed pairs](../results/sweeps/curves_replication/contrast_seeds.csv) · [Original means](../results/sweeps/curves_replication/means.csv) · [Restricted means](../results/sweeps/velnorm_replication/means.csv)
+
+## Which frequencies should a learned motion law keep?
+
+[Conditional moments and pilot](curves_identification.md) · [32-system design](curves_identification_replication.md) · [Means](../results/sweeps/curves_identification_replication/means.csv) · [960 comparisons](../results/sweeps/curves_identification_replication/contrasts.csv) · [Paired changes](../results/sweeps/curves_identification_replication/contrast_seeds.csv)
+
+These learners received the **same** 32,768 noisy terminal scalars from four-command paths as the 49 neural and table candidates. Every stored example was checked against the parent data. Infer the balanced assignment from responses predicted without command directions, then fit coefficients of the moving coordinate from the actual controls. Smooth starts with a moment estimate projected onto a speed ball. Cold starts from zero. Both then fit all 300 coefficients via nonlinear least squares. Select starts with Smooth, applies a group threshold and refits.
+
+| Geometry | Cold | Smooth | Select | Soft Select | Coefficients after selection |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mild Circle | .0448 | .0448 | **.0164** | .0164 | 40 |
+| Strong Circle | .3213 | .3213 | **.1615** | .1496 | 40 |
+| Mild Ripple | .0452 | .0452 | **.0257** | .0257 | 100 |
+| Strong Ripple | .2970 | .2970 | **.1974** | .1958 | 100 |
+| Mild Loops | .0508 | .0508 | .0589 | .0589 | 192.81 |
+| Strong Loops | .4978 | .4978 | .4964 | .4865 | 248.75 |
+
+Entries are 16-command RMSE averaged over systems, except the last column. Bold marks Select improvements over Smooth meeting all criteria at this horizon. The predeclared Strong Ripple comparison favored Select on all 32 draws, mean reduction .09961, paired 95% interval [.08897, .11026], Holm-adjusted $p=4.47\times10^{-7}$. The reduction beyond the short fit was .09111 [.08067, .10155]. Smooth and Cold were nearly identical here. The evidence supports pruning on this law without demonstrating a special advantage for the projected initialization.
+
+On Strong Loops, which is generally outside the seven-frequency basis, the corresponding change was .00146 with 18 wins and no decision. On Mild Loops selection **hurt**. Using the local covariance to attenuate predictions did not yield a qualifying 16-step gain over unattenuated Select on any of the six tasks. Select beat Cross7 on every task at 16. That comparison changes the optimizer and how much structure is imposed. It cannot isolate a benefit of feature selection.
+
+All 192 system and task combinations recovered the wiring. The 1,536 fitted estimates and 22,464 scored conditions replayed. No test prediction differed by more than $1.64\times10^{-7}$ between arithmetic checks. The [source](../scripts/curves_identification.py) stores the incremental time for selection and refitting separately. Deploying Select from scratch also requires the earlier estimation stages.
+
+![Starting the full fit from zero or a projected estimate gave similar errors. Group selection improved the two finite harmonic laws.](../results/sweeps/curves_identification.png)
+
+## Can a better measurement buy a longer forecast?
+
+[Probe construction](curves_active.md) · [Predeclared tests](curves_active_replication.md) · [Means and gates](../results/sweeps/curves_active_replication/means.csv) · [All 4,824 decisions](../results/sweeps/curves_active_replication/contrasts.csv) · [Draws](../results/sweeps/curves_active_replication/contrast_seeds.csv)
+
+This time the learner may choose resets, commands and the terminal question. It still receives a single scalar with standard deviation .2 noise. Both Repeat and Stretch are adaptive. They use paired positive and negative probes to measure four directions perpendicular to a current estimate of velocity. Repeat reuses the first command. Stretch alternates which angle moves, using nearby fitted velocities to estimate how to magnify a small displacement. The difference is large even though **every pair has matching numbers of scalar readings and commands**.
+
+At 32,768 labels, 64 locations per type and cap four, both use 69,272 commands. The nominal linear gain of the four-command probe is four for Repeat and 33 for Stretch. After calibration, both interpolate with the same normalized periodic cubic and simulate at the current predicted angles. Test paths are independent with Strong controls.
+
+| Law | 4 Repeat | 4 Stretch | 16 Repeat | 16 Stretch | 32 Repeat | 32 Stretch | 48 Repeat | 48 Stretch |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Circle | .0252 | .0031 | .3755 | .0739 | 1.0378 | .5730 | 1.3082 | 1.0403 |
+| Ripple | .0253 | .0033 | .3415 | .0786 | .9677 | .5325 | 1.2653 | .9988 |
+| Loops | .0246 | .0037 | .3120 | **.0826** | .8576 | .4907 | 1.1713 | .9214 |
+
+The columns give average RMSE at the indicated test length. The **primary Loops contrast** at 16 commands favored Stretch on 32 of 32 systems. The paired reduction was .22937 [.22143, .23732], Holm-adjusted $p=2.25\times10^{-6}$. Even after subtracting each procedure's four-step error the advantage was .20851 [.20045, .21658]. The replacement response at 16 rose from .9010 to .9929. All three laws passed the 16, 32 and 48-step paired criteria here. At 48 the absolute error is already near or above a zero predictor's RMSE of one. A paired improvement is a weaker result than a good forecast.
+
+![With matched calibration budgets, Stretch reduces error across three laws, with degradation at longer lengths.](../results/sweeps/curves_active.png)
+
+### The limit of simply amplifying more
+
+Across 84 equal-cost Stretch versus Repeat pairs, 67 favored Stretch at horizon 16 and all 67 passed the increase-in-error criterion too. No 16-step pair favored Repeat. By 48 only 33 of 84 comparisons favored Stretch. All 7,296 fits passed both short gates. No wiring mistakes occurred. At 24, 32 and 48 there were respectively 93, 260 and 439 fits with a discrepancy over $10^{-5}$ between ordinary double and extended arithmetic. The corresponding comparisons were disqualified at that length. The separate [higher precision check](curves_active_precision.md) leaves these decisions untouched.
+
+At 32,768 labels and 64 nodes increasing the cap from four to eight while retaining Stretch reduced 16-step RMSE from .0739 to .0026 on Circle and from .0786 to .0405 on Ripple. It increased to .1064 on Loops with no decision. The longer design used 117,944 commands. Across the three laws with 131,072 labels and cap eight, changing **only** grid density from 128 to 256 points per type took 16-step Stretch errors from .0015, .0043 and .0153 up to .4052, .4383 and .4062. Every one of 32 draws on each law favored the coarser grid. An estimator with more spatial resolution can start the amplification with fewer, noisier readings of direction at every point. Which part of this process fails first needs a separate intervention.
+
+These results concern active measurement in a controlled system. They do not turn the new learner into a direct competitor on a fixed set of recorded paths. The four-command iid experiment above answers the latter question.
+
+### A separate arithmetic check over 32 systems
+
+The [decimal replay](curves_active_precision.md) recomputed the largest discrepancy of each fit at each length and all other values where double and extended differed by more than $10^{-5}$. The 65- and 105-digit results agreed on conversion to binary64 for all 142,322 selected responses. Of the 99,338 flagged differences, 81,001 came from Base, 10,217 from Single, 8,120 from Stretch and none from Repeat. In the largest absolute discrepancy from extended precision on [draw 62126](../results/sweeps/curves_active_precision_replication/62126/checks.csv), Ripple, 131,072 labels, 256 nodes, cap eight, word 733 at 48 commands, ordinary double gave $-1.358$, extended gave $-1.256$, and both decimal evaluations gave $+1.389$. More precision can change even the sign. This is error **in evaluating the fitted system**, distinct from error in learning it.
+
+Among the inspected responses no extended deviation from the high-precision calculation exceeded $5.7\times10^{-10}$ through length 16. At 24 the largest was below $3\times10^{-6}$. At 32 and 48 respectively, two and 3,316 inspected values missed by more than .001. Selection by disagreement cannot exclude cases where the two conventional implementations agree on the same wrong answer. The published score tables still use the originally specified arithmetic and the comparisons retain every original exclusion.
+
+## Which direction estimate broke the fine grid?
+
+[Two-location intervention](curves_window.md) · [Replication](curves_window_replication.md) · [Means](../results/sweeps/curves_window_replication/means.csv) · [4,608 paired tests](../results/sweeps/curves_window_replication/contrasts.csv) · [Directions at each stage](../results/sweeps/curves_window_replication/alignment.csv)
+
+Stretch needs a direction at the site under calibration and another at a common reference point for the other angle. The latter estimate is reused at many sites. After taking identical initial readings, change just the choice of neighbors for estimating each slope. On 32 fresh systems, take 131,072 scalar readings at 256 locations per type with cap eight (474,296 commands). The entries are mean 16-command RMSE.
+
+| Law | Adjacent | Pool at site | Pool at reference | Pool at both | Use both true directions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Circle | .2904† | .2041 | .0082 | .0015 | .0015 |
+| Ripple | .2915 | .2109 | .0332 | .0178 | .0184 |
+| Loops | .3542 | .2962 | .0962 | **.0749** | .0734 |
+
+The Loops primary reduction was .27925 [.22005, .33844], 32 of 32 wins, Holm-adjusted $p=2.15\times10^{-6}$. For the increase from length four to 16 the reduction was .24000 [.19365, .28635]. Changing the shared reference alone gave a .25795 reduction, against .05796 when changing only the site. Estimated mean cosine at the reference in round two increased from .545 to .992. At that round the site direction has yet to be used.
+
+The reference directions from the simulator are a privileged diagnostic. Even using both true directions gave no qualifying reduction over Pool on Loops here. At 128 locations, Pool at both gave **.00836**, beating the finer grid on every draw. The remaining deficit at 256 locations involves more than a bad choice of slopes. The higher density also changes the number of readings contributing to each estimate of velocity.
+
+![Sharing a more precise estimate gives most of the reduction on Loops. The coarser grid still forecasts better.](../results/sweeps/curves_window.png)
+
+All 4,800 fits passed the short gates and recovered the axis assignments. †One Circle fit in the Adjacent column failed the arithmetic check at 16, disqualifying its corresponding comparisons. On draw 62227 word 282 the error between ordinary and extended precision was $1.96\times10^{-5}$. An independent calculation at 65 and 105 digits agreed on rounding, within $6.6\times10^{-9}$ of the extended result. The gate stays closed. At horizons 24, 32 and 48, seven, ten and 29 fits respectively failed this check. Every fit, command and noisy reading replayed.

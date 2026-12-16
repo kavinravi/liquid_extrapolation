@@ -1,0 +1,224 @@
+{
+  "tasks": [
+    "impact_mild_iid",
+    "impact_mild_paired",
+    "impact_mild_focus",
+    "impact_strong_iid",
+    "impact_strong_paired",
+    "impact_strong_focus"
+  ],
+  "models": {
+    "raw_swiglu": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "raw_swiglu"
+      }
+    },
+    "raw_liquid": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "raw_liquid"
+      }
+    },
+    "raw_gru": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "raw_gru"
+      }
+    },
+    "raw_cfc": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "raw_cfc"
+      }
+    },
+    "reset_swiglu": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "reset_swiglu"
+      }
+    },
+    "reset_liquid": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "reset_liquid"
+      }
+    },
+    "reset_gru": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "reset_gru"
+      }
+    },
+    "reset_cfc": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "reset_cfc"
+      }
+    },
+    "cross_swiglu": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "cross_swiglu"
+      }
+    },
+    "cross_liquid": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "cross_liquid"
+      }
+    },
+    "cross_gru": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "cross_gru"
+      }
+    },
+    "cross_cfc": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "cross_cfc"
+      }
+    },
+    "sum_swiglu": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "sum_swiglu"
+      }
+    },
+    "sum_liquid": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "sum_liquid"
+      }
+    },
+    "sum_gru": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "sum_gru"
+      }
+    },
+    "sum_cfc": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "sum_cfc"
+      }
+    },
+    "fixed_swiglu": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "fixed_swiglu"
+      }
+    },
+    "fixed_liquid": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "fixed_liquid"
+      }
+    },
+    "fixed_gru": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "fixed_gru"
+      }
+    },
+    "fixed_cfc": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "fixed_cfc"
+      }
+    },
+    "live_swiglu": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "live_swiglu"
+      }
+    },
+    "live_liquid": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "live_liquid"
+      }
+    },
+    "live_gru": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "live_gru"
+      }
+    },
+    "live_cfc": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "live_cfc"
+      }
+    },
+    "table_fixed": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "table_fixed"
+      }
+    },
+    "table_live": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "table_live"
+      }
+    },
+    "tied": {
+      "factory": "impact.models:model",
+      "kwargs": {
+        "kind": "tied"
+      }
+    }
+  },
+  "seeds": [
+    60101,
+    60102,
+    60103,
+    60104,
+    60105,
+    60106,
+    60107,
+    60108,
+    60109,
+    60110,
+    60111,
+    60112,
+    60113,
+    60114,
+    60115,
+    60116,
+    60117,
+    60118,
+    60119,
+    60120,
+    60121,
+    60122,
+    60123,
+    60124,
+    60125,
+    60126,
+    60127,
+    60128,
+    60129,
+    60130,
+    60131,
+    60132
+  ],
+  "baseline": "raw_swiglu",
+  "eval_size": 512,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 32
+  },
+  "extra_sources": [
+    "notes/impact_pilot.md",
+    "mixing/__init__.py",
+    "mixing/models.py",
+    "readouts/__init__.py",
+    "readouts/models.py",
+    "notes/impact_replication.md"
+  ]
+}

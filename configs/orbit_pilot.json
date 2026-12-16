@@ -1,0 +1,96 @@
+{
+  "tasks": [
+    "orbits_plus_half",
+    "orbits_minus_half",
+    "orbits_moving_spread",
+    "orbits_two_spread"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "cfc": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "direct": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "direct"
+      }
+    },
+    "consistent": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "consistent"
+      }
+    },
+    "field": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "field"
+      }
+    },
+    "single": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "single"
+      }
+    },
+    "periodic": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "periodic"
+      }
+    },
+    "relax": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "relax"
+      }
+    },
+    "speed": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "speed"
+      }
+    },
+    "joint": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "joint"
+      }
+    }
+  },
+  "seeds": [
+    43991
+  ],
+  "baseline": "direct",
+  "eval_size": 128,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 32
+  },
+  "extra_sources": [
+    "notes/orbit_pilot.md"
+  ]
+}

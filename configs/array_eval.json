@@ -1,0 +1,101 @@
+{
+  "tasks": [
+    "array_co",
+    "array_methane"
+  ],
+  "models": {
+    "swiglu": "swiglu",
+    "swi_decay": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": true,
+        "carry": true,
+        "feedback": false
+      }
+    },
+    "swi_liquid": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": true,
+        "carry": true,
+        "feedback": true
+      }
+    },
+    "gru": "gru",
+    "power": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "power"
+      }
+    },
+    "affine": "affine",
+    "liquid": "liquid",
+    "liquid_const": "liquid_const",
+    "cfc": "cfc",
+    "low_rank": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "LowRank"
+      }
+    },
+    "two_stage_both": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "placement": "both"
+      }
+    },
+    "constant_both": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "constant": true,
+        "placement": "both"
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    230834,
+    230835,
+    230836,
+    230837,
+    230838,
+    230839,
+    230840,
+    230841,
+    230842,
+    230843,
+    230844,
+    230845,
+    230846,
+    230847,
+    230848,
+    230849,
+    230850,
+    230851,
+    230852,
+    230853,
+    230854,
+    230855,
+    230856,
+    230857
+  ],
+  "eval_size": 128,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "batch_size": 32,
+    "warmup": 48,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "dynamics/clock.py",
+    "transients/__init__.py",
+    "transients/__main__.py",
+    "transients/record.py",
+    "notes/array_data.md",
+    "notes/array_calibration.md",
+    "notes/array_confirmation.md"
+  ]
+}

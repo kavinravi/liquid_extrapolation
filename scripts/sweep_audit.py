@@ -81,14 +81,40 @@ def tasks(first):
             "volume": "volume",
             "exposure": "exposure",
             "cadence": "cadence",
+            "plant": "plants",
+            "schedule": "scheduling",
+            "array": "transients",
+            "response": "responses",
+            "blend": "blends",
+            "pulse": "voltages",
+            "context": "contexts",
+            "mixsensor": "observables",
             "align": "alignment",
             "phase": "phase",
             "keyed": "keyed",
             "recall": "recall",
             "settings": "settings",
             "conditional": "conditional",
+            "signed": "signed",
+            "surfaces": "surfaces",
+            "orbits": "orbits",
+            "torus": "torus",
+            "turns": "turns",
+            "readouts": "readouts",
+            "planar": "planar",
+            "retiming": "retiming",
+            "motifs": "motifs",
+            "encoders": "encoders",
+            "mixing": "mixing",
+            "impact": "impact",
+            "curves": "curves",
+            "attitude": "attitude",
             "evidence": "sensor" if first == "evidence_turn" else "evidence",
-            "feature": "curved" if first in ("feature_local", "feature_poly") else "feature",
+            "feature": "interactions"
+            if first in ("feature_twist", "feature_even", "feature_single")
+            else "curved"
+            if first in ("feature_local", "feature_poly")
+            else "feature",
             "pulses": "displacements",
             "exchange": "exchange",
             "interference": "interference",
@@ -251,11 +277,22 @@ def evidence(path, ids, raw):
     }.items():
         if key in m:
             check(target, m[key])
+    if folder.name == "mixing_width":
+        from scripts.mixing_width import RADII, REF, STEPS
+
+        # This calculation's reference is a Fourier grid radius, not a parent run.
+        require(
+            m.pop("reference", None) == REF
+            and m.get("steps") == STEPS
+            and m.get("radii") == list(RADII),
+            "Unexpected reference grid",
+        )
     for sid in [m[k] for k in ("study", "reference") if k in m] + list(
         m.get("studies", {}).values()
     ):
         require(sid in ids, f"Unknown parent in {folder}")
     remote = {
+        "graft_timing": ("graft_rep_high", "graft_timing"),
         "rollout_cost": ("hybrid_sweep", "rollout_results"),
         "cached_retry": ("hybrid_sweep", "cached_results"),
         "volume_replication_scores": ("volume_replication", "volume_results"),
@@ -282,6 +319,7 @@ def evidence(path, ids, raw):
         parent, transfer = remote[folder.name]
         require(ids[m["study"]] == parent, f"Unexpected ml2 parent in {folder}")
         separate = folder.name in (
+            "graft_timing",
             "rollout_cost",
             "cached_retry",
             "action_transfer",
@@ -329,6 +367,11 @@ def record(name, key):
 
 
 def links(ids, raw):
+    for path in sorted(OUT.glob("*_references.json")):
+        hashes = load(path)
+        sources(hashes["public"])
+        if raw:
+            sources(hashes["private"])
     for name in ("boundary/hashes", "sparse_pilot/observation_hashes", "sparse_pilot/integers"):
         sources(load(OUT / (name + ".json")))
     for folder, script, key in (

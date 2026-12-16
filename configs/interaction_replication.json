@@ -1,0 +1,138 @@
+{
+  "tasks": [
+    "feature_twist",
+    "feature_even",
+    "feature_single",
+    "feature_poly"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "feedback": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "feedback"
+      }
+    },
+    "cosine": {
+      "factory": "interactions:model",
+      "kwargs": {
+        "degree": 0
+      }
+    },
+    "series3": {
+      "factory": "interactions:model",
+      "kwargs": {
+        "degree": 3
+      }
+    },
+    "series8": {
+      "factory": "interactions:model",
+      "kwargs": {
+        "degree": 8
+      }
+    },
+    "series16": {
+      "factory": "interactions:model",
+      "kwargs": {
+        "degree": 16
+      }
+    },
+    "full8": {
+      "factory": "interactions:model",
+      "kwargs": {
+        "degree": 8,
+        "full": true
+      }
+    },
+    "linear8": {
+      "factory": "interactions:model",
+      "kwargs": {
+        "degree": 8,
+        "rule": "linear"
+      }
+    },
+    "late8_feedback": {
+      "factory": "interactions:model",
+      "kwargs": {
+        "degree": 8,
+        "rule": "feedback",
+        "table": false
+      }
+    },
+    "late8_linear": {
+      "factory": "interactions:model",
+      "kwargs": {
+        "degree": 8,
+        "rule": "linear",
+        "table": false
+      }
+    },
+    "late8_liquid": {
+      "factory": "interactions:model",
+      "kwargs": {
+        "degree": 8,
+        "rule": "liquid",
+        "table": false
+      }
+    },
+    "late8_gru": {
+      "factory": "interactions:model",
+      "kwargs": {
+        "degree": 8,
+        "rule": "gru",
+        "table": false
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    30119,
+    30143,
+    30318,
+    30344,
+    30437,
+    30478,
+    30523,
+    30624,
+    30732,
+    30808,
+    30820,
+    30853,
+    30930,
+    30935,
+    31061,
+    31068
+  ],
+  "case_seed": null,
+  "eval_size": 128,
+  "eval_batch": 32,
+  "training": {
+    "width": 32,
+    "batch_size": 32,
+    "steps": 768,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "notes/interaction_replication.md",
+    "curved/__init__.py",
+    "curved/__main__.py",
+    "feature/__init__.py",
+    "feature/__main__.py",
+    "innovation/__init__.py",
+    "sensor/__init__.py",
+    "sensor/__main__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "scripts/feature_scores.py",
+    "harmonic/__init__.py",
+    "scripts/interaction_scores.py"
+  ]
+}

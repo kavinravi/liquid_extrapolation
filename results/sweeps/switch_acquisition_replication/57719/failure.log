@@ -1,0 +1,28 @@
+Tue Dec 15 20:41:08 UTC 2026
+replay True (57701, 57703, 57705, 57707, 57709, 57711, 57713, 57715)
+57701 800 1600 17.993
+57703 800 1600 19.534
+57705 800 1600 18.843
+57707 800 1600 19.059
+57709 800 1600 18.961
+57711 800 1600 19.561
+57713 800 1600 20.627
+57715 800 1600 17.132
+replay False (57719, 57721, 57723, 57725, 57727, 57729, 57731)
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/switch_acquisition.py", line 131, in run
+    tables = draw(book, seed)
+             ^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/switch_acquisition.py", line 100, in draw
+    fit = sm.active.recover(values, tau, skew, o, tol=sm.TOL)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/switch_active.py", line 126, in recover
+    rate, stats2 = regression(x, a @ x / tau, skew, tol)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/switch_active.py", line 95, in regression
+    matrix, stats = fit_block(np.diag(scales), target, skew, tol)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/motifs_fit.py", line 159, in fit_block
+    raise RuntimeError(f"Uncertified regression gap {gap}")
+RuntimeError: Uncertified regression gap 5.821685320035717e-11

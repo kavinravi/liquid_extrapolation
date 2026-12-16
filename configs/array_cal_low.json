@@ -1,0 +1,138 @@
+{
+  "tasks": [
+    "array_co_cal",
+    "array_methane_cal"
+  ],
+  "models": {
+    "swiglu": "swiglu",
+    "swi_timed": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": true,
+        "carry": false,
+        "feedback": false
+      }
+    },
+    "swi_carry": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": false,
+        "carry": true,
+        "feedback": false
+      }
+    },
+    "swi_decay": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": true,
+        "carry": true,
+        "feedback": false
+      }
+    },
+    "swi_feedback": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": false,
+        "carry": true,
+        "feedback": true
+      }
+    },
+    "swi_liquid": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": true,
+        "carry": true,
+        "feedback": true
+      }
+    },
+    "unit": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "unit"
+      }
+    },
+    "power": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "power"
+      }
+    },
+    "affine": "affine",
+    "liquid": "liquid",
+    "liquid_const": "liquid_const",
+    "cfc": "cfc",
+    "two_stage": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage"
+      }
+    },
+    "two_stage_both": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "placement": "both"
+      }
+    },
+    "constant": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "constant": true
+      }
+    },
+    "no_carry": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "carry": false
+      }
+    },
+    "low_rank": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "LowRank"
+      }
+    },
+    "gru": "gru",
+    "constant_both": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "constant": true,
+        "placement": "both"
+      }
+    },
+    "no_carry_both": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "carry": false,
+        "placement": "both"
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    69001,
+    69002,
+    69003,
+    69007
+  ],
+  "eval_size": 128,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "batch_size": 32,
+    "warmup": 48,
+    "learning_rate": 0.001
+  },
+  "extra_sources": [
+    "dynamics/clock.py",
+    "transients/__init__.py",
+    "transients/__main__.py",
+    "transients/record.py",
+    "notes/array_data.md",
+    "notes/array_calibration.md"
+  ]
+}

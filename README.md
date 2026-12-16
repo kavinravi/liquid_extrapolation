@@ -6,7 +6,15 @@ A common PyTorch evaluator for testing how sequence models handle longer inputs,
 
 ## New architecture experiments
 
-The most promising paper question is **when a learned update can be trusted at a new duration**. An [exact example](notes/root_floor.md) gives a sharp error floor for a scalar model that repeats the same nonexpanding transition twice. One extra hidden coordinate removes the error at full times. Two possible systems can still agree on every training label and disagree halfway. In the [12-seed experiment](notes/sweeps.md#when-one-extra-memory-coordinate-changes-the-answer), one additional bit of measurement reduced joint error from 0.2600 to 0.0060. A table lookup with the same information did even better.
+Start with the [research brief](notes/capabilities.md). We are testing **when a Transformer can use a longer time interval in a single update**. On a known switching simulator, replacing the final feedforward sublayer with a state-dependent relaxation reduced rollout RMSE from .0806 to .0279 across 24 fresh training draws. The same Transformer with a GRU in that slot reached .0657. The gap shrank with two updates per interval. [Architecture comparisons](notes/sweeps.md#a-clock-and-state-feedback-in-the-transformer) · [Timing and numerical checks](notes/sweeps.md#two-updates-can-beat-three)
+
+![Rollout latency and error with different numbers of updates](results/sweeps/graft_cost.png)
+
+The [new controlled systems](notes/sweeps.md#when-an-actuator-is-hidden-behind-a-sensor) ask whether the gain is concentrated on delayed sensor readings, whether it leads to better command choices and when a small fitted equation already solves the problem. The [calibration challenge](notes/context_pilot.md) gives one trained model a short history from a new device and tests whether it uses information that is only present in that history.
+
+On [two recorded schedules](notes/sweeps.md#can-the-simulator-result-predict-a-recorded-response) a two-stage recurrent graft was sensitive to how the clock entered each update. A simple curve predictor still had lower mean error than every neural method. The [held-out device experiment](notes/voltage_confirmation.md) separates changes of the forecast interval from changes in the command schedule.
+
+An [exact example](notes/root_floor.md) gives a sharp error floor for a scalar model that repeats the same nonexpanding transition twice. One extra hidden coordinate removes the error at full times. Two possible systems can still agree on every training label and disagree halfway. In the [12-seed experiment](notes/sweeps.md#when-one-extra-memory-coordinate-changes-the-answer), one additional bit of measurement reduced joint error from 0.2600 to 0.0060. A table lookup with the same information did even better.
 
 ![The two hidden systems agree at full times and separate at half time](results/sweeps/lifting.png)
 

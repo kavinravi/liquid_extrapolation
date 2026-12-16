@@ -1,0 +1,161 @@
+{
+  "tasks": [
+    "motifs_plus_two",
+    "motifs_plus_three",
+    "motifs_plus_four",
+    "motifs_minus_two",
+    "motifs_minus_three",
+    "motifs_minus_four",
+    "motifs_lossless_two",
+    "motifs_lossless_three",
+    "motifs_lossless_four",
+    "motifs_lossy_two",
+    "motifs_lossy_three",
+    "motifs_lossy_four",
+    "motifs_rotation_two",
+    "motifs_rotation_three",
+    "motifs_rotation_four",
+    "motifs_decay_two",
+    "motifs_decay_three",
+    "motifs_decay_four"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "affine": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "cfc": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "delta": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "delta"
+      }
+    },
+    "standalone": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "standalone"
+      }
+    },
+    "read_swiglu": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "read_swiglu"
+      }
+    },
+    "read_gru": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "read_gru"
+      }
+    },
+    "read_liquid": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "read_liquid"
+      }
+    },
+    "skew": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "skew"
+      }
+    },
+    "one": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "one"
+      }
+    },
+    "full": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "full"
+      }
+    },
+    "fixed": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "fixed"
+      }
+    },
+    "midpoint": {
+      "factory": "motifs.models:model",
+      "kwargs": {
+        "kind": "midpoint"
+      }
+    }
+  },
+  "seeds": [
+    57101,
+    57102,
+    57103,
+    57104,
+    57105,
+    57106,
+    57107,
+    57108,
+    57109,
+    57110,
+    57111,
+    57112,
+    57113,
+    57114,
+    57115,
+    57116,
+    57117,
+    57118,
+    57119,
+    57120,
+    57121,
+    57122,
+    57123,
+    57124,
+    57125,
+    57126,
+    57127,
+    57128,
+    57129,
+    57130,
+    57131,
+    57132
+  ],
+  "baseline": "swiglu",
+  "eval_size": 256,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 64
+  },
+  "extra_sources": [
+    "notes/motifs_pilot.md",
+    "readouts/__init__.py",
+    "notes/motifs_replication.md"
+  ]
+}

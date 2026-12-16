@@ -13,6 +13,9 @@ from scripts.sweep_summary import OUT, index
 NAME = "evidence_replication"
 LATE = "innovation_replication"
 FEATURE = "feature_replication"
+HARMONIC = "harmonic_replication"
+SIGNED = "signed_replication"
+PLANNED = {NAME: 1600, LATE: 1792, FEATURE: 1280, HARMONIC: 1024, SIGNED: 2496}
 
 
 def comparisons():
@@ -85,6 +88,52 @@ def learned(models):
     yield "liquid", "stein_liquid", "stein_gru"
 
 
+def harmonic(models):
+    for arm in models:
+        if arm != "cosine":
+            yield "cosine", "cosine", arm
+    for arm in ("stein_table_feedback", "large_raw", "free_large"):
+        yield "large", "large_stein", arm
+    for arm in ("raw_table_feedback", "free_stein", "stein_feedback"):
+        yield "stein", "stein_table_feedback", arm
+    for arm in ("late_large", "stein_feedback", "raw_feedback"):
+        yield "late", "late_cosine", arm
+    for arm in ("stein_feedback", "raw_feedback"):
+        yield "late", "late_large", arm
+    yield "scale", "large_raw", "raw_table_feedback"
+    yield "scale", "free_large", "free_stein"
+    for arm in ("linear_cosine", "stein_table_feedback"):
+        yield "fixed", "fixed_cosine", arm
+
+
+def signed(models):
+    for arm in models:
+        if arm != "pivot":
+            yield "pivot", "pivot", arm
+    for arm in (
+        "late_linear",
+        "late_disk",
+        "late_liquid",
+        "late_gru",
+        "late_fixed",
+        "feedback",
+        "swiglu",
+    ):
+        yield "late", "late_feedback", arm
+    yield "late", "late_liquid", "late_gru"
+    yield "early", "liquid", "gru"
+    for arm in ("liquid", "gru", "swiglu"):
+        yield "early", "feedback", arm
+    for arm in ("linear", "soft", "strong", "learn", "fixed", "high"):
+        yield "scalar", "scalar", arm
+    for arm in ("fast", "fast_high", "fast_fixed"):
+        yield "fast", "fast_pivot", arm
+    for arm in ("scalar", "high", "fixed"):
+        yield "speed", "fast" if arm == "scalar" else "fast_" + arm, arm
+    for arm in ("pivot_soft", "pivot_linear"):
+        yield "learn", "pivot_learn", arm
+
+
 def pair(a, b):
     for k in ("weak", "mild", "id"):
         require(
@@ -109,24 +158,38 @@ def pair(a, b):
 
 def compute(data, cfg, name=NAME):
     seeds = cfg["seeds"]
-    require(len(set(seeds)) == len(seeds) == 16 and len(cfg["tasks"]) == 4, "Changed panel")
+    require(
+        len(set(seeds)) == len(seeds) == 16 and len(cfg["tasks"]) == (6 if name == SIGNED else 4),
+        "Changed panel",
+    )
     tests, pairs, gains = [], [], []
     groups = list(
-        learned(cfg["models"])
-        if name == FEATURE
-        else placement()
-        if name == LATE
-        else comparisons()
+        {
+            NAME: comparisons(),
+            LATE: placement(),
+            FEATURE: learned(cfg["models"]),
+            HARMONIC: harmonic(cfg["models"]),
+            SIGNED: signed(cfg["models"]),
+        }[name]
     )
     for task in cfg["tasks"]:
         for kind, m, c in groups:
             tags = dict(task=task, category=kind, model=m, control=c)
-            group = [tags | dict(seed=s) | pair(data[task, m, s], data[task, c, s]) for s in seeds]
+            group = []
+            for s in seeds:
+                a, b = data.get((task, m, s)), data.get((task, c, s))
+                if a is None or b is None:
+                    require(name == HARMONIC, "Unexpected missing fit")
+                    pairs.append(
+                        tags | dict(seed=s, candidate_failed=a is None, control_failed=b is None)
+                    )
+                    continue
+                group.append(tags | dict(seed=s) | pair(a, b))
             stat = estimate(group)
             for k in ("id", "long", "coarse", "uneven", "weak_sign_mse"):
                 stat[k + "_benefit"] = fmean(r[k] for r in group)
             stat["exceeds_id"] = bool(stat["benefit"] > stat["id_benefit"])
-            if name in (LATE, FEATURE):
+            if name != NAME:
                 for r in group:
                     r["gain"] = r["benefit"] - r["id"]
                 gain = effect([r["gain"] for r in group])
@@ -136,8 +199,8 @@ def compute(data, cfg, name=NAME):
                 gains.append(gain)
             tests.append(tags | stat)
             pairs.extend(group)
-    if name in (LATE, FEATURE):
-        expected = 184 if name == LATE else 144
+    if name != NAME:
+        expected = {LATE: 184, FEATURE: 144, HARMONIC: 120, SIGNED: 306}[name]
         require(len(tests) == len(gains) == expected, "Wrong family size")
         holm(tests + gains)
         for row, gain in zip(tests, gains, strict=True):
@@ -154,17 +217,26 @@ def compute(data, cfg, name=NAME):
     return tests, pairs
 
 
-def run(name=NAME):
-    planned = {NAME: 1600, LATE: 1792, FEATURE: 1280}[name]
+def verified(name, planned):
     base = OUT / name
     report = base / "report"
     idx = index(report)
+    failures = idx["failures_reproduced"] if name == HARMONIC else 0
     require(
-        idx["complete"] == idx["replayed"] == idx["planned"] == planned and idx["max_abs"] == 0,
+        idx["complete"] == idx["replayed"] == planned - failures
+        and idx["planned"] == planned
+        and idx["max_abs"] == 0,
         "Unverified trials",
     )
     cfg = json.loads((report / "study.json").read_text())["config"]
     trials = dict(rows(report / "trials.csv"))
+    if name == HARMONIC:
+        recorded = json.loads((OUT / (name + "_scores") / "manifest.json").read_text())
+        bad = {
+            f"{task}/{seed}/{m}" for (task, m, seed), r in trials.items() if r["status"] == "failed"
+        }
+        require(set(recorded["failed"]) == bad and len(bad) == failures, "Different exclusions")
+        trials = {k: v for k, v in trials.items() if v["status"] == "ok"}
     data = {}
     for key, row in load(OUT / (name + "_scores"), idx["id"]):
         require(
@@ -176,7 +248,7 @@ def run(name=NAME):
         data[key] = row
     require(trials.keys() == data.keys(), "Incomplete export")
     splits = ("weak", "mild", "long", "coarse", "uneven", "id")
-    if name != FEATURE:
+    if name in (NAME, LATE):
         splits += ("mirror",)
     endpoints = {(k, s) for k in data for s in splits}
     for key, r in rows(report / "metrics.csv"):
@@ -187,6 +259,12 @@ def run(name=NAME):
             )
             endpoints.remove((key, r["split"]))
     require(not endpoints, "Incomplete endpoints")
+    return cfg, data
+
+
+def run(name=NAME):
+    cfg, data = verified(name, PLANNED[name])
+    base = OUT / name
     tests, pairs = compute(data, cfg, name)
     write_csv(base / "contrasts.csv", tests)
     write_csv(base / "contrast_seeds.csv", pairs)
@@ -202,5 +280,5 @@ def run(name=NAME):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("study", choices=(NAME, LATE, FEATURE), default=NAME, nargs="?")
+    parser.add_argument("study", choices=tuple(PLANNED), default=NAME, nargs="?")
     run(parser.parse_args().study)

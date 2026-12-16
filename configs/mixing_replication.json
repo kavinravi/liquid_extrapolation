@@ -1,0 +1,164 @@
+{
+  "tasks": [
+    "mixing_mild",
+    "mixing_strong"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "cfc": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "affine": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "delta": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "delta"
+      }
+    },
+    "standalone": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "standalone"
+      }
+    },
+    "shear": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "shear"
+      }
+    },
+    "translation": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "translation"
+      }
+    },
+    "tied": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "tied"
+      }
+    },
+    "frozen": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "frozen"
+      }
+    },
+    "free": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "free"
+      }
+    },
+    "second": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "second"
+      }
+    },
+    "phase": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "phase"
+      }
+    },
+    "tangent": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "tangent"
+      }
+    },
+    "substeps": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "substeps"
+      }
+    },
+    "field": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "field"
+      }
+    },
+    "static": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "static"
+      }
+    }
+  },
+  "seeds": [
+    59101,
+    59102,
+    59103,
+    59104,
+    59105,
+    59106,
+    59107,
+    59108,
+    59109,
+    59110,
+    59111,
+    59112,
+    59113,
+    59114,
+    59115,
+    59116,
+    59117,
+    59118,
+    59119,
+    59120,
+    59121,
+    59122,
+    59123,
+    59124,
+    59125,
+    59126,
+    59127,
+    59128,
+    59129,
+    59130,
+    59131,
+    59132
+  ],
+  "baseline": "swiglu",
+  "eval_size": 256,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 64
+  },
+  "extra_sources": [
+    "notes/mixing_pilot.md",
+    "readouts/__init__.py",
+    "readouts/models.py",
+    "notes/mixing_replication.md"
+  ]
+}

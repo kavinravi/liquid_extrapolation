@@ -3,7 +3,7 @@ from collections import Counter
 
 import pytest
 
-from scripts.evidence_contrasts import comparisons, learned, pair, placement
+from scripts.evidence_contrasts import comparisons, harmonic, learned, pair, placement
 from src.pilot import ROOT
 
 
@@ -34,6 +34,16 @@ def test_feature_inventory():
         stein=19, early=5, table=3, rotation=3, linear=2, raw=2, disk=1, liquid=1
     )
     assert len({frozenset((a, b)) for _, a, b in groups}) == len(groups) == 36
+    assert set(cfg["models"]) == {name for _, a, b in groups for name in (a, b)}
+
+
+def test_harmonic_inventory():
+    cfg = json.loads((ROOT / "configs/harmonic_replication.json").read_text())
+    groups = list(harmonic(cfg["models"]))
+    assert Counter(g for g, _, _ in groups) == dict(
+        cosine=15, large=3, stein=3, late=5, scale=2, fixed=2
+    )
+    assert len({frozenset((a, b)) for _, a, b in groups}) == len(groups) == 30
     assert set(cfg["models"]) == {name for _, a, b in groups for name in (a, b)}
 
 
@@ -69,6 +79,16 @@ def test_larger_gain_requires_extra_improvement(monkeypatch):
     assert [v["larger"] for v in rows] == [False, True, False, True]
     assert rows[1]["gain_p_holm"] == pytest.approx(368e-4)
     assert rows[2]["p_holm"] == rows[2]["gain_p_holm"] == 1
+    cfg = json.loads((ROOT / "configs/harmonic_replication.json").read_text())
+    data = {(t, m, s): r for t in cfg["tasks"] for m in cfg["models"] for s in cfg["seeds"]}
+    del data["feature_local", "raw_feedback", cfg["seeds"][0]]
+    tests, pairs = analysis.compute(data, cfg, analysis.HARMONIC)
+    assert len(tests) == 120 and len(pairs) == 1920
+    missing = [p for p in pairs if p.get("control_failed")]
+    assert len(missing) == 3 and all(p["control"] == "raw_feedback" for p in missing)
+    affected = [v for v in tests if v["qualified"] < 16]
+    assert len(affected) == 3
+    assert all(v["qualified"] == 15 and v["p_holm"] == v["gain_p_holm"] == 1 for v in affected)
 
 
 def test_paired_cost():

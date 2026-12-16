@@ -1,0 +1,5 @@
+# Execution change before replication
+
+15 December 2026, 07:35 UTC. The [interaction replication](interaction_replication.md) passed 48 local preflight cells. The school SSH session stopped responding before any remote launch or upload of the new configuration. The earlier GPU studies have verified archives and checked local exports. No trials from this replication have run.
+
+Use the same 768 planned attempts on two low-priority single-thread CPU workers, keeping GPUs invisible. The same harness combines consecutive trials from each of two of the four original hash assignments. Allow 55 minutes per worker, another 35 minutes for CPU replay and another 40 minutes for the changed-scale predictions. Verify all hashes, training data, posterior means, numerical results and original trials in the same way. The original and intervention arithmetic are now on the same CPU backend. Use no GPU timings for this study. Allow 6 GiB of local private artifacts. There is no change of seed, test case, model, budget of optimizer updates, comparison, significance threshold or eligibility rule. Keep this panel on a single device type even if connectivity returns later.

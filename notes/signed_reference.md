@@ -1,0 +1,26 @@
+# Sign-only controls with an explicit observation likelihood
+
+15 December 2026 UTC. Follow-up during the [signed replication](signed_replication.md). These are additional development comparisons. The original 612 tests are unchanged. In the one-seed [pilot](signed_pilot.md), a likelihood fit estimated .416 on Curve at true power .425 and obtained .0121 terminal posterior RMSE at 256, compared with .2241 for the original scalar update. A local polynomial fit with the [one-step correction](learning_changes.md) hit the minimum exponent .25 on all three Mix tasks. This motivated the last estimator below. It fitted .455, .503 and .544 on those same development banks.
+
+## Data and protocol
+
+Regenerate the identical six systems by 16 seeds, including all 393,216 training signs per system and seed. Use binary32 stored inputs and labels and binary64 calculations, with a final round to binary32 for scoring with the harness. Verify the content hashes against the recorded inputs before drawing paired conclusions. Use no sign from the target period for estimation. The only responses used to fit measurements are $Y_i=S_i\theta_i=\pm1$ at training positions. The training sign flips at $h_0$ give the common rate estimate via the frequency inverse projected onto $[0,8]$. All six methods below apply the exact one-state posterior update at that rate. They know the observation model structure and the form of the state transition. They do not receive the true field, exponent, gain or flip rate.
+
+**Polynomial likelihood.** Use the same 36 Legendre products as the scalar neural model with the gain absorbed into the coefficients. Fit the Bernoulli likelihood of $Y$ by full-batch Fisher scoring. Fit coefficients at power .5 for the first step. Thereafter either keep the power at .5 (Half) or optimize both, using the power derivative on the second group and a power constraint of [.25, .75] (Joint). Stop at a maximum proposed parameter change below $10^{-10}$ and fail if this has not happened in 24 iterations. Keep the objective, coefficients, exponent, gradient and step diagnostics for each iteration. Report the converged fit without asserting global optimality. This method uses the sufficient binary responses directly and a different objective and compute budget from the neural fits.
+
+**Local regression.** For each training spacing, split positions into two halves by even and odd order within the spacing. The $(X,Y)$ pairs are independent in the ideal experiment. Use each half to estimate the binary regression mean on the other half by projection onto the four tensor products of degree zero and one in local coordinates on each of $r^2$ equal squares. Use $r$ nearest to the sixth root of the half-group size. Clip to $[-.998,.998]$. Use the average of the two lower-duration log-odds functions, in half log odds, divided by $\sqrt{h_0}$ for the sensor. Compare the plug-in and corrected log ratios of squared norms in the [derivation](learning_changes.md#learn-the-exponent-without-paying-the-shape-error-twice), a fixed power .5 and the weighted equation below. Average the norm estimates over the two halves before clipping to $[1/64,1]$ and inferring power. Clip powers to [.25,.75].
+
+**Weighted.** For a candidate power $p$ let $t=e^{pD}$ and $F_t(u)=\tanh(t\operatorname{atanh}u)$. Set $u=\widehat m_0(X)$ estimated from the opposite half of the lower-duration observations. Use the matched parity in each group. Choose a root of
+$$
+ \operatorname{avg}_{1} u(1-u^2)\big[Y-F_t(u)\big]
+ -\operatorname{avg}_{0} u\,t\big(1-F_t(u)^2\big)(Y-u) = 0.
+$$
+Use the lower bound if its value there is nonpositive, the upper bound if its value there is nonnegative after the first check, else 26 bisection steps keeping a bracket. This construction avoids inverse powers of $1-u^2$. See the [bounded correction](weighted_clock.md).
+
+## Outputs
+
+Record full predictions, both sets of polynomial fits and all local estimates with checking statistics, estimation times, exponents and all endpoints. Use the usual harness ID gate on all positions. The local procedures share intermediate calculations. Report their shared time, also charging Weighted for computing the initial fits and alternatives. Separate timings from the cost of generation and evaluation. Estimate shape error at the base duration by quadrature as a diagnostic. Global quadrature is only approximate for the discontinuous local fits.
+
+After the neural fits and replay finish, verify each paired training and evaluation bank against its independent hash. Report descriptive mean effects with paired 95% Student intervals over the 16 seeds, keeping every fit. Per system compare Joint with all 26 neural models and the other five statistical methods. Compare Weighted with the plug-in, local fixed and norm-corrected alternatives. Include ID and lower-stress scores, error in the clock and sign loss. These additional diagnostics have no selection or adjusted significance role. Keep the known model assumptions visible.
+
+Use a single CPU thread at low priority with GPUs disabled for up to 15 minutes and up to 2 GiB of private outputs. All six pilot banks together took under eight seconds with peak memory near 1.2 GiB.

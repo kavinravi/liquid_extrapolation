@@ -1,0 +1,24 @@
+# Can a learned simulator provide a basis for fast identification?
+
+16 December 2026 UTC. [Identification background](context_prior.md) · [Task and bound](context_pilot.md) · [Methods](../basisfit/__init__.py) · [Tests](../tests/test_basisfit.py) · [Configuration](../configs/context_basis.json)
+
+The initial Transformer pilot is running. This retrospective method comparison reuses its exact training draws and conditions. We know that explicit model selection using a grid of physical response laws can beat the lower bound for ignoring earlier readings. There are no neural results yet on this problem. Test whether we can **learn** a family of responses inside a Transformer and fit a new device from twelve observations. Keep the same clock comparisons and the same attention blocks. Fitting a linear readout in a forward pass has multiple precedents. Only the test of which trajectories extrapolate and why is at issue.
+
+## Method
+
+Run the same causal network on two separately initialized command paths. The first consists of the twelve calibration commands. The second consists of the new query, starting from rest. Both have control, binary setting and interval. Use zeros in the two extra input columns where the original model received an observation and flag. Neither path has access to the readings at this stage. Each time point yields sixteen numbers from a learned linear head on the usual final layer norm. Let $A$ be the $12\times16$ calibration table, $B$ the query table and $r$ the twelve noisy measured values. Compare two fits.
+
+* **Ridge** returns $BA^\top (AA^\top + .016 I)^{-1} r$. Compute the positive-definite solve in double precision. This is the minimizer of $\|Aw-r\|^2+.016\|w\|^2$ evaluated on $B$. It can combine negatively as well as positively weighted features.
+* **Match** treats the columns as sixteen possible full responses. Give each column a logit equal to minus its mean squared calibration error divided by $2(.04)^2$. Apply a softmax across columns. Return the corresponding weighted average of the columns of $B$. The scale allows for model error well beyond the noise. The nonlinear rule permits selection but restricts the prediction to convex combinations.
+
+Backpropagate the original query loss through the calibration. Use the two-block width-48 Transformer with SwiGLU, GRU, feedback, affine or two-stage in both blocks for each method. For Ridge also include power GRU, fixed-clock feedback, CfC and low-rank feedback. Add two encoders without attention using the same solver, a two-layer GRU of width 72 and a single liquid relaxation of width 88 with a linear lift. These consume just the three active channels. All models predict the same directly supervised query values. Coefficients change for every device without an optimizer step on its readings. The learned weights are fixed.
+
+## Consequences and expectations
+
+For fixed commands and intervals, Ridge is linear in $r$ even if the underlying system and feature generator are nonlinear. This is a testable restriction. Rescaling a whole instrument, including its calibration noise, scales the prediction exactly. If the instrument returns a linear combination of several simultaneous responses to the same controls, the prediction is the same combination of the separate predictions. For mixture coefficients $c_i$ the RMSE of the combination is at most the sum of $|c_i|$ times the component RMSEs by the triangle inequality. This does not ensure good individual simulations. Nor does it ensure small relative error when the true responses cancel. It suggests a follow-up test on aggregate readings which were never seen in training. Match and ordinary prompting have no such architectural guarantee.
+
+Check ordinary validation, error on longer holds, change over ordinary, use of the earlier measurements, the calibration with opposite mode orientation, and subdivided times with the existing paired-device measures. In particular, check whether an improvement over direct prompting is shared by SwiGLU and the recurrent sublayers. A gain from the solver alone cannot establish a benefit from liquid dynamics. Preserve the original control estimates on the same seed and target bank. Include the known-physics baseline. A fresh replication would require new draws and a fixed rule for new evaluations.
+
+## Budget
+
+Use exactly the four draws and 2,048-step training schedule in the [first calibration study](context_pilot.md). The same 65,536 independent training systems per draw and 256 evaluation pairs per draw must give the same targets. Use free ML2 RTX PRO 6000s only. Limit training to 55 minutes and verification to 15 minutes per worker for 256 fits. Keep up to 15 GiB scratch and 10 GiB of compressed records. Stop on contention. Retain every attempt, loss, input, prediction, weight, measurement and timing. Require bitwise replay.

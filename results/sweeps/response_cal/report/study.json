@@ -1,0 +1,440 @@
+{
+  "identity": "9abb898d589ffc04d3e51fdb2505fc5f5482142bdcaf93513799a76c86f592f3",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu_plain",
+    "extra_sources": [
+      "dynamics/clock.py",
+      "transients/__init__.py",
+      "transients/__main__.py",
+      "transients/record.py",
+      "notes/array_data.md",
+      "notes/array_calibration.md",
+      "retime/__init__.py",
+      "hybrids/cells.py",
+      "grafts/__init__.py",
+      "responses/__main__.py",
+      "notes/response_calibration.md"
+    ],
+    "tasks": [
+      "response_co_cal",
+      "response_methane_cal"
+    ],
+    "models": {
+      "swiglu_plain": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "swiglu",
+          "features": "plain"
+        }
+      },
+      "swi_decay_plain": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "grafts:model",
+            "kwargs": {
+              "timed": true,
+              "carry": true,
+              "feedback": false
+            }
+          },
+          "features": "plain"
+        }
+      },
+      "swi_liquid_plain": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "grafts:model",
+            "kwargs": {
+              "timed": true,
+              "carry": true,
+              "feedback": true
+            }
+          },
+          "features": "plain"
+        }
+      },
+      "gru_plain": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "gru",
+          "features": "plain"
+        }
+      },
+      "power_plain": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          },
+          "features": "plain"
+        }
+      },
+      "affine_plain": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "affine",
+          "features": "plain"
+        }
+      },
+      "liquid_plain": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "liquid",
+          "features": "plain"
+        }
+      },
+      "liquid_const_plain": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "liquid_const",
+          "features": "plain"
+        }
+      },
+      "cfc_plain": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "cfc",
+          "features": "plain"
+        }
+      },
+      "low_rank_plain": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "LowRank"
+            }
+          },
+          "features": "plain"
+        }
+      },
+      "two_stage_both_plain": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "features": "plain"
+        }
+      },
+      "constant_both_plain": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "constant": true,
+              "placement": "both"
+            }
+          },
+          "features": "plain"
+        }
+      },
+      "swiglu_elapsed": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "swiglu",
+          "features": "elapsed"
+        }
+      },
+      "swi_decay_elapsed": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "grafts:model",
+            "kwargs": {
+              "timed": true,
+              "carry": true,
+              "feedback": false
+            }
+          },
+          "features": "elapsed"
+        }
+      },
+      "swi_liquid_elapsed": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "grafts:model",
+            "kwargs": {
+              "timed": true,
+              "carry": true,
+              "feedback": true
+            }
+          },
+          "features": "elapsed"
+        }
+      },
+      "gru_elapsed": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "gru",
+          "features": "elapsed"
+        }
+      },
+      "power_elapsed": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          },
+          "features": "elapsed"
+        }
+      },
+      "affine_elapsed": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "affine",
+          "features": "elapsed"
+        }
+      },
+      "liquid_elapsed": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "liquid",
+          "features": "elapsed"
+        }
+      },
+      "liquid_const_elapsed": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "liquid_const",
+          "features": "elapsed"
+        }
+      },
+      "cfc_elapsed": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "cfc",
+          "features": "elapsed"
+        }
+      },
+      "low_rank_elapsed": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "LowRank"
+            }
+          },
+          "features": "elapsed"
+        }
+      },
+      "two_stage_both_elapsed": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "features": "elapsed"
+        }
+      },
+      "constant_both_elapsed": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "constant": true,
+              "placement": "both"
+            }
+          },
+          "features": "elapsed"
+        }
+      },
+      "swiglu_known": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "swiglu",
+          "features": "known"
+        }
+      },
+      "swi_decay_known": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "grafts:model",
+            "kwargs": {
+              "timed": true,
+              "carry": true,
+              "feedback": false
+            }
+          },
+          "features": "known"
+        }
+      },
+      "swi_liquid_known": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "grafts:model",
+            "kwargs": {
+              "timed": true,
+              "carry": true,
+              "feedback": true
+            }
+          },
+          "features": "known"
+        }
+      },
+      "gru_known": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "gru",
+          "features": "known"
+        }
+      },
+      "power_known": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          },
+          "features": "known"
+        }
+      },
+      "affine_known": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "affine",
+          "features": "known"
+        }
+      },
+      "liquid_known": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "liquid",
+          "features": "known"
+        }
+      },
+      "liquid_const_known": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "liquid_const",
+          "features": "known"
+        }
+      },
+      "cfc_known": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": "cfc",
+          "features": "known"
+        }
+      },
+      "low_rank_known": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "LowRank"
+            }
+          },
+          "features": "known"
+        }
+      },
+      "two_stage_both_known": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "features": "known"
+        }
+      },
+      "constant_both_known": {
+        "factory": "responses:Direct",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "constant": true,
+              "placement": "both"
+            }
+          },
+          "features": "known"
+        }
+      }
+    },
+    "seeds": [
+      69001,
+      69002,
+      69003,
+      69007,
+      69008,
+      69010,
+      69022,
+      69035
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 48,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 576,
+      "sha256": "b48d64de6c8dccbe88b13443f60e6c9613b8eb4a24a6727474815fb012de8216"
+    },
+    "attempts.csv": {
+      "rows": 576,
+      "sha256": "b48d64de6c8dccbe88b13443f60e6c9613b8eb4a24a6727474815fb012de8216"
+    },
+    "metrics.csv": {
+      "rows": 7488,
+      "sha256": "614426d50b91523ef5086bfc5eb7b649dee14476f9a6bbab4660c980a8de9333"
+    },
+    "summary.csv": {
+      "rows": 72,
+      "sha256": "0d807c81e36f7bb438cf2d4b4e5de0351d89c1fa8c8937846f7b5feee843a8e2"
+    },
+    "paired.csv": {
+      "rows": 70,
+      "sha256": "aa110f74923c74d878da4aa277692db33b9ab19759c81d8384704390c2dcdf74"
+    },
+    "pairs.csv": {
+      "rows": 560,
+      "sha256": "6bc6a9fab555cae51b35abc9d21aa5c1f46d28c3bbd46c989401c3ec70dbc56a"
+    },
+    "curves.csv": {
+      "rows": 72,
+      "sha256": "4e64037f4876961d03f56983ea00b381a2c3b14929b252ca55c4892e82e0dcc7"
+    }
+  }
+}

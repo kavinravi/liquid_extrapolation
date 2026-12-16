@@ -1,0 +1,15 @@
+# Does joint estimation work beyond the pilot?
+
+15 December 2026. [Fitting protocol](encoders_identification.md) · [Gradient study](encoders_replication.md) · [Fitter](../scripts/encoders_identification.py) · [Comparisons](../scripts/encoders_identification_summary.py)
+
+At 57991 all 360 scores passed ID. Across 12 exposed individual cases the clean mean Probe error of the cross-fitted integral estimate was .148, falling to .0138 with the estimated frame fixed and motion refined. With the frame also updated it was $3.21\times10^{-8}$. A random start was similarly accurate. Under noise the same estimates gave .167, .0277 and .0233. The largest noisy error with the true frame was .0933. The development replication checks the extent and reliability of these effects on matched observations.
+
+Repeat every pilot procedure on the 32 draws of [the gradient replication](encoders_replication.md), using the exact harness records. The decisions use the same units, directions, 32-draw qualification, sign tests and effect thresholds, with one Holm adjustment within this experiment.
+
+1. For each of 20 estimates (ten methods on clean and noisy labels) compare every order pair with higher coverage first. This gives 60 comparisons per panel.
+2. At each noise level and order compare Control with Raw, Fixed with Control, Oracle with Fixed, Warm with each of Fixed, Oracle, Free, Spectral and Cold, Spectral with Cold, Warm twice with Warm, Cold twice with Cold, Warm twice with Cold twice and Oracle, and Cold with Control. This gives 14 per condition. Oracle has privileged information and is reported only as a diagnostic.
+3. At each clean order compare Warm with each of the raw Liquid, SwiGLU and GRU Transformers, Head Liquid, MLP and Orthogonal. Compare Cold with Orthogonal, and Free with the gradient study's Free model. Eight per order. Both training methods have access to the same scalar labels. The physical models make strong prior assumptions and the optimizers use different numerical precision, parameterizations, batch sizes and work.
+
+This gives 168 comparisons per panel. Use Probe, gain beyond ID, Swap, Chain, Outer and Joint in every panel, with half-difference error in Sign and Damping. Add the five earlier location tests and three blind bound comparisons for all 20 estimates. There are $168\cdot20+20\cdot8=3520$ tests. Also report individual exposed errors, observed sizes of large errors over .1, subspace distance, the defect in the second moment of the features and discrepancy in the initial sensor function. These diagnostics are descriptive. All first attempts count.
+
+11,520 estimates with 9,600 distinct fits after reusing identical training labels within an order and noise level, and 3,840 decompositions. Run the full replay. Allow four single-thread low-priority workers up to 80 minutes each including replay. Allow 30 minutes for summary and verification. The pilot took 100 seconds including exports on a single thread, 98 seconds to replay, and used 309 MiB privately. Allow up to 13 GiB private storage. No GPU.

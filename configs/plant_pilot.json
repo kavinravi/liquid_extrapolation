@@ -1,0 +1,145 @@
+{
+  "tasks": [
+    "plant_lag_hidden",
+    "plant_lag_visible",
+    "plant_valve_hidden",
+    "plant_valve_visible",
+    "plant_exchange_hidden",
+    "plant_exchange_visible",
+    "plant_spring_hidden",
+    "plant_spring_visible",
+    "plant_lag_direct",
+    "plant_valve_direct"
+  ],
+  "models": {
+    "swiglu": "swiglu",
+    "swi_timed": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": true,
+        "carry": false,
+        "feedback": false
+      }
+    },
+    "swi_carry": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": false,
+        "carry": true,
+        "feedback": false
+      }
+    },
+    "swi_decay": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": true,
+        "carry": true,
+        "feedback": false
+      }
+    },
+    "swi_feedback": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": false,
+        "carry": true,
+        "feedback": true
+      }
+    },
+    "swi_liquid": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": true,
+        "carry": true,
+        "feedback": true
+      }
+    },
+    "unit": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "unit"
+      }
+    },
+    "power": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "power"
+      }
+    },
+    "affine": "affine",
+    "liquid": "liquid",
+    "liquid_const": "liquid_const",
+    "cfc": "cfc",
+    "two_stage": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage"
+      }
+    },
+    "two_stage_both": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "placement": "both"
+      }
+    },
+    "constant": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "constant": true
+      }
+    },
+    "no_carry": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "carry": false
+      }
+    },
+    "low_rank": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "LowRank"
+      }
+    },
+    "gru": "gru",
+    "constant_both": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "constant": true,
+        "placement": "both"
+      }
+    },
+    "no_carry_both": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "carry": false,
+        "placement": "both"
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    67001,
+    67002,
+    67005,
+    67009
+  ],
+  "eval_size": 128,
+  "training": {
+    "width": 32,
+    "steps": 384,
+    "batch_size": 32,
+    "warmup": 48,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "dynamics/clock.py",
+    "plants/__init__.py",
+    "plants/__main__.py",
+    "notes/plant_pilot.md",
+    "notes/held_duration.md"
+  ]
+}

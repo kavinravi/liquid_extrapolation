@@ -1,0 +1,14 @@
+# Can the forecast error correct the field without a simulator gradient?
+
+15 December 2026 UTC. Test [equation (4)](endpoint_identity.md) on the same development seed 45991. All initialization choices use training data, including the direction of the constant drift. The same six finite Fourier examples fit inside a bandwidth of four. The other two are misspecified. The [resolution comparison](endpoint_resolution.md) gives a separate way to improve performance on those examples.
+
+## Updates
+
+Start with the pilot square bandwidth-four field from the projection at bandwidth eight, degree eleven and the single interior weight. Keep its matrix $C$ throughout. Sort the 65,536 variable observations by duration and select index 3 in every successive group of eight, giving 8,192 late transitions. Hold these fixed for all iterations. At each update compute the training displacement residual $U$ of the current field by subtracting its accurately integrated displacement from the target. The integrator may see only the current field and the recorded training inputs. Compare four recursions, each with four updates.
+
+* **Sample**. Compute $\hat A,\hat B$ from the empirical moments of $U$, with zero constant term. Add $C^{-1}(\hat B-D\hat A\,v)$ to the full velocity coefficients, with the same truncated convolution as in the pilot. This is the empirical version of the exact population identity.
+* **Project**. Same formula using the moments of a least squares projection of $U$ onto all waves through six and all Legendre degrees through seven, estimated from those same 8,192 records. Ignore higher residual frequencies. This is a second approximation to the moment calculation. It trades variance against bias. The initial $C$ is unchanged.
+* **Line**. On a displacement residual fit the linearized correction that would apply at the training-fitted constant velocity $c$, regardless of the current field. On a wave $k$ its feature is $t\exp(2\pi i k\cdot(x+ct/2))\operatorname{sinc}(t k\cdot c)$. Use least squares including the constant. This alternative avoids differentiating the current simulator as well.
+* **From drift**. Use the same Line updates starting from $c$ itself. The first step is an inexpensive straight-trajectory fit. This gives a strong shear baseline.
+
+Keep all provisional coefficients and project the perturbation about unit horizontal velocity radially to the unit ball after each update. Use identical adaptive simulation and evaluation to the resolution study. Keep the starting scores, every training and query prediction, parameter trace, probe times, actual iteration costs, training errors, input hashes and replay. No early stopping on the forecast. Report degradation on misspecified systems. Two exact passes with a 25 minute limit for one low-priority CPU worker with GPUs hidden and 2 GiB of private storage.

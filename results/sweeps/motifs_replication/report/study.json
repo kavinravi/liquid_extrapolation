@@ -1,0 +1,199 @@
+{
+  "identity": "1fcdab9ae69d1bff4e432bd8da79e3560b97d89273495ff2c6c3440392949608",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "notes/motifs_pilot.md",
+      "readouts/__init__.py",
+      "notes/motifs_replication.md"
+    ],
+    "tasks": [
+      "motifs_plus_two",
+      "motifs_plus_three",
+      "motifs_plus_four",
+      "motifs_minus_two",
+      "motifs_minus_three",
+      "motifs_minus_four",
+      "motifs_lossless_two",
+      "motifs_lossless_three",
+      "motifs_lossless_four",
+      "motifs_lossy_two",
+      "motifs_lossy_three",
+      "motifs_lossy_four",
+      "motifs_rotation_two",
+      "motifs_rotation_three",
+      "motifs_rotation_four",
+      "motifs_decay_two",
+      "motifs_decay_three",
+      "motifs_decay_four"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "liquid": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "affine": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "affine"
+        }
+      },
+      "cfc": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "delta": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "delta"
+        }
+      },
+      "standalone": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "standalone"
+        }
+      },
+      "read_swiglu": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "read_swiglu"
+        }
+      },
+      "read_gru": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "read_gru"
+        }
+      },
+      "read_liquid": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "read_liquid"
+        }
+      },
+      "skew": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "skew"
+        }
+      },
+      "one": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "one"
+        }
+      },
+      "full": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "full"
+        }
+      },
+      "fixed": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "fixed"
+        }
+      },
+      "midpoint": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "midpoint"
+        }
+      }
+    },
+    "seeds": [
+      57101,
+      57102,
+      57103,
+      57104,
+      57105,
+      57106,
+      57107,
+      57108,
+      57109,
+      57110,
+      57111,
+      57112,
+      57113,
+      57114,
+      57115,
+      57116,
+      57117,
+      57118,
+      57119,
+      57120,
+      57121,
+      57122,
+      57123,
+      57124,
+      57125,
+      57126,
+      57127,
+      57128,
+      57129,
+      57130,
+      57131,
+      57132
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 8640,
+      "sha256": "e772bc08158ada93dc532e68a68e4a6decbf701e825910b68255fff29fa7af9a"
+    },
+    "attempts.csv": {
+      "rows": 8640,
+      "sha256": "e772bc08158ada93dc532e68a68e4a6decbf701e825910b68255fff29fa7af9a"
+    },
+    "metrics.csv": {
+      "rows": 267840,
+      "sha256": "485ce6a0143e7b68b5ffca042604d297d916f07c6b421851561ab9f6b5e607ba"
+    },
+    "summary.csv": {
+      "rows": 270,
+      "sha256": "de27b4b0c0afe0c8eac5c85843fda121ab7a0395955afca2b80e365ec202477e"
+    },
+    "paired.csv": {
+      "rows": 252,
+      "sha256": "92102eb6a7a05d6f7c804c9f10aa9421491100373941d1f18c0737929ca9726c"
+    },
+    "pairs.csv": {
+      "rows": 8064,
+      "sha256": "4bd9df12c0e47773d2281d724d9dcbd3d4005e53fdb65a8c6cb407c8604aa504"
+    },
+    "curves.csv": {
+      "rows": 2700,
+      "sha256": "f1b7aca98d14d45e7ebce46b9eddf4d1608452f29b87c9434f9fd25fc041dd4e"
+    }
+  }
+}

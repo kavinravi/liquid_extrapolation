@@ -1,0 +1,206 @@
+{
+  "identity": "527ef09c082bbb217d436364f5fdd1b9239bb17e46192e56dcb66ff56d1dd333",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 32,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "notes/harmonic_replication.md",
+      "curved/__init__.py",
+      "curved/__main__.py",
+      "feature/__init__.py",
+      "feature/__main__.py",
+      "scripts/harmonic_scores.py",
+      "innovation/__init__.py",
+      "sensor/__init__.py",
+      "sensor/__main__.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py",
+      "scripts/feature_scores.py"
+    ],
+    "tasks": [
+      "feature_local",
+      "feature_poly",
+      "feature_wave",
+      "feature_radial"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "feedback": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "feedback"
+        }
+      },
+      "raw_feedback": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "rule": "feedback",
+          "kind": "raw",
+          "table": false
+        }
+      },
+      "stein_feedback": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "rule": "feedback",
+          "kind": "stein",
+          "table": false
+        }
+      },
+      "raw_table_feedback": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "rule": "feedback",
+          "kind": "raw",
+          "table": true
+        }
+      },
+      "stein_table_feedback": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "rule": "feedback",
+          "kind": "stein",
+          "table": true
+        }
+      },
+      "large_raw": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "kind": "raw",
+          "large": true
+        }
+      },
+      "large_stein": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "kind": "stein",
+          "large": true
+        }
+      },
+      "free_stein": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "kind": "stein",
+          "free": true
+        }
+      },
+      "free_large": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "kind": "stein",
+          "large": true,
+          "free": true
+        }
+      },
+      "cosine": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "kind": "cosine"
+        }
+      },
+      "free_cosine": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "kind": "cosine",
+          "free": true
+        }
+      },
+      "fixed_cosine": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "kind": "cosine",
+          "fixed": true
+        }
+      },
+      "linear_cosine": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "kind": "cosine",
+          "rule": "linear"
+        }
+      },
+      "late_large": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "kind": "stein",
+          "large": true,
+          "table": false
+        }
+      },
+      "late_cosine": {
+        "factory": "harmonic:model",
+        "kwargs": {
+          "kind": "cosine",
+          "table": false
+        }
+      }
+    },
+    "seeds": [
+      28103,
+      28177,
+      28242,
+      28326,
+      28389,
+      28391,
+      28459,
+      28467,
+      28507,
+      28545,
+      28640,
+      28682,
+      28711,
+      28743,
+      28864,
+      28987
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 1024,
+      "sha256": "9d2648c65f1f1be7c5694f587e2a4e4ee16cc03de4a4cb9824c3accba7d8b307"
+    },
+    "attempts.csv": {
+      "rows": 1024,
+      "sha256": "9d2648c65f1f1be7c5694f587e2a4e4ee16cc03de4a4cb9824c3accba7d8b307"
+    },
+    "metrics.csv": {
+      "rows": 24480,
+      "sha256": "107c0bc77e7f280834ff1a13ecef03a59440fa3c114873d81e5689f5eb630acf"
+    },
+    "summary.csv": {
+      "rows": 64,
+      "sha256": "66de5f5c92452b3903f5b0fe3def783b4e8630e59d27788f8297b8cad162bcc3"
+    },
+    "paired.csv": {
+      "rows": 60,
+      "sha256": "af1f3f4472b966431698f4ace8521673c8900ecffb6e1c11f4a3c82bdd4ca425"
+    },
+    "pairs.csv": {
+      "rows": 956,
+      "sha256": "94c79e0f93e7450711d9f83640106fee3ae0e1d2436e2fb22e8954a10a1b678a"
+    },
+    "curves.csv": {
+      "rows": 384,
+      "sha256": "d3bb95cd438e12592458caec28e98b3b7dc907823fee70919fc6f5508d0ac998"
+    }
+  }
+}

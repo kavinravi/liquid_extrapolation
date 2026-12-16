@@ -1,0 +1,125 @@
+{
+  "identity": "2178853043dc42beec7bcdfb49a1ceba972683451cb5b6bc4199ddc4f36db1ad",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "dynamics/clock.py",
+      "plants/__init__.py",
+      "plants/__main__.py",
+      "notes/plant_pilot.md",
+      "notes/held_duration.md",
+      "scheduling/__init__.py",
+      "scheduling/__main__.py",
+      "notes/scheduling.md",
+      "notes/schedule_pilot.md"
+    ],
+    "tasks": [
+      "schedule_lag_hidden",
+      "schedule_lag_visible",
+      "schedule_valve_hidden",
+      "schedule_valve_visible",
+      "schedule_exchange_hidden",
+      "schedule_exchange_visible",
+      "schedule_spring_hidden",
+      "schedule_spring_visible",
+      "schedule_lag_direct",
+      "schedule_valve_direct"
+    ],
+    "models": {
+      "swiglu": {
+        "builtin": "swiglu"
+      },
+      "gru": {
+        "builtin": "gru"
+      },
+      "power": {
+        "factory": "retime:retime",
+        "kwargs": {
+          "rule": "power"
+        }
+      },
+      "affine": {
+        "builtin": "affine"
+      },
+      "liquid": {
+        "builtin": "liquid"
+      },
+      "liquid_const": {
+        "builtin": "liquid_const"
+      },
+      "low_rank": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "LowRank"
+        }
+      },
+      "two_stage_both": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "TwoStage",
+          "placement": "both"
+        }
+      },
+      "split_none": {
+        "builtin": "split_none"
+      },
+      "split_rate": {
+        "builtin": "split_rate"
+      },
+      "split_value": {
+        "builtin": "split_value"
+      },
+      "split_both": {
+        "builtin": "split_both"
+      }
+    },
+    "seeds": [
+      68038,
+      68039,
+      68040,
+      68041
+    ],
+    "training": {
+      "width": 48,
+      "steps": 768,
+      "warmup": 64,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 480,
+      "sha256": "8a4e99a7747eb99d55812cac82d9681946c84330e8f6cc76d1dc9ed55df5cda9"
+    },
+    "attempts.csv": {
+      "rows": 480,
+      "sha256": "8a4e99a7747eb99d55812cac82d9681946c84330e8f6cc76d1dc9ed55df5cda9"
+    },
+    "metrics.csv": {
+      "rows": 41760,
+      "sha256": "af547514eb89e355bde404824236f717d2c56b992ed4f6cdbeefc4004daf0e56"
+    },
+    "summary.csv": {
+      "rows": 120,
+      "sha256": "e5e8cad9842146755b5ce7b9575ab8f87309cc61f4cf45489184afd61cd71a3a"
+    },
+    "paired.csv": {
+      "rows": 110,
+      "sha256": "81ecb01324f2987b4e034b5e272567e1ea512131bd6d17f60d41b2987eaf57f8"
+    },
+    "pairs.csv": {
+      "rows": 440,
+      "sha256": "f837635e1b07a3a3cd82373f6c3761a948750e16c00f1b526a09de01160661f9"
+    },
+    "curves.csv": {
+      "rows": 1080,
+      "sha256": "2459e635ded17585773340f0a568e29c1fd26aecc7876a58adc82c5ae3697837"
+    }
+  }
+}

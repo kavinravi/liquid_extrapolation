@@ -1,0 +1,20 @@
+# Moving one third of the training labels
+
+15 December 2026 UTC. This prospective simulation follows the [excluded pilot](frequency_pilot.md) and the [two-frequency information calculation](frequency_design.md). It tests whether the placement chosen from **local information** helps at finite samples. The test uses privileged knowledge of the sensor family and a shared rate estimate. A result here would not imply an optimal design for learned splines or general recurrent models.
+
+## Frozen choices
+
+Use the entire pilot specification, changing the projected gradient tolerance to $10^{-4}$. The original pilot reported one line search termination at a gradient below $10^{-5}$. On the repeat with the revised tolerance every optimizer converged. The excluded draw 41991 gave 84 fit entries, 2,520 scores, maximum measured interpolation error $6.95\times10^{-6}$ and 106,920,184 raw array bytes in 2.24 seconds. In the replication retain every final fit, including bound hits and unsuccessful optimizer returns. Abort for invalid probabilities, nonfinite values or a penalized objective worse than the initial null beyond $10^{-8}$. Include the exact null solution without running an optimizer wherever the training likelihood is constant.
+
+Use 128 new independent draws, seeds 42001 through 42128. Within each draw reuse the training uniforms and query uniforms across all laws and designs. Each design has exactly 786,432 training positions. Report the posterior discrepancy from the known conditional mean, the final hidden sign MSE and the response discrepancy multiplied by query length. Report marginal two-sided 95% Student intervals over draws. Retain individual scores for all 15 lengths. Use the simple average over the first twelve lengths, 64 through 228, as the primary summary in each law. Include all lengths also in per-length summaries. Do not count individual lengths, laws, queries or positions as independent replicates.
+
+## A prediction and a failure mode
+
+1. For the **Either** selector average the two per-draw posterior discrepancies in laws 1 and 2 with equal weight. Compare Two thirds as the candidate to each of the six other designs. Smaller is better. Separately report the larger of the two population mean estimates for each design. The larger mean and the equal-weight mean answer different questions. The local theorem only orders the minimum of two phase-averaged information values.
+2. For the **All** selector compare each of the six alternatives as the candidate to Two thirds in law 3 alone. This reverses the direction because Two thirds conceals the third frequency even from a correctly specified model. The direction is intentionally fixed also for other blind designs, where a gain is not expected. Include the flat law, fixed-frequency controls and selected frequencies as diagnostics.
+
+For all 12 comparisons, subtract candidate from control on each draw. Report wins, losses, exact ties, marginal Student intervals for the mean difference and one-sided exact binomial sign probabilities among nonties (one for all ties). Adjust all 12 together by Holm. Require adjusted $p\le .05$, a positive mean reduction of at least 10% of control error and strict wins on over half of all 128 draws to label a material improvement. These tests address the direction among draws. They do not test a 10% population effect. The data and selection threshold are specific to this controlled example.
+
+## Accounting
+
+Use one low-priority local CPU worker, with all GPUs hidden, 45 minutes per pass and at most 16 GiB for raw arrays. Save draws, labels, sufficient statistics, coefficient paths with objective and gradient evaluations, choices, curves, true and predicted posteriors and every aggregate. Verify training and fitted-coefficient equality between the flat and exactly indistinguishable alternatives, and prediction equality on whole-step queries. Re-run all draws and compare saved arrays and summaries exactly, excluding elapsed times. Reconstruct scores directly from saved predictions and cross-check a query per cell with an independent log-odds calculation.

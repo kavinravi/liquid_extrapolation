@@ -1,0 +1,283 @@
+{
+  "sources": {
+    "scripts/endpoint_study.py": "a551f8452dc1e38957af7d9bc3d5f567b589496aaa8e4ebebe127f290e4055be",
+    "scripts/endpoint_fit.py": "cdf3a85110ecc623d45a88ddfa97a8c9b0fb85dc67c80c37961cd8ce6034be58",
+    "scripts/endpoint.py": "62e1d5df66e69a9595433fa8036758b86a477e24c3d5d1aaa0a57c1fa99ba11c",
+    "scripts/endpoint_grid.py": "a560363575ac78d64fca53f581f1c823b392657837836838d08d9a4415a3e515",
+    "scripts/orbit_forecast.py": "ca0d4667aa8ced43a980aae8f6b60303921a49f3d529f6f8e86892462327aa60",
+    "scripts/turn_scores.py": "d3a7aecba1c34167ae78b4adac616b997dd52cbe8e0c800ab33b1c45bcb26ea4",
+    "scripts/planar_context.py": "d248dc4e15aa146ca66846744675abac1c248d93915efca075c292a50a652df5",
+    "results/sweeps/planar_replication/plan.json": "d4801ad0e3c689c393946a8f9650cf1a6c0d4cb0bdaae9c49888d7163641b034",
+    "notes/planar_context_replication.md": "a1c012b9d78dd2b09cb3ab2729eeca540f32e516e537be336089053fc3676ae0",
+    "planar/models.py": "a2b03e6a1299170b014bcb50fe20ce7806474c8efbbe91a68a8523cc1fc07f55",
+    "readouts/models.py": "2e519423077ffca12464e797ae0956fc35eca109958ca1a51ff826cae361da21",
+    "scripts/planar_recovery.py": "2ed7ce9116ca346613fb733ff18c3d712417001c9b2c9ff0c4b8f72cc9a9cf5b",
+    "scripts/readout_deploy.py": "09e1c7e84d955be60624ee15c9686e425f965c207b36c2bb85712bcc2306fad0",
+    "notes/planar_context.md": "965f4f1b567cdebadc460b38797fa1148ef0089c0bb2e3b44208ae4bcc4b9925"
+  },
+  "files": {
+    "raw/planar_shear_unit_context_swiglu.npz": "d3f2e005da23910dfc902ed94b6c1eb95fc70c0a448b77b5fd1fae067d3a4e7d",
+    "raw/planar_shear_unit_context_gru.npz": "0164631023a8bb4ebbabf174eacd194ace58bd1ff95d29008652026a822809f2",
+    "raw/planar_shear_unit_context_liquid.npz": "828d4069de416d3a0436fa29f9322cf4336e26eaac200c35b047ca189a5e5e67",
+    "raw/planar_shear_unit_context_shear.npz": "4991a9d14e727125348aa983c3d3076b23afb7443449185889e3fe051daa005f",
+    "raw/planar_shear_oblique_context_swiglu.npz": "c7a008f250c8bc008a041dd84f343693d520527abcb70eeb64f8c477bceff5e5",
+    "raw/planar_shear_oblique_context_gru.npz": "47a926eac3d827fc690cfd33014940342000f8cb793bc53b670a5f86a6e4e9f5",
+    "raw/planar_shear_oblique_context_liquid.npz": "f3abb1e7cf52d6146809f914ebad7d1979e54a8aebf7f1cf41d2f98a70ee5733",
+    "raw/planar_shear_oblique_context_shear.npz": "fd6c741e0003f53994e3d6aea83d84fbd3ac4c593856e76d5e40145329cfc6d4",
+    "raw/planar_cells_unit_context_swiglu.npz": "b5439a190e13a5e73206b6e9a229a248c55efc714d07af29b6bb64f90b3fd684",
+    "raw/planar_cells_unit_context_gru.npz": "98a6e04f85d37ab4ac9f8b258a9a33d0d9ddab9b0340bdee51998722e4e5152b",
+    "raw/planar_cells_unit_context_liquid.npz": "446e6e39bb3b209796678395186b4fae7b06cf893d18ad9aede7b69b792ddaa1",
+    "raw/planar_cells_unit_context_shear.npz": "4c74fcb90300070e361a7313fb5c1b4c04b85ef68ba16102c836f7ca0a13a204",
+    "raw/planar_cells_oblique_context_swiglu.npz": "08b21a219c58cb940bacb56d1aa7e2973f68f054577e016a86b2b7355ef2701e",
+    "raw/planar_cells_oblique_context_gru.npz": "54bfbf1579fd6ba6b460f0329bcb899b73ccd43ce48632b8c630d48f946d431f",
+    "raw/planar_cells_oblique_context_liquid.npz": "77be9b58666dde2ec5eae45a369a254c326daaba9fcb381d341c5aeca07ec088",
+    "raw/planar_cells_oblique_context_shear.npz": "f730584b9a695b24ad1254f8613e48d0171a5535c39789cee5356c54a6caf6f3",
+    "raw/planar_coupled_unit_context_swiglu.npz": "cc9ee8384aefa642df953776490fd6b45e39e28fcf14e16dd559e84241f5413a",
+    "raw/planar_coupled_unit_context_gru.npz": "41751e95005592763a9536bd1613aa58af8b8aec227a8b1bce668a0c1e96bfa1",
+    "raw/planar_coupled_unit_context_liquid.npz": "b5b819eae7a99a225d989c6e15715e3163127a2dcb5b32e7d20ccadeadda0400",
+    "raw/planar_coupled_unit_context_shear.npz": "ec013799116e5b0242d1de65d830b90f20d78b44e4fd0c11efbfe08f9845b5b5",
+    "raw/planar_coupled_oblique_context_swiglu.npz": "4bae2d7ce71554c7308c0b05d1b44fc91632818cf9dbfac92cc311c752d851c8",
+    "raw/planar_coupled_oblique_context_gru.npz": "2e37650cf8e50ed2b752be4ddbaa0785bbd62b6a6e48dc145f65120369ca0834",
+    "raw/planar_coupled_oblique_context_liquid.npz": "2b6d93507c09e84c60314f1aa85cc58519077e60a6e7630c025c2f55d7bd6719",
+    "raw/planar_coupled_oblique_context_shear.npz": "d852003f333339b88c08727a6606d692f9af5cf62cb5fee781d2a39f20d2ab6c",
+    "raw/planar_vortices_unit_context_swiglu.npz": "2e311144dcc2186fd1df5b76c4ee9b2b6a76d03050fa4aa12df5f1a76ea94350",
+    "raw/planar_vortices_unit_context_gru.npz": "3db7deabc028cf1b5b69653ffc4ce88775312f988579864175d9da50b3d5c961",
+    "raw/planar_vortices_unit_context_liquid.npz": "05401037e68e37adf52f4c489445c8c2ba82a32341be5ff4e1cb5538a1366a23",
+    "raw/planar_vortices_unit_context_shear.npz": "26b78777047d3210d87a5af3e8b5004a5caca4a324d67e502c2d805bf1211fe6",
+    "raw/planar_vortices_oblique_context_swiglu.npz": "fb9f4dabf4856162cc58cfeff0d78f46bac69b3c863d846b7ff599f4310eba8b",
+    "raw/planar_vortices_oblique_context_gru.npz": "b5f95a55bad0a584bfea8d2370842cc77a7325d6829c621e46ba8b090c30e11a",
+    "raw/planar_vortices_oblique_context_liquid.npz": "1902bdbcf5c098f9501c86143a94280fec426411bf5c6f1d4fa8321607dd4861",
+    "raw/planar_vortices_oblique_context_shear.npz": "29168eaaaf3db86e5bd2604d8dabc4338befda6851889ed485c66bf70d67fe80",
+    "scores.csv": "48efbba73eb7d95e53bd81781f2b40c3e35e50e3f84fc7c1a6e9068697262f20"
+  },
+  "seed": 55102,
+  "study": "66524b7fb78fc7f1053b613a5602c8d182d84da3618e96c4c0d56a5d04a84bf9",
+  "keys": {
+    "planar_shear_unit": {
+      "train": "86b7a9b26b16fce8ccbdc57c22934966fe43e31e0af6286fece3ee82727c8249",
+      "id": "274f06714b475302d258aa707825132ba3efcbd0b62c9079fe577f94e8a62c0c",
+      "switch": "dbf0194bff78e2b4b3469bcbb5c761c576269b1c4d228ce4791a69f04404b544",
+      "short": "02f764c2396c3456368094c32610e91c485318c9b993177fa40a48fb8fb4b3ef",
+      "mixed": "1eef6e09ea348a55c64bcff64090b74eacdb4a21fabf13853122bbf12c3b9d1b",
+      "early": "f328b7938c32beca06ad16290d536b67da9dd83a6e5f690ee3e18fcda4e7a51d",
+      "long": "422773bb91e35c6afea9e494a50584fc5530f3f61ce74e76438e6b5c16ed85e8",
+      "compose": "4f46226bd3edd760d82980157f5ea8dc5616f5501f77029cd0f1e3911511422d",
+      "chain": "aab6bcf459251a98d9518f5e50059b0967ac0df1e330fe46b39ccee8dc7fe61b",
+      "fine": "91804141b99b353e94dbd5879a384ff3699bca189fb7bc2ce28309f7ca65dd02"
+    },
+    "planar_shear_oblique": {
+      "train": "591da573157a308b8c24c6e8d639244f7153425f1845bdb5819447119393c569",
+      "id": "070cce74c22f1a09afcba47d848bd59a6837e36b02c6cd37c4c208a4670e6d5b",
+      "switch": "00aa36d69fd0595a90bf81033c34dc1deac3c72cf170e80026d6c8f0b4fa9791",
+      "short": "17c0988c4464222081caeea5f4d1741c9873408696135184c696c050d74203d6",
+      "mixed": "729ebd68073fae0e238740682dbec9c6616c8ddf375ca7efdc86ac26a9e6b1bb",
+      "early": "81fa8095b55697aac0d58fb4db02124df7e183f6d1403b2d09614d2865f940ec",
+      "long": "7debc98ca545491dc8bfab2c4b2ababb52251c3945c3220264e69d7a033a851b",
+      "compose": "17bf563632bb7897085dd27eb17ec8b7f5a2d652511ed3c202ed485572891be8",
+      "chain": "4ed94471c77298ecea6ea1c579599a1d9d0f6046774c8b9f7c5a819bd2e14433",
+      "fine": "fe281e95cf8c60a72a40b9ee277f5867d74a8b10e43aa6b084617440e6cf0dfd"
+    },
+    "planar_cells_unit": {
+      "train": "fdc57d81506c6ab23154c20f3a8b1d01b5347eb82b7981df450c34237af4092d",
+      "id": "8ef888e3d82fd873f43c170a2ec0e69c5af1966a33803f318ba68956b5b3ee94",
+      "switch": "fb6cfdef90222204273f775df32cd0b86b5dc831846e0698c931b759c02025bb",
+      "short": "9b75fb7788f54790817555366c563c7020dbf89de0d636ec680d6f88a66c51cf",
+      "mixed": "d4209a498087f9dbf6ef5e5d132ed064197792af157271b7e9561542da21d90a",
+      "early": "b886cd063bd2e23291bbaeee1d331265b8fcfc103440bd48cd55764aa26cefdc",
+      "long": "5fbc893c81a1bdaea3b56e7069fa87d1f7044931dacb5f17fa9ed0c1c8e5eb9e",
+      "compose": "c472a1d0d626c3b24fab20d3f7d810d776623f4429499cf16b7593eb5f16d836",
+      "chain": "e0d4ab506e4afd6c579cf25b6547c6f8f9987de31842193ead9abac0257a5a68",
+      "fine": "e1c4d203afe25bfcbf4262dd07575491aa0e52b5aca9723d5e42e5ba09a248d6"
+    },
+    "planar_cells_oblique": {
+      "train": "b6295a55e8e92b071b648fbc6a3eeb3e5f76854c54528828cb4f46574ad6c706",
+      "id": "13520d9a2fa55da3d90e8bc86b3873e5907d98b0453907b1c1fccf9b28c0e4b7",
+      "switch": "33bf6f4e1ca925a6c386dae079107c3afffe20e62ad7d6efd73a804a13279582",
+      "short": "b4e751dbabb11541afb4e9ee132fce71f9b126a728de6b6dd20dd07d04abed30",
+      "mixed": "3e99dcdd2c1b3021588a7d6dbadaaa4326bdf27ff867740b0590fbe6ae8e34dd",
+      "early": "9dff7af0a4836f859c85479b7997015cc494e81036f66967f77bcffb7fcd5d44",
+      "long": "94328ecac9ceef1b94ff032130ac44a1b3966e0db19c6a12e6705fe185548a23",
+      "compose": "104e85bdbdc7078c8957a2646566e7b2ed5acb18997806fa5d74ea446f001908",
+      "chain": "ae298b8823f4cb71454e94866943ecd8fb885b9d3e046a639090298b4c8e18ef",
+      "fine": "7733ffa3bdd00352d7020555fe51bd90edfc9e5140e1af3866d2a8b10d53ced4"
+    },
+    "planar_coupled_unit": {
+      "train": "3290616c5be0578acfb607401ef5ee46a63b614800e1886dbfd90aaaf0b1dec2",
+      "id": "b55daf82c9cfee1f796eb032d617f6404b85de272bacd0b0a5c6296c2c7caaa7",
+      "switch": "837f648a32dcf38985f38544dd38c1a45d7fe149bfcf12f485caf6fc0d830c7b",
+      "short": "bb5215e1f8eff829c68b6b71cd2944db651b204bf7ac3ae553cf6cadf62a30d0",
+      "mixed": "b5457e8f15c575a91d5375e51fa1401140463d88af7929eef36f5ac73e2673e7",
+      "early": "8a3309025ad64bef81ecc9230f0d86f1fc402721e3a9ecf2f183da838bc2389b",
+      "long": "63ae31ad44ec60dd48c04080f9d69b24ffaa7911de3a92d7fa2e7b365e985155",
+      "compose": "15801949faba621615e84a219ab37819db38138b5d77a6ba728fbf64586d5e08",
+      "chain": "159ddb5034af45b1e2b326887016f7158759fb9ef07a60d0d7e2d21664587246",
+      "fine": "07b1118591133a2331941006b942102bd1e1b3dc1b3f607e1906d55a77d3f888"
+    },
+    "planar_coupled_oblique": {
+      "train": "3a5c5e16f80254d45cf549e3869c1afa4f3210e054bfc810c8c039cc408d47a6",
+      "id": "873a93c1e7844b66091cc1dfdcbc9b34aef3d62daa65f244ffccf06df36b5f7a",
+      "switch": "5bdfa18f56d1b53af88ae85575fa2aa8fcf1a0b3789738aee355ae688be198e4",
+      "short": "0c194124086c6f6047dfaf9a60302b84851141516498cc7cd2f018237a6cd6d8",
+      "mixed": "10e5869bc6299b3ce03f7074cb04e13efa04e34f21ab3a23a83caf6182babc7b",
+      "early": "a6ad28b92fe6d7bfce83ae4cce6d73910296ccb89a9f26de2ed41c5c909cd60f",
+      "long": "da051e5e1c578c5d58496e9cf1b40a8e0a9b5210ddc97e583106b054f210b692",
+      "compose": "523b86e8c68784ef92abf711d7ad41815f9bbe1890f008ff94c0652ba172bac3",
+      "chain": "f6ecc1713c0f8d272a3ca53003bcab98312282f49d060db93927ce514f0c3611",
+      "fine": "9cce297f1a2b80788dbffde256c57e8fec19d7adb254a608bfdb7a20c076b468"
+    },
+    "planar_vortices_unit": {
+      "train": "9cd0dc516717b6a61789b3db14f8195e7cfac8b364f5a73b0325b31e797a4f28",
+      "id": "dfc4363bc2ee3aa8013060b4153f696e9ffae4878511c2141c6807566c76fa41",
+      "switch": "096c1c5fa295311efbdf29137cff4cd0bea14c652b614b3ab3b29f1dd99bbe55",
+      "short": "eb571edfe9408ce7cf8f051ce77a2623966025a9de510c88ce4c2e21a32de65f",
+      "mixed": "319e403e4eb3044404c90a19a1f0b30521d6d5beb8c1e3623597c7bc7bbda5c1",
+      "early": "31d1bd9f86a4494cb55d8ce844b650a79452798743e278f542e29bb94de9db05",
+      "long": "ff726cef7d4974ca3d373dfa6120614dcb8f641463bfdd726a46ede27ff9a084",
+      "compose": "90e2150f6688b402cccb5efa0bd264c9fc84d05663845933d603930cb4de8091",
+      "chain": "7ada71938eebf61c94ac2f709d1bb0219e904b45a48ab3b6ef7c1883634b7f0b",
+      "fine": "335ea15c08a547a5a11310ce1d806b5e9935b34919f84b89f9d275aa8204ba30"
+    },
+    "planar_vortices_oblique": {
+      "train": "5f1d61d417d814293ac139751e5e3451808e79ea33b2609f8d3f2b5c98e471a5",
+      "id": "e6aa4dbceb472a3fc48d442f00552a9b23d4f0af597ce2dd800428ec5e5f0edb",
+      "switch": "9245293d6f6baca733cb881cb3754c4b078af514cbae922e59c2651155a2ca58",
+      "short": "c072fc8b9e73a6a74e02ccc29624f0b892f0daf56431b7ca7906e19640e35413",
+      "mixed": "207092252f3ca22ccce496c6ee5fb4e81f80b7bb8c3bfdf090bc2f720fd83f79",
+      "early": "5b8d4e94ba4ba964bf742436fe701fd1b3eb65f048e10f5278545a01ab064f0f",
+      "long": "c4f5bda3b5cf800cf7effd5df35c66d333e538954714f7591061bf33d0aa262b",
+      "compose": "ba6bcbe338e08f36b4c3cf0f441ec55fd4bd0df58d557fc00cefbd9c09858824",
+      "chain": "cdae92bfbafd7fc17ea076b31498a48e16912fcf5e20a1eeb53614eddac2617c",
+      "fine": "17b26f057557a62c8f67666369df152ddab79fbefef849dd8987c79368ed9f76"
+    }
+  },
+  "models": {
+    "planar_shear_unit/55102/context_swiglu": {
+      "weights.pt": "a8dce26ad7b562dad67e785ce5b7b7016782ca30a533643ee5a4daeab00ce9ed",
+      "predictions.npz": "f96a85a29e773f75ccae820ef6c34eb08e02863b4f8d7ef1a0c05200ccd21c7a"
+    },
+    "planar_shear_unit/55102/context_gru": {
+      "weights.pt": "82f58bf49d440a19ba1db292303c5a91aaed7620ecf325070377715f5a50e02a",
+      "predictions.npz": "6597b0ffbb232d5e5ac7bb76d8e5c5469d779e66701e3f6e2c23bfb6a88d1dac"
+    },
+    "planar_shear_unit/55102/context_liquid": {
+      "weights.pt": "d3b04ad13e54a3cf7a768155b88e6f5aba35a9626eeb7e62461f39e56826bd8f",
+      "predictions.npz": "48c5fcc3da1db5c499e0b7cf260e949a13e659de7e0de98f13a5a01d0b4f0fd6"
+    },
+    "planar_shear_unit/55102/context_shear": {
+      "weights.pt": "071faf5a9d59d9337d2c5455256bfd83137c0b1cbe3d037debe335880f5586df",
+      "predictions.npz": "f5c18c3863d97de74d65856cea88accb740f7e7f5409948114f526317fc75ed4"
+    },
+    "planar_shear_oblique/55102/context_swiglu": {
+      "weights.pt": "af07505e67f79b000fbd08fcf518afd88397c0b9f5781de1b92e7d26222f3ef5",
+      "predictions.npz": "43ce43b08ba840a2b2311c6e747dac67a0722e2b4938a8f8f687a2f49d3bac2e"
+    },
+    "planar_shear_oblique/55102/context_gru": {
+      "weights.pt": "ed49514ce02cb87cfeb20831608c2cf5277e674f98176e264bb9f0594f9da6b0",
+      "predictions.npz": "4ca50d890101c92c86505472cecda30d69f17a5d2f043241842ce482edf922fd"
+    },
+    "planar_shear_oblique/55102/context_liquid": {
+      "weights.pt": "1f0029e82bbdb014221aaf95c7f1e2f7f0be1ae61ed1cfde9c8ffe0af6139cda",
+      "predictions.npz": "8d2ce4ecbc509450580f31be38601e1fd9327eaff497f591be6a943925546bc1"
+    },
+    "planar_shear_oblique/55102/context_shear": {
+      "weights.pt": "a0b125b811a13d8348e99b169937ee5b926d71c607783cb015aea02329b6f412",
+      "predictions.npz": "22e6535252b3b9378281302889936e5c6320e346296828eafda228107eeb307b"
+    },
+    "planar_cells_unit/55102/context_swiglu": {
+      "weights.pt": "a13a9307e21f20085583eb15cf3e39c848aa63b90bd8cf17b0c40c9dc05f21bb",
+      "predictions.npz": "90a91fcfdd68839f5d0c2ecb9aaf7d20498616468caaf8242aa254c5ae957690"
+    },
+    "planar_cells_unit/55102/context_gru": {
+      "weights.pt": "6b6c2ce84a83b108072d4ff5e4245a69f88faa74de45857b21c446bcacdde2eb",
+      "predictions.npz": "274f9701daaefe36fb99f386d789eec5d66a2aa2865260d251febf5a97f83a33"
+    },
+    "planar_cells_unit/55102/context_liquid": {
+      "weights.pt": "b0e97a2365504f0c4c62d5baa249636e62b95300800242eadf7441f00c24757a",
+      "predictions.npz": "9c83d14fd0e35530cbedbd76162125e1824957ae965fe7340ec656f139685363"
+    },
+    "planar_cells_unit/55102/context_shear": {
+      "weights.pt": "e3bc39efb826bbdd52a3e2b4a46a5ae5f0f2d2437889f705987d0f16b325303c",
+      "predictions.npz": "4ef37b19bf44690684f4b70d5fc9e951c98d376273705e58a719dc2f59ea5faf"
+    },
+    "planar_cells_oblique/55102/context_swiglu": {
+      "weights.pt": "c39e2778fbfa0c1152bb04bd7ef06466e02885419e83dd59b6d367f181846c97",
+      "predictions.npz": "e84596088309f7e7c8abbcd7a46fde3ce5937590ef3aaf83992f9adccb47f683"
+    },
+    "planar_cells_oblique/55102/context_gru": {
+      "weights.pt": "9225b0968d253c36607a120405781481c877c9e2d9c39ef2c18220a02357220d",
+      "predictions.npz": "6a14e0eb1aa202c0037488cb4e26e2d782ba4545238919752d259ec2f3f0eb64"
+    },
+    "planar_cells_oblique/55102/context_liquid": {
+      "weights.pt": "afb90cc6cbaa00665af398ae8594ab9d92beb196db08f7a4de91352650463601",
+      "predictions.npz": "9e706ee860591da4d8a316e26550166c2abea61b242414b9ca1b3ca00e61010c"
+    },
+    "planar_cells_oblique/55102/context_shear": {
+      "weights.pt": "ea52e612c2c0b8c56f0a1961b63696b2e63a010c1eace0f6fef31cf912d3861e",
+      "predictions.npz": "c8c5ee6ece1cbc059a439897204d90f7dffe81f34425e256013e79196fa746f3"
+    },
+    "planar_coupled_unit/55102/context_swiglu": {
+      "weights.pt": "3950c253bd8b42ab8f962d209a428009cbf166b610833ea6d2421e2a28e4081e",
+      "predictions.npz": "fc028dc33733e3670c1cffe525193fdcab922dc30d6064add61837842f0c8c8b"
+    },
+    "planar_coupled_unit/55102/context_gru": {
+      "weights.pt": "eb02dbd69158bd943c6bb7c17516535614ac54b03b301c9c3a00cfaa358e297f",
+      "predictions.npz": "2315ca0f6d3e9c361a3266035676a2ee179e2d58007c7eddd9af46502ace9738"
+    },
+    "planar_coupled_unit/55102/context_liquid": {
+      "weights.pt": "efab82bce23b050f3d3af468dae217f97e7c1615d85370be3c3d9b9c7579f8c1",
+      "predictions.npz": "d8e116525a38dc4e867d624a1f62266d7bc39899e962c84b59012df1cab87ba1"
+    },
+    "planar_coupled_unit/55102/context_shear": {
+      "weights.pt": "611f8b950e0f0092e30915e76c362d17770188b6abeabc64450c58d0ecc346ff",
+      "predictions.npz": "85e60c365e4e0015d9f0bc9fa788c6204f4408bd49fd4878c3c8ae42b67e5025"
+    },
+    "planar_coupled_oblique/55102/context_swiglu": {
+      "weights.pt": "e74de0f2ecf28872842c230a5d3f59062bce39e1b953401ee2f36041a31f807c",
+      "predictions.npz": "5a027270394f00c53369cf6145f42c701a436bb7740b9f4d9246c7173ebcac1a"
+    },
+    "planar_coupled_oblique/55102/context_gru": {
+      "weights.pt": "b0651f168664cfbe12fe894616b83133880d6e44ab79cca376d28a1d920261ea",
+      "predictions.npz": "66fe5f30835ec9c3517912642bf98e17c5ab01e93ec3acd65e41905d723a73ce"
+    },
+    "planar_coupled_oblique/55102/context_liquid": {
+      "weights.pt": "9be8c6241a0ea3f055b98d46ad39faedfad876126b744658c1315fbe7538d13e",
+      "predictions.npz": "251797a23c42aab34eb217cc90224736e32ab05a157fc4adcc71c5d7663547a5"
+    },
+    "planar_coupled_oblique/55102/context_shear": {
+      "weights.pt": "c93f16218a7d9569e07884682e2e473abf196c7f1983e118af001099be03dce0",
+      "predictions.npz": "c89bd62f61a0bca9825a9144cc0c0f049e4a81207238c3afe266393237d1bf9a"
+    },
+    "planar_vortices_unit/55102/context_swiglu": {
+      "weights.pt": "aadf21887d5732541d5bc849ac7690bd7bd45e978a7b64c719f5f4167d630904",
+      "predictions.npz": "3dd8dd9150ec86e026818067df5f90b6338f2d7e532d35c7b946f992e5394d30"
+    },
+    "planar_vortices_unit/55102/context_gru": {
+      "weights.pt": "4ddfac0d5b51510367d9e9b1875fc8e0ec1308ab5db659ff99c97658788e2ee2",
+      "predictions.npz": "03ad9aba424194beb9d8e90f9e13b08f43939b642d8b77de42c791a4bc1b2106"
+    },
+    "planar_vortices_unit/55102/context_liquid": {
+      "weights.pt": "789fca77611d8703a4f3e3f41e98b260709c74dbedf08b599cfd29915d47c6e0",
+      "predictions.npz": "65091e80b65eba713ae96097f42816e13d9efb6929f920a3cbe45031c9284ddd"
+    },
+    "planar_vortices_unit/55102/context_shear": {
+      "weights.pt": "dd8e63c5a187b0e75f721a03c0d7bcf102960410bfd479567a87475f388b3a6b",
+      "predictions.npz": "c0bea713462abb150b9c40e3098c1d6296ec351960210a5ca69208f4f9ad05ea"
+    },
+    "planar_vortices_oblique/55102/context_swiglu": {
+      "weights.pt": "9246eb9a9a8e6f345a594f8ab3954e8936100b0402063ec35707760d56552b6b",
+      "predictions.npz": "b2f254d82612542794fbad4009799d5f4567502ae0a9d3439132cf148e7acca3"
+    },
+    "planar_vortices_oblique/55102/context_gru": {
+      "weights.pt": "36d309d4b2c21cef63d73106f1d20eac08c58418e43cd5b98dd9c5e77567b0b3",
+      "predictions.npz": "16d0c5d3a9d02d67a3984bf714e097693b2c6e97fef3818db7ab9e20db6acd7b"
+    },
+    "planar_vortices_oblique/55102/context_liquid": {
+      "weights.pt": "f4e77933eafb9aec38adbace929a7665172187718303e78573dcd52697f11d3a",
+      "predictions.npz": "2722fba843a0847e092ce9b07470f214be95b9ac464ea8f1be8f7c006e87591a"
+    },
+    "planar_vortices_oblique/55102/context_shear": {
+      "weights.pt": "9c8d3fdf4504572a7d1c652973e676ae178e183d0e27a545405dd40d4c9f5c61",
+      "predictions.npz": "7901d2b53bf244951f284b29439878c5df89fe396a16142a80485707abce82e3"
+    }
+  }
+}

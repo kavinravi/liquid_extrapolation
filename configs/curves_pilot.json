@@ -1,0 +1,154 @@
+{
+  "tasks": [
+    "curves_circle_mild",
+    "curves_circle_strong",
+    "curves_ripple_mild",
+    "curves_ripple_strong",
+    "curves_loops_mild",
+    "curves_loops_strong"
+  ],
+  "models": {
+    "raw_swiglu": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "raw_swiglu"
+      }
+    },
+    "raw_liquid": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "raw_liquid"
+      }
+    },
+    "raw_gru": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "raw_gru"
+      }
+    },
+    "raw_cfc": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "raw_cfc"
+      }
+    },
+    "plane_swiglu": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "plane_swiglu"
+      }
+    },
+    "plane_liquid": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "plane_liquid"
+      }
+    },
+    "plane_gru": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "plane_gru"
+      }
+    },
+    "plane_cfc": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "plane_cfc"
+      }
+    },
+    "series_swiglu": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "series_swiglu"
+      }
+    },
+    "series_liquid": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "series_liquid"
+      }
+    },
+    "series_gru": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "series_gru"
+      }
+    },
+    "series_cfc": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "series_cfc"
+      }
+    },
+    "full1": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "full1"
+      }
+    },
+    "full7": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "full7"
+      }
+    },
+    "cross1": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "cross1"
+      }
+    },
+    "cross7": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "cross7"
+      }
+    },
+    "gate7": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "gate7"
+      }
+    },
+    "static7": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "static7"
+      }
+    },
+    "local7": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "local7"
+      }
+    },
+    "neural": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "neural"
+      }
+    },
+    "frozen": {
+      "factory": "curves.models:model",
+      "kwargs": {
+        "kind": "frozen"
+      }
+    }
+  },
+  "seeds": [
+    61092
+  ],
+  "baseline": "raw_swiglu",
+  "eval_size": 512,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 64
+  },
+  "extra_sources": [
+    "notes/curves_pilot.md",
+    "mixing/__init__.py",
+    "readouts/__init__.py"
+  ]
+}

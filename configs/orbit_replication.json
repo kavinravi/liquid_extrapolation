@@ -1,0 +1,216 @@
+{
+  "tasks": [
+    "orbits_plus_half",
+    "orbits_plus_quarter",
+    "orbits_plus_pair",
+    "orbits_plus_spread",
+    "orbits_minus_half",
+    "orbits_minus_quarter",
+    "orbits_minus_pair",
+    "orbits_minus_spread",
+    "orbits_moving_half",
+    "orbits_moving_quarter",
+    "orbits_moving_pair",
+    "orbits_moving_spread",
+    "orbits_two_half",
+    "orbits_two_quarter",
+    "orbits_two_pair",
+    "orbits_two_spread"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "cfc": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "direct": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "direct"
+      }
+    },
+    "consistent": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "consistent"
+      }
+    },
+    "field": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "field"
+      }
+    },
+    "single": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "single"
+      }
+    },
+    "periodic": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "periodic"
+      }
+    },
+    "relax": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "relax"
+      }
+    },
+    "speed": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "speed"
+      }
+    },
+    "joint": {
+      "factory": "orbits.models:Predictor",
+      "kwargs": {
+        "kind": "joint"
+      }
+    },
+    "learned_2": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "learned",
+        "steps": 2,
+        "band": 4
+      }
+    },
+    "learned_4": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "learned",
+        "steps": 4,
+        "band": 4
+      }
+    },
+    "physical_2": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "physical",
+        "steps": 2,
+        "band": 4
+      }
+    },
+    "physical_4": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "physical",
+        "steps": 4,
+        "band": 4
+      }
+    },
+    "fourier_small_4": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "fourier",
+        "steps": 4,
+        "band": 2
+      }
+    },
+    "average_small_4": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "average",
+        "steps": 4,
+        "band": 2
+      }
+    },
+    "fourier_2": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "fourier",
+        "steps": 2,
+        "band": 4
+      }
+    },
+    "fourier_4": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "fourier",
+        "steps": 4,
+        "band": 4
+      }
+    },
+    "average_2": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "average",
+        "steps": 2,
+        "band": 4
+      }
+    },
+    "average_4": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "average",
+        "steps": 4,
+        "band": 4
+      }
+    }
+  },
+  "seeds": [
+    44001,
+    44002,
+    44003,
+    44004,
+    44005,
+    44006,
+    44007,
+    44008,
+    44009,
+    44010,
+    44011,
+    44012,
+    44013,
+    44014,
+    44015,
+    44016,
+    44017,
+    44018,
+    44019,
+    44020,
+    44021,
+    44022,
+    44023,
+    44024
+  ],
+  "baseline": "physical_4",
+  "eval_size": 256,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 32
+  },
+  "extra_sources": [
+    "orbits/__init__.py",
+    "orbits/models.py",
+    "orbits/__main__.py",
+    "notes/orbit_pilot.md",
+    "notes/orbit_integrators.md",
+    "notes/orbit_replication.md"
+  ]
+}

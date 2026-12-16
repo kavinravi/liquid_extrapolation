@@ -1,0 +1,9 @@
+# Tying and normalization on the same terms
+
+16 December 2026 UTC. [Parent](impact_reduction_replication.md) · [Projection](../scripts/impact_projection.py) · [Calculation](../scripts/impact_radius.py)
+
+In each of twelve panels the table reduced to a unit circle beat Tied. But Tied learned the sine and cosine weights independently with no unit-length constraint. On an earlier study we [normalized such coefficients](mixing_identification.md). Close this control gap on all the same training procedures and test pairs. This is a follow-up after reading the original scores. It uses no new training or test observations.
+
+Load every Tied coefficient matrix archived with the frozen-weight analysis. Require exact equality to the projection onto a circle with free amplitude and the correct axis assignment. Normalize the fitted sine and cosine coefficients to unit norm, preserving their direction. Double-check the result by recovering that direction via arctangent. Score this variant in double precision, verify trajectories in extended precision and apply both new short checks. Compare normalized Tied to native Tied and to the five other unit-normalized models, using all paired forecasts at lengths 4, 16 and 32 for RMSE and at 16 for replacement response. Apply the [prior decision rules](impact_reduction_replication.md#paired-decisions), correcting across these 288 new tests. Primary question for Strong IID at length 16 on Strong commands is whether projected Tied still loses to the projected table. Report both directions. Also measure the fraction of the squared coefficient error removed by normalization.
+
+Give the 192 additional projections and 1,536 forecast scores up to ten minutes on one CPU thread including replay, up to five minutes for checks and 2 GiB private storage. Prior timing for all 36 originals with reductions and replay was 40 seconds per system. This check scores only one of the 33 predictions per training panel. No GPU.

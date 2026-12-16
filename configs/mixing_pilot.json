@@ -1,0 +1,132 @@
+{
+  "tasks": [
+    "mixing_mild",
+    "mixing_strong"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "cfc": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "affine": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "delta": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "delta"
+      }
+    },
+    "standalone": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "standalone"
+      }
+    },
+    "shear": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "shear"
+      }
+    },
+    "translation": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "translation"
+      }
+    },
+    "tied": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "tied"
+      }
+    },
+    "frozen": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "frozen"
+      }
+    },
+    "free": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "free"
+      }
+    },
+    "second": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "second"
+      }
+    },
+    "phase": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "phase"
+      }
+    },
+    "tangent": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "tangent"
+      }
+    },
+    "substeps": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "substeps"
+      }
+    },
+    "field": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "field"
+      }
+    },
+    "static": {
+      "factory": "mixing.models:model",
+      "kwargs": {
+        "kind": "static"
+      }
+    }
+  },
+  "seeds": [
+    59091
+  ],
+  "baseline": "swiglu",
+  "eval_size": 256,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 64
+  },
+  "extra_sources": [
+    "notes/mixing_pilot.md",
+    "readouts/__init__.py",
+    "readouts/models.py"
+  ]
+}

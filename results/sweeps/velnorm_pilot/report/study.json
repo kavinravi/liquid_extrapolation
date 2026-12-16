@@ -1,0 +1,239 @@
+{
+  "identity": "6dc42087f50fbe593fcfad22af87a3ff0062da442a30e4f6b341c8ffc5d9d755",
+  "config": {
+    "eval_size": 512,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "full_free_slow_swiglu",
+    "extra_sources": [
+      "notes/curves_pilot.md",
+      "notes/velnorm_pilot.md",
+      "mixing/__init__.py",
+      "readouts/__init__.py",
+      "curves/__init__.py",
+      "curves/models.py",
+      "curves/__main__.py",
+      "scripts/velnorm_replay.py"
+    ],
+    "tasks": [
+      "curves_circle_mild",
+      "curves_circle_strong",
+      "curves_ripple_mild",
+      "curves_ripple_strong",
+      "curves_loops_mild",
+      "curves_loops_strong"
+    ],
+    "models": {
+      "full_free_slow_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_free_slow_swiglu"
+        }
+      },
+      "full_free_slow_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_free_slow_liquid"
+        }
+      },
+      "full_free_slow_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_free_slow_gru"
+        }
+      },
+      "full_free_slow_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_free_slow_cfc"
+        }
+      },
+      "full_cap_base_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_base_swiglu"
+        }
+      },
+      "full_cap_base_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_base_liquid"
+        }
+      },
+      "full_cap_base_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_base_gru"
+        }
+      },
+      "full_cap_base_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_base_cfc"
+        }
+      },
+      "full_cap_slow_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_slow_swiglu"
+        }
+      },
+      "full_cap_slow_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_slow_liquid"
+        }
+      },
+      "full_cap_slow_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_slow_gru"
+        }
+      },
+      "full_cap_slow_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "full_cap_slow_cfc"
+        }
+      },
+      "cross_free_base_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_base_swiglu"
+        }
+      },
+      "cross_free_base_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_base_liquid"
+        }
+      },
+      "cross_free_base_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_base_gru"
+        }
+      },
+      "cross_free_base_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_base_cfc"
+        }
+      },
+      "cross_free_slow_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_slow_swiglu"
+        }
+      },
+      "cross_free_slow_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_slow_liquid"
+        }
+      },
+      "cross_free_slow_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_slow_gru"
+        }
+      },
+      "cross_free_slow_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_free_slow_cfc"
+        }
+      },
+      "cross_cap_base_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_base_swiglu"
+        }
+      },
+      "cross_cap_base_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_base_liquid"
+        }
+      },
+      "cross_cap_base_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_base_gru"
+        }
+      },
+      "cross_cap_base_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_base_cfc"
+        }
+      },
+      "cross_cap_slow_swiglu": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_slow_swiglu"
+        }
+      },
+      "cross_cap_slow_liquid": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_slow_liquid"
+        }
+      },
+      "cross_cap_slow_gru": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_slow_gru"
+        }
+      },
+      "cross_cap_slow_cfc": {
+        "factory": "velnorm:model",
+        "kwargs": {
+          "kind": "cross_cap_slow_cfc"
+        }
+      }
+    },
+    "seeds": [
+      61092
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 168,
+      "sha256": "e4320e10147abd9db588e77e254b010db0784521454dfc438b93d6fe2485b290"
+    },
+    "attempts.csv": {
+      "rows": 168,
+      "sha256": "e4320e10147abd9db588e77e254b010db0784521454dfc438b93d6fe2485b290"
+    },
+    "metrics.csv": {
+      "rows": 7314,
+      "sha256": "ac5c26e85f6d241375b0ed6f47647563cfd882f599bad62e766230e87f2d30a4"
+    },
+    "summary.csv": {
+      "rows": 168,
+      "sha256": "c023cbef3dde7a740e4eb8b7bdb033172820381140c5af369d94a27f838ea764"
+    },
+    "paired.csv": {
+      "rows": 162,
+      "sha256": "368a2dea8b72d0e6e3ef43ee093dda58f0ab3d4f76f4fc355cfe35ee043300de"
+    },
+    "pairs.csv": {
+      "rows": 153,
+      "sha256": "f76da796f88be48291b273389accf539bcac06ad109d941a04aafb22fb0ea4ff"
+    },
+    "curves.csv": {
+      "rows": 1431,
+      "sha256": "4c4d92b07e91a3a7157a50e92dc5b03768115f13f1fdac1440a48c680f79df19"
+    }
+  }
+}

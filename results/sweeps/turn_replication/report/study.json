@@ -1,0 +1,253 @@
+{
+  "identity": "f58e871eae1a4cd4fffe400bf7f9f62ffb74be6b9e71af0642de9f548a28c72e",
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "notes/turn_pilot.md",
+      "notes/turn_reference.md",
+      "notes/turn_replication.md",
+      "scripts/turn_reference.py",
+      "scripts/turn_scores.py"
+    ],
+    "tasks": [
+      "turns_rigid_p0_hidden_grid",
+      "turns_rigid_p0_hidden_stagger",
+      "turns_rigid_p0_shown_grid",
+      "turns_rigid_p0_shown_stagger",
+      "turns_rigid_m0_hidden_grid",
+      "turns_rigid_m0_hidden_stagger",
+      "turns_rigid_m0_shown_grid",
+      "turns_rigid_m0_shown_stagger",
+      "turns_rigid_p1_hidden_grid",
+      "turns_rigid_p1_hidden_stagger",
+      "turns_rigid_p1_shown_grid",
+      "turns_rigid_p1_shown_stagger",
+      "turns_rigid_m1_hidden_grid",
+      "turns_rigid_m1_hidden_stagger",
+      "turns_rigid_m1_shown_grid",
+      "turns_rigid_m1_shown_stagger",
+      "turns_twist_p0_hidden_grid",
+      "turns_twist_p0_hidden_stagger",
+      "turns_twist_p0_shown_grid",
+      "turns_twist_p0_shown_stagger",
+      "turns_twist_m0_hidden_grid",
+      "turns_twist_m0_hidden_stagger",
+      "turns_twist_m0_shown_grid",
+      "turns_twist_m0_shown_stagger",
+      "turns_twist_p1_hidden_grid",
+      "turns_twist_p1_hidden_stagger",
+      "turns_twist_p1_shown_grid",
+      "turns_twist_p1_shown_stagger",
+      "turns_twist_m1_hidden_grid",
+      "turns_twist_m1_hidden_stagger",
+      "turns_twist_m1_shown_grid",
+      "turns_twist_m1_shown_stagger",
+      "turns_decay_p0_hidden_grid",
+      "turns_decay_p0_hidden_stagger",
+      "turns_decay_p0_shown_grid",
+      "turns_decay_p0_shown_stagger",
+      "turns_decay_m0_hidden_grid",
+      "turns_decay_m0_hidden_stagger",
+      "turns_decay_m0_shown_grid",
+      "turns_decay_m0_shown_stagger",
+      "turns_decay_p1_hidden_grid",
+      "turns_decay_p1_hidden_stagger",
+      "turns_decay_p1_shown_grid",
+      "turns_decay_p1_shown_stagger",
+      "turns_decay_m1_hidden_grid",
+      "turns_decay_m1_hidden_stagger",
+      "turns_decay_m1_shown_grid",
+      "turns_decay_m1_shown_stagger"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "turns.models:Sequence",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "turns.models:Sequence",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "liquid": {
+        "factory": "turns.models:Sequence",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "cfc": {
+        "factory": "turns.models:Sequence",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "affine": {
+        "factory": "turns.models:Sequence",
+        "kwargs": {
+          "kind": "affine"
+        }
+      },
+      "delta": {
+        "factory": "turns.models:Sequence",
+        "kwargs": {
+          "kind": "delta"
+        }
+      },
+      "spiral": {
+        "factory": "turns.models:Sequence",
+        "kwargs": {
+          "kind": "spiral"
+        }
+      },
+      "standalone": {
+        "factory": "turns.models:Sequence",
+        "kwargs": {
+          "kind": "standalone"
+        }
+      },
+      "axis_static": {
+        "factory": "turns.models:Sequence",
+        "kwargs": {
+          "kind": "axis_static"
+        }
+      },
+      "axis_phase": {
+        "factory": "turns.models:Sequence",
+        "kwargs": {
+          "kind": "axis_phase"
+        }
+      },
+      "axis_rate": {
+        "factory": "turns.models:Sequence",
+        "kwargs": {
+          "kind": "axis_rate"
+        }
+      },
+      "axis": {
+        "factory": "turns.models:Sequence",
+        "kwargs": {
+          "kind": "axis"
+        }
+      },
+      "linear": {
+        "factory": "turns.models:Motion",
+        "kwargs": {
+          "kind": "linear"
+        }
+      },
+      "phase": {
+        "factory": "turns.models:Motion",
+        "kwargs": {
+          "kind": "phase"
+        }
+      },
+      "rate": {
+        "factory": "turns.models:Motion",
+        "kwargs": {
+          "kind": "rate"
+        }
+      },
+      "both": {
+        "factory": "turns.models:Motion",
+        "kwargs": {
+          "kind": "both"
+        }
+      },
+      "initial": {
+        "factory": "turns.models:Motion",
+        "kwargs": {
+          "kind": "initial"
+        }
+      },
+      "local": {
+        "factory": "turns.models:Motion",
+        "kwargs": {
+          "kind": "local"
+        }
+      },
+      "low": {
+        "factory": "turns.models:Motion",
+        "kwargs": {
+          "kind": "low"
+        }
+      },
+      "high": {
+        "factory": "turns.models:Motion",
+        "kwargs": {
+          "kind": "high"
+        }
+      }
+    },
+    "seeds": [
+      47001,
+      47002,
+      47003,
+      47004,
+      47005,
+      47006,
+      47007,
+      47008,
+      47009,
+      47010,
+      47011,
+      47012,
+      47013,
+      47014,
+      47015,
+      47016,
+      47017,
+      47018,
+      47019,
+      47020,
+      47021,
+      47022,
+      47023,
+      47024
+    ],
+    "training": {
+      "width": 36,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 23040,
+      "sha256": "6b806b3b0b81306d91b493e5a69f9934718ce370bf816883b75aaa7c8bcf9288"
+    },
+    "attempts.csv": {
+      "rows": 23040,
+      "sha256": "6b806b3b0b81306d91b493e5a69f9934718ce370bf816883b75aaa7c8bcf9288"
+    },
+    "metrics.csv": {
+      "rows": 874798,
+      "sha256": "9b859c8069a1bbe3c9310960fcebd18e13dc8e3185ddb648570be3a7429e22a2"
+    },
+    "summary.csv": {
+      "rows": 960,
+      "sha256": "98704bdc61eac9e1794a8f101ca7aaec0c60ea46de1895f07f0a014d35c0b3be"
+    },
+    "paired.csv": {
+      "rows": 912,
+      "sha256": "6f82ee9b35f8218aa3e975aedd99ed49e9a02f64834ee2a119622b95648b8eb0"
+    },
+    "pairs.csv": {
+      "rows": 21869,
+      "sha256": "e82a9a15fbf79c761af8369d75d03846ecca9448adc19acd91aab150ee0404fc"
+    },
+    "curves.csv": {
+      "rows": 8640,
+      "sha256": "53a4fd589c7066133d6dedac2015d4e8c6e622a58e64246132b168438ba91a1d"
+    }
+  }
+}

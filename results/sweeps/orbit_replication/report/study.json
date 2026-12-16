@@ -1,0 +1,254 @@
+{
+  "identity": "b5271932245a49dbbfc3fd3a5752c80093f8ec25eeab54a115603c12754136f3",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "physical_4",
+    "extra_sources": [
+      "orbits/__init__.py",
+      "orbits/models.py",
+      "orbits/__main__.py",
+      "notes/orbit_pilot.md",
+      "notes/orbit_integrators.md",
+      "notes/orbit_replication.md"
+    ],
+    "tasks": [
+      "orbits_plus_half",
+      "orbits_plus_quarter",
+      "orbits_plus_pair",
+      "orbits_plus_spread",
+      "orbits_minus_half",
+      "orbits_minus_quarter",
+      "orbits_minus_pair",
+      "orbits_minus_spread",
+      "orbits_moving_half",
+      "orbits_moving_quarter",
+      "orbits_moving_pair",
+      "orbits_moving_spread",
+      "orbits_two_half",
+      "orbits_two_quarter",
+      "orbits_two_pair",
+      "orbits_two_spread"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "liquid": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "cfc": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "direct": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "direct"
+        }
+      },
+      "consistent": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "consistent"
+        }
+      },
+      "field": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "field"
+        }
+      },
+      "single": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "single"
+        }
+      },
+      "periodic": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "periodic"
+        }
+      },
+      "relax": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "relax"
+        }
+      },
+      "speed": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "speed"
+        }
+      },
+      "joint": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "joint"
+        }
+      },
+      "learned_2": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "learned",
+          "steps": 2,
+          "band": 4
+        }
+      },
+      "learned_4": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "learned",
+          "steps": 4,
+          "band": 4
+        }
+      },
+      "physical_2": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "physical",
+          "steps": 2,
+          "band": 4
+        }
+      },
+      "physical_4": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "physical",
+          "steps": 4,
+          "band": 4
+        }
+      },
+      "fourier_small_4": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "fourier",
+          "steps": 4,
+          "band": 2
+        }
+      },
+      "average_small_4": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "average",
+          "steps": 4,
+          "band": 2
+        }
+      },
+      "fourier_2": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "fourier",
+          "steps": 2,
+          "band": 4
+        }
+      },
+      "fourier_4": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "fourier",
+          "steps": 4,
+          "band": 4
+        }
+      },
+      "average_2": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "average",
+          "steps": 2,
+          "band": 4
+        }
+      },
+      "average_4": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "average",
+          "steps": 4,
+          "band": 4
+        }
+      }
+    },
+    "seeds": [
+      44001,
+      44002,
+      44003,
+      44004,
+      44005,
+      44006,
+      44007,
+      44008,
+      44009,
+      44010,
+      44011,
+      44012,
+      44013,
+      44014,
+      44015,
+      44016,
+      44017,
+      44018,
+      44019,
+      44020,
+      44021,
+      44022,
+      44023,
+      44024
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 8448,
+      "sha256": "f57e6ed2ef4246161f386c1d6bd6b46191cba3aa870218654098613df367a774"
+    },
+    "attempts.csv": {
+      "rows": 8448,
+      "sha256": "f57e6ed2ef4246161f386c1d6bd6b46191cba3aa870218654098613df367a774"
+    },
+    "metrics.csv": {
+      "rows": 126720,
+      "sha256": "145045e05ad41af6a557ffe22f92c845294ffb56d7736e4bb26c7743df5e898c"
+    },
+    "summary.csv": {
+      "rows": 352,
+      "sha256": "1b2c8e5b026a36417028140c4f57fb698b91ce6e6cfbeec52c477df30a81f8a6"
+    },
+    "paired.csv": {
+      "rows": 336,
+      "sha256": "580c1f7ba4ece35f26d0842d263c82c25b216f116a52f0eef57a7b355c52ad3a"
+    },
+    "pairs.csv": {
+      "rows": 8064,
+      "sha256": "206c154316113e671b45a08e9e9fb5833e1c1c5a99f11174dbdc6095985eb72c"
+    },
+    "curves.csv": {
+      "rows": 1760,
+      "sha256": "357a568dced1c283789c75a5c64217d99b7b67015e4157a72f6e1279bb2dc72a"
+    }
+  }
+}

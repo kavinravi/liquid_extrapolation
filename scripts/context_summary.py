@@ -1,0 +1,116 @@
+"""Verify the exact matched-pair bound and compare neural and explicit identification."""
+
+import json
+import math
+import sys
+from itertools import product
+from statistics import fmean
+
+from contexts import KINDS
+from harness.storage import require
+from scripts.compare import write_csv
+from scripts.exposure_contrasts import rows
+from scripts.held_summary import PLANT_GRIDS, read
+from scripts.sweep_summary import OUT
+
+METRICS = ("rmse", "floor", "zero", "difference", "common", "swapped", "terminal")
+CONTROLS = ("dictionary", "informed")
+
+
+def measures(r, blind=False, grids=PLANT_GRIDS):
+    for split in grids:
+        s = split + "_"
+        err, lower, scale, delta, shared, swap, last = (r[s + k] for k in METRICS)
+        require(
+            0 < lower <= scale
+            and all(0 <= x < math.inf for x in (err, delta, shared, swap, last, scale)),
+            "Missing or invalid signal",
+        )
+        require(
+            math.isclose(err**2, delta**2 + shared**2, rel_tol=1e-9, abs_tol=1e-14),
+            "Error decomposition changed",
+        )
+        if blind:
+            require(
+                err >= lower - 1e-7
+                and abs(swap - err) < 1e-7
+                and abs(delta - lower) < 1e-7,
+                "Blind predictions distinguished twins",
+            )
+        for k in ("floor", "zero"):
+            if split in ("equal", "uneven"):
+                require(
+                    math.isclose(r[s + k], r["longer_" + k], rel_tol=2e-6),
+                    "Unmatched commands",
+                )
+        r[s + "ratio"] = err / lower
+        r[s + "advantage"] = lower - err
+        r[s + "beats_bound"] = int(err < lower - 1e-7)
+        r[s + "swap_cost"] = swap - err
+    require((r["id_rmse"] < r["id_zero"] / 2) == bool(r["passed"]), "Wrong ID gate")
+    r["margin"] = r["longer_rmse"] - r["id_rmse"]
+    r["grid"] = r["uneven_rmse"] - r["equal_rmse"]
+
+
+def same_inputs(first, second):
+    for k in ("tasks", "case_seed", "seeds", "eval_size", "training"):
+        require(first["config"][k] == second["config"][k], "Changed calibration design")
+    for src in ("contexts/__init__.py", "plants/__init__.py"):
+        require(first["sources"][src] == second["sources"][src], "Changed simulator")
+    require(first["numpy"] == second["numpy"], "Different data generator environment")
+
+
+def panel(name):
+    fields = {(s, m): s + "_" + m for s, m in product(PLANT_GRIDS, METRICS)}
+    cfg, data = read(name, fields)
+    require(cfg["tasks"] == ["context_" + k for k in KINDS], "Changed tasks")
+    control_name = name
+    if name == "context_basis":
+        control_name = "context_pilot"
+        same_inputs(
+            *(
+                json.loads((OUT / n / "plan.json").read_text())
+                for n in (control_name, name)
+            )
+        )
+    pending = set(product(cfg["tasks"], CONTROLS, cfg["seeds"]))
+    for key, row in rows(OUT / f"{control_name}_controls.csv"):
+        pending.remove(key)
+        t, m, seed = key
+        v = {k: float(row[k]) for k in fields.values()}
+        data[key] = dict(
+            task=t, model=m, seed=seed, passed=int(v["id_rmse"] < v["id_zero"] / 2), **v
+        )
+    require(not pending, "Missing identification results")
+    targets = {}
+    for (t, m, s), r in data.items():
+        for split, k in product(PLANT_GRIDS, ("zero", "floor")):
+            v = r[split + "_" + k]
+            require(
+                targets.setdefault((t, s, split, k), v) == v, "Paired outputs disagree"
+            )
+        measures(r, m.startswith("blind_"))
+    return cfg, data
+
+
+def summarize(name):
+    cfg, data = panel(name)
+    models = list(cfg["models"]) + list(CONTROLS)
+    table = []
+    for t, m in product(cfg["tasks"], models):
+        block = [data[t, m, s] for s in cfg["seeds"]]
+        avg = {}
+        for k in block[0]:
+            if k in ("task", "model", "seed"):
+                continue
+            func = sum if k == "passed" or k.endswith("_beats_bound") else fmean
+            avg[k] = func(x[k] for x in block)
+        table.append(dict(task=t, model=m, n=len(block), **avg))
+    write_csv(OUT / name / "fits.csv", list(data.values()))
+    write_csv(OUT / name / "means.csv", table)
+    return table
+
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or ["context_pilot", "context_basis"]:
+        print(name, len(summarize(name)))

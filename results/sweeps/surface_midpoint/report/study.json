@@ -1,0 +1,200 @@
+{
+  "identity": "9e726e963dbc429a5bf80a54fc86be474cf99aa88193601e24f27f4cb39c7ad3",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 32,
+    "case_seed": null,
+    "baseline": "pivot",
+    "extra_sources": [
+      "curved/__init__.py",
+      "curved/__main__.py",
+      "feature/__init__.py",
+      "feature/__main__.py",
+      "innovation/__init__.py",
+      "sensor/__init__.py",
+      "sensor/__main__.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py",
+      "scripts/feature_scores.py",
+      "harmonic/__init__.py",
+      "interactions/__init__.py",
+      "scripts/signed_scores.py",
+      "notes/signed_pilot.md",
+      "notes/learning_changes.md",
+      "notes/signed_replication.md",
+      "signed/__init__.py",
+      "pivot/__init__.py",
+      "notes/surface_family.md",
+      "notes/surface_replication.md",
+      "scripts/surface_scores.py",
+      "scripts/signed_reference.py",
+      "notes/surface_midpoint.md"
+    ],
+    "tasks": [
+      "surfaces_random"
+    ],
+    "models": {
+      "pivot": {
+        "factory": "surfaces:model",
+        "kwargs": {
+          "strength": 1,
+          "beta": 0.5
+        }
+      },
+      "mid_linear": {
+        "factory": "surfaces:model",
+        "kwargs": {
+          "strength": 0,
+          "beta": 0.5
+        }
+      },
+      "mid_learn": {
+        "factory": "surfaces:model",
+        "kwargs": {
+          "strength": "learn",
+          "beta": 0.5
+        }
+      }
+    },
+    "seeds": [
+      36001,
+      36002,
+      36003,
+      36004,
+      36005,
+      36006,
+      36007,
+      36008,
+      36009,
+      36010,
+      36011,
+      36012,
+      36013,
+      36014,
+      36015,
+      36016,
+      36017,
+      36018,
+      36019,
+      36020,
+      36021,
+      36022,
+      36023,
+      36024,
+      36025,
+      36026,
+      36027,
+      36028,
+      36029,
+      36030,
+      36031,
+      36032,
+      36033,
+      36034,
+      36035,
+      36036,
+      36037,
+      36038,
+      36039,
+      36040,
+      36041,
+      36042,
+      36043,
+      36044,
+      36045,
+      36046,
+      36047,
+      36048,
+      36049,
+      36050,
+      36051,
+      36052,
+      36053,
+      36054,
+      36055,
+      36056,
+      36057,
+      36058,
+      36059,
+      36060,
+      36061,
+      36062,
+      36063,
+      36064,
+      36065,
+      36066,
+      36067,
+      36068,
+      36069,
+      36070,
+      36071,
+      36072,
+      36073,
+      36074,
+      36075,
+      36076,
+      36077,
+      36078,
+      36079,
+      36080,
+      36081,
+      36082,
+      36083,
+      36084,
+      36085,
+      36086,
+      36087,
+      36088,
+      36089,
+      36090,
+      36091,
+      36092,
+      36093,
+      36094,
+      36095,
+      36096
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 288,
+      "sha256": "7e967435bc21da0fdece010fe1a99e0cc4169328100f372bb3a35f06e1e5b6c5"
+    },
+    "attempts.csv": {
+      "rows": 288,
+      "sha256": "7e967435bc21da0fdece010fe1a99e0cc4169328100f372bb3a35f06e1e5b6c5"
+    },
+    "metrics.csv": {
+      "rows": 6912,
+      "sha256": "12bf4872ec58f788e4d2d342cc8a2c96e0b13eb973936c881e9e90e928a3c9ad"
+    },
+    "summary.csv": {
+      "rows": 3,
+      "sha256": "edbf4115425e8ea79752ba65f7284dc51da8e30ff9dd8a855378c89401b454ab"
+    },
+    "paired.csv": {
+      "rows": 2,
+      "sha256": "4728d0d73f0f791690d1db5e24025c0dbbe8aea71e8a549d72c50536f8db2f22"
+    },
+    "pairs.csv": {
+      "rows": 192,
+      "sha256": "eef82843495f6c78dfaa961967b36bca6774fe9d4ba4557bd3c38a8881753653"
+    },
+    "curves.csv": {
+      "rows": 18,
+      "sha256": "542324c83d3fa11e38202dbdb96ace9c6240092bfa7ac8700d72d4c1c354b5b4"
+    }
+  }
+}

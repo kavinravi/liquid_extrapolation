@@ -7,6 +7,23 @@ from scripts import sweep_audit as audit
 from study.run import file_hash
 
 
+def test_width_reference_grid_and_study_references(tmp_path, monkeypatch):
+    monkeypatch.setattr(audit, "OUT", tmp_path)
+    width = tmp_path / "mixing_width" / "manifest.json"
+    width.parent.mkdir()
+    grid = dict(reference=1024, steps=96, radii=[2**i for i in range(10)])
+    width.write_text(json.dumps(grid))
+    audit.evidence(width, {}, False)
+    width.write_text(json.dumps(grid | dict(reference=512)))
+    with pytest.raises(ValueError, match="reference grid"):
+        audit.evidence(width, {}, False)
+    other = tmp_path / "ordinary" / "manifest.json"
+    other.parent.mkdir()
+    other.write_text(json.dumps(grid))
+    with pytest.raises(ValueError, match="Unknown parent"):
+        audit.evidence(other, {}, False)
+
+
 def test_digest_is_bound_to_plan_report_and_replay(tmp_path):
     root = tmp_path / "study"
     shutil.copytree(audit.OUT / "hybrid_pilot", root)

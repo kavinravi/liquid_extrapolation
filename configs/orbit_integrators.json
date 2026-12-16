@@ -1,0 +1,108 @@
+{
+  "tasks": [
+    "orbits_plus_half",
+    "orbits_minus_half",
+    "orbits_moving_spread",
+    "orbits_two_spread"
+  ],
+  "models": {
+    "learned_2": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "learned",
+        "steps": 2,
+        "band": 4
+      }
+    },
+    "learned_4": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "learned",
+        "steps": 4,
+        "band": 4
+      }
+    },
+    "physical_2": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "physical",
+        "steps": 2,
+        "band": 4
+      }
+    },
+    "physical_4": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "physical",
+        "steps": 4,
+        "band": 4
+      }
+    },
+    "fourier_small_4": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "fourier",
+        "steps": 4,
+        "band": 2
+      }
+    },
+    "average_small_4": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "average",
+        "steps": 4,
+        "band": 2
+      }
+    },
+    "fourier_2": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "fourier",
+        "steps": 2,
+        "band": 4
+      }
+    },
+    "fourier_4": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "fourier",
+        "steps": 4,
+        "band": 4
+      }
+    },
+    "average_2": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "average",
+        "steps": 2,
+        "band": 4
+      }
+    },
+    "average_4": {
+      "factory": "charted:OrbitModel",
+      "kwargs": {
+        "frame": "average",
+        "steps": 4,
+        "band": 4
+      }
+    }
+  },
+  "seeds": [
+    43991
+  ],
+  "baseline": "physical_4",
+  "eval_size": 128,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 32
+  },
+  "extra_sources": [
+    "orbits/__init__.py",
+    "orbits/models.py",
+    "orbits/__main__.py",
+    "notes/orbit_pilot.md",
+    "notes/orbit_integrators.md"
+  ]
+}

@@ -1,0 +1,63 @@
+Traceback (most recent call last):
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/velnorm_replay.py", line 29, in <module>
+    curves_replay.run(args.study, args.worker, args.shards)
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/curves_replay.py", line 77, in run
+    row = replay(root / "trials" / r["key"] / "attempt-001", "cpu", cfg)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/harness/replay.py", line 47, in replay
+    return compare_outputs(folder, r, task, net, bank, device, cfg["eval_batch"], arm)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/harness/replay.py", line 81, in compare_outputs
+    result = score(task, bank, predict(net, task, bank, device, batch_size))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/harness/evaluation.py", line 210, in predict
+    raw[name] = collect(forward)
+                ^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/harness/evaluation.py", line 207, in collect
+    [fn(part.to(device).clone()).cpu() for part in x.split(batch_size)]
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/harness/evaluation.py", line 200, in forward
+    return output(model, inputs, task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/harness/evaluation.py", line 35, in output
+    y = model(x)
+        ^^^^^^^^
+  File "/home/kavin-ravi/.pyenv/versions/3.12.3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/.pyenv/versions/3.12.3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/curves/models.py", line 89, in forward
+    change = (self.weights(x) * control[..., None, :, None]).sum(-2)
+              ^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/velnorm/__init__.py", line 41, in weights
+    w = super().weights(x) * self.mask
+        ^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/curves/models.py", line 79, in weights
+    return self.net(features).unflatten(-1, (2, 5, self.count))
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/.pyenv/versions/3.12.3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/.pyenv/versions/3.12.3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/extension/flow.py", line 120, in forward
+    z = self.embed(torch.cat((control, delta), -1))
+        ^^^^^^^^^^
+  File "/home/kavin-ravi/.pyenv/versions/3.12.3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1954, in __getattr__
+    def __getattr__(self, name: str) -> Union[Tensor, "Module"]:
+
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/kavin-ravi/CodingStuff/liquid_extrapolation/scripts/velnorm_replay.py", line 24, in <module>
+    with (
+  File "/home/kavin-ravi/.pyenv/versions/3.12.3/lib/python3.12/unittest/mock.py", line 1586, in __exit__
+    setattr(self.target, self.attribute, self.temp_original)
+KeyboardInterrupt

@@ -83,6 +83,21 @@ The six portable native names are `swiglu`, `gru`, `cfc`, `liquid`, `affine` and
 - Same-shape comparisons use absolute and relative tolerances of 0.000001. For changed kernel shapes, errors exceeding 0.0001 absolute plus 0.0001 relative, or **any change of class**, trigger a CPU float64 repeat with 0.000000001 absolute and relative tolerances. The original errors and flips remain visible. A plug-in with no double-precision implementation can fail this fallback. A small set of probes cannot prove causality or invariance for every input.
 - Use only trusted model code, configuration and checkpoints. Planning imports configured Python callables. The runner needs copyable modules for training probes. It uses the standard tensor-only PyTorch state dict loader. The offline audit verifies bytes and rescores predictions without importing the configured plug-in. Checksums detect inconsistency. They do not authenticate an untrusted archive.
 
+### Check every row for sensitivity to batching
+
+The quick checks use a small sample. On long recurrences, tiny numerical differences early in a trajectory can grow enough to change an individual answer. For a new model or a high-sensitivity task, check every test input, including the free rollouts. The [Strong Field experiment](sweeps.md#the-same-path-in-a-different-batch) shows a case where this changes the interpretation.
+
+```sh
+python -m scripts.batch_audit results/local/harness-smoke configs/harness_smoke.json \
+  register/11/baseline --out results/local/register-batches
+```
+
+Use a fresh destination, the original trusted config and a key of the form `task/seed/model`. The default is attempt 1. Choose a specific saved attempt with `--attempt`. The [audit](../scripts/batch_audit.py) checks the recorded sources, case bank, weights and attempt. It runs two separate CPU evaluations at float32, one row at a time and with the configured evaluation batch size (minimum two). A final singleton includes the preceding row as a partner. For any split with a numerical discrepancy above tolerance or a class change it repeats the full split in CPU float64. The check exits nonzero when any row is flagged at both precisions. Earlier trial statuses stay unchanged.
+
+The new directory contains `audit.json` and `predictions.npz` with the paired outputs, per-position masks and class flips. A count of failed split rows sums across tests. It can count one input multiple times. These comparisons may be slow for free rollouts and do not test a GPU implementation. A reproducible prediction at a single batch size can still be sensitive to changing batch size.
+
+For an in-memory copy, call `scripts.batch_audit.audit(model, task, bank, batch_size=128)` to return the split table and raw arrays. Inspect both the single-precision and double-precision flags where available. A discrepancy that vanishes in double precision can still matter to a single-precision deployment.
+
 ### Score an existing checkpoint
 
 Use `"checkpoint": "weights/{task}/{seed}.pt"` in a model entry. Either placeholder is optional. The loader constructs the configured architecture, checks the original file digest, loads the state dict strictly and skips optimization for that model. Save a state dict directly with `torch.save(model.state_dict(), path)`. Any checkpoint provenance, training exposure or previous validation choices outside this run are the experimenter's responsibility.

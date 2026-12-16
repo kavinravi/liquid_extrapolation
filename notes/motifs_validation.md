@@ -1,0 +1,26 @@
+# Independent check of fixed and training-selected averages
+
+15 December 2026. [Matched schedules and data](motifs_pilot.md) · [Curvature fitting](motifs_gauss.md) · [Proposal experiment](motifs_batch.md) · [Exploratory loss rule](motifs_window.md)
+
+## What is fixed before these observations
+
+On the preceding 32 draws, clean Cold Direct avoided the high-error tail of Full with triangular coordinates. With observation noise, averaging the final 64 capped proposals **before** projection gave lower typical errors but failed on three Rotation cases. A suffix rule chosen after examining these cases used just 16 updates on precisely these three exposed fits. In this study keep that rule fixed. Evaluate 96 fresh draws 57801–57896. Do not change the models or decision thresholds after seeing any results. Use new observations independent of the earlier development draws and of the original test split of the project. This test evaluates the physical models alone.
+
+Use the same six laws and same three nine-token training orders. In each task use the same 32,768 examples for all six estimators. Keep the same physical simulator, float32 rounding of the training and test labels, matching of starts and all durations, initial model seed, evaluations with 256 queries per split, exact equality checks on blind pairs, subdivision checks and RMS pooling. Use the original paired noise generator from the integral fit. Keep the noise at zero and .1, with no new noise at test. There are 3,456 independent fitting operations paired within 96 statistical units. Score the following six estimates in each task, giving 10,368 forecast sets.
+
+* **Clean** and **Final** use the last parameters of Cold Direct on clean and noisy data respectively.
+* **Mean** averages the post-update parameters over the final 64 noisy batches. **Projected** averages the 64 feasible trial proposals even if rejected. **Proposals** averages the corresponding capped steps plus the current parameters before projection, even if rejected. All estimates are projected to the feasible set.
+* **Selected** follows the same rule as Proposals with a training-only choice of averaging window. Form the eight means of the squared, pre-update scalar residual over the last eight groups of eight consecutive batches. Choose the longest of 8, 16, 32 or 64 final batches on which no group mean exceeds twice the smallest in that window. Avoid using system names, true parameters, noise levels or validation results to pick the window.
+
+Fit in double precision as before and check the stored Clean and Selected estimates in the unchanged native PyTorch model, in double and single precision. Use the earlier absolute tolerances. Check blindness of the training data and final parameters for every method. Retain all inputs, target labels, noise, step histories, estimates, forecasts and score decompositions. Store common observations once. The fitting algorithm never uses the test inputs or true law.
+
+## Decision rules
+
+1. Within each order compare Proposals versus each of Final, Mean and Projected. Compare Selected versus each of Final, Proposals and Projected. This gives 18 pairs. Within each of Clean, Final, Proposals and Selected compare each of the three order pairs, higher coverage first. This adds 12.
+2. Use the earlier tests of Probe, gain beyond ID, Swap and Chain on Sign, Damping and Dense. Test error in the half difference on Sign and Damping. This gives $30\cdot14=420$ tests. For each of the six methods include the earlier five threshold changes and three comparisons with the blind bound. Use one Holm correction for all 468 two-sided paired sign tests.
+3. Keep the [earlier rules](motifs_replication.md), with 96 draws, including all-draw qualification, majority, statistical and practical thresholds and agreement in direction for a gain beyond ID. The five location tests use the .01 absolute threshold. Treat a failed first fit as a failure even if a retry produces numbers. Disclose all exclusions. This experiment can detect improvement beyond ID, but is also designed to detect a pure improvement in fit.
+4. Summarize, without further testing, individual physical cases and the pooled panels. For Clean, Final, Mean, Projected, Proposals and Selected report median, mean, maximum and number over .1 on the 1,152 exposed **individual** scores per method (Sign in Three and Four, Damping in Four, and both Dense controls in all three). Also count affected draws. Report how often the chosen window differs from 64, and in how many cases that helped or hurt versus Proposals. Include the full scatter of physical damping estimates, without dropping unusual fits. The experiment would contradict a claim of uniformly dependable accuracy if it has even one large error. A small maximum on a finite grid is not a guarantee.
+
+## Budget
+
+Use four single-thread low-priority CPU workers with a limit of 70 minutes each including replay, plus 30 minutes for summaries and validation, and at most 18 GiB of private data. Every run from the first draw onward counts. Before starting test generation, numerical fitting and summary logic on prior examples only. Rerun the complete frozen calculation and check all non-timing values and digests. No GPU.

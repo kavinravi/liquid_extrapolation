@@ -1,0 +1,14 @@
+# How much can a reverse lookup buy?
+
+15 December 2026 UTC. Secondary test of the [measured reverse lookup](orbit_bridge.md) on the original frozen [8,448 checkpoints](orbit_replication.md). Fixed after analyzing 43991 in the two pilot panels and before evaluating any of the 24 other seeds. The main training jobs are still underway. These comparisons use the same weights as other secondary questions and do not constitute a new set of training draws.
+
+On the Moving pilot a 16-neighbor fit to the inverse of the one-unit transition gave .0000832 reverse RMSE. The matched point in Two gave .000195. Composing this inverse first, followed by the SwiGLU prediction at $1+t$, reduced short RMSE from .02333 to .00908 on Moving and .02659 to .01974 on Two. The pointwise MLP worsened from .02724 to .03690 on Moving. A local affine fit to both directions in Spread reached .00549 and .00915 without any neural architecture. These are pilot values from 512 queries each. All 704 pilot scores and associated arrays replayed exactly.
+
+Use the same queries, controls, arithmetic and measurements for the 24 fresh seeds. Use the 12 combinations of panel and design from the original replication. Pool the two worlds of Twins by taking the square root of the mean of their individual mean squares, within seed, before any comparisons. Use only the overall short RMSE for the tests. Compare each of the 22 frozen models with itself under the following methods.
+
+* Across all 12 combinations compare reverse before with direct, and corrected with direct. This gives 528 tests.
+* For each of the three panels with Spread compare reverse before with subtraction, reverse after and nearest. This gives 198 more tests.
+
+Use one Holm family of 726 two-sided exact sign tests. Ties are omitted, with probability one if all tie. If a trial contributing to a contrast failed the original ID gate or needed a retry, assign that contrast probability one before adjustment. Gains are comparator minus preferred treatment. Use the [secondary decision rule](orbit_followup.md) for both directions. Require all 24 pairs qualified, more than 12 wins, a 95% paired Student interval excluding zero in the direction claimed, at least .001 reduction and at least 10% of the larger mean, and adjusted probability at most .05. Report every effect. Treat the pure lookup, true inverse, conditioning by duration, error near zero, storage, construction and lookup timings descriptively. The stored data size excludes tree overhead. The timing is for the CPU implementation and includes conversions. It does not include amortizing a lookup across models or model initialization. The oracle uses the true inverse for diagnosis only.
+
+Use one low-priority CPU worker with GPUs hidden for up to 35 minutes including an exact repeat and hash verification. Allow up to 3 GiB of private data. The use of original training targets at inference is an added resource in all lookup methods.

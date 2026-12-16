@@ -1,0 +1,176 @@
+{
+  "identity": "5b1b32f2aaf01f6df1a3cd91533fa6b8e957f14fb5e648fa197da78b5f6170a4",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "notes/planar_pilot.md",
+      "torus/__init__.py",
+      "orbits/__init__.py"
+    ],
+    "tasks": [
+      "planar_shear_unit",
+      "planar_shear_oblique",
+      "planar_cells_unit",
+      "planar_cells_oblique",
+      "planar_coupled_unit",
+      "planar_coupled_oblique",
+      "planar_vortices_unit",
+      "planar_vortices_oblique"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "liquid": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "cfc": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "delta": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "delta"
+        }
+      },
+      "spiral": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "spiral"
+        }
+      },
+      "shear": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "shear"
+        }
+      },
+      "standalone": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "standalone"
+        }
+      },
+      "field": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "field"
+        }
+      },
+      "zero": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "zero"
+        }
+      },
+      "drift": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "drift"
+        }
+      },
+      "euler": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "euler"
+        }
+      },
+      "frozen": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "frozen"
+        }
+      },
+      "refined": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "refined"
+        }
+      },
+      "context_swiglu": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "context_gru": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "context_liquid": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "context_shear": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "shear"
+        }
+      }
+    },
+    "seeds": [
+      54991
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 144,
+      "sha256": "2397bd201a425755f4ec200cd6980377ed322908e910b8094a17dd9cc387cfad"
+    },
+    "attempts.csv": {
+      "rows": 144,
+      "sha256": "2397bd201a425755f4ec200cd6980377ed322908e910b8094a17dd9cc387cfad"
+    },
+    "metrics.csv": {
+      "rows": 4032,
+      "sha256": "f25e7fa75adcf6bbef7862fc895114921af6896d46de20cb6929c5421f1fe479"
+    },
+    "summary.csv": {
+      "rows": 144,
+      "sha256": "0e7e746b376ccc88fa52b537a2d960dcac7159ba5c2dc6c9cee3ca018e91bf74"
+    },
+    "paired.csv": {
+      "rows": 136,
+      "sha256": "4d555f6a8dbd1836e106282519cefc97d67113a0b4a724425c6cf7676996bc17"
+    },
+    "pairs.csv": {
+      "rows": 136,
+      "sha256": "476f55757683c5556ba88d339287f0732b30ced9b7384416cd724709ff849791"
+    },
+    "curves.csv": {
+      "rows": 1296,
+      "sha256": "651d96c76adbdc21a7e41868080f03499b89cf1dcb946f67c7366af54598d099"
+    }
+  }
+}

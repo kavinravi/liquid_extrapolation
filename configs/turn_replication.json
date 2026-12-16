@@ -1,0 +1,215 @@
+{
+  "tasks": [
+    "turns_rigid_p0_hidden_grid",
+    "turns_rigid_p0_hidden_stagger",
+    "turns_rigid_p0_shown_grid",
+    "turns_rigid_p0_shown_stagger",
+    "turns_rigid_m0_hidden_grid",
+    "turns_rigid_m0_hidden_stagger",
+    "turns_rigid_m0_shown_grid",
+    "turns_rigid_m0_shown_stagger",
+    "turns_rigid_p1_hidden_grid",
+    "turns_rigid_p1_hidden_stagger",
+    "turns_rigid_p1_shown_grid",
+    "turns_rigid_p1_shown_stagger",
+    "turns_rigid_m1_hidden_grid",
+    "turns_rigid_m1_hidden_stagger",
+    "turns_rigid_m1_shown_grid",
+    "turns_rigid_m1_shown_stagger",
+    "turns_twist_p0_hidden_grid",
+    "turns_twist_p0_hidden_stagger",
+    "turns_twist_p0_shown_grid",
+    "turns_twist_p0_shown_stagger",
+    "turns_twist_m0_hidden_grid",
+    "turns_twist_m0_hidden_stagger",
+    "turns_twist_m0_shown_grid",
+    "turns_twist_m0_shown_stagger",
+    "turns_twist_p1_hidden_grid",
+    "turns_twist_p1_hidden_stagger",
+    "turns_twist_p1_shown_grid",
+    "turns_twist_p1_shown_stagger",
+    "turns_twist_m1_hidden_grid",
+    "turns_twist_m1_hidden_stagger",
+    "turns_twist_m1_shown_grid",
+    "turns_twist_m1_shown_stagger",
+    "turns_decay_p0_hidden_grid",
+    "turns_decay_p0_hidden_stagger",
+    "turns_decay_p0_shown_grid",
+    "turns_decay_p0_shown_stagger",
+    "turns_decay_m0_hidden_grid",
+    "turns_decay_m0_hidden_stagger",
+    "turns_decay_m0_shown_grid",
+    "turns_decay_m0_shown_stagger",
+    "turns_decay_p1_hidden_grid",
+    "turns_decay_p1_hidden_stagger",
+    "turns_decay_p1_shown_grid",
+    "turns_decay_p1_shown_stagger",
+    "turns_decay_m1_hidden_grid",
+    "turns_decay_m1_hidden_stagger",
+    "turns_decay_m1_shown_grid",
+    "turns_decay_m1_shown_stagger"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "turns.models:Sequence",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "turns.models:Sequence",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "turns.models:Sequence",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "cfc": {
+      "factory": "turns.models:Sequence",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "affine": {
+      "factory": "turns.models:Sequence",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "delta": {
+      "factory": "turns.models:Sequence",
+      "kwargs": {
+        "kind": "delta"
+      }
+    },
+    "spiral": {
+      "factory": "turns.models:Sequence",
+      "kwargs": {
+        "kind": "spiral"
+      }
+    },
+    "standalone": {
+      "factory": "turns.models:Sequence",
+      "kwargs": {
+        "kind": "standalone"
+      }
+    },
+    "axis_static": {
+      "factory": "turns.models:Sequence",
+      "kwargs": {
+        "kind": "axis_static"
+      }
+    },
+    "axis_phase": {
+      "factory": "turns.models:Sequence",
+      "kwargs": {
+        "kind": "axis_phase"
+      }
+    },
+    "axis_rate": {
+      "factory": "turns.models:Sequence",
+      "kwargs": {
+        "kind": "axis_rate"
+      }
+    },
+    "axis": {
+      "factory": "turns.models:Sequence",
+      "kwargs": {
+        "kind": "axis"
+      }
+    },
+    "linear": {
+      "factory": "turns.models:Motion",
+      "kwargs": {
+        "kind": "linear"
+      }
+    },
+    "phase": {
+      "factory": "turns.models:Motion",
+      "kwargs": {
+        "kind": "phase"
+      }
+    },
+    "rate": {
+      "factory": "turns.models:Motion",
+      "kwargs": {
+        "kind": "rate"
+      }
+    },
+    "both": {
+      "factory": "turns.models:Motion",
+      "kwargs": {
+        "kind": "both"
+      }
+    },
+    "initial": {
+      "factory": "turns.models:Motion",
+      "kwargs": {
+        "kind": "initial"
+      }
+    },
+    "local": {
+      "factory": "turns.models:Motion",
+      "kwargs": {
+        "kind": "local"
+      }
+    },
+    "low": {
+      "factory": "turns.models:Motion",
+      "kwargs": {
+        "kind": "low"
+      }
+    },
+    "high": {
+      "factory": "turns.models:Motion",
+      "kwargs": {
+        "kind": "high"
+      }
+    }
+  },
+  "seeds": [
+    47001,
+    47002,
+    47003,
+    47004,
+    47005,
+    47006,
+    47007,
+    47008,
+    47009,
+    47010,
+    47011,
+    47012,
+    47013,
+    47014,
+    47015,
+    47016,
+    47017,
+    47018,
+    47019,
+    47020,
+    47021,
+    47022,
+    47023,
+    47024
+  ],
+  "baseline": "swiglu",
+  "eval_size": 192,
+  "training": {
+    "width": 36,
+    "steps": 384,
+    "warmup": 24,
+    "batch_size": 32
+  },
+  "extra_sources": [
+    "notes/turn_pilot.md",
+    "notes/turn_reference.md",
+    "notes/turn_replication.md",
+    "scripts/turn_reference.py",
+    "scripts/turn_scores.py"
+  ]
+}

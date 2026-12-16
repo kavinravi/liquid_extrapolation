@@ -1,7 +1,9 @@
 """Index the compact reports and verify their identities, table hashes and replay coverage."""
 
 import csv
+import hashlib
 import json
+import lzma
 import math
 
 from harness.plan import jobs
@@ -10,6 +12,13 @@ from src.pilot import ROOT
 from study.run import file_hash
 
 OUT = ROOT / "results/sweeps"
+CURVES = ("curves_pilot", "curves_replication", "velnorm_pilot", "velnorm_replication")
+
+
+def open_metrics(report, mode="rt"):
+    # The full 23,040-run metrics export exceeds the per-file GitHub limit.
+    packed = report / "metrics.csv.xz"
+    return lzma.open(packed, mode) if packed.exists() else (report / "metrics.csv").open(mode)
 
 
 def index(report):
@@ -17,6 +26,12 @@ def index(report):
     cfg = meta["config"]
     identity = meta["identity"]
     for name, evidence in meta["files"].items():
+        if name == "metrics.csv" and (report / "metrics.csv.xz").exists():
+            with open_metrics(report, "rb") as f:
+                if hashlib.file_digest(f, "sha256").hexdigest() != evidence["sha256"]:
+                    raise ValueError(f"Report mismatch in {report / 'metrics.csv.xz'}")
+            if not (report / name).exists():
+                continue
         if file_hash(report / name) != evidence["sha256"]:
             raise ValueError(f"Report mismatch in {report / name}")
 
@@ -65,6 +80,12 @@ def index(report):
         }:
             raise ValueError(f"Missing records or different replay source in {path}")
         records.extend(replay["records"])
+        if "numerical_failures" in replay:
+            if row["run"] != "harmonic_replication" or replay["source"] != file_hash(
+                ROOT / "scripts/harmonic_replay.py"
+            ):
+                raise ValueError(f"Different numerical replay source in {path}")
+            failures.extend(replay["numerical_failures"])
         if "nonfinite" in replay:
             if replay["source"] != file_hash(ROOT / "scripts/latent_replay.py"):
                 raise ValueError(f"Different failure replay source in {path}")
@@ -73,10 +94,23 @@ def index(report):
             if replay["source"] != file_hash(ROOT / "scripts/vote_replay.py"):
                 raise ValueError(f"Different shape replay source in {path}")
             failures.extend(replay["shape_failures"])
-        if "order_failures" in replay:
-            if row["run"] != "settings_pilot" or replay["source"] != file_hash(
-                ROOT / "scripts/settings_replay.py"
+        if "mixing_failures" in replay:
+            if row["run"] != "mixing_replication" or replay["source"] != file_hash(
+                ROOT / "scripts/mixing_replay.py"
             ):
+                raise ValueError(f"Different field replay source in {path}")
+            failures.extend(replay["mixing_failures"])
+        if "curves_failures" in replay:
+            if (
+                row["run"] not in CURVES
+                or replay["source"] != file_hash(ROOT / "scripts/curves_replay.py")
+                or replay["diagnostic_source"] != file_hash(ROOT / "scripts/mixing_replay.py")
+            ):
+                raise ValueError(f"Different curve replay source in {path}")
+            failures.extend(replay["curves_failures"])
+        if "order_failures" in replay:
+            script = {"settings_pilot": "settings", "turn_replication": "turn"}.get(row["run"])
+            if not script or replay["source"] != file_hash(ROOT / f"scripts/{script}_replay.py"):
                 raise ValueError(f"Different row-order replay source in {path}")
             failures.extend(replay["order_failures"])
     if records:
@@ -84,7 +118,9 @@ def index(report):
         expected_failures = [
             key(r)
             for r in failed
-            if row["run"] in ("vote_replication", "settings_pilot")
+            if row["run"]
+            in ("vote_replication", "settings_pilot", "turn_replication", "harmonic_replication")
+            or row["run"] in ("mixing_replication", *CURVES)
             or r["failure"].startswith("FloatingPointError: Nonfinite predictions for ")
         ]
         if sorted(r["key"] for r in failures) != sorted(expected_failures):
@@ -92,24 +128,64 @@ def index(report):
         errors = {key(r): r["failure"] for r in failed}
         for r in failures:
             expected = "failed_predictions/" + r["key"].replace("/", "-") + ".npz"
-            if row["run"] == "settings_pilot":
-                from scripts.settings_replay import recognized
+            if row["run"] in ("mixing_replication", *CURVES):
+                if row["run"] == "mixing_replication":
+                    from scripts.mixing_replay import check_failure
+                elif row["run"].startswith("velnorm_"):
+                    from scripts.velnorm_replay import check_failure
+                else:
+                    from scripts.curves_replay import check_failure
 
+                if r["saved"] != expected:
+                    raise ValueError("Unexpected diagnostic path")
+                check_failure(r, errors[r["key"]])
+                continue
+            if row["run"] == "harmonic_replication":
+                from scripts.harmonic_replay import GRAD, LOSS, PRED
+
+                trial = next(t for t in failed if key(t) == r["key"])
+                error = errors[r["key"]]
+                if r["saved"] != expected or r["error"] != error or trial["attempt"] != "1":
+                    raise ValueError(f"Different failure record in {report}")
+                if not error.startswith(PRED):
+                    if not (
+                        (error.startswith(GRAD) or error == LOSS + trial["attempted"])
+                        and r["attempted"] == int(trial["attempted"]) == int(trial["updates"]) + 1
+                        and r["tokens"] == int(trial["tokens"])
+                        and len(r["trace"]) == 64
+                    ):
+                        raise ValueError(f"Different training failure in {report}")
+                    continue
+            if row["run"] in ("settings_pilot", "turn_replication"):
                 task, _, arm = r["key"].split("/")
                 checks = r["checks"]
-                splits = {
-                    "id",
-                    "outside",
-                    "joint",
-                    "mild",
-                    "far",
-                    "split",
-                    "release",
-                    "exact",
-                    "time",
-                }
-                if task in ("settings_blind", "settings_open"):
-                    splits.update(("opposite", "neutral"))
+                if row["run"] == "turn_replication":
+                    from scripts.turn_replay import recognized
+                    from turns import SPLITS
+
+                    splits = set(SPLITS[1:])
+                    if set(r["metrics"]) != splits or any(
+                        not math.isclose(c["rmse"], r["metrics"][c["split"]]["rmse"], rel_tol=1e-12)
+                        for c in checks
+                        if c["bits"] == 32
+                    ):
+                        raise ValueError("Changed supplementary predictions")
+                else:
+                    from scripts.settings_replay import recognized
+
+                    splits = {
+                        "id",
+                        "outside",
+                        "joint",
+                        "mild",
+                        "far",
+                        "split",
+                        "release",
+                        "exact",
+                        "time",
+                    }
+                    if task in ("settings_blind", "settings_open"):
+                        splits.update(("opposite", "neutral"))
                 if (
                     r["saved"] != expected
                     or r["error"] != errors[r["key"]]
@@ -174,6 +250,12 @@ def index(report):
             for r in failures:
                 if file_hash(raw / r["saved"]) != r["sha256"]:
                     raise ValueError(f"Failure predictions changed in {report}")
+                if (
+                    row["run"] == "turn_replication"
+                    and file_hash((raw / r["saved"]).with_suffix("") / "predictions.npz")
+                    != r["predictions"]
+                ):
+                    raise ValueError("Supplementary prediction file changed")
             hashes = {r["key"]: r["record"] for r in records + failures}
             for r in finished + failed:
                 if key(r) not in hashes:

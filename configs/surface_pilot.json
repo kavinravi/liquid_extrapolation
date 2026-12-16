@@ -1,0 +1,199 @@
+{
+  "tasks": [
+    "surfaces_random"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "feedback": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "feedback"
+      }
+    },
+    "late_feedback": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "rule": "feedback"
+      }
+    },
+    "late_gru": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "rule": "gru"
+      }
+    },
+    "late_liquid": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "rule": "liquid"
+      }
+    },
+    "scalar": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "strength": 1
+      }
+    },
+    "pivot": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "beta": 0.5
+      }
+    },
+    "high": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "beta": 1
+      }
+    },
+    "fixed": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "strength": 1,
+        "fixed": true
+      }
+    },
+    "pivot_linear": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "strength": 0
+      }
+    },
+    "pivot_learn": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "strength": "learn"
+      }
+    },
+    "fast_pivot": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "beta": 0.5,
+        "scale": 4
+      }
+    },
+    "thirds": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "beta": 0.6666666666666666
+      }
+    },
+    "rms": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "beta": "rms"
+      }
+    },
+    "rms_linear": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "beta": "rms",
+        "strength": 0
+      }
+    },
+    "rms_learn": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "beta": "rms",
+        "strength": "learn"
+      }
+    },
+    "fast_rms": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "beta": "rms",
+        "scale": 4
+      }
+    },
+    "mlp": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "mlp": true,
+        "beta": 0
+      }
+    },
+    "mlp_pivot": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "mlp": true,
+        "beta": 0.5
+      }
+    },
+    "mlp_rms": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "mlp": true,
+        "beta": "rms"
+      }
+    },
+    "mlp_linear": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "mlp": true,
+        "beta": 0.5,
+        "strength": 0
+      }
+    },
+    "mlp_fixed": {
+      "factory": "surfaces:model",
+      "kwargs": {
+        "mlp": true,
+        "fixed": true
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    35999
+  ],
+  "case_seed": null,
+  "eval_size": 128,
+  "eval_batch": 32,
+  "training": {
+    "width": 32,
+    "batch_size": 32,
+    "steps": 768,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "curved/__init__.py",
+    "curved/__main__.py",
+    "feature/__init__.py",
+    "feature/__main__.py",
+    "innovation/__init__.py",
+    "sensor/__init__.py",
+    "sensor/__main__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "scripts/feature_scores.py",
+    "harmonic/__init__.py",
+    "interactions/__init__.py",
+    "scripts/signed_scores.py",
+    "notes/signed_pilot.md",
+    "notes/learning_changes.md",
+    "notes/signed_replication.md",
+    "signed/__init__.py",
+    "pivot/__init__.py",
+    "notes/surface_family.md"
+  ]
+}

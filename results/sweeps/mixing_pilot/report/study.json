@@ -1,0 +1,170 @@
+{
+  "identity": "5191b4fe6fa34cba747c67267aca991baabeb671fda77ad44527b3362ff4211a",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "notes/mixing_pilot.md",
+      "readouts/__init__.py",
+      "readouts/models.py"
+    ],
+    "tasks": [
+      "mixing_mild",
+      "mixing_strong"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "liquid": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "cfc": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "affine": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "affine"
+        }
+      },
+      "delta": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "delta"
+        }
+      },
+      "standalone": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "standalone"
+        }
+      },
+      "shear": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "shear"
+        }
+      },
+      "translation": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "translation"
+        }
+      },
+      "tied": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "tied"
+        }
+      },
+      "frozen": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "frozen"
+        }
+      },
+      "free": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "free"
+        }
+      },
+      "second": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "second"
+        }
+      },
+      "phase": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "phase"
+        }
+      },
+      "tangent": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "tangent"
+        }
+      },
+      "substeps": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "substeps"
+        }
+      },
+      "field": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "field"
+        }
+      },
+      "static": {
+        "factory": "mixing.models:model",
+        "kwargs": {
+          "kind": "static"
+        }
+      }
+    },
+    "seeds": [
+      59091
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 36,
+      "sha256": "3550e27c05e88a0c30bf71d36090a375bc0009f4a76ad5ae2a654c9aa992f0aa"
+    },
+    "attempts.csv": {
+      "rows": 36,
+      "sha256": "3550e27c05e88a0c30bf71d36090a375bc0009f4a76ad5ae2a654c9aa992f0aa"
+    },
+    "metrics.csv": {
+      "rows": 1440,
+      "sha256": "443baee0f9b8a081b2743b1820e7ab78b6c6a3249159d41e1c5d7df173cc5104"
+    },
+    "summary.csv": {
+      "rows": 36,
+      "sha256": "7955717115031d7bae1ac09a0401e9d88db7742f00909c030a31437c03e009d3"
+    },
+    "paired.csv": {
+      "rows": 34,
+      "sha256": "8d72aeda54add9f90e35521451c7d5a752c92bf051ed3849230925c29689b1b9"
+    },
+    "pairs.csv": {
+      "rows": 34,
+      "sha256": "f593a79999827c4d5a935ecc521e9bdfc40ca3962b3d1bd96d85f322d12fedee"
+    },
+    "curves.csv": {
+      "rows": 468,
+      "sha256": "31beb840b96ed58fb61a7fde0bcbc0af3b00e9840309faf196932fb9eb5293f7"
+    }
+  }
+}

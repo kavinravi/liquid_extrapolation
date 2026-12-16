@@ -1,0 +1,167 @@
+{
+  "identity": "74b7babd71ca697057ccd6449bccf554ba5974d392d53775374f625b4a50f338",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "notes/motifs_pilot.md",
+      "readouts/__init__.py"
+    ],
+    "tasks": [
+      "motifs_plus_two",
+      "motifs_plus_three",
+      "motifs_plus_four",
+      "motifs_minus_two",
+      "motifs_minus_three",
+      "motifs_minus_four",
+      "motifs_lossless_two",
+      "motifs_lossless_three",
+      "motifs_lossless_four",
+      "motifs_lossy_two",
+      "motifs_lossy_three",
+      "motifs_lossy_four",
+      "motifs_rotation_two",
+      "motifs_rotation_three",
+      "motifs_rotation_four",
+      "motifs_decay_two",
+      "motifs_decay_three",
+      "motifs_decay_four"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "liquid": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "affine": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "affine"
+        }
+      },
+      "cfc": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "delta": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "delta"
+        }
+      },
+      "standalone": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "standalone"
+        }
+      },
+      "read_swiglu": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "read_swiglu"
+        }
+      },
+      "read_gru": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "read_gru"
+        }
+      },
+      "read_liquid": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "read_liquid"
+        }
+      },
+      "skew": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "skew"
+        }
+      },
+      "one": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "one"
+        }
+      },
+      "full": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "full"
+        }
+      },
+      "fixed": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "fixed"
+        }
+      },
+      "midpoint": {
+        "factory": "motifs.models:model",
+        "kwargs": {
+          "kind": "midpoint"
+        }
+      }
+    },
+    "seeds": [
+      56991
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 270,
+      "sha256": "3ecd0fd6d9e402dc7b7a0811622900c7ad274b2b3a52b7247a54c356c2ca0588"
+    },
+    "attempts.csv": {
+      "rows": 270,
+      "sha256": "3ecd0fd6d9e402dc7b7a0811622900c7ad274b2b3a52b7247a54c356c2ca0588"
+    },
+    "metrics.csv": {
+      "rows": 8370,
+      "sha256": "156aabe6d6578dfbe74b6255b3add54b7be0ce498b468637b6754c0b0fca5b35"
+    },
+    "summary.csv": {
+      "rows": 270,
+      "sha256": "726f31234911621ed985b1933fb50caecd8da8eba17a13777d2de1fafe1aa5bc"
+    },
+    "paired.csv": {
+      "rows": 252,
+      "sha256": "ec1c35bdab3f03e94d06cb2e80742ada261b4c95059ad8cb0f0dcdf2d5967b65"
+    },
+    "pairs.csv": {
+      "rows": 252,
+      "sha256": "dca221f36c0ed9428add66fa3ea4092a0efaa61cdb95b75bae48c8c20b1f69c3"
+    },
+    "curves.csv": {
+      "rows": 2700,
+      "sha256": "454ed85fee903264e45161cbce6e8892081cb8ee39ff83fbd17cc5faa616eadb"
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "identity": "d708169ba8c720d10317b4200008d719a8cafceab27279594fa240ec5185d64a",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 32,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "notes/interaction_replication.md",
+      "curved/__init__.py",
+      "curved/__main__.py",
+      "feature/__init__.py",
+      "feature/__main__.py",
+      "innovation/__init__.py",
+      "sensor/__init__.py",
+      "sensor/__main__.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py",
+      "scripts/feature_scores.py",
+      "harmonic/__init__.py",
+      "scripts/interaction_scores.py"
+    ],
+    "tasks": [
+      "feature_twist",
+      "feature_even",
+      "feature_single",
+      "feature_poly"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "feedback": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "feedback"
+        }
+      },
+      "cosine": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 0
+        }
+      },
+      "series3": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 3
+        }
+      },
+      "series8": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8
+        }
+      },
+      "series16": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 16
+        }
+      },
+      "full8": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8,
+          "full": true
+        }
+      },
+      "linear8": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8,
+          "rule": "linear"
+        }
+      },
+      "late8_feedback": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8,
+          "rule": "feedback",
+          "table": false
+        }
+      },
+      "late8_linear": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8,
+          "rule": "linear",
+          "table": false
+        }
+      },
+      "late8_liquid": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8,
+          "rule": "liquid",
+          "table": false
+        }
+      },
+      "late8_gru": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8,
+          "rule": "gru",
+          "table": false
+        }
+      }
+    },
+    "seeds": [
+      30119,
+      30143,
+      30318,
+      30344,
+      30437,
+      30478,
+      30523,
+      30624,
+      30732,
+      30808,
+      30820,
+      30853,
+      30930,
+      30935,
+      31061,
+      31068
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 768,
+      "sha256": "22772a81879e0df0117507a4bc7e4f5e6203db780d5ff455d9624a99a0d03f9a"
+    },
+    "attempts.csv": {
+      "rows": 768,
+      "sha256": "22772a81879e0df0117507a4bc7e4f5e6203db780d5ff455d9624a99a0d03f9a"
+    },
+    "metrics.csv": {
+      "rows": 18432,
+      "sha256": "fb3d91f54aa0f0d4177484505d3a0b8a4151c7e469cebeca123b3f68e6aec881"
+    },
+    "summary.csv": {
+      "rows": 48,
+      "sha256": "04242ff25c31aac29e3bf16b81cc46f78603f332628f21d5acc2fc4c646cc528"
+    },
+    "paired.csv": {
+      "rows": 44,
+      "sha256": "a481ba1de8ea366be41267fd9e5cba55371425527254604aa368a541af879648"
+    },
+    "pairs.csv": {
+      "rows": 704,
+      "sha256": "aa9465c75a7fc626021f843a40bb3253d9f314b91d473b8a720f6252d2fae680"
+    },
+    "curves.csv": {
+      "rows": 288,
+      "sha256": "5a8cd9bf1faab1af10cb14aa66d096c25c1ace908a15b96961cef896520d0d86"
+    }
+  }
+}

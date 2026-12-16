@@ -1,0 +1,138 @@
+{
+  "tasks": [
+    "planar_shear_unit",
+    "planar_shear_oblique",
+    "planar_cells_unit",
+    "planar_cells_oblique",
+    "planar_coupled_unit",
+    "planar_coupled_oblique",
+    "planar_vortices_unit",
+    "planar_vortices_oblique"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "cfc": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "delta": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "delta"
+      }
+    },
+    "spiral": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "spiral"
+      }
+    },
+    "shear": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "shear"
+      }
+    },
+    "standalone": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "standalone"
+      }
+    },
+    "field": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "field"
+      }
+    },
+    "zero": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "zero"
+      }
+    },
+    "drift": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "drift"
+      }
+    },
+    "euler": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "euler"
+      }
+    },
+    "frozen": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "frozen"
+      }
+    },
+    "refined": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "refined"
+      }
+    },
+    "context_swiglu": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "context_gru": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "context_liquid": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "context_shear": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "shear"
+      }
+    }
+  },
+  "seeds": [
+    54991
+  ],
+  "baseline": "swiglu",
+  "eval_size": 256,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 64
+  },
+  "extra_sources": [
+    "notes/planar_pilot.md",
+    "torus/__init__.py",
+    "orbits/__init__.py"
+  ]
+}

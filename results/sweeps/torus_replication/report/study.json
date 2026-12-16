@@ -1,0 +1,443 @@
+{
+  "identity": "023cbeddaf99740a9f3b41531c90013df989d3123a0433d97558408ea06c508c",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "mean_4",
+    "extra_sources": [
+      "orbits/__init__.py",
+      "orbits/models.py",
+      "notes/orbit_pilot.md",
+      "notes/orbit_integrators.md",
+      "notes/torus_pilot.md",
+      "notes/filon_pilot.md",
+      "notes/torus_replication.md"
+    ],
+    "tasks": [
+      "torus_shear_unit",
+      "torus_shear_oblique",
+      "torus_cells_unit",
+      "torus_cells_oblique",
+      "torus_coupled_unit",
+      "torus_coupled_oblique",
+      "torus_vortices_unit",
+      "torus_vortices_oblique"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "liquid": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "cfc": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "direct": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "direct"
+        }
+      },
+      "consistent": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "consistent"
+        }
+      },
+      "field": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "field"
+        }
+      },
+      "joint": {
+        "factory": "orbits.models:Predictor",
+        "kwargs": {
+          "kind": "joint"
+        }
+      },
+      "learned_2": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "learned",
+          "steps": 2,
+          "band": 4
+        }
+      },
+      "learned_4": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "learned",
+          "steps": 4,
+          "band": 4
+        }
+      },
+      "physical_2": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "physical",
+          "steps": 2,
+          "band": 4
+        }
+      },
+      "physical_4": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "physical",
+          "steps": 4,
+          "band": 4
+        }
+      },
+      "fourier_small_4": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "fourier",
+          "steps": 4,
+          "band": 2
+        }
+      },
+      "average_small_4": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "average",
+          "steps": 4,
+          "band": 2
+        }
+      },
+      "fourier_2": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "fourier",
+          "steps": 2,
+          "band": 4
+        }
+      },
+      "fourier_4": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "fourier",
+          "steps": 4,
+          "band": 4
+        }
+      },
+      "average_2": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "average",
+          "steps": 2,
+          "band": 4
+        }
+      },
+      "average_4": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "average",
+          "steps": 4,
+          "band": 4
+        }
+      },
+      "flex_learned_4": {
+        "factory": "torus.models:Flexible",
+        "kwargs": {
+          "frame": "learned",
+          "steps": 4,
+          "band": 2
+        }
+      },
+      "flex_physical_4": {
+        "factory": "torus.models:Flexible",
+        "kwargs": {
+          "frame": "physical",
+          "steps": 4,
+          "band": 2
+        }
+      },
+      "mean_2": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "mean",
+          "steps": 2,
+          "band": 4
+        }
+      },
+      "mean_4": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "mean",
+          "steps": 4,
+          "band": 4
+        }
+      },
+      "tangent_2": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "tangent",
+          "steps": 2,
+          "band": 4
+        }
+      },
+      "tangent_4": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "tangent",
+          "steps": 4,
+          "band": 4
+        }
+      },
+      "iterate_1": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "iterate",
+          "steps": 1,
+          "band": 4
+        }
+      },
+      "iterate_2": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "iterate",
+          "steps": 2,
+          "band": 4
+        }
+      },
+      "rk4_1": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "rk4",
+          "steps": 1,
+          "band": 4
+        }
+      },
+      "rk4_2": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "rk4",
+          "steps": 2,
+          "band": 4
+        }
+      },
+      "mean_small_4": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "mean",
+          "steps": 4,
+          "band": 2
+        }
+      },
+      "tangent_small_4": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "tangent",
+          "steps": 4,
+          "band": 2
+        }
+      },
+      "residual_1": {
+        "factory": "filon:Residual",
+        "kwargs": {
+          "steps": 1
+        }
+      },
+      "picard_mean_2_1": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 1,
+          "rounds": 2,
+          "drift": "mean"
+        }
+      },
+      "picard_mean_3_1": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 1,
+          "rounds": 3,
+          "drift": "mean"
+        }
+      },
+      "picard_mean_4_1": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 1,
+          "rounds": 4,
+          "drift": "mean"
+        }
+      },
+      "picard_zero_4_1": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 1,
+          "rounds": 4,
+          "drift": "zero"
+        }
+      },
+      "picard_unit_4_1": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 1,
+          "rounds": 4,
+          "drift": "unit"
+        }
+      },
+      "residual_2": {
+        "factory": "filon:Residual",
+        "kwargs": {
+          "steps": 2
+        }
+      },
+      "picard_mean_2_2": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 2,
+          "rounds": 2,
+          "drift": "mean"
+        }
+      },
+      "picard_mean_3_2": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 2,
+          "rounds": 3,
+          "drift": "mean"
+        }
+      },
+      "picard_mean_4_2": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 2,
+          "rounds": 4,
+          "drift": "mean"
+        }
+      },
+      "picard_zero_4_2": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 2,
+          "rounds": 4,
+          "drift": "zero"
+        }
+      },
+      "picard_unit_4_2": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 2,
+          "rounds": 4,
+          "drift": "unit"
+        }
+      },
+      "rk4_4": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "rk4",
+          "steps": 4,
+          "band": 4
+        }
+      },
+      "fourier_8": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "fourier",
+          "steps": 8,
+          "band": 4
+        }
+      },
+      "average_8": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "average",
+          "steps": 8,
+          "band": 4
+        }
+      },
+      "mean_8": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "mean",
+          "steps": 8,
+          "band": 4
+        }
+      }
+    },
+    "seeds": [
+      46001,
+      46002,
+      46003,
+      46004,
+      46005,
+      46006,
+      46007,
+      46008,
+      46009,
+      46010,
+      46011,
+      46012,
+      46013,
+      46014,
+      46015,
+      46016,
+      46017,
+      46018,
+      46019,
+      46020,
+      46021,
+      46022,
+      46023,
+      46024
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 8832,
+      "sha256": "b698c31b95295c2546d2ef83ce277d77959d85b40ee5e18fc59d82b2013b3c33"
+    },
+    "attempts.csv": {
+      "rows": 8832,
+      "sha256": "b698c31b95295c2546d2ef83ce277d77959d85b40ee5e18fc59d82b2013b3c33"
+    },
+    "metrics.csv": {
+      "rows": 132480,
+      "sha256": "35c6652241e03aff81599f8d2e175a1cfc26cb9c5b03c2d9421deb1e88b79907"
+    },
+    "summary.csv": {
+      "rows": 368,
+      "sha256": "aaef48b33cbf5c716dbaa1723aee5d9e97d4e538864af804f0f11f9b05044ea7"
+    },
+    "paired.csv": {
+      "rows": 360,
+      "sha256": "09db46ca0c6bf3f538f54daba77941ce1d3ccdc1ba07d2bad60556f5bc77fd48"
+    },
+    "pairs.csv": {
+      "rows": 8640,
+      "sha256": "c1cf588c1c66b1b99da69c893a5f4942630b6a6600ac6712df9f1e5038109d72"
+    },
+    "curves.csv": {
+      "rows": 1840,
+      "sha256": "562f755be1da453f543ef613734e0a9e5ffbce673227070976221a7acdfa76f6"
+    }
+  }
+}

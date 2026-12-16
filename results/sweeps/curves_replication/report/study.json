@@ -1,0 +1,224 @@
+{
+  "identity": "efdd6b2d70c33f525833f63c498626783dd98b3a516637afb6f896a2f4a4afdb",
+  "config": {
+    "eval_size": 512,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "raw_swiglu",
+    "extra_sources": [
+      "notes/curves_pilot.md",
+      "mixing/__init__.py",
+      "readouts/__init__.py",
+      "notes/curves_replication.md"
+    ],
+    "tasks": [
+      "curves_circle_mild",
+      "curves_circle_strong",
+      "curves_ripple_mild",
+      "curves_ripple_strong",
+      "curves_loops_mild",
+      "curves_loops_strong"
+    ],
+    "models": {
+      "raw_swiglu": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "raw_swiglu"
+        }
+      },
+      "raw_liquid": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "raw_liquid"
+        }
+      },
+      "raw_gru": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "raw_gru"
+        }
+      },
+      "raw_cfc": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "raw_cfc"
+        }
+      },
+      "plane_swiglu": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "plane_swiglu"
+        }
+      },
+      "plane_liquid": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "plane_liquid"
+        }
+      },
+      "plane_gru": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "plane_gru"
+        }
+      },
+      "plane_cfc": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "plane_cfc"
+        }
+      },
+      "series_swiglu": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "series_swiglu"
+        }
+      },
+      "series_liquid": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "series_liquid"
+        }
+      },
+      "series_gru": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "series_gru"
+        }
+      },
+      "series_cfc": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "series_cfc"
+        }
+      },
+      "full1": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "full1"
+        }
+      },
+      "full7": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "full7"
+        }
+      },
+      "cross1": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "cross1"
+        }
+      },
+      "cross7": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "cross7"
+        }
+      },
+      "gate7": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "gate7"
+        }
+      },
+      "static7": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "static7"
+        }
+      },
+      "local7": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "local7"
+        }
+      },
+      "neural": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "neural"
+        }
+      },
+      "frozen": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "frozen"
+        }
+      }
+    },
+    "seeds": [
+      61101,
+      61102,
+      61103,
+      61104,
+      61105,
+      61106,
+      61107,
+      61108,
+      61109,
+      61110,
+      61111,
+      61112,
+      61113,
+      61114,
+      61115,
+      61116,
+      61117,
+      61118,
+      61119,
+      61120,
+      61121,
+      61122,
+      61123,
+      61124,
+      61125,
+      61126,
+      61127,
+      61128,
+      61129,
+      61130,
+      61131,
+      61132
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 4032,
+      "sha256": "f102534511aeac6eb5b36232b44f82f151d2f5425c0669371170993326b5ab84"
+    },
+    "attempts.csv": {
+      "rows": 4032,
+      "sha256": "f102534511aeac6eb5b36232b44f82f151d2f5425c0669371170993326b5ab84"
+    },
+    "metrics.csv": {
+      "rows": 168590,
+      "sha256": "6bcb6437fcee627daa03e82b57988547a83fdbea61ba2e8a71b28d5d1c0c0547"
+    },
+    "summary.csv": {
+      "rows": 126,
+      "sha256": "a5dc0512e27f7eb022ff2d7714ec7b98106509a226ca0a04525d794cdd8cbdda"
+    },
+    "paired.csv": {
+      "rows": 120,
+      "sha256": "5aec7e486f175acb215b2932b61525513703f5c284bef3567edf5fdceb1a5a88"
+    },
+    "pairs.csv": {
+      "rows": 3473,
+      "sha256": "a5f82404165997d50ba6f00a90a7e3ee4874a4b22e36fe296aad0850484feefc"
+    },
+    "curves.csv": {
+      "rows": 1053,
+      "sha256": "75af46caf9aad2ef6f5235da71fc321f1e87ba354ba0dc97b316800f50966e6a"
+    }
+  }
+}

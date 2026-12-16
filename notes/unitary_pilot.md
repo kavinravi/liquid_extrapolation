@@ -1,0 +1,36 @@
+# Can a norm-preserving linear update predict a switch?
+
+15 December 2026. Development pilot on draw 54991. [Calibration study](planar_recovery.md) · [Generator fits](../scripts/unitary.py) · [Execution](../scripts/unitary_study.py)
+
+The previous estimator inferred physical coefficients from an integrated equation. This experiment asks whether a **linear** recurrence can use the same equation to generalize to new command orders. Compare learning a matrix directly, tying matrix entries by motion in physical space and adding nonlinear feedback. Every transition matrix in this pilot is orthogonal. Thus comparing two linear versions controls for norm preservation, the existence of exact fractional steps, and state dimension.
+
+## Measurements
+
+Use the existing two projections from the [planar recovery pilot](planar_recovery.md). Each uses the same known initial position, one held command and one final scalar per record. Eight systems, 32,768 measurements per system, clean and with independent added Gaussian noise of standard deviation .1. Never use different systems as extra labels for one another. Keep the earlier times, splits, command bits, targets and gates. Verify the stored bank identities, projections and both sets of training labels. Do not fit on any switch or time outside $[1,2]$.
+
+## Estimation
+
+For each command separately, write $f(x,t)$ for the conditional mean scalar at the end of that command. Use the 81 signed Fourier modes $k$ with $\|k\|_\infty\le4$ and the same eight polynomial time weights $w_j$ vanishing at the endpoints as in the previous field fit. Let $A,B$ be the coefficient matrices of $\int w f$ and $-\int w' f$. Fit $G A=B$ by least squares. If $f=g\circ F_t$ and $F_t$ is a flow with velocity $v$, the backward equation is $\partial_t f=v\cdot\nabla f$. Frequencies outside the 81 modes can contribute to the true right side. With one control noted below, omit them to keep the information common to the fitted generators. Use eight rules.
+
+* **Free.** Least squares over all real skew-symmetric matrices annihilating the constant in the orthonormal real Fourier basis. This allows 3,160 parameters per command. After removing the constant, diagonalize $AA^\top$ by an SVD of $A$. In this basis with eigenvalues $\lambda_i$, the $(i,j)$ entry is $(BA^\top-AB^\top)_{ij}/(\lambda_i+\lambda_j)$. This follows by projecting the normal equation onto the skew subspace. Choose the minimum-norm representative with zero at pairs where the square root of this denominator is at most .001 times its largest value for $i\ne j$.
+* **Diagonal.** In the complex Fourier basis learn one imaginary diagonal entry per signed pair with opposite signs, 40 real parameters. Omit rows of $A$ whose norm is at most .001 of the largest nonconstant row norm.
+* **Drift, Fluid2, Fluid4.** Use the matrix $G_{p,k}=2\pi i\, k\cdot\beta_{p-k}$ with unknown two-component velocity coefficients through bandwidth 0, 2, 4 respectively. Require $q\cdot\beta_q=0$ for $q\ne0$. Use the unit perpendicular direction at each nonzero mode. This restriction implies that $G$ is skew-Hermitian. It is correct for three of the four simulator families. Coupled does not respect it. There are 2, 26 and 82 real coefficients per command.
+* **Field2, Field4.** Include both components of the velocity at every retained frequency. There are 50 or 162 real coefficients. Estimate the same unmodified $G$ but execute $S=(G-G^*)/2$ in its place. This is the projection of $v\cdot\nabla+\tfrac12\operatorname{div}v$, where the last term multiplies the observable. In the continuum a common square root of a Jacobian multiplies every transported feature, including the constant.
+* **Reference.** Use the earlier Field velocity estimate through two using the full response projection through **six**. Use the same skew execution as Field2. This tests which inputs to the calibration solve matter and holds the estimated field fixed with respect to the [physical estimator](planar_recovery.md).
+
+For all six velocity estimates use a singular value cutoff of .001 of the largest, enforce conjugacy and project the coefficient vector onto a ball of radius three exactly as in the original field fit. Report residuals of the unmodified equation within the 81 modes, the norm of the dropped symmetric part, the dimension of the solved linear system after truncation, and the rotation count.
+
+## Deployment
+
+Use the real 81-vector of Fourier features of the starting point. On every token multiply this row vector on the right by $\exp(t S)$ for the command in the real basis. Use an orthogonal change of basis to real two-dimensional rotations, discarding rates at most $10^{-12}$ in magnitude and checking reconstruction to absolute tolerance $10^{-10}$ plus relative tolerance $10^{-11}$. Merge equal-command runs for calibration only when the model has a linear update. Execute **all** test tokens separately. Each final read is calibrated against the actual training endpoints for its own predictor using 25 coefficients through two, minimum-norm least squares with relative cutoff $10^{-10}$.
+
+1. **Linear** uses the corresponding 25 coordinates directly. This is the main version. Each update depends only on the current token and can be composed by matrix products.
+2. **End** decodes a position from the two coordinate phases and rebuilds the features there before reading. This is a nonlinear decoder with exactly the same linear recurrence.
+3. **Ratio** additionally on Field2, Field4 and Reference divides the linear features by the transported constant with denominator clipped below .2. The continuum formula motivates this normalization. It may be inaccurate or unstable after projection. Record the number of clipped Switch inputs.
+4. **Refresh** decodes the two phases and rebuilds all 81 features after **every** token. This introduces nonlinear feedback and can break subdivision consistency.
+
+All four variants use the same estimated matrix where present. Check reconstruction on known translations and the two directions of the velocity basis, an independent direct exponential on switched paths, the unconstrained solve against ordinary dense skew regression, consistent use of training measurements and all four readout paths. In the pilot require subdivision RMSE below $10^{-7}$ for all versions without feedback. Keep every prediction, sensor coefficient, training residual, fitted matrix, equation residual, source and bank digest. Record timing of shared computations once, with common time repeated across the corresponding rows. Retain the original ID test and Switch primary and the eight remaining conditions. The Switch distance to the rebuilt feature vector describes departure from a physical position. It does not use any true intermediate state.
+
+## Budget
+
+This is a descriptive comparison on the previous pilot. No new significance tests. A dry measurement with random synthetic coefficients and the full input counts needed .38 to .51 seconds per generator including the feedback version. Use a single low-priority CPU thread for at most ten minutes including replay. Allow 1 GiB. No GPU or original holdout. There are 27 variants, 16 system and noise pairs and 432 scores.

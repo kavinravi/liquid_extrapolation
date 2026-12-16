@@ -1,0 +1,230 @@
+{
+  "identity": "b362bc0f13a07b00da30bb17dd213e4f636e575565d8c19c7940bde575c75803",
+  "config": {
+    "eval_size": 512,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "raw_swiglu",
+    "extra_sources": [
+      "notes/impact_pilot.md",
+      "mixing/__init__.py",
+      "mixing/models.py",
+      "readouts/__init__.py",
+      "readouts/models.py"
+    ],
+    "tasks": [
+      "impact_mild_iid",
+      "impact_mild_paired",
+      "impact_mild_focus",
+      "impact_strong_iid",
+      "impact_strong_paired",
+      "impact_strong_focus"
+    ],
+    "models": {
+      "raw_swiglu": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "raw_swiglu"
+        }
+      },
+      "raw_liquid": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "raw_liquid"
+        }
+      },
+      "raw_gru": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "raw_gru"
+        }
+      },
+      "raw_cfc": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "raw_cfc"
+        }
+      },
+      "reset_swiglu": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "reset_swiglu"
+        }
+      },
+      "reset_liquid": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "reset_liquid"
+        }
+      },
+      "reset_gru": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "reset_gru"
+        }
+      },
+      "reset_cfc": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "reset_cfc"
+        }
+      },
+      "cross_swiglu": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "cross_swiglu"
+        }
+      },
+      "cross_liquid": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "cross_liquid"
+        }
+      },
+      "cross_gru": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "cross_gru"
+        }
+      },
+      "cross_cfc": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "cross_cfc"
+        }
+      },
+      "sum_swiglu": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "sum_swiglu"
+        }
+      },
+      "sum_liquid": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "sum_liquid"
+        }
+      },
+      "sum_gru": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "sum_gru"
+        }
+      },
+      "sum_cfc": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "sum_cfc"
+        }
+      },
+      "fixed_swiglu": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "fixed_swiglu"
+        }
+      },
+      "fixed_liquid": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "fixed_liquid"
+        }
+      },
+      "fixed_gru": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "fixed_gru"
+        }
+      },
+      "fixed_cfc": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "fixed_cfc"
+        }
+      },
+      "live_swiglu": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "live_swiglu"
+        }
+      },
+      "live_liquid": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "live_liquid"
+        }
+      },
+      "live_gru": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "live_gru"
+        }
+      },
+      "live_cfc": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "live_cfc"
+        }
+      },
+      "table_fixed": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "table_fixed"
+        }
+      },
+      "table_live": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "table_live"
+        }
+      },
+      "tied": {
+        "factory": "impact.models:model",
+        "kwargs": {
+          "kind": "tied"
+        }
+      }
+    },
+    "seeds": [
+      60091
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 162,
+      "sha256": "5f22d75b03c532311092b40798932f1b8fce68bc5657e54f4f0f54746738c339"
+    },
+    "attempts.csv": {
+      "rows": 162,
+      "sha256": "5f22d75b03c532311092b40798932f1b8fce68bc5657e54f4f0f54746738c339"
+    },
+    "metrics.csv": {
+      "rows": 7938,
+      "sha256": "0d79f674480076e24769ff137bf10822d2ac039727725ac4f145a07cea5ee66c"
+    },
+    "summary.csv": {
+      "rows": 162,
+      "sha256": "6308791cfc68407e716656c7755a36302598f9e255ac6b3c86b61028e9703369"
+    },
+    "paired.csv": {
+      "rows": 156,
+      "sha256": "ad627c1e29b99a9ccf2157dbeda2f338c86b30cfaf3ea8aaeed274de5d6f5e24"
+    },
+    "pairs.csv": {
+      "rows": 156,
+      "sha256": "4e71b5dce3d13e27a9d8edb46b264c8ab6f9951fc52f209dba2928dc2a0fff75"
+    },
+    "curves.csv": {
+      "rows": 1296,
+      "sha256": "722e6a178c6fa4965c67bfbc7ef7c5c0dc0812d45b487f91bc8bc69981c2f375"
+    }
+  }
+}

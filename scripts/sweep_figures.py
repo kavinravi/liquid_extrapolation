@@ -5145,6 +5145,4324 @@ def evidence_replication():
     )
 
 
+def feature_length():
+    rows = read(OUT / "feature_length/scores.csv")
+    assert len(rows) == 4032
+    ns = np.array(sorted({int(r["n"]) for r in rows}))
+    fig = page(
+        "A small sensor bias grows with the number of readings",
+        "Each panel uses the same scalar feedback rule for a full unit of time. Lower terminal posterior RMSE is better.",
+        h=6.5,
+    )
+    curves = [
+        ("estimated_256", "Estimated mean  ·  256 draws", "#967052", "s", "--"),
+        ("raw", "Raw", WARM, "o", "-"),
+        ("estimated_65536", "Estimated mean  ·  65,536 draws", MUTED, "v", ":"),
+        ("population", "Population mean", INK, "D", "-"),
+        ("stein", "Stein", ACCENT, "o", "-"),
+    ]
+    for i, law in enumerate(("correlation", "axes", "radial", "wave")):
+        ax = fig.add_axes([0.066 + 0.235 * i, 0.23, 0.207, 0.405])
+        ax.set_title(law.title(), loc="left", fontsize=14, pad=15)
+        ax.set_xscale("log", base=4)
+        ax.set_xticks([16, 256, 4096, 65536], ["16", "256", "4,096", "65,536"])
+        ax.set_xlim(11, 112000)
+        ax.set_ylim(0, 0.76)
+        ax.set_yticks(np.arange(0, 0.8, 0.2))
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=RULE)
+        ax.tick_params(labelleft=i == 0, labelsize=9)
+        for name, label, color, marker, style in curves:
+            z = [r for r in rows if r["law"] == law and r["model"] == name]
+            mean = []
+            for n in ns:
+                vals = [float(r["rmse"]) for r in z if int(r["n"]) == n]
+                assert len(vals) == 16
+                mean.append(np.mean(vals))
+            ax.plot(ns, mean, color=color, ls=style, marker=marker, ms=4.4, lw=2.2, label=label)
+        ax.set_xlabel("Readings", labelpad=7, fontsize=10)
+    fig.legend(
+        *ax.get_legend_handles_labels(),
+        loc="center",
+        bbox_to_anchor=(0.5, 0.741),
+        frameon=False,
+        ncol=5,
+        fontsize=10.5,
+        columnspacing=1.8,
+    )
+    finish(
+        fig,
+        "feature_length.png",
+        "Means over 16 fitted seeds with 32 new paths each. Three curves subtract a noise mean from Raw. Stein enforces zero mean during training.",
+    )
+
+
+def innovation_length():
+    data = read(OUT / "innovation_length/scores.csv")
+    assert len(data) == 6272
+    fig = page(
+        "Small errors in the time exponent matter more on a finer grid",
+        "Choose a single sensor for a whole record. Reset the fitted exponent to ½, preserving every other trained weight.",
+        h=6.6,
+    )
+    ns = sorted({int(r["n"]) for r in data})
+    for i, name in enumerate(("turn", "still", "drift", "array")):
+        ax = fig.add_axes([0.063 + 0.235 * i, 0.23, 0.208, 0.41])
+        task = [r for r in data if r["task"] == "evidence_" + name]
+
+        def values(arm):
+            a = [
+                [float(r["rmse"]) for r in task if r["model"] == arm and int(r["n"]) == n]
+                for n in ns
+            ]
+            assert np.shape(a) == (7, 16)
+            return np.mean(a, axis=1)
+
+        for j, start in enumerate(("0", "1")):
+            arm = "learn_" + start
+            y = values(arm)
+            reset = values(arm + "_half")
+            assert y[0] == reset[0]
+            ax.plot(
+                ns,
+                y,
+                marker=("o", "s")[j],
+                markersize=4,
+                lw=1.9,
+                color=(WARM, "#8F461E")[j],
+                ls=("-", "--")[j],
+                label="Learn from " + start,
+            )
+            ax.plot(
+                ns,
+                reset,
+                marker=("o", "s")[j],
+                markersize=4,
+                lw=1.9,
+                color=(ACCENT, INK)[j],
+                ls=("-", "--")[j],
+                label="Reset from fit " + start,
+            )
+        ax.set_title(name.title(), loc="left", pad=14, fontsize=14)
+        ax.set_xscale("log", base=4)
+        ax.set_xticks([16, 256, 4096, 65536], ["16", "256", "4,096", "65,536"])
+        ax.set_xlim(11, 112000)
+        assert max(max(line.get_ydata()) for line in ax.lines) < 0.12
+        ax.set_ylim(0, 0.125)
+        ax.set_yticks(np.arange(0, 0.121, 0.02))
+        ax.tick_params(labelleft=i == 0, labelsize=9)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=RULE)
+        ax.set_xlabel("Readings in one time unit", labelpad=7, fontsize=10)
+    fig.legend(
+        *ax.get_legend_handles_labels(),
+        loc="center",
+        bbox_to_anchor=(0.5, 0.741),
+        ncol=4,
+        frameon=False,
+        fontsize=11,
+        columnspacing=2,
+    )
+    finish(
+        fig,
+        "innovation_length.png",
+        "Mean terminal posterior RMSE across 16 training seeds and 32 fresh histories per seed. The curves coincide within each pair at 16 readings.",
+    )
+
+
+def polarity():
+    data = read(OUT / "offset/scores.csv")
+    rates = read(OUT / "offset/intervals.csv")
+    assert len(data) == 5760 and len(rates) == 528
+    fig = page(
+        "Flipping the sensor can protect a weak signal from an unknown offset",
+        "The sign must change before the offset enters the measurement. All five decoders subtract the grand mean.",
+        h=6.6,
+    )
+    left = fig.add_axes([0.084, 0.235, 0.419, 0.427])
+    right = fig.add_axes([0.669, 0.235, 0.27, 0.427])
+    left.set_title("One system without calibration", loc="left", fontsize=14, pad=16)
+    right.set_title("Rate across all systems", loc="left", fontsize=14, pad=16)
+    ns = sorted({int(r["n"]) for r in data})
+    for j, (name, label, color, mark) in enumerate(
+        (
+            ("constant", "Constant", MUTED, "s"),
+            ("random", "Random", "#927441", "o"),
+            ("alternating", "Alternating", WARM, "D"),
+            ("abba", "Four steps", ACCENT, "o"),
+            ("eight", "Eight steps", INK, "^"),
+        )
+    ):
+        selected = [r for r in data if r["k"] == "2" and r["ratio"] == "0" and r["method"] == name]
+        v = np.array([[float(r["error"]) for r in selected if int(r["n"]) == n] for n in ns])
+        assert v.shape == (6, 16)
+        left.plot(
+            ns,
+            v.mean(1),
+            color=color,
+            marker=mark,
+            ms=5,
+            lw=2,
+            ls="--" if name == "eight" else "-",
+            label=label,
+        )
+        vals = [
+            float(r["mean"]) for r in rates if r["method"] == name and r["metric"] == "exponent"
+        ]
+        assert len(vals) == 12
+        right.scatter(
+            vals, 4 - j + np.linspace(-0.19, 0.19, 12), s=15, color=color, alpha=0.9, linewidths=0
+        )
+        right.text(
+            4.58, 4 - j, f"{np.mean(vals):.2f}", va="center", ha="left", color=color, weight="bold"
+        )
+    left.set_xscale("log", base=4)
+    left.set_yscale("log")
+    left.set_xticks(ns, [f"{n:,}" for n in ns])
+    left.set_yticks(10.0 ** np.arange(-15, 1, 3))
+    left.set_xlabel("Readings in one time unit", labelpad=7)
+    left.set_ylabel("Excess squared error", labelpad=8)
+    left.grid(axis="y", color=RULE)
+    left.set_axisbelow(True)
+    right.set_yticks(range(5), ["Eight steps", "Four steps", "Alternating", "Random", "Constant"])
+    right.set_ylim(-0.45, 4.45)
+    right.set_xlim(-0.2, 5.1)
+    right.set_xticks(range(5))
+    right.set_xlabel(r"Estimated exponent  $p$  in  $n^{-p}$", labelpad=7)
+    right.grid(axis="x", color=RULE)
+    right.set_axisbelow(True)
+    fig.legend(
+        *left.get_legend_handles_labels(),
+        loc="center",
+        bbox_to_anchor=(0.5, 0.74),
+        ncol=5,
+        frameon=False,
+        fontsize=11,
+    )
+    finish(
+        fig,
+        "polarity.png",
+        "Left uses κ = 2 and squared gain 8. Right shows 4 systems × 3 calibration budgets, with their means. The four-step pattern is + − − +.",
+    )
+
+
+def harmonic_selection():
+    scores = read(OUT / "harmonic_length/scores.csv")
+    assert len(scores) == 5120
+    names = ("local", "poly", "wave", "radial")
+    arms = (
+        ("all", "All tables", WARM),
+        ("constrained", "Centered only", INK),
+        ("correct_selected", "Subtract after selection", ACCENT),
+    )
+    fig = page(
+        "The best short-record fit can hide a calibration error",
+        "Choose on validation sequences of 16 steps. Evaluate on fresh records with 65,536 measurements in the same unit of time.",
+        h=6.7,
+    )
+    left = fig.add_axes([0.076, 0.23, 0.457, 0.44])
+    right = fig.add_axes([0.648, 0.23, 0.302, 0.44])
+    left.set_title("Mean terminal RMSE", loc="left", pad=14, fontsize=14)
+    right.set_title("Radial across 16 seeds", loc="left", pad=14, fontsize=14)
+    a = np.arange(len(names))
+    final = [r for r in scores if int(r["n"]) == 65536]
+
+    def values(law, m):
+        rows = sorted(
+            (r for r in final if r["model"] == m and r["law"] == law), key=lambda r: int(r["seed"])
+        )
+        assert len(rows) == len({r["seed"] for r in rows}) == 16
+        return np.array([float(r["rmse"]) for r in rows])
+
+    for j, (m, label, color) in enumerate(arms):
+        avg = [np.mean(values(law, m)) for law in names]
+        left.bar(a + 0.24 * (j - 1), avg, width=0.212, label=label, color=color)
+    left.set_xticks(a, [law.title() for law in names])
+    left.set_ylim(0, 0.36)
+    left.set_yticks([0, 0.1, 0.2, 0.3])
+    left.grid(axis="y", color=RULE)
+    left.set_axisbelow(True)
+    left.set_xlabel("Observation law", labelpad=8)
+    first, last = values("radial", "all"), values("radial", "correct_selected")
+    for s in range(16):
+        right.plot([0, 1], [first[s], last[s]], color="#ABBDC6", alpha=0.9, zorder=1, lw=1.3)
+    for i, value, color in ((0, first, WARM), (1, last, ACCENT)):
+        right.scatter(np.full(16, i), value, color=color, zorder=3, s=32)
+    right.set_xlim(-0.22, 1.22)
+    right.set_xticks([0, 1], ["Selected", "Same weights\noffset removed"])
+    right.set_ylim(0, max(first.max(), last.max()) * 1.09)
+    right.set_ylabel("Terminal RMSE", labelpad=8)
+    right.set_axisbelow(True)
+    right.grid(axis="y", color=RULE)
+    fig.legend(
+        *left.get_legend_handles_labels(),
+        loc="center",
+        bbox_to_anchor=(0.5, 0.747),
+        ncol=3,
+        frameon=False,
+        fontsize=11,
+        columnspacing=2.5,
+    )
+    finish(
+        fig,
+        "harmonic_selection.png",
+        "All choices use the exact short-record posterior for validation. The paired difference intervals for Local, Poly and Wave include zero.",
+    )
+
+
+def rank_cost():
+    rows = read(OUT / "rank_test/scores.csv")
+    assert len(rows) == 5184
+    fig = page(
+        "Relearn the sensor scales every time they change",
+        "Terminal excess squared error on two-channel measurements. The ideal filter knows the interaction and both calibration curves.",
+        h=6.7,
+    )
+    ns = sorted({int(r["n"]) for r in rows})
+
+    def series(law, method, count=None, width=None):
+        return np.array(
+            [
+                [
+                    float(r["error"])
+                    for r in rows
+                    if r["law"] == law
+                    and r["method"] == method
+                    and int(r["n"]) == n
+                    and (int(r["segments"]) == count or int(r["width"]) == width)
+                ]
+                for n in ns
+            ]
+        )
+
+    for i, law in enumerate(("wave", "poly")):
+        ax = fig.add_axes([0.086 + 0.47 * i, 0.23, 0.391, 0.423])
+        ax.set_title(law.title(), loc="left", pad=14, fontsize=14)
+        for m, b, w, color, mark, style, label in (
+            ("pooled", 4, None, WARM, "s", "-", "Pooled · 4 segments"),
+            ("segment", None, 4, MUTED, "x", "--", "4 readings per segment"),
+            ("segment", 16, None, "#8F6D3D", "^", "-", "16 segments"),
+            ("segment", 4, None, INK, "s", "-", "4 segments"),
+            ("segment", 1, None, ACCENT, "o", "-", "1 segment"),
+        ):
+            v = series(law, m, b, w)
+            assert v.shape == (6, 16)
+            ax.plot(ns, v.mean(1), lw=1.9, marker=mark, color=color, ms=5, ls=style, label=label)
+        ax.set_yscale("log")
+        ax.set_ylim(5e-5, 1.2)
+        ax.set_yticks(10.0 ** np.arange(-4, 1))
+        ax.set_xscale("log", base=4)
+        ax.set_xticks(ns, [f"{x:,}" for x in ns])
+        ax.set_xlabel("Readings in one time unit", labelpad=8)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=RULE)
+    fig.legend(
+        *ax.get_legend_handles_labels(),
+        loc="center",
+        bbox_to_anchor=(0.50, 0.747),
+        ncol=5,
+        frameon=False,
+        fontsize=10,
+        columnspacing=1.35,
+    )
+    finish(
+        fig,
+        "rank_cost.png",
+        "Rank separately in each known segment unless labeled pooled. The error falls roughly as 1/n at a fixed segment count. Means over 16 seeds.",
+    )
+
+
+def hidden_changes():
+    from collections import defaultdict
+    from scipy.stats import t
+
+    rows = read(OUT / "hidden_test/scores.csv")
+    assert len(rows) == 24640
+    data = defaultdict(list)
+    for r in rows:
+        if r["segments"] == "4":
+            data[r["law"], int(r["n"]), r["method"]].append(float(r["error"]))
+    ns = sorted({n for _, n, _ in data})
+    fig = page(
+        "Filtering without a recalibration signal",
+        "Four unknown periods per record. Curves show excess mean squared error over the fully calibrated predictor. Lower is better.",
+        h=6.85,
+    )
+    for col, law in enumerate(("single", "twist")):
+        ax = fig.add_axes([0.081 + 0.473 * col, 0.218, 0.394, 0.445])
+        ax.set_title(
+            "One informative channel" if not col else "Evidence in the interaction",
+            loc="left",
+            pad=14,
+            fontsize=14,
+        )
+        for method, label, color, mark, style in (
+            ("pooled", "Pooled ranks", WARM, "o", "-"),
+            ("window64", "Past 64", MUTED, "^", "--"),
+            ("window1024", "Past 1,024", "#8F6D3D", "s", ":"),
+            ("likelihood", "Streaming tree", ACCENT, "o", "-"),
+            ("known", "Given change times", INK, "D", "-"),
+        ):
+            a = np.array([data[law, n, method] for n in ns])
+            assert a.shape == (6, 16)
+            y = a.mean(1)
+            lw = 2.7 if method == "likelihood" else 1.7
+            ax.plot(ns, y, label=label, color=color, lw=lw, marker=mark, ms=5.2, ls=style)
+            if method in ("likelihood", "known"):
+                h = t.ppf(0.975, 15) * a.std(1, ddof=1) / 4
+                assert np.all(y > h)
+                ax.fill_between(ns, y - h, y + h, color=color, alpha=0.14, lw=0)
+        ax.set_xscale("log", base=4)
+        ax.set_xticks(ns, [f"{n:,}" for n in ns])
+        ax.set_yscale("log")
+        ax.set_ylim(6e-5, 1.0)
+        ax.set_yticks(10.0 ** np.arange(-4, 1))
+        ax.set_xlabel("Readings in one time unit", labelpad=8)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=RULE)
+    fig.legend(
+        *ax.get_legend_handles_labels(),
+        loc="center",
+        bbox_to_anchor=(0.5, 0.75),
+        ncol=5,
+        frameon=False,
+        fontsize=10,
+    )
+    finish(
+        fig,
+        "hidden_changes.png",
+        "The tree uses likelihood weights. Pooled and known-time ranks can revisit earlier readings. Shading gives marginal 95% intervals over 16 seeds.",
+    )
+
+
+def learned_ranks():
+    from collections import defaultdict
+    from scipy.stats import t
+
+    data = defaultdict(list)
+    rows = read(OUT / "interaction_length/scores.csv")
+    for r in rows:
+        if r["segments"] in ("0", "4"):
+            data[r["law"], r["model"], r["mix"], int(r["segments"]), int(r["n"])].append(
+                float(r["rmse"])
+            )
+    assert len(rows) == 8960
+    ns = sorted({n for *_, n in data})
+    fig = page(
+        "What survives a change of sensor scale?",
+        "Each record covers one time unit. Both channels are ranked separately within four known periods. The fitted weights stay fixed.",
+        h=6.9,
+    )
+    for i, (law, model, title) in enumerate(
+        (
+            ("twist", "series8", "Twist   /   signal in a pair"),
+            ("single", "full8", "Single   /   signal in one channel"),
+            ("single", "full8", "Single   /   balanced sensor gains"),
+        )
+    ):
+        mix = "balanced" if i == 2 else "equal"
+        ax = fig.add_axes([0.067 + 0.316 * i, 0.225, 0.267, 0.433])
+        ax.set_title(title, loc="left", fontsize=12.2, pad=13)
+        for arm, j, label, color, ls, marker in (
+            (model, 0, "Fitted, original scales", INK, "--", "s"),
+            ("oracle", 4, "True law, ranks", WARM, "-", "^"),
+            (model, 4, "Fitted, ranks", ACCENT, "-", "o"),
+        ):
+            a = np.array([data[law, arm, mix, j, n] for n in ns])
+            assert a.shape == (4, 16)
+            y = a.mean(1)
+            h = t.ppf(0.975, 15) * a.std(1, ddof=1) / 4
+            ax.plot(
+                ns,
+                y,
+                label=label,
+                color=color,
+                marker=marker,
+                ls=ls,
+                lw=2,
+                ms=6,
+                markerfacecolor="white",
+                mew=1.7,
+            )
+            ax.fill_between(ns, y - h, y + h, color=color, alpha=0.14, lw=0)
+        ax.set_xscale("log", base=16)
+        ax.set_xticks(ns, [f"{n:,}" for n in ns])
+        ax.set_yscale("log")
+        ax.set_ylim(0.003, 1)
+        ax.set_yticks([0.005, 0.01, 0.03, 0.1, 0.3, 1], [".005", ".01", ".03", ".1", ".3", "1"])
+        ax.set_xlabel("Number of readings", labelpad=8)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=RULE)
+    fig.legend(
+        *ax.get_legend_handles_labels(),
+        loc="center",
+        bbox_to_anchor=(0.5, 0.746),
+        ncol=3,
+        frameon=False,
+    )
+    finish(
+        fig,
+        "learned_ranks.png",
+        "Terminal posterior RMSE with marginal 95% intervals over 16 seeds. Series 8 on Twist and Full 8 on Single. The two Single designs match mean squared gain.",
+    )
+
+
+def order_filter():
+    def panel(name):
+        rows = read(OUT / name / "scores.csv")
+        return [r for r in rows if r["kind"] == "logit" and r["n"] == "16" and r["rate"] == "2"]
+
+    limits = panel("order_precision")
+    algos = panel("order_correction")
+    a = np.array([float(r["a"]) for r in algos])
+    np.testing.assert_array_equal(a, [1 / 16, 1 / 8, 0.25, 0.5, 1, 1.5])
+    fig = page(
+        "Three-key products help most when the signal is weak",
+        "All 65,536 key sequences of length 16 at switching rate 2. Every predictor uses a final tanh. Lower squared error is better.",
+        h=7.1,
+    )
+    left = fig.add_axes([0.081, 0.220, 0.386, 0.417])
+    right = fig.add_axes([0.575, 0.220, 0.386, 0.417])
+    for ax in (left, right):
+        ax.set_xscale("log", base=2)
+        ax.set_xticks(a, ["1/16", "1/8", "1/4", "1/2", "1", "1.5"])
+        ax.set_xlabel("Signal amplitude", labelpad=8)
+        ax.set_yscale("log")
+        ax.grid(axis="y", color=RULE)
+        ax.set_axisbelow(True)
+        ax.set_xlim(0.057, 1.64)
+        ax.tick_params(pad=6)
+    left.set_title("Bounds on best possible squared error", loc="left", pad=48, fontsize=14)
+    right.set_title("Error relative to the logit projection", loc="left", pad=48, fontsize=14)
+    for degree, color, marker in zip((1, 3, 5), (INK, WARM, ACCENT), ("o", "s", "D"), strict=True):
+        rows = [r for r in limits if int(r["degree"]) == degree]
+        np.testing.assert_array_equal(a, [float(r["a"]) for r in rows])
+        lo = np.array([max(float(r["global_lower"]), float(r["block_lower"])) for r in rows])
+        hi = np.array([float(r["projected"]) for r in rows])
+        assert (lo <= hi).all()
+        left.fill_between(a, lo, hi, color=color, alpha=0.19, lw=0)
+        left.plot(a, lo, color=color, lw=1, ls=(0, (2, 2)))
+        left.plot(a, hi, color=color, lw=2.2, marker=marker, label=f"Degree {degree}", ms=5)
+    left.set_ylim(1e-22, 0.03)
+    left.set_yticks([1e-21, 1e-17, 1e-13, 1e-9, 1e-5, 1e-2])
+    right.set_ylim(0.000009, 160)
+    right.set_yticks(
+        [0.00001, 0.001, 0.1, 1, 10, 100], ["0.00001×", "0.001×", "0.1×", "1×", "10×", "100×"]
+    )
+    right.axhline(1, color=MUTED, lw=1.3, ls=(0, (4, 3)))
+    for name, label, color, marker in (
+        ("linear", "Discount", INK, "o"),
+        ("corrected", "Corrected", ACCENT, "D"),
+        ("cubic", "Cubic", WARM, "s"),
+    ):
+        y = np.array([float(r[name]) / float(r["projected"]) for r in algos])
+        right.plot(a, y, color=color, lw=2.2, marker=marker, label=label, ms=5)
+    for ax in (left, right):
+        ax.legend(
+            loc="lower left",
+            bbox_to_anchor=(-0.027, 1.02),
+            frameon=False,
+            ncol=3,
+            fontsize=10.5,
+            columnspacing=1.3,
+        )
+    finish(
+        fig,
+        "order_filter.png",
+        "Shading spans the lower and upper bounds at left. At right, 1× uses the true logit projected onto single keys. Corrected keeps the linear part of the cubic term.",
+    )
+
+
+def signed_clock():
+    rows = read(OUT / "signed_replication_scores/scores.csv") + read(
+        OUT / "signed_reference/scores.csv"
+    )
+    tasks = sorted({r["task"] for r in rows})
+    assert len(tasks) == 6
+    fig = page(
+        "The reference duration steers the learned exponent",
+        "Three equivalent filters share a starting function. All fits use 393,216 labels. Points average 16 seeds with marginal 95% intervals.",
+        h=7.2,
+    )
+    centers = np.arange(6)
+    for j, (key, title) in enumerate(
+        [("power", "Fitted exponent"), ("weak", "Posterior RMSE at 256 readings")]
+    ):
+        ax = fig.add_axes([0.07 + 0.49 * j, 0.22, 0.40, 0.43])
+        ax.set_title(title, loc="left", fontsize=14, pad=46)
+        ax.grid(axis="y", color=RULE)
+        ax.set_axisbelow(True)
+        ax.axvline(2.5, color=RULE)
+        ax.set_xticks(centers, [".425", ".500", ".575"] * 2)
+        for i, name in enumerate(["Curve", "Mix"]):
+            ax.text(
+                1 + 3 * i,
+                -0.19,
+                name,
+                transform=ax.get_xaxis_transform(),
+                ha="center",
+                color=MUTED,
+                fontsize=11,
+            )
+        ax.set_xlim(-0.5, 5.5)
+        ax.set_ylim((0.2, 0.8) if not j else (0, 0.31))
+        if not j:
+            for i, true in enumerate([0.425, 0.5, 0.575] * 2):
+                ax.plot(
+                    [i - 0.42, i + 0.42],
+                    [true] * 2,
+                    color=INK,
+                    lw=1.6,
+                    ls="--",
+                    label="Truth" if i == 0 else None,
+                )
+        for offset, model, name, color, marker in (
+            (-0.23, "scalar", "Lower", WARM, "^"),
+            (-0.078, "pivot", "Middle", ACCENT, "o"),
+            (0.078, "high", "Upper", INK, "v"),
+            (0.23, "joint", "Likelihood", "#8456A2", "D"),
+        ):
+            data = np.array(
+                [
+                    [float(r[key]) for r in rows if r["task"] == t and r["model"] == model]
+                    for t in tasks
+                ]
+            )
+            assert data.shape == (6, 16)
+            ax.errorbar(
+                centers + offset,
+                data.mean(1),
+                2.13145 * data.std(1, ddof=1) / 4,
+                fmt=marker,
+                color=color,
+                ms=6,
+                lw=1.4,
+                capsize=3,
+                label=name,
+            )
+        ax.legend(
+            ncol=5,
+            frameon=False,
+            columnspacing=1,
+            loc="lower left",
+            bbox_to_anchor=(-0.025, 1.01),
+            fontsize=10,
+            handletextpad=0.35,
+        )
+    finish(
+        fig,
+        "signed_clock.png",
+        "Horizontal labels give the true exponent by sensor. Lower, Middle and Upper use sign loss. Likelihood fits the observation law and sign transitions directly.",
+    )
+
+
+def signed_choice():
+    table = read(OUT / "signed_validation/intervals.csv")
+    fig = page(
+        "More validation data helps, but the library changes the winner",
+        "Models trained on 16 readings. Evaluate on 16,384. Each curve averages six systems, 16 fits per system and eight short validation sets.",
+        h=7.2,
+    )
+    labels = 4096 * 4 ** np.arange(4)
+    for i, (pool, title) in enumerate(
+        [("neural", "16 neural filters"), ("all", "Plus six statistical filters")]
+    ):
+        ax = fig.add_axes([0.084 + 0.49 * i, 0.22, 0.389, 0.44])
+        ax.set_title(title, loc="left", fontsize=14, pad=45)
+        ax.set_yscale("log")
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=RULE)
+        ax.set_ylim(0.00038, 0.23)
+        ax.minorticks_off()
+        ax.set_yticks(
+            [0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1],
+            [".0005", ".001", ".002", ".005", ".01", ".02", ".05", ".1"],
+        )
+        ax.set_xlabel("Labels available for validation", labelpad=9)
+        ax.set_ylabel("Terminal posterior MSE", labelpad=9)
+        ax.tick_params(pad=6)
+        ax.set_xticks(range(4), [f"{n:,}" for n in labels])
+        for rule, label, color, marker, ls in (
+            ("short", "Short", INK, "o", "-"),
+            ("transfer", "Transferred", WARM, "^", "-"),
+            ("assume_half", "Half", ACCENT, "s", "-"),
+            ("given", "Given", "#80589A", "D", "--"),
+            ("minimum", "Min.", MUTED, "", "--"),
+        ):
+            m = []
+            for count in labels:
+                z = [
+                    r
+                    for r in table
+                    if r["library"] == pool
+                    and r["n"] == "16384"
+                    and int(r["labels"]) == count
+                    and r["control"] == ("short" if rule == "transfer" else rule)
+                ]
+                assert len(z) == 6
+                m.append(
+                    np.mean([float(r["transfer" if rule == "transfer" else "other"]) for r in z])
+                )
+            ax.plot(range(4), m, label=label, color=color, marker=marker, lw=2.2, ls=ls, ms=6)
+        ax.legend(
+            ncol=5,
+            loc="lower left",
+            bbox_to_anchor=(-0.02, 1.02),
+            frameon=False,
+            fontsize=10,
+            columnspacing=0.95,
+            handlelength=1.7,
+            handletextpad=0.4,
+        )
+    finish(
+        fig,
+        "signed_choice.png",
+        "Given supplies the true exponent and rate. Min. takes the best candidate on each test bank. Both use information unavailable to the three solid curves.",
+    )
+
+
+def clock_holdout():
+    from scripts.clock_experiment import D, gains, WORLDS
+
+    rows = read(OUT / "clock_holdout/intervals.csv")
+    fig = page(
+        "Two short training intervals can beat the old information limit",
+        "256 new systems. Same 262,144 sign labels in records of length 16. Each terminal test uses 16,384 readings without labels or prior test records.",
+        h=7.4,
+    )
+    left = fig.add_axes([0.075, 0.215, 0.37, 0.445])
+    right = fig.add_axes([0.548, 0.215, 0.423, 0.445])
+    left.set_title("Departures from the power law", loc="left", pad=52, fontsize=14)
+    right.set_title("Original error bound minus achieved MSE", loc="left", pad=52, fontsize=14)
+    t = np.linspace(-1, 10, 441)
+    z = np.array([gains(0.5, x * D) for x in t])
+    for j, color, ls, label in ((1, INK, "-", "Quadratic"), (3, WARM, "--", "Late bend")):
+        for k in (j, j + 1):
+            left.plot(t, z[:, k], label=label if j == k else None, color=color, lw=2.2, ls=ls)
+    left.plot(t, z[:, 0], color=MUTED, lw=1.2, ls=":", label="Power")
+    left.scatter([-1, 0], [0, 0], s=48, color=INK, zorder=5, ec="white")
+    left.axvline(8, color=ACCENT, alpha=0.7, lw=1.4)
+    left.scatter([8] * 5, z[np.where(t == 8)[0][0]], color=ACCENT, s=40, zorder=6, ec="white")
+    for x, y, label, color in [
+        (-0.55, 0.09, "Original", INK),
+        (7.65, 0.404, "New", ACCENT),
+        (10, -0.51, "Test", MUTED),
+    ]:
+        left.text(x, y, label, color=color, ha="center", fontsize=10)
+    left.set_ylim(-0.55, 0.53)
+    left.set_ylabel("Log gain relative to base power", labelpad=9)
+    left.set_yticks([-0.4, -0.2, 0, 0.2, 0.4])
+    left.set_xticks([-1, 0, 2, 4, 6, 8, 10], ["2", "1", "1/4", "1/16", "1/64", "1/256", "1/1024"])
+    left.set_xlabel("Interval relative to the base (log scale)", labelpad=11)
+    left.set_xlim(-1.85, 10.9)
+    right.axhline(0, lw=1.5, color=INK)
+    right.axhspan(-0.001, 0, color=RULE, alpha=0.35)
+    for i, (name, label, color, marker) in enumerate(
+        [
+            ("wide", "Wide", MUTED, "s"),
+            ("design", "Design", WARM, "^"),
+            ("two", "Two spacings", ACCENT, "o"),
+        ]
+    ):
+        d = {r["world"]: r for r in rows if r["model"] == name and r["control"] == "floor"}
+        assert set(d) == set(WORLDS)
+        x = np.arange(5) + (i - 1) * 0.215
+        y, upper = np.array([[float(d[w][k]) for w in WORLDS] for k in ("mean", "sim_high")])
+        right.errorbar(
+            x, y, yerr=upper - y, fmt=marker, color=color, label=label, ms=6, capsize=3, lw=1.65
+        )
+    right.set_xticks(range(5), ["Power", "Quad −", "Quad +", "Bend −", "Bend +"])
+    right.set_xlabel("Sensor law", labelpad=11)
+    right.set_xlim(-0.56, 4.56)
+    right.set_yticks(np.arange(5) * 0.002)
+    right.set_ylim(-0.00055, 0.0086)
+    for ax in (left, right):
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=RULE)
+        ax.tick_params(pad=6)
+        ax.legend(
+            frameon=False,
+            ncol=3,
+            fontsize=10.5,
+            loc="lower left",
+            bbox_to_anchor=(-0.02, 1.05),
+            columnspacing=1.4,
+            handletextpad=0.55,
+        )
+    finish(
+        fig,
+        "clock_holdout.png",
+        "Positive gaps favor collecting shorter intervals. Bars give simultaneous 95% Monte Carlo intervals. Two spacings uses only the base and the new interval.",
+    )
+
+
+def target_gain():
+    rows = read(OUT / "target_gain/intervals.csv")
+    summary = {(r["world"], r["model"], int(r["m"])): r for r in rows if not r["control"]}
+    t = [1, 4, 8, 16, 64, 256]
+    fig = page(
+        "How much can earlier unlabelled records teach the filter?",
+        "96 sensors. Each extra record has 16,384 readings at the new spacing. Every forecast uses a fresh record, independent of the extra observations.",
+        h=7.35,
+    )
+    left = fig.add_axes([0.08, 0.22, 0.39, 0.439])
+    right = fig.add_axes([0.569, 0.22, 0.398, 0.439])
+    left.set_title("Three ways to estimate the gain", loc="left", pad=50, fontsize=14)
+    right.set_title("Likelihood fit by actual change", loc="left", pad=50, fontsize=14)
+    for i, ax in enumerate((left, right)):
+        ax.set_xscale("log", base=2)
+        ax.set_yscale("log")
+        ax.set_xticks(t, list(map(str, t)))
+        ax.minorticks_off()
+        ax.set_yticks(
+            [0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05],
+            [".0005", ".001", ".002", ".005", ".01", ".02", ".05"],
+        )
+        ax.set_ylim(0.00033, 0.054)
+        ax.set_xlim(0.8, 314)
+        ax.set_ylabel("Terminal posterior MSE", labelpad=8)
+        ax.set_xlabel("Earlier unlabelled records", labelpad=10)
+        ax.grid(axis="y", color=RULE)
+        ax.set_axisbelow(True)
+        ax.tick_params(pad=6)
+        ax.axvline(8, color=MUTED, lw=1.1, ls=(0, (1, 3)))
+        if i == 0:
+            ax.axhline(
+                float(summary["all", "two", 0]["mean"]),
+                color=MUTED,
+                ls="--",
+                lw=1.4,
+                label="Labelled",
+            )
+            lines = [
+                ("all", "blocks", "Blocks"),
+                ("all", "pairs", "Pairs"),
+                ("all", "likelihood", "Likelihood"),
+            ]
+        else:
+            lines = [
+                ("minus", "likelihood", "Weaker"),
+                ("base", "likelihood", "Unchanged"),
+                ("plus", "likelihood", "Stronger"),
+            ]
+        for (w, m, label), color, mark in zip(
+            lines, [WARM, INK, ACCENT], ["^", "s", "o"], strict=True
+        ):
+            y, lo, hi = np.array(
+                [[float(summary[w, m, n][k]) for n in t] for k in ("mean", "low", "high")]
+            )
+            ax.plot(t, y, lw=2.2, color=color, marker=mark, label=label)
+            if i == 1:
+                ax.fill_between(t, lo, hi, color=color, alpha=0.12, lw=0)
+        ax.legend(
+            frameon=False,
+            ncol=4,
+            loc="lower left",
+            bbox_to_anchor=(-0.027, 1.05),
+            fontsize=10,
+            columnspacing=1.25,
+            handlelength=1.7,
+            handletextpad=0.45,
+        )
+    finish(
+        fig,
+        "target_gain.png",
+        "Eight histories match the reading count of the labelled two-spacing calibration. Left averages the three gains equally. Shading shows marginal 95% intervals.",
+    )
+
+
+def detector_gap():
+    data = read(OUT / "link_replication/intervals.csv")
+    fig = page(
+        "A factor of two can change what the labels identify",
+        "96 draws. Original training uses intervals 1/16 and 1/4. Split moves a third of the same 1,048,576 labels to 1/8.",
+        h=7,
+    )
+    length = np.array([64, 128, 256, 512, 1024, 2048, 4096])
+    x = np.arange(len(length))
+    left = fig.add_axes([0.085, 0.22, 0.375, 0.455])
+    right = fig.add_axes([0.558, 0.22, 0.403, 0.455])
+    left.set_title("Two known detectors, no labels", loc="left", fontsize=14, pad=46)
+    right.set_title("Fitted detectors on Warp", loc="left", fontsize=14, pad=46)
+    rows = [r for r in data if r["metric"] == "bayes" and r["design"] == "none"]
+    assert [int(r["n"]) for r in rows] == length.tolist()
+    y = np.array([float(r["mean"]) for r in rows])
+    left.set_yscale("log")
+    left.plot(x, y, color=RULE, linewidth=2, zorder=0)
+    for i, c, label, marker in [(0, INK, "Whole step", "o"), (1, WARM, "Half step", "s")]:
+        left.scatter(x[i::2], y[i::2], s=52, color=c, label=label, marker=marker, zorder=4)
+    left.set_ylabel("Minimum average posterior MSE", labelpad=6)
+    left.set_ylim(4e-12, 1.2e-3)
+    left.set_yticks([1e-11, 1e-9, 1e-7, 1e-5, 1e-3])
+    for d, model, c, marker, label in (
+        ("original", "half", MUTED, "^", "Half power"),
+        ("original", "harmonic", WARM, "s", "Original"),
+        ("split", "harmonic", ACCENT, "o", "Split"),
+    ):
+        rows = [
+            r
+            for r in data
+            if r["metric"] == "mse"
+            and r["design"] == d
+            and r["law"] == "warp"
+            and r["model"] == model
+            and not r["control"]
+        ]
+        assert [int(r["n"]) for r in rows] == length.tolist()
+        y, lo, hi = np.array([[float(r[k]) * 1000 for r in rows] for k in ("mean", "low", "high")])
+        right.errorbar(
+            x,
+            y,
+            yerr=[y - lo, hi - y],
+            color=c,
+            label=label,
+            marker=marker,
+            lw=1.7,
+            capsize=2.5,
+            ms=5.8,
+        )
+    right.set_ylabel("Posterior MSE  ×  1,000", labelpad=8)
+    right.set_ylim(-0.04, 1.91)
+    right.set_yticks(np.arange(0, 1.9, 0.3))
+    for ax in (left, right):
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=RULE)
+        ax.set_xticks(x, length)
+        ax.set_xlim(-0.38, 6.38)
+        ax.set_xlabel("Readings per unit of time", labelpad=10)
+        ax.legend(
+            loc="lower left",
+            frameon=False,
+            bbox_to_anchor=(-0.026, 1.03),
+            ncol=3,
+            handlelength=1.5,
+            handletextpad=0.45,
+            columnspacing=1.15,
+            fontsize=10.5,
+        )
+    finish(
+        fig,
+        "detector_gap.png",
+        "Right, harmonic regression knows the oscillation frequency. Half power fits a line at the base duration. Bars show marginal 95% intervals over draws.",
+    )
+
+
+def surface_parameters():
+    src = OUT / "surface_replication_scores"
+    rows = read(src / "scores.csv") + read(src / "reference.csv")
+    rows.extend(
+        r for r in read(OUT / "surface_midpoint_scores/scores.csv") if r["model"] != "pivot"
+    )
+    fig = page(
+        "Moving the reference duration changes what training learns",
+        "96 freshly drawn sensors. The anchor choices start with identical predictions and span the same functions.",
+        h=7.55,
+    )
+    left = fig.add_axes([0.085, 0.218, 0.362, 0.445])
+    right = fig.add_axes([0.613, 0.218, 0.355, 0.445])
+    left.set_title("Fitted power of the time interval", loc="left", fontsize=14, pad=49)
+    right.set_title("Mean terminal posterior RMSE", loc="left", fontsize=14, pad=49)
+
+    def column(name, key):
+        a = sorted((r for r in rows if r["model"] == name), key=lambda r: int(r["seed"]))
+        assert len(a) == 96
+        return np.array([float(r[key]) for r in a])
+
+    x = column("pivot", "truth_power")
+    left.plot([0.43, 0.57], [0.43, 0.57], lw=1.45, ls=":", color=MUTED)
+    for m, label, marker, col in [
+        ("scalar", "Lower", "^", WARM),
+        ("pivot", "Midpoint", "o", ACCENT),
+        ("high", "Upper", "v", INK),
+    ]:
+        left.scatter(
+            x,
+            column(m, "power"),
+            alpha=0.8,
+            color=col,
+            marker=marker,
+            s=27,
+            label=label,
+            ec="white",
+            lw=0.4,
+        )
+    left.set_xlabel("True power", labelpad=10)
+    left.set_ylabel("Fitted power", labelpad=7)
+    left.set_yticks([0.25, 0.375, 0.5, 0.625, 0.75], [".25", ".375", ".50", ".625", ".75"])
+    left.set_xticks([0.44, 0.47, 0.50, 0.53, 0.56])
+    left.set_ylim(0.23, 0.77)
+    left.set_xlim(0.432, 0.568)
+    arms = (
+        ("joint", "Joint likelihood"),
+        ("fixed", "Power fixed"),
+        ("pivot", "Midpoint"),
+        ("mid_learn", "Learn strength"),
+        ("mlp_pivot", "MLP midpoint"),
+        ("mid_linear", "Linear memory"),
+        ("mlp", "MLP lower"),
+        ("scalar", "Lower"),
+        ("high", "Upper"),
+        ("late_feedback", "Late feedback"),
+    )
+    y = np.arange(len(arms))[::-1]
+    a, b = [[column(m, k).mean() for m, _ in arms] for k in ("id", "weak")]
+    right.hlines(y, a, b, color=RULE, linewidth=3)
+    right.scatter(a, y, s=40, marker="s", color=INK, label="In distribution")
+    right.scatter(b, y, s=52, color=ACCENT, ec="white", label="256 readings", zorder=3)
+    right.set_yticks(y, [label for _, label in arms])
+    right.set_ylim(-0.7, len(y) - 0.3)
+    right.set_xticks([0, 0.05, 0.1, 0.15, 0.20])
+    right.set_xlim(0, 0.224)
+    right.set_xlabel("Lower is better", labelpad=10)
+    for ax, axis in ((left, "y"), (right, "x")):
+        ax.set_axisbelow(True)
+        ax.grid(axis=axis, color=RULE)
+        ax.tick_params(pad=6)
+        ax.legend(
+            frameon=False,
+            bbox_to_anchor=(-0.025, 1.035),
+            loc="lower left",
+            ncol=3,
+            columnspacing=1.15,
+            fontsize=10.5,
+            handlelength=1.0,
+            handletextpad=0.45,
+        )
+    finish(
+        fig,
+        "surface_parameters.png",
+        "The dotted line denotes exact recovery. Learn strength and Linear memory use the corrected midpoint. Joint fits the sensor likelihood and counts flips.",
+    )
+
+
+def sensor_calibration():
+    from collections import defaultdict
+
+    scores = defaultdict(list)
+    for r in read(OUT / "surface_calibration/scores.csv"):
+        scores[r["model"], r["rule"], int(r["n"])].append(float(r["mse"]))
+
+    def mean(m, r, n):
+        assert len(scores[m, r, n]) == 96
+        return np.mean(scores[m, r, n])
+
+    fig = page(
+        "One fitted exponent accounts for most of the long-record error",
+        "Reuse the same short labels. Freeze the sensor features and feedback strength. Test on fresh histories from the same 96 systems.",
+        h=7.35,
+    )
+    left = fig.add_axes([0.085, 0.216, 0.356, 0.444])
+    right = fig.add_axes([0.6, 0.216, 0.37, 0.444])
+    left.set_title("Lower reference across test lengths", loc="left", pad=55, fontsize=14)
+    right.set_title("At 16,384 readings", loc="left", pad=55, fontsize=14)
+    n = [16, 256, 4096, 16384]
+    for rule, label, color, marker in (
+        ("original", "Original", WARM, "s"),
+        ("power", "Exponent", ACCENT, "o"),
+        ("all", "All three", INK, "^"),
+    ):
+        left.plot(
+            n,
+            [mean("scalar", rule, k) for k in n],
+            label=label,
+            lw=2.1,
+            ms=6,
+            marker=marker,
+            color=color,
+        )
+    left.set_xscale("log", base=2)
+    left.set_yscale("log")
+    left.set_ylabel("Mean posterior MSE", labelpad=7)
+    left.set_ylim(0.00039, 0.28)
+    left.set_xticks(n, ["16", "256", "4,096", "16,384"])
+    left.set_xlabel("Readings per unit of time", labelpad=12)
+    models = (
+        ("high", "Upper"),
+        ("scalar", "Lower"),
+        ("mlp", "MLP lower"),
+        ("mid_linear", "Linear memory"),
+        ("mlp_pivot", "MLP midpoint"),
+        ("mid_learn", "Learn strength"),
+        ("pivot", "Midpoint"),
+    )
+    y = np.arange(len(models))[::-1]
+    right.set_xscale("log")
+    for row, (m, label) in zip(y, models, strict=True):
+        x = [mean(m, r, 16384) for r in ("original", "all")]
+        right.plot(x, [row, row], color=RULE, linewidth=3)
+        right.scatter(x, [row, row], c=[WARM, INK], s=55, ec="white", zorder=4)
+    right.axvline(mean("joint", "reference", 16384), ls="--", lw=1.6, color=ACCENT, label="Joint")
+    right.set_yticks(y, [label for _, label in models])
+    right.set_ylim(-0.6, len(models) - 0.4)
+    right.set_xlim(0.0006, 0.37)
+    right.set_xlabel("Mean posterior MSE", labelpad=12)
+    for name, c in (("Original", WARM), ("All three", INK)):
+        right.scatter([], [], label=name, color=c, s=44)
+    for ax, axis in ((left, "y"), (right, "x")):
+        ax.grid(color=RULE, axis=axis)
+        ax.set_axisbelow(True)
+        ax.tick_params(pad=6)
+        ax.legend(
+            loc="lower left",
+            bbox_to_anchor=(-0.025, 1.045),
+            ncol=3,
+            columnspacing=1.25,
+            handlelength=1.65,
+            handletextpad=0.5,
+            frameon=False,
+            fontsize=10.5,
+        )
+    finish(
+        fig,
+        "sensor_calibration.png",
+        "All three refits the exponent, amplitude and transition rate. Joint estimates the whole sensor by likelihood. Both error axes are logarithmic.",
+    )
+
+
+def frequency():
+    rows = read(OUT / "frequency_replication/intervals.csv")
+    scores = {
+        (r["design"], r["model"], int(r["law"])): float(r["mean"]) * 1e6
+        for r in rows
+        if r["metric"] == "mse" and r["n"] == "period"
+    }
+    assert len(scores) == 168
+    fig = page(
+        "One extra interval reveals two frequencies and conceals a third",
+        "Keep 786,432 labels per design. Move the last third to new durations and fit the frequency using short records.",
+        h=7.05,
+    )
+    left = fig.add_axes([0.082, 0.224, 0.362, 0.441])
+    right = fig.add_axes([0.596, 0.224, 0.369, 0.441])
+    left.set_title("Information in one additional label", loc="left", fontsize=14, pad=52)
+    right.set_title("Error at 12 unseen lengths", loc="left", fontsize=14, pad=52)
+    z = np.linspace(0, 1, 1201)
+    s = 0.4 * 2**z
+    w = np.arctanh(s) / s - 1
+    for j, c, style in ((1, ACCENT, "-"), (2, INK, "--"), (3, WARM, "-.")):
+        v = w * np.sin(np.pi * j * z) ** 2
+        left.plot(z, v, lw=2.25, ls=style, color=c, label=f"Mode {j}")
+        left.scatter(2 / 3, v[800], s=62, edgecolors="white", color=c, zorder=4)
+    left.axvline(2 / 3, color=MUTED, ls=":", lw=1.4)
+    left.set_xticks([0, 1 / 3, 1 / 2, 2 / 3, 1], ["0", "1/3", "1/2", "2/3", "1"])
+    left.set_ylim(-0.011, 0.29)
+    left.set_xlim(0, 1)
+    left.set_xlabel("Log duration within the training range", labelpad=11)
+    left.set_ylabel("Phase average, common factor omitted", labelpad=7)
+    designs = (
+        ("ends", "Ends"),
+        ("midpoint", "Midpoint"),
+        ("third", "One third"),
+        ("spread", "Spread"),
+        ("upper_spread", "Upper spread"),
+        ("golden", "Golden"),
+        ("two_thirds", "Two thirds"),
+    )
+    y = np.arange(7)[::-1]
+    right.axhspan(-0.48, 0.48, color="#E7F5F2")
+    for k, (d, _) in zip(y, designs, strict=True):
+        a = (scores[d, "either", 1] + scores[d, "either", 2]) / 2
+        b = scores[d, "all", 3]
+        right.plot([a, b], [k, k], lw=2.4, color=RULE)
+        right.scatter(a, k, color=ACCENT, marker="o", s=72, edgecolors="white", zorder=4)
+        right.scatter(b, k, color=WARM, marker="D", s=39, zorder=4)
+    right.scatter([], [], color=ACCENT, label="Modes 1 and 2", s=51)
+    right.scatter([], [], color=WARM, label="Mode 3", marker="D", s=36)
+    right.set_yticks(y, [k for _, k in designs])
+    right.get_yticklabels()[-1].set_weight("bold")
+    right.set_ylim(-0.57, 6.57)
+    right.set_xlim(0, 51)
+    right.set_xlabel("Terminal posterior MSE × 1,000,000", labelpad=11)
+    for ax, axis in ((left, "y"), (right, "x")):
+        ax.set_axisbelow(True)
+        ax.tick_params(pad=5)
+        ax.grid(axis=axis, color=RULE)
+        ax.legend(
+            loc="lower left",
+            bbox_to_anchor=(-0.028, 1.044),
+            frameon=False,
+            ncol=3,
+            columnspacing=1.45,
+            handlelength=1.8,
+            handletextpad=0.5,
+            fontsize=10.5,
+        )
+    finish(
+        fig,
+        "frequency.png",
+        "128 independent systems. Teal averages two equally likely modes with a two-mode selector. Orange gives the selector access to all three modes.",
+    )
+
+
+def flow_rates():
+    opt = read(OUT / "flow_rates/optimal.csv")
+    table = {
+        (r["objective"], r["design"], int(r["n"])): float(r[r["objective"]])
+        for r in opt
+        if int(r["s"]) == 2
+    }
+    sizes = sorted({int(r["n"]) for r in opt})
+    assert len(sizes) == 24 and len(table) == 480
+    fig = page(
+        "A schedule for velocity can cost accuracy on unseen positions",
+        "Calculated worst-case risk for a fitted Fourier series with two bounded derivatives in mean square. Each curve uses its best cutoff.",
+        h=7.15,
+    )
+    for j, (metric, title) in enumerate(
+        (("state", "Transition at a shorter duration"), ("velocity", "Instantaneous velocity"))
+    ):
+        ax = fig.add_axes([0.078 + 0.48 * j, 0.216, 0.393, 0.446])
+        ax.set_title(title, loc="left", fontsize=14, pad=56)
+        for d, label, c, ls, marker in (
+            ("velocity_1", "1 for velocity", WARM, "-", "o"),
+            ("state_1", "1 for states", INK, "--", "s"),
+            ("state_2", "2 for states", "#76609A", ":", "^"),
+            ("state_3", "3 for both", ACCENT, "-", "D"),
+        ):
+            v = np.array([table[metric, d, n] / table[metric, "uniform", n] for n in sizes])
+            ax.plot(sizes, v, label=label, lw=2, color=c, ls=ls, marker=marker, ms=4.5, markevery=3)
+        ax.axhline(1, ls="--", color=MUTED, lw=1.2, zorder=0)
+        ax.set_xscale("log", base=2)
+        ax.set_xticks(sizes[::5], ["768", "24.6k", "786k", "25.2m", "805m"])
+        ax.set_yscale("log")
+        ticks = [0.75, 1, 2, 4, 8, 12] if j == 0 else [0.8, 0.9, 1, 1.1, 1.2, 1.3]
+        ax.set_yticks(ticks, [str(k) + "×" for k in ticks])
+        ax.minorticks_off()
+        ax.set_xlabel("Label budget", labelpad=12)
+        ax.grid(color=RULE, axis="y")
+        ax.tick_params(pad=6)
+        if j == 0:
+            ax.set_ylabel("Error relative to uniform spacing", labelpad=8)
+        ax.legend(
+            ncol=2,
+            columnspacing=1.45,
+            frameon=False,
+            handletextpad=0.65,
+            loc="lower left",
+            bbox_to_anchor=(-0.022, 1.015),
+            fontsize=10,
+        )
+    finish(
+        fig,
+        "flow_rates.png",
+        "Intervals are longer in training than at test time. A ratio below one favors the listed design. All curves use exact risk formulas for one estimator.",
+    )
+
+
+def solver_rates():
+    from scripts.solver_rates import BUDGETS, wave
+
+    records = {
+        (int(r["steps"]), float(r["spread"]), r["method"]): r
+        for r in read(OUT / "solver_rates/scores.csv")
+        if 3 * int(r["wave"]) == 4 * int(r["steps"])
+    }
+    assert len(records) == 20 * len(BUDGETS)
+    fig = page(
+        "A numerical solver can invent motion when a wave cancels",
+        "One periodic wave travels with a known drift. The model fits exact long-duration data using a fixed number of midpoint steps.",
+        h=7.1,
+    )
+    left = fig.add_axes([0.08, 0.235, 0.365, 0.441])
+    right = fig.add_axes([0.59, 0.235, 0.375, 0.441])
+    left.set_title("Displacement over a single interval", loc="left", fontsize=14, pad=42)
+    right.set_title("Squared error at duration 0.75", loc="left", fontsize=14, pad=42)
+    t = np.linspace(0, 1.25, 5001)
+    y, p = wave(24, 32, t)
+    m = records[24, 0.25, "midpoint"]
+    pred = 1e3 * np.abs(p * float(m["coef"])) / 32**2
+    assert np.isclose(pred[3000] ** 2, 1e6 * float(m["quarters_mse"])) and y[3000] == 0
+    left.axvspan(1, 1.25, facecolor=RULE, alpha=0.7)
+    left.plot(t, pred, color=WARM, lw=2.0, label="Fitted, 24 steps")
+    left.plot(t, 1e3 * abs(y) / 32**2, color=INK, lw=1.35, label="True motion")
+    left.scatter([0.75], [pred[3000]], s=50, color=WARM, edgecolor="white", zorder=5)
+    left.annotate(
+        "False peak at 0.75",
+        (0.75, pred[3000]),
+        (0.085, 24.7),
+        arrowprops=dict(arrowstyle="->", color=INK),
+        fontsize=11,
+    )
+    left.text(1.125, 17, "Training\nrange", color=MUTED, ha="center", va="center", fontsize=10.2)
+    left.set_xlim(0, 1.25)
+    left.set_ylim(-0.55, 32)
+    left.set_xticks(np.arange(6) * 0.25, ["0", "0.25", "0.5", "0.75", "1", "1.25"])
+    left.set_xlabel("Duration of one prediction", labelpad=10)
+    left.set_ylabel("RMS vertical displacement × 1,000", labelpad=8)
+    right.set_xscale("log", base=2)
+    right.set_yscale("log")
+    for a, model, label, c, style, marker in (
+        (0.25, "midpoint", "Train to 1.25", WARM, "-", "o"),
+        (1.0, "midpoint", "Train to 2", INK, "--", "s"),
+        (0.25, "defect", "1.25 + checks", ACCENT, "-", "D"),
+    ):
+        v = [float(records[k, a, model]["quarters_mse"]) for k in BUDGETS]
+        right.plot(BUDGETS, v, color=c, lw=2.25, ls=style, marker=marker, ms=5.4, label=label)
+    right.set_xticks(BUDGETS[::2] + (6144,), [str(k) for k in BUDGETS[::2] + (6144,)])
+    right.set_yticks([1, 1e-6, 1e-12, 1e-18, 1e-24])
+    right.set_ylim(1e-26, 2)
+    right.set_xlabel("Midpoint steps per prediction", labelpad=10)
+    right.set_ylabel("Mean squared displacement error", labelpad=7)
+    for ax in (left, right):
+        ax.grid(axis="y", color=RULE)
+        ax.set_axisbelow(True)
+        ax.legend(
+            loc="lower left",
+            bbox_to_anchor=(-0.015, 1.034),
+            borderaxespad=0,
+            frameon=False,
+            ncol=3,
+            fontsize=10,
+            handlelength=1.6,
+            columnspacing=1.3,
+        )
+    finish(
+        fig,
+        "solver_rates.png",
+        "The right panel uses log scales and a wave number of 4/3 times the step count. The two checks use model outputs alone.",
+    )
+
+
+def orbit_comparisons():
+    data = read(OUT / "orbit_replication" / "contrasts.csv")
+    rows = [
+        (p, d) for p in ("twins", "moving", "two") for d in ("half", "quarter", "pair", "spread")
+    ]
+    fig = page(
+        "The solver changes how much a model gains at unseen times",
+        "Each row pairs 24 newly drawn systems. Positive values favor the first method. Error bars give marginal 95% paired intervals.",
+        h=7.45,
+    )
+    for j, (a, b, title) in enumerate(
+        (
+            ("learned_4", "physical_4", "Learned vs physical coordinates   ·   42 parameters"),
+            ("average_4", "fourier_4", "Averaged vs ordinary midpoint   ·   162 parameters"),
+        )
+    ):
+        ax = fig.add_axes([0.152 + 0.427 * j, 0.191, 0.393, 0.513])
+        v = {(r["panel"], r["design"]): r for r in data if r["model"] == a and r["control"] == b}
+        assert len(v) == len(rows)
+        for x in (3.5, 7.5):
+            ax.axhline(x, color=RULE, lw=0.8)
+        ax.axvline(0, color=MUTED, lw=1)
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", color=RULE, lw=0.6)
+        for offset, key, gate, color, marker in (
+            (-0.16, "", "passes", ACCENT, "o"),
+            (0.16, "margin_", "larger", WARM, "s"),
+        ):
+            for i, pair in enumerate(rows):
+                r = v[pair]
+                x, lo, hi = [1000 * float(r[key + k]) for k in ("benefit", "low", "high")]
+                y = i + offset
+                col = color if r["qualified"] == "24" else "#94A5B3"
+                ax.plot([lo, hi], [y, y], color=col, lw=1.25)
+                ax.plot(
+                    x, y, marker=marker, ms=5.8, mec=col, mfc=col if r[gate] == "True" else "white"
+                )
+        ax.set(xlim=(-9, 25), ylim=(11.65, -0.65), xticks=range(-5, 26, 5))
+        ax.set_yticks(range(12), [f"{p.title()}   ·   {d.title()}" for p, d in rows], fontsize=10)
+        ax.tick_params(axis="y", labelleft=j == 0)
+        ax.set_title(title, loc="left", pad=11, fontsize=12)
+        ax.set_xlabel("Reduction in RMSE  ×  1,000")
+    fig.text(0.151, 0.095, "●   Short time", color=ACCENT, weight="bold")
+    fig.text(0.325, 0.095, "■   Short time minus in-distribution gain", color=WARM, weight="bold")
+    fig.text(0.656, 0.095, "Gray marks pairs with incomplete ID qualification.", color=MUTED)
+    finish(
+        fig,
+        "orbit_comparisons.png",
+        "Filled marks pass the complete decision rule, including a family adjustment over 926 tests. Both methods take four steps per interval.",
+    )
+
+
+def orbit_swap():
+    rows = read(OUT / "orbit_replication_intervention" / "comparisons.csv")
+    fig = page(
+        "Training in different coordinates changes the fitted equation",
+        "Transfer to a shorter interval, with 24 draws per law. Each dot compares the same test positions using a different deployment rule.",
+        h=6.35,
+    )
+    for j, (family, title) in enumerate(
+        (("moving", "One attracting circle"), ("two", "Two attracting circles"))
+    ):
+        values = {
+            (r["model"], r["metric"]): r
+            for r in rows
+            if r["panel"] == family and r["design"] == "spread"
+        }
+        ax = fig.add_axes([0.185 + 0.40 * j, 0.225, 0.335, 0.45])
+        ax.set_title(title, loc="left", pad=17)
+        train = values["learned_4", "train"]
+        adapt = values["learned_4", "accurate"]
+        deploy = values["learned_4", "deploy_candidate"]
+        swap = values["physical_4", "deploy_control"]
+        assert train["candidate"] == deploy["candidate"] and train["baseline"] == swap["candidate"]
+        for i, (col, name, xs) in enumerate(
+            (
+                (
+                    WARM,
+                    "Fit in physical coordinates",
+                    [swap["baseline"], train["baseline"], adapt["baseline"]],
+                ),
+                (
+                    ACCENT,
+                    "Fit in learned coordinates",
+                    [deploy["baseline"], train["candidate"], adapt["candidate"]],
+                ),
+            )
+        ):
+            xs = 1000 * np.array(xs, float)
+            yy = np.arange(3) + (0.105 if i else -0.105)
+            ax.scatter(xs, yy, s=60, c=col, marker=("D", "o")[i], label=name, zorder=2)
+            for y, x in zip(yy, xs):
+                ax.annotate(
+                    f"{x:.2f}",
+                    (x, y),
+                    xytext=(8, 0),
+                    textcoords="offset points",
+                    va="center",
+                    weight="bold",
+                    color=col,
+                    fontsize=10,
+                )
+        for y in (0.5, 1.5):
+            ax.axhline(y, color=RULE, lw=0.7)
+        ax.set(ylim=(2.42, -0.43), xlim=(-0.35, 52), xticks=range(0, 51, 10))
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", color=RULE, lw=0.65)
+        ax.set_yticks(
+            range(3),
+            ["Use physical coordinates", "Use learned coordinates", "Solve to high accuracy"],
+        )
+        ax.tick_params(axis="y", labelleft=j == 0, pad=10)
+        ax.set_xlabel("Short-interval RMSE  ×  1,000")
+        if j == 0:
+            ax.legend(loc="upper center", ncol=2, bbox_to_anchor=(1.06, -0.205), frameon=False)
+    finish(
+        fig,
+        "orbit_swap.png",
+        "Both methods learn the same 42-parameter field class from durations 1 to 2. Deployment uses four midpoint steps or adaptive DOP853.",
+    )
+
+
+def torus_comparisons():
+    tests = read(OUT / "torus_replication/contrasts.csv")
+    laws = [(f, d) for f in ("shear", "cells", "coupled", "vortices") for d in ("unit", "oblique")]
+    fig = page(
+        "Averaging along the drift improves short forecasts",
+        "Each point averages 24 paired draws. All three solvers fit 162 coefficients independently and take four steps per interval.",
+        h=6.55,
+    )
+    for j, (baseline, title) in enumerate(
+        (
+            ("fourier_4", "Learned drift vs ordinary midpoint"),
+            ("average_4", "Learned drift vs fixed horizontal drift"),
+        )
+    ):
+        ax = fig.add_axes([0.169 + 0.419 * j, 0.222, 0.393, 0.472])
+        data = {
+            (r["panel"], r["design"]): r
+            for r in tests
+            if r["model"] == "mean_4" and r["control"] == baseline
+        }
+        assert len(data) == 8 and all(r["qualified"] == "24" for r in data.values())
+        ax.grid(axis="x", color=RULE, lw=0.65)
+        ax.set_axisbelow(True)
+        for pos in (1.5, 3.5, 5.5):
+            ax.axhline(pos, color=RULE, lw=0.8)
+        ax.axvline(0, color=MUTED, lw=1)
+        for i, k in enumerate(laws):
+            r = data[k]
+            for off, key, c, sym, passed in (
+                (-0.16, "", ACCENT, "o", r["direction"] != "0"),
+                (0.16, "margin_", WARM, "s", r["both"] == "True"),
+            ):
+                v, lo, hi = [float(r[key + col]) * 1e3 for col in ("benefit", "low", "high")]
+                ax.plot([lo, hi], [i + off] * 2, color=c, lw=1.5)
+                ax.plot(v, i + off, ms=6, marker=sym, mec=c, mfc=c if passed else "white", mew=1.2)
+        ax.set_yticks(range(8), [f"{a.title()}   ·   {b.title()}" for a, b in laws], fontsize=10)
+        ax.tick_params(axis="y", labelleft=j == 0)
+        ax.set(ylim=(7.64, -0.64), xlim=((-0.4, 8.6), (-1.8, 4.35))[j])
+        ax.set_title(title, loc="left", fontsize=12, pad=12)
+        ax.set_xlabel("Reduction in RMSE  ×  1,000")
+    fig.text(0.169, 0.11, "●   Gain on short intervals", color=ACCENT, weight="bold")
+    fig.text(
+        0.448,
+        0.11,
+        "■   Gain on short intervals minus gain on familiar intervals",
+        color=WARM,
+        weight="bold",
+    )
+    finish(
+        fig,
+        "torus_comparisons.png",
+        "Positive values favor the learned drift. Bars show marginal 95% paired intervals. Filled marks pass the joint rule across 1,440 tests.",
+    )
+
+
+def broad_comparisons():
+    summary = read(OUT / "broad_evaluation/summaries.csv")
+    values = {
+        (r["model"], r["scheme"], int(r["record"])): float(r["rmse"])
+        for r in summary
+        if r["group"] == "fast"
+    }
+    assert len(values) == 33 * 6 * 5
+    fig = page(
+        "Order matters on fast, measured rotations",
+        "Each forecast predicts one optical projection. Training used 390 slow movements of 0.896 s and one scalar per movement.",
+        h=6.55,
+    )
+    ax = fig.add_axes([0.17, 0.211, 0.329, 0.465])
+    ax.set_title("Short windows  ·  0.224 s", loc="left", pad=15, fontsize=14)
+    methods = [
+        ("liquid", "Liquid"),
+        ("gru", "GRU"),
+        ("stay", "No motion"),
+        ("unit_reverse", "Reversed order"),
+        ("unit_mean", "One mean"),
+        ("ls_zero", "Fit from zero"),
+        ("unit", "Ordered"),
+        ("unit_fixed", "Order + correction"),
+    ]
+    for i, (m, _) in enumerate(methods):
+        c = INK if i < 2 else (WARM if i <= 4 else ACCENT)
+        y = np.full(4, i)
+        x = [values[m, "short", j] for j in range(6, 10)]
+        ax.plot([min(x), max(x)], [i, i], c=RULE, lw=2)
+        ax.scatter(x, y, s=26, fc="white", ec=c, zorder=3)
+        ax.scatter(values[m, "short", 0], i, s=49, c=c, marker="D", zorder=4)
+    ax.set_yticks(range(len(methods)), [k for _, k in methods])
+    ax.set(xscale="log", xlim=(0.007, 0.73), ylim=(7.7, -0.7))
+    ticks = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5]
+    ax.set_xticks(ticks, [str(x) for x in ticks])
+    ax.tick_params(which="minor", bottom=False)
+    ax.set_xlabel("Endpoint RMSE   ·   log scale", labelpad=7)
+    ax.grid(axis="x", color=RULE)
+    ax.set_axisbelow(True)
+    ax.text(
+        0,
+        1.145,
+        "○   Individual recording      ◆   Pooled windows",
+        transform=ax.transAxes,
+        fontsize=10,
+        color=MUTED,
+    )
+    ax = fig.add_axes([0.59, 0.211, 0.37, 0.465])
+    ax.set_title("Same 485 windows  ·  0.896 s", loc="left", pad=15, fontsize=14)
+    series = ["coarse", "id", "repeat", "fine"]
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", color=RULE)
+    for m, label, c, marker, offset in (
+        ("unit", "Ordered", INK, "o", -0.055),
+        ("unit_fixed", "Order + correction", ACCENT, "s", 0.055),
+    ):
+        y = np.array([values[m, k, 0] for k in series])
+        ax.plot(np.arange(4) + offset, y, lw=1.8, c=c, marker=marker, ms=6, label=label)
+    ax.axhline(
+        values["unit_full", "id", 0], ls=(0, (3, 2)), color=WARM, lw=1.5, label="Raw samples"
+    )
+    ax.set_xticks(range(4), ["4 means", "16 means", "16 repeated\n4 times", "64 means"])
+    ax.set(ylabel="Pooled endpoint RMSE", ylim=(0.012, 0.125), xlim=(-0.34, 3.25))
+    ax.set_yticks([0.02, 0.04, 0.06, 0.08, 0.1, 0.12])
+    ax.legend(frameon=False, fontsize=10, loc="upper right")
+    ax.annotate(
+        "Repeating keeps the original order\nbut adds no new measurements.",
+        xy=(1.92, 0.0245),
+        xytext=(0.78, 0.052),
+        arrowprops=dict(arrowstyle="->", color=MUTED),
+        color=MUTED,
+        fontsize=10,
+    )
+    finish(
+        fig,
+        "broad_comparisons.png",
+        "BROAD trials 06–09, one device. Means over 24 fits for Liquid and GRU. Raw integration uses additional samples. Lower is better.",
+    )
+
+
+def motion_storage():
+    table = read(OUT / "broad_smooth/summary.csv")
+    fast = {
+        (r["method"], int(r["width"])): float(r["vector"])
+        for r in table
+        if r["group"] == "fast" and r["query"] == "affine"
+    }
+    fig = page(
+        "What to keep when calibration comes later",
+        "The same fast movements, four recordings and 64 new changes of scale, alignment and offset. Each block stores nine numbers.",
+        h=6.55,
+    )
+    left = fig.add_axes([0.089, 0.212, 0.386, 0.459])
+    sizes = np.array([8, 16, 32, 64, 128, 256])
+    left.set(yscale="log", xlim=(-0.21, 5.21), ylim=(1.1e-6, 1.3))
+    left.set_xticks(range(6), [str(int(n * 3.5)) for n in sizes])
+    left.set_yticks([1e-6, 1e-4, 1e-2, 1], ["0.000001", "0.0001", "0.01", "1"])
+    left.set_xlabel("Block duration in milliseconds", labelpad=8)
+    left.set_ylabel("Mean vector RMSE", labelpad=6)
+    left.set_title("Changing the block length", loc="left", pad=14, fontsize=14)
+    left.axvline(3, lw=1.3, color=MUTED, ls=(0, (2, 3)))
+    left.grid(axis="y", color=RULE)
+    left.set_axisbelow(True)
+    curves = [
+        ("thirds", INK, "s", "Three means"),
+        ("moment", WARM, "^", "Second-order log"),
+        ("quad", "#8264a5", "D", "Quadratic"),
+        ("line_anchor", ACCENT, "o", "Line with correction"),
+    ]
+    for m, c, marker, label in curves:
+        left.plot(
+            range(6), [fast[m, n] for n in sizes], color=c, lw=2, ms=6, marker=marker, label=label
+        )
+    left.legend(frameon=False, fontsize=9.3, loc="upper left")
+    right = fig.add_axes([0.638, 0.212, 0.321, 0.459])
+    right.set_title("224 ms with finer integration", loc="left", pad=14, fontsize=14)
+    pooled = read(OUT / "broad_smooth/pooled.csv")
+    refined = read(OUT / "storage_accuracy/scores.csv")
+    for i, (m, c, _, label) in enumerate(curves):
+        if i < 2:
+            sample = [
+                float(r["vector"])
+                for r in pooled
+                if r["group"] == "fast"
+                and r["query"] == "affine"
+                and r["method"] == m
+                and r["width"] == "64"
+            ]
+        else:
+            sample = [
+                float(r["vector"])
+                for r in refined
+                if r["record"] == "0"
+                and r["query"] == "affine"
+                and r["method"] == m
+                and r["refinement"] == "8"
+            ]
+        assert len(sample) == 64
+        right.scatter(sample, i + 0.17 * np.sin(np.arange(64) * 2.4), s=15, fc=c, lw=0, alpha=0.35)
+        right.scatter(np.mean(sample), i, marker="D", s=68, fc=c, ec="white", lw=1, zorder=4)
+    right.set(ylim=(3.52, -0.52), xlim=(0, 0.128))
+    right.set_yticks(range(len(curves)), [v[-1] for v in curves], fontsize=10)
+    right.set_xlabel("Vector RMSE on the 485 windows", labelpad=8)
+    right.set_xticks([0, 0.03, 0.06, 0.09, 0.12])
+    right.grid(axis="x", color=RULE)
+    right.set_axisbelow(True)
+    right.text(
+        0.49,
+        0.2,
+        "Each dot is one calibration.\nDiamonds show means.",
+        color=MUTED,
+        fontsize=10,
+        transform=right.transAxes,
+    )
+    finish(
+        fig,
+        "motion_storage.png",
+        "Error against a full-rate gyro product under the requested calibration. Both panels reuse BROAD trials 06–09. Lower is better.",
+    )
+
+
+def torus_deployment():
+    p = OUT / "torus_replication_intervention"
+    d = {(r["model"], r["deploy"]): r for r in read(p / "deployment.csv") if r["task"] == "all"}
+    fitted = {r["model"]: r for r in read(p / "means.csv") if r["task"] == "all"}
+    keys = ("fourier_4", "average_4", "mean_4", "mean_8")
+    labels = ["Midpoint 4", "Fixed 4", "Mean 4", "Mean 8"]
+    fig = page(
+        "Changing the solver after fitting can increase error",
+        "Same 162 coefficients per model, optimized separately. Each cell averages short-interval RMSE over 192 fits, multiplied by 1,000.",
+        h=6.75,
+    )
+    left = fig.add_axes([0.133, 0.226, 0.399, 0.432])
+    arr = (
+        np.array(
+            [
+                [float(d[k, c]["short"]) for c in keys] + [float(fitted[k]["adaptive_short"])]
+                for k in keys
+            ]
+        )
+        * 1000
+    )
+    left.set_title("Solver used for prediction", loc="left", fontsize=13, pad=14)
+    left.set_xticks(range(5), labels + ["Adaptive"], fontsize=10)
+    left.set_yticks(range(4), labels, fontsize=10)
+    left.set_ylabel("Solver used for fitting", labelpad=10)
+    left.imshow(arr, aspect="auto", cmap="YlGnBu", vmin=0, vmax=8)
+    for i in range(4):
+        assert fitted[keys[i]]["qualified"] == "192"
+        for j in range(5):
+            v = arr[i, j]
+            left.text(
+                j,
+                i,
+                f"{v:.2f}",
+                ha="center",
+                va="center",
+                color="white" if v > 4.5 else INK,
+                weight="bold" if i == j else "normal",
+                fontsize=12,
+            )
+        left.add_patch(
+            plt.Rectangle((i - 0.477, i - 0.477), 0.954, 0.954, fill=False, edgecolor=WARM, lw=2)
+        )
+    right = fig.add_axes([0.63, 0.226, 0.328, 0.432])
+    right.set_title("Same fit, longer journeys", loc="left", pad=14, fontsize=13)
+    for m, name, c, s in (
+        ("fourier_4", "Midpoint 4", WARM, "s"),
+        ("mean_4", "Mean 4", INK, "^"),
+        ("mean_8", "Mean 8", ACCENT, "o"),
+    ):
+        values = [float(fitted[m][f"path_far_{n}"]) for n in (1, 4, 16, 64)]
+        right.plot(range(4), values, marker=s, lw=2, c=c, label=name)
+    right.set(yscale="log", xlim=(-0.12, 3.12), ylim=(0.003, 0.6))
+    right.set_yticks(
+        [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5], [".005", ".01", ".02", ".05", ".1", ".2", ".5"]
+    )
+    right.tick_params(which="minor", left=False)
+    right.set_xticks(range(4), [1, 4, 16, 64])
+    right.grid(axis="y", color=RULE)
+    right.set_axisbelow(True)
+    right.set_ylabel("Final RMSE at time 7 to 9")
+    right.legend(frameon=False, fontsize=10)
+    right.set_xlabel("Number of intervals per journey", labelpad=9)
+    fig.text(
+        0.133, 0.132, "Outlined cells keep the solver used during fitting.", color=WARM, fontsize=11
+    )
+    finish(
+        fig,
+        "torus_deployment.png",
+        "Fixed and Mean integrate waves along the fixed horizontal or fitted drift. The right panel retains each model’s original solver.",
+    )
+
+
+def endpoint_cancellation():
+    root = OUT / "endpoint_noise_replication"
+    horizons = np.array([1 / 1024, 1 / 128, 1 / 32, 1 / 8, 1 / 4, 1 / 2])
+    systems = [
+        ("smooth", ACCENT, "o", "Smooth"),
+        ("small", INK, "s", "Small"),
+        ("large", WARM, "^", "Large"),
+    ]
+    tests = {
+        (r["field"], r["method"], r["control"], int(r["q"])): r
+        for r in read(root / "contrasts.csv")
+    }
+    fig = page(
+        "Reusing measurements cancels noise at very short times",
+        "All training durations lie between 1 and 2. The panels show geometric mean ratios of squared errors across 32 independent draws.",
+        h=6.55,
+    )
+    for col, (a, b, title, label) in enumerate(
+        (
+            (
+                "half",
+                "split",
+                "The same half-sample for both estimates",
+                "Separate halves / same half",
+            ),
+            (
+                "shared",
+                "drift",
+                "Using all records to model a varying velocity",
+                "Constant drift / shared estimate",
+            ),
+        )
+    ):
+        ax = fig.add_axes([0.093 + col * 0.482, 0.232, 0.382, 0.438])
+        ax.set_title(title, loc="left", pad=15, fontsize=13)
+        ax.set(xscale="log", yscale="log", xlim=(1 / 1400, 0.67))
+        ax.set_xticks(horizons, ["1/1024", "1/128", "1/32", "1/8", "1/4", "1/2"])
+        ax.set_xlabel("Duration requested", labelpad=6)
+        ax.set_ylabel(label)
+        ax.minorticks_off()
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=RULE, lw=0.7)
+        ax.axhline(1, lw=1.2, ls=(0, (3, 2)), color=MUTED)
+        if col:
+            ax.set_ylim(0.02, 88)
+            ax.set_yticks(
+                [0.03, 0.1, 0.3, 1, 3, 10, 30], ["0.03", "0.1", "0.3", "1", "3", "10", "30"]
+            )
+        else:
+            ax.set_ylim(0.22, 110000)
+            ax.set_yticks(
+                [1, 10, 100, 1000, 10000, 100000], ["1", "10", "100", "1,000", "10,000", "100,000"]
+            )
+        for i, (field, c, s, tag) in enumerate(systems):
+            values = []
+            for seed in range(47501, 47533):
+                d = {
+                    (r["n"], r["noise"], int(r["q"]), r["method"]): float(r["mse"])
+                    for r in read(root / str(seed) / "scores.csv")
+                    if r["field"] == field and r["method"] in (a, b)
+                }
+                assert len(d) == 112
+                values.append(
+                    [
+                        np.mean(
+                            [
+                                np.log(d[n, x, k, b] / d[n, x, k, a])
+                                for n, x, k, m in d
+                                if m == a and k == j
+                            ]
+                        )
+                        for j in range(6)
+                    ]
+                )
+            v = np.exp(np.mean(values, axis=0))
+            for q in (0, 5):
+                r = tests[field, a, b, q]
+                assert np.isclose(float(r["ratio"]), v[q], rtol=1e-12)
+                ax.plot(
+                    [horizons[q]] * 2,
+                    [float(r["ratio_low"]), float(r["ratio_high"])],
+                    color=c,
+                    lw=1.5,
+                )
+            ax.plot(
+                horizons, v, marker=s, mfc="white", mec=c, ms=6, mew=1.6, color=c, lw=2, label=tag
+            )
+        if not col:
+            ax.legend(
+                frameon=False,
+                ncol=3,
+                fontsize=10,
+                loc="upper right",
+                columnspacing=1.3,
+                handlelength=1.7,
+            )
+    finish(
+        fig,
+        "endpoint_cancellation.png",
+        "Above one favors the shared estimate. Marginal 95% intervals at the two endpoints are often smaller than the symbols. Other times are descriptive.",
+    )
+
+
+def endpoint_physics():
+    means = read(OUT / "endpoint_replication/means.csv")
+    y = {(r["panel"], r["method"]): float(r["short"]) for r in means}
+    fig = page(
+        "A more precise fit can make a worse short forecast",
+        "All labels are at least one time unit away. Each point is a mean over 24 draws. The right panel uses dynamics outside the fitted basis.",
+        h=6.55,
+    )
+    lines = [
+        ("sample", INK, "s", "Empirical correction"),
+        ("project", ACCENT, "o", "Projected correction"),
+        ("line", "#8264a5", "^", "Linearized at drift"),
+        ("gn_weak", WARM, "D", "Gauss–Newton"),
+    ]
+    for i, (group, title) in enumerate(
+        [
+            ("realizable", "Six systems inside the frequency limit"),
+            ("misspecified", "Two vortex systems outside it"),
+        ]
+    ):
+        ax = fig.add_axes([0.104 + i * 0.469, 0.244, 0.377, 0.443])
+        ax.set_title(title, loc="left", fontsize=13, pad=14)
+        ax.set(xlim=(-0.12, 4.12), ylim=((7e-10, 4.5e-5), (1.25, 1.705))[i], xticks=range(5))
+        ax.set_xlabel("Number of updates", labelpad=6)
+        if not i:
+            ax.set_yscale("log")
+            ax.set_yticks([1e-9, 1e-8, 1e-7, 1e-6, 1e-5])
+            ax.set_ylabel("Short RMSE")
+        else:
+            ax.set_ylabel("Short RMSE   ×   1,000")
+            ax.set_yticks([1.3, 1.4, 1.5, 1.6, 1.7])
+        ax.grid(axis="y", lw=0.75, color=RULE)
+        ax.set_axisbelow(True)
+        for key, c, s, text in lines:
+            vals = [y[group, "weak"]] + [y[group, key + "-" + str(k)] for k in range(1, 5)]
+            ax.plot(
+                range(5),
+                np.array(vals) * [1, 1000][i],
+                color=c,
+                lw=2,
+                marker=s,
+                ms=6,
+                mec="white",
+                mew=0.6,
+                label=text,
+            )
+        if i:
+            ax.legend(
+                frameon=False,
+                ncol=4,
+                loc="lower center",
+                bbox_to_anchor=(-0.19, -0.36),
+                fontsize=10.2,
+                columnspacing=2.2,
+            )
+    finish(
+        fig,
+        "endpoint_physics.png",
+        "Lower is better. The left scale is logarithmic. Each method starts from the same 162 coefficients. Gauss–Newton uses a smaller sample.",
+    )
+
+
+def endpoint_validation():
+    source = read(OUT / "endpoint_select_replication/means.csv") + read(
+        OUT / "endpoint_tournament/means.csv"
+    )
+    values = {
+        (r["field"], r["rule"], int(r["factor"]), int(r["m"])): float(r["regret"])
+        for r in source
+        if r["q"] == "fixed"
+    }
+    fig = page(
+        "Can long observations pick a short forecast?",
+        "Ten candidates, six fixed query times and 32 fresh draws. A ratio of one matches the best candidate chosen with access to the answer.",
+        h=6.6,
+    )
+    sizes = [128, 512, 2048, 8192, 32768]
+    left = fig.add_axes([0.078, 0.23, 0.401, 0.453])
+    left.set_title("Cost of a small validation sample", loc="left", fontsize=13, pad=12)
+    series = [
+        ("plug", 4, INK, "s", "Fourier score"),
+        ("mean", 0, ACCENT, "o", "Pairwise comparison"),
+        ("prior", 0, WARM, "^", "Prior choice"),
+    ]
+    left.set(yscale="log", xlim=(-0.15, 4.15), ylim=(0.96, 45))
+    left.set_xticks(range(5), [f"{n:,}" for n in sizes])
+    left.set_yticks([1, 2, 4, 8, 16, 32], ["1", "2", "4", "8", "16", "32"])
+    left.minorticks_off()
+    left.set_ylabel("MSE / best available MSE")
+    left.set_xlabel("Additional long transitions", labelpad=6)
+    left.grid(axis="y", color=RULE, lw=0.8)
+    left.set_axisbelow(True)
+    for a, g, c, s, title in series:
+        left.plot(
+            range(5),
+            [values["all", a, g, n if a != "prior" else 0] for n in sizes],
+            color=c,
+            marker=s,
+            label=title,
+            ms=6,
+            lw=2,
+        )
+    left.legend(frameon=False, loc="upper right", fontsize=10)
+    right = fig.add_axes([0.642, 0.23, 0.322, 0.453])
+    right.set_title("With 32,768 validation records", loc="left", fontsize=13, pad=12)
+    right.set(xlim=(0.98, 2.72), ylim=(-0.53, 2.53))
+    right.grid(axis="x", color=RULE, lw=0.8)
+    right.set_axisbelow(True)
+    for i, f in enumerate(("large", "small", "smooth")):
+        for j, (a, g, c, s, _) in enumerate(series):
+            right.scatter(
+                values[f, a, g, 32768 if a != "prior" else 0],
+                i + 0.184 * (1 - j),
+                marker=s,
+                s=54,
+                color=c,
+            )
+    right.set_xticks([1, 1.4, 1.8, 2.2, 2.6])
+    right.set_yticks(range(3), ["Large", "Small", "Smooth"])
+    right.set_xlabel("MSE / best available MSE", labelpad=6)
+    finish(
+        fig,
+        "endpoint_validation.png",
+        "Ratios are geometric means. The prior uses earlier results at each size, noise level and time. Training budgets range from 1,024 to 524,288.",
+    )
+
+
+def hidden_turns():
+    rows = read(OUT / "turn_replication_scores/means.csv")
+    lookup = {(r["family"], r["order"], r["timing"], r["model"], r["split"]): r for r in rows}
+    assert len(lookup) == 2484
+    families = ("rigid", "twist", "decay")
+    fig = page(
+        "Two changes to training reveal different parts of the motion",
+        "A sensor reads one coordinate. Each comparison covers 24 independent draws with four possible motions per draw.",
+        h=6.75,
+    )
+    left = fig.add_axes([0.14, 0.25, 0.365, 0.414])
+    left.set_title("Uncertainty that remains at short times", loc="left", pad=17, fontsize=13)
+    designs = (("hidden", "grid"), ("shown", "grid"), ("hidden", "stagger"), ("shown", "stagger"))
+    labels = ["Hidden · Grid", "Shown · Grid", "Hidden · Stagger", "Shown · Stagger"]
+    left.set_yticks(range(4), labels, fontsize=10)
+    left.set(xlim=(0, 0.224), ylim=(3.58, -0.6))
+    left.set_xlabel("Mean squared error floor", labelpad=7)
+    left.set_axisbelow(True)
+    left.grid(axis="x", color=RULE)
+    starts = np.zeros(4)
+    for k, mask, c, tag in (
+        ("winding", [1, 1, 0, 0], INK, "Extra turn"),
+        ("sign", [1, 0, 1, 0], ACCENT, "Direction"),
+        ("interaction", [1, 1, 1, 0], WARM, "Both"),
+    ):
+        values = (
+            np.array(
+                [
+                    np.mean([float(lookup[f, o, t, "oracle", "short"][k]) for f in families])
+                    for o, t in designs
+                ]
+            )
+            * mask
+        )
+        left.barh(range(4), values, left=starts, height=0.48, label=tag, color=c)
+        starts += values
+    for i, (o, t) in enumerate(designs):
+        floor = np.mean([float(lookup[f, o, t, "oracle", "short"]["floor"]) for f in families])
+        assert np.isclose(starts[i], floor, atol=1e-14)
+        left.text(starts[i] + 0.004, i, f"{floor:.3f}", va="center", fontsize=10)
+    left.legend(
+        ncol=3,
+        frameon=False,
+        fontsize=9.2,
+        loc="upper left",
+        bbox_to_anchor=(-0.027, -0.215),
+        columnspacing=1.3,
+        handlelength=1.3,
+    )
+    right = fig.add_axes([0.662, 0.25, 0.291, 0.414])
+    right.set_title("Shown order and staggered times", loc="left", pad=17, fontsize=13)
+    methods = (
+        ("swiglu", "SwiGLU"),
+        ("gru", "GRU"),
+        ("liquid", "Liquid"),
+        ("linear", "Linear"),
+        ("both", "Feedback"),
+        ("regression", "Regression"),
+    )
+    right.set(xlim=(-0.026, 0.567), ylim=(5.62, -0.64))
+    right.set_yticks(range(6), [label for _, label in methods], fontsize=10)
+    right.set_xlabel("Mean RMSE", labelpad=7)
+    right.set_axisbelow(True)
+    right.grid(axis="x", color=RULE)
+    right.axhline(2.5, color=RULE)
+    for i, (m, _) in enumerate(methods):
+        x = []
+        for split in ("id", "short"):
+            r = [lookup[f, "shown", "stagger", m, split] for f in families]
+            assert all(z["qualified"] == "24" and z["diagnostic_worlds"] == "0" for z in r)
+            x.append(np.mean([float(z["rmse"]) for z in r]))
+        right.plot(x, [i] * 2, color=RULE, lw=3)
+        for j, (c, label) in enumerate(((MUTED, "Training conditions"), (WARM, "Short intervals"))):
+            right.plot(
+                x[j],
+                i,
+                marker=("s", "o")[j],
+                mfc=("white", c)[j],
+                ms=(7, 6)[j],
+                mec=c,
+                mew=1.3,
+                label=label if i == 0 else None,
+            )
+    right.legend(
+        frameon=False,
+        ncol=2,
+        fontsize=9.2,
+        loc="upper left",
+        bbox_to_anchor=(-0.07, -0.215),
+        columnspacing=1.1,
+        handlelength=1.4,
+    )
+    finish(
+        fig,
+        "hidden_turns.png",
+        "Averages across three laws. The floor only covers two unknown signs. The lower three models on the right receive the equations and axes.",
+    )
+
+
+def endpoint_budget():
+    rows = read(OUT / "endpoint_budget_replication/means.csv")
+    means = {(r["panel"], r["method"]): r for r in rows if not r["total"]}
+    methods = (
+        ("guard", ACCENT, "o", "Guarded comparison"),
+        ("direct", "#8264a5", "D", "Direct comparison"),
+        ("roll", INK, "s", "Roll forward"),
+        ("narrow", WARM, "^", "Fixed narrow fit"),
+    )
+    laws = ["equilibrium", "mixture", "ripple", "large", "small", "smooth"]
+    fig = page(
+        "The metric changes which forecast looks best",
+        "All methods receive the same number of late observations. Three selectors refit on the full sample. Lower values are better in both panels.",
+        h=6.7,
+    )
+    for i, (key, title, label, lim) in enumerate(
+        (
+            (
+                "regret",
+                "Relative to the best fitted candidate",
+                "Geometric mean MSE ratio",
+                (0.89, 9.8),
+            ),
+            ("mse", "Absolute prediction error", "Mean squared error   ×   1,000,000", (0.14, 560)),
+        )
+    ):
+        ax = fig.add_axes([0.136 + 0.443 * i, 0.24, 0.38, 0.457])
+        ax.set(xscale="log", ylim=(-0.56, 5.56), xlim=lim)
+        ax.set_yticks(range(6), [f.title() for f in laws])
+        ax.tick_params(axis="y", labelleft=i == 0)
+        ax.set_title(title, loc="left", pad=13, fontsize=13)
+        ax.grid(axis="x", color=RULE, lw=0.8)
+        ax.set_axisbelow(True)
+        ax.minorticks_off()
+        ax.set_xlabel(label, labelpad=5)
+        ticks = [1, 1.5, 2, 3, 4, 6, 8] if not i else [0.2, 1, 5, 20, 100, 500]
+        ax.set_xticks(ticks, [str(n) for n in ticks])
+        for ix, law in enumerate(laws):
+            if ix == 3:
+                ax.axhline(2.5, color=RULE, lw=1.2)
+            for j, (m, c, s, tag) in enumerate(methods):
+                r = means[law, m]
+                x = float(r[key]) * (1e6 if i else 1)
+                assert r["n"] == "864" and lim[0] < x < lim[1]
+                ax.plot(
+                    x,
+                    ix + 0.163 * (1.5 - j),
+                    color=c,
+                    marker=s,
+                    ms=6.2,
+                    label=tag if ix == 0 else None,
+                )
+        if i:
+            ax.legend(
+                frameon=False,
+                fontsize=10.5,
+                bbox_to_anchor=(-0.133, -0.235),
+                ncol=4,
+                loc="upper center",
+                columnspacing=1.7,
+                handlelength=1,
+            )
+    finish(
+        fig,
+        "endpoint_budget.png",
+        "Each law contributes 864 decisions from 48 independent draws. The three laws below the horizontal line were added for the budget study.",
+    )
+
+
+def readout_noisy():
+    rows = read(OUT / "readout_noisy_replication/means.csv")
+    styles = ((0.5, WARM, "o", "1/2"), (0.125, INK, "s", "1/8"), (1 / 32, ACCENT, "^", "1/32"))
+    counts = (4, 16, 64, 256, 1024, 2048)
+    fig = page(
+        "A few changes can reveal the direction. Speed takes longer.",
+        "One sensor reading per motion, 8,192 total. A second command near the end of a record makes the hidden speed visible.",
+        h=6.8,
+    )
+    for i, (flag, title) in enumerate(
+        (("True", "Two possible velocities"), ("False", "A continuous range of velocities"))
+    ):
+        ax = fig.add_axes([0.091 + 0.46 * i, 0.233, 0.399, 0.43])
+        data = {
+            (int(r["count"]), float(r["duration"])): float(r["mse"])
+            for r in rows
+            if r["model"] == "profile"
+            and r["binary"] == flag
+            and float(r["rho"]) == 0
+            and int(r["n"]) == 96
+        }
+        assert len(data) == 19
+        ax.set(xscale="log", yscale="log", xlim=(3.2, 2610), ylim=(0.000081, 0.44))
+        ax.minorticks_off()
+        ax.grid(axis="y", color=RULE)
+        ax.set_title(title, loc="left", pad=13, fontsize=13)
+        ax.set_xticks(counts, ("4", "16", "64", "256", "1,024", "2,048"))
+        ax.set_yticks([0.0001, 0.001, 0.01, 0.1], (".0001", ".001", ".01", ".1"))
+        ax.set_axisbelow(True)
+        ax.set_xlabel("Records with a switch", labelpad=6)
+        if not i:
+            ax.set_ylabel("Mean squared error on new switches", labelpad=7)
+        ax.axhline(data[0, 0.0], lw=1.25, ls="--", color=MUTED, label="Unchanged")
+        for b, color, marker, tag in styles:
+            v = [data[j, b] for j in counts]
+            assert all(0.000081 < z < 0.44 for z in v)
+            ax.plot(counts, v, color=color, marker=marker, lw=1.9, ms=5.5, label=tag)
+            x = int(1 / b**2)
+            ax.scatter(
+                [x], [data[x, b]], s=144, facecolors="none", edgecolors=color, lw=1.3, zorder=4
+            )
+        if not i:
+            ax.legend(
+                loc="lower left",
+                bbox_to_anchor=(0.49, 1.08),
+                ncol=4,
+                frameon=False,
+                fontsize=10.5,
+                columnspacing=1.25,
+                handlelength=2,
+            )
+    fig.text(0.091, 0.724, "Duration of the second command", fontsize=11, color=MUTED)
+    finish(
+        fig,
+        "readout_noisy.png",
+        "96 paired draws. Rings mark equal count × duration². The two continuous-speed comparisons against four long changes passed the adjusted tests.",
+    )
+
+
+def readout_switch():
+    scores = read(OUT / "readout_replication_checks/scores.csv")
+    panels = ("slow", "linear", "cross", "ripple", "full", "weak", "blind")
+    models = (
+        "swiglu",
+        "gru",
+        "liquid",
+        "cfc",
+        "affine",
+        "delta",
+        "spiral",
+        "shear",
+        "translation",
+        "left",
+        "parallel",
+        "tangent",
+    )
+    fig = page(
+        "All twelve Transformers lose to zero on six of seven switch tests",
+        "Each dot shows one architecture and draw. Switch reuses the starts and durations from the in-distribution test.",
+        h=6.7,
+    )
+    ax = fig.add_axes([0.087, 0.211, 0.577, 0.477])
+    ax.set(ylim=(-0.07, 2.2), xlim=(-0.53, 6.53), ylabel="RMSE divided by zero predictor RMSE")
+    ax.set_xticks(range(7), [p.title() for p in panels])
+    ax.set_yticks([0, 0.5, 1, 1.5, 2])
+    ax.grid(axis="y", color=RULE, lw=0.85)
+    ax.axhline(1, lw=1.3, ls="--", color=INK)
+    for j, p in enumerate(panels):
+        group = [r for r in scores if r["model"] in models and r["panel"] == p]
+        assert len(group) == 288 and all(r["id_ok"] == "True" for r in group)
+        for k, offset, c in (("id", -0.17, ACCENT), ("switch", 0.17, WARM)):
+            v = np.array([float(r[k]) / float(r["zero_" + k]) for r in group])
+            assert v.max() < 2.2 and ((v > 1) == (k == "switch" and j > 0)).all()
+            dx = (np.arange(len(v)) * 139 % len(v)) / len(v) - 0.5
+            ax.scatter(j + offset + 0.235 * dx, v, color=c, s=5, alpha=0.24, lw=0, zorder=3)
+            ax.hlines(v.mean(), j + offset - 0.13, j + offset + 0.13, lw=2, color=INK, zorder=4)
+    ax.set_title("Same command", color=ACCENT, loc="left", pad=12, fontsize=12)
+    ax.text(
+        0.22,
+        1.055,
+        "Switch halfway",
+        transform=ax.transAxes,
+        color=WARM,
+        fontsize=12,
+        weight="bold",
+    )
+    ax.text(0.455, 1.055, "Dark bars show means", transform=ax.transAxes, color=MUTED)
+    bx = fig.add_axes([0.736, 0.211, 0.222, 0.477])
+    bx.set_title("Blind sensor", pad=12, fontsize=12, loc="left")
+    bx.set(xlim=(0, 1.22), ylim=(-0.5, 3.5))
+    bx.set_yticks([])
+    bx.set_xticks([0, 0.3, 0.6, 0.9, 1.2])
+    bx.set_xlabel("Switch RMSE", labelpad=6)
+    blind = [r for r in scores if r["panel"] == "blind"]
+    for i, (tag, names, color, key) in enumerate(
+        (
+            ("Sign ambiguity floor", ("discover",), MUTED, "floor_switch"),
+            ("18-parameter fit", ("shear2",), ACCENT, "switch"),
+            ("Recovered motion", ("discover",), INK, "switch"),
+            ("Transformers", models, WARM, "switch"),
+        )
+    ):
+        v = np.mean([float(r[key]) for r in blind if r["model"] in names])
+        bx.barh(i - 0.14, v, height=0.26, color=color)
+        bx.text(0, i + 0.12, tag, fontsize=11.5, va="bottom")
+        bx.text(
+            v + 0.026, i - 0.14, f"{v:.3f}", va="center", color=color, fontsize=11, weight="bold"
+        )
+    finish(
+        fig,
+        "readout_switch.png",
+        "24 paired draws per panel. A ratio above one means predicting zero did better. The blind sensor hides the sign of a velocity during training.",
+    )
+
+
+def readout_uncertainty():
+    rows = read(OUT / "readout_paths/means.csv")
+    measures = {(r["split"], r["method"]): r for r in rows}
+    rates = [r for r in read(OUT / "readout_decoder/means.csv") if r["split"] == "chain"]
+    splits = ("switch", "mixed", "fine", "compose", "chain")
+    fig = page(
+        "A hidden speed stays fixed through every command",
+        "A blind sensor never reveals one speed during training. Averaging possible trajectories respects the uncertainty left at test time.",
+        h=6.7,
+    )
+    ax = fig.add_axes([0.083, 0.21, 0.416, 0.46])
+    ax.set_title("Forecasts against both hidden directions", loc="left", pad=12, fontsize=12)
+    ax.set(ylabel="Mean squared prediction error", ylim=(0, 1.04))
+    ax.set_xticks(np.arange(len(splits)), [k.title() for k in splits])
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", color=RULE)
+    for i, (name, tag, c) in enumerate(
+        (
+            ("zero", "Zero speed", MUTED),
+            ("redraw", "New sign each token", WARM),
+            ("pair", "Keep sign", INK),
+            ("prior_24", "Keep speed", ACCENT),
+        )
+    ):
+        vals = [float(measures[k, name]["mse"]) for k in splits]
+        ax.bar(np.arange(len(splits)) + (i - 1.5) * 0.195, vals, 0.185, color=c, label=tag)
+    for j, k in enumerate(splits):
+        ax.hlines(
+            float(measures[k, "pair"]["floor"]),
+            j - 0.42,
+            j + 0.42,
+            color=INK,
+            linestyle=":",
+            lw=1.7,
+        )
+    ax.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.51, 1.105),
+        frameon=False,
+        ncol=4,
+        handlelength=1,
+        columnspacing=1.15,
+        fontsize=10,
+    )
+    bx = fig.add_axes([0.595, 0.21, 0.37, 0.46])
+    bx.set_title("Numerical accuracy on the 24-token chain", loc="left", pad=12, fontsize=12)
+    bx.set(xscale="log", yscale="log", ylim=(4e-16, 2), ylabel="RMS difference from reference")
+    bx.set_xlabel("Trajectories stored", labelpad=7)
+    bx.set_xticks([2, 4, 8, 16, 32, 64, 96], ["2", "4", "8", "16", "32", "64", "96"])
+    bx.set_yticks(10.0 ** np.arange(-15, 1, 3))
+    bx.minorticks_off()
+    bx.grid(axis="y", color=RULE)
+    for key, label, c, marker in (
+        ("wrapped", "Wrapped", WARM, "^"),
+        ("fixed", "Average readings", INK, "s"),
+        ("lifted", "Interpolate positions", ACCENT, "o"),
+    ):
+        bx.plot(
+            [2 * int(r["order"]) for r in rates],
+            [np.sqrt(float(r[key + "_mse"])) for r in rates],
+            color=c,
+            lw=1.9,
+            label=label,
+            marker=marker,
+            ms=4.7,
+        )
+    bx.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.105),
+        frameon=False,
+        ncol=3,
+        handlelength=1.4,
+        columnspacing=1.2,
+        fontsize=10,
+    )
+    finish(
+        fig,
+        "readout_uncertainty.png",
+        "24 draws. Dotted marks give the floor if only the sign is unknown. Fine subdivides Mixed into shorter tokens. The reference uses 192 trajectories.",
+    )
+
+
+def speed_comparisons():
+    rows = read(OUT / "speed_replication/means.csv")
+    data = {(int(r["states"]), r["method"]): r for r in rows if r["a"] == "all"}
+    t = read(OUT / "speed_replication/contrasts.csv")
+    counts = (2, 4, 8, 16, 32, 64)
+    assert len(t) == 306 and all(r["qualified"] == "64" for r in t)
+    fig = page(
+        "Better weighting closes the gap on unseen switches",
+        "Average risk over 16 duration pairs. Each method uses the same final positions. Only the calculation of the predicted reading changes.",
+        h=6.65,
+    )
+    ax = fig.add_axes([0.084, 0.214, 0.418, 0.482])
+    ax.set_title("Mean squared forecast error", loc="left", pad=11, fontsize=12)
+    ax.set(xlim=(-0.16, 5.17), ylim=(0.345, 0.506))
+    ax.set_xticks(range(6), counts)
+    ax.set_xlabel("Trajectories stored", labelpad=7)
+    ax.set_yticks([0.36, 0.4, 0.44, 0.48, 0.50])
+    ax.grid(axis="y", color=RULE)
+    floor = float(data[0, "spectral"]["floor"])
+    ax.axhline(floor, color=MUTED, linestyle="--", lw=1.15)
+    ax.text(5.04, floor - 0.003, "Ambiguity floor", ha="right", va="top", fontsize=10, color=MUTED)
+    for key, label, col, mark in (
+        ("fixed", "Fixed weights", MUTED, "s"),
+        ("lift", "Interpolate positions", ACCENT, "o"),
+        ("weighted", "Adapt weights", WARM, "^"),
+    ):
+        ax.plot(
+            range(6),
+            [float(data[n, key]["risk"]) for n in counts],
+            label=label,
+            color=col,
+            lw=2,
+            ms=6.5 if key != "weighted" else 6,
+            marker=mark,
+            markeredgecolor="white",
+            markeredgewidth=0.7,
+        )
+    ax.legend(
+        loc="lower left",
+        bbox_to_anchor=(-0.02, 1.102),
+        frameon=False,
+        ncol=3,
+        columnspacing=1.35,
+        handlelength=1.5,
+        fontsize=10.5,
+    )
+    bx = fig.add_axes([0.61, 0.214, 0.34, 0.482])
+    bx.set_title("Change from adapting the weights", loc="left", pad=11, fontsize=12)
+    bx.set(xlim=(-0.5, 3.5), ylim=(3.5, -0.5))
+    bx.set_xticks(range(4), [1, 4, 16, 64])
+    bx.set_xlabel("Duration of second command", labelpad=7)
+    bx.set_yticks(range(4), [1, 4, 16, 64])
+    bx.set_ylabel("Duration of first command")
+    durations = ("1", "4", "16", "64")
+    sub = {(r["a"], r["b"]): r for r in t if r["control"] == "weighted" and r["states"] == "2"}
+    for i, a in enumerate(durations):
+        for j, b in enumerate(durations):
+            r = sub[a, b]
+            value = -float(r["benefit"])
+            color = plt.matplotlib.colors.to_rgba(WARM, min(0.98, 0.07 + 5.0 * max(0, value)))
+            bx.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fc=color, ec="white", lw=2))
+            ink = "white" if value > 0.118 else INK
+            label = f"{value:+.3f}" if abs(value) >= 0.0005 else "≈ 0"
+            bx.text(
+                j,
+                i,
+                label + ("*" if r["direction"] == "-1" else ""),
+                ha="center",
+                va="center",
+                color=ink,
+                fontsize=11,
+                weight="bold" if r["direction"] == "-1" else "normal",
+            )
+    fig.text(
+        0.61, 0.759, "Two trajectories, improvement over interpolation", fontsize=10.6, color=MUTED
+    )
+    finish(
+        fig,
+        "speed_comparisons.png",
+        "64 systems. Stars mark decisions after adjustment and effect thresholds. At four trajectories only one duration pair favored adapting the weights.",
+    )
+
+
+def planar_switch():
+    primary = read(OUT / "planar_replication/means.csv")
+    check = read(OUT / "planar_context_replication/means.csv")
+    means = {r["model"]: float(r["switch"]) for r in primary + check if r["panel"] == "all"}
+    paired = read(OUT / "planar_context_replication/contrast_seeds.csv")
+    fig = page(
+        "Keeping a physical state changes how the model handles a switch",
+        "Training uses held commands. At test, only the final two commands change. Each draw pools eight physical systems.",
+        h=6.5,
+    )
+    ax = fig.add_axes([0.104, 0.225, 0.39, 0.455])
+    ax.set_title("Switch RMSE across 32 draws", loc="left", pad=33, fontsize=13)
+    ax.set(xlim=(-0.04, 1.41), ylim=(-0.5, 3.5))
+    ax.set_yticks(range(4), ["Shear", "Liquid", "GRU", "SwiGLU"])
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1, 1.25])
+    ax.grid(axis="x", color=RULE)
+    zero = float(next(r for r in primary if r["panel"] == "all")["zero_switch"])
+    ax.axvline(zero, color=MUTED, ls=":", lw=1.2)
+    for j, m in enumerate(("shear", "liquid", "gru", "swiglu")):
+        a, b = means[m], means["context_" + m]
+        assert a > zero > b
+        ax.plot([a, b], [j, j], lw=1.6, color=RULE)
+        for x, c, sign in ((a, WARM, 1), (b, ACCENT, -1)):
+            ax.scatter(x, j, color=c, s=42, zorder=3)
+            ax.text(
+                x + sign * 0.043,
+                j,
+                f"{x:.2f}",
+                color=c,
+                ha="left" if sign > 0 else "right",
+                va="center",
+                fontsize=10,
+            )
+    for x, label, c in (
+        (0.25, "Controller", ACCENT),
+        (zero, "Zero", MUTED),
+        (1.24, "Direct", WARM),
+    ):
+        ax.text(x, 3.78, label, color=c, ha="center", fontsize=10.5, weight="bold")
+    ax.set_xlabel("Lower is better", labelpad=7)
+    bx = fig.add_axes([0.614, 0.225, 0.344, 0.455])
+    bx.set_title("Hiding earlier commands in the controller", loc="left", pad=33, fontsize=13)
+    bx.set_yticks(range(4), ["Shear", "Liquid", "GRU", "SwiGLU"])
+    bx.axvline(0, color=INK, lw=1)
+    bx.set_ylim(-0.5, 3.5)
+    bx.grid(axis="x", color=RULE)
+    for j, m in enumerate(("shear", "liquid", "gru", "swiglu")):
+        a = np.array(
+            [
+                -float(r["switch"])
+                for r in paired
+                if r["panel"] == "all" and r["control"] == "held" and r["model"] == "context_" + m
+            ]
+        )
+        assert (
+            len(a) == 32
+            and abs(a.mean() - (means["context_" + m] - means["context_" + m + "_held"])) < 1e-12
+        )
+        y = j + 0.43 * ((np.arange(32) * 13 % 32) / 31 - 0.5)
+        bx.scatter(a, y, s=19, alpha=0.68, lw=0, color=np.where(a > 0, ACCENT, WARM), zorder=3)
+        bx.vlines(a.mean(), j - 0.31, j + 0.31, color=INK, lw=2.4, zorder=4)
+        bx.text(
+            1.004,
+            j,
+            f"{(a > 0).sum()}/32",
+            ha="right",
+            va="center",
+            transform=bx.get_yaxis_transform(),
+            fontsize=10,
+        )
+    lo, hi = bx.get_xlim()
+    bx.set_xlim(min(-0.09, lo), hi + 0.05)
+    bx.set_xlabel("Reduction in Switch RMSE", labelpad=7)
+    bx.text(0.0, 1.07, "One point per draw", transform=bx.transAxes, fontsize=10.5, color=MUTED)
+    bx.text(
+        1,
+        1.07,
+        "Improved",
+        transform=bx.transAxes,
+        fontsize=10.5,
+        color=ACCENT,
+        ha="right",
+        weight="bold",
+    )
+    finish(
+        fig,
+        "planar_switch.png",
+        "The controller changes velocity while the physical solver keeps the true command sequence. Dark bars show mean paired gains.",
+    )
+
+
+def planar_phase():
+    folder = OUT / "planar_phase_replication"
+    points = [r for f in sorted(folder.glob("*/diagnostics.csv")) for r in read(f)]
+    assert len(points) == 1024 and all(r["nonzero"] == "3" for r in points)
+    rows = read(folder / "contrasts.csv")
+    fig = page(
+        "Correcting the clock helps long paths at a cost on familiar ones",
+        "A regression on the controller's training outputs sets the drift and sensor phase. The resulting 106-parameter model uses no controller.",
+        h=6.75,
+    )
+    for i, (metric, tag, hi) in enumerate(
+        (("rate", "Drift error", 0.31), ("phase", "Phase error in turns", 0.46))
+    ):
+        ax = fig.add_axes([0.082 + 0.308 * i, 0.217, 0.22, 0.453])
+        ax.set_title(tag, loc="left", fontsize=12, pad=13)
+        ax.set(xlim=(-0.012, hi), ylim=(-0.012, hi))
+        ax.plot([0, hi], [0, hi], color=MUTED, lw=1, ls="--")
+        ax.set_xlabel("Before", labelpad=5)
+        ax.set_ylabel("After", labelpad=3)
+        for d, c in (("oblique", WARM), ("unit", ACCENT)):
+            pair = np.array(
+                [
+                    [float(r[metric + "_" + t]) for t in ("before", "after")]
+                    for r in points
+                    if r["task"].endswith(d)
+                ]
+            )
+            assert pair.shape == (512, 2) and pair.max() < hi
+            ax.scatter(*pair.T, c=c, s=12, lw=0, alpha=0.4, zorder=3)
+        ax.set_aspect("equal", adjustable="box")
+    fig.text(0.081, 0.75, "Unit drift", fontsize=11, color=ACCENT, weight="bold")
+    fig.text(0.164, 0.75, "Oblique drift", fontsize=11, color=WARM, weight="bold")
+    fig.text(0.39, 0.75, "Points below the line improved", fontsize=10.5, color=MUTED)
+    bx = fig.add_axes([0.715, 0.217, 0.242, 0.453])
+    bx.set_title("Liquid controller on Unit", loc="left", fontsize=12, pad=13)
+    bx.set_xlabel("Reduction in RMSE", labelpad=5)
+    bx.set_yticks(range(5), ["Chain", "Long", "Short", "Switch", "ID"])
+    bx.set(ylim=(-0.55, 4.55), xlim=(-0.16, 0.65))
+    bx.set_xticks([-0.1, 0, 0.2, 0.4, 0.6])
+    bx.grid(axis="x", color=RULE)
+    bx.axvline(0, color=INK, lw=1)
+    for j, k in enumerate(("chain", "long", "short", "switch", "id")):
+        (row,) = [
+            r
+            for r in rows
+            if r["model"] == "context_liquid"
+            and r["control"] == "full"
+            and r["metric"] == k
+            and r["panel"] == "unit"
+        ]
+        x, lo, hi = (float(row[t]) for t in ("benefit", "low", "high"))
+        assert row["qualified"] == "32" and int(row["direction"]) == np.sign(x)
+        color = ACCENT if x > 0 else WARM
+        bx.plot((lo, hi), (j, j), lw=2, color=color)
+        bx.scatter(x, j, s=37, color=color, zorder=3)
+        bx.text(x, j + 0.22, f"{x:+.3f}", color=color, fontsize=10, ha="center", weight="bold")
+    finish(
+        fig,
+        "planar_phase.png",
+        "Left and center show all 1,024 controllers. At right, mean paired changes and marginal 95% intervals use 32 draws with all fits qualified.",
+    )
+
+
+def planar_recovery():
+    source = read(OUT / "planar_recovery_replication/contrasts.csv")
+    pairs = [
+        ("clean_copy_refined", "refined", "Same 106 parameters, clean readings"),
+        ("clean_wide", "clean_copy_refined", "Wide map versus inferred field"),
+        ("noisy_wide", "noisy_copy_refined", "With noise added during training"),
+    ]
+    panels = [
+        f"{family}_{drift}"
+        for family in ("shear", "cells", "coupled", "vortices")
+        for drift in ("unit", "oblique")
+    ]
+    labels = [s.replace("_", " ").title() for s in panels]
+    fig = page(
+        "The motion family and the quality of the readings both matter",
+        "Paired changes in switch error over 32 draws. Each model starts with the same 32,768 final readings of held commands.",
+        h=6.3,
+    )
+    for i, (model, baseline, title) in enumerate(pairs):
+        ax = fig.add_axes([0.15 + 0.285 * i, 0.219, 0.244, 0.464])
+        ax.set_title(title, loc="left", fontsize=12, pad=31)
+        ax.set_yticks(range(8), labels if i == 0 else [])
+        ax.set_ylim(7.55, -0.55)
+        ax.axvline(0, color=INK, lw=1)
+        if i == 0:
+            ax.set(xticks=[0, 0.2, 0.4], xlim=(-0.02, 0.55), xlabel="Trained minus inferred RMSE")
+        else:
+            ax.set(
+                xticks=[-0.2, -0.1, 0, 0.05], xlim=(-0.23, 0.09), xlabel="Inferred minus Wide RMSE"
+            )
+        ax.grid(axis="x", color=RULE)
+        rows = {r["panel"]: r for r in source if (r["model"], r["control"]) == (model, baseline)}
+        assert len(rows) == 11
+        for j, p in enumerate(panels):
+            r = rows[p]
+            b, lo, hi = [float(r[k]) for k in ("benefit", "low", "high")]
+            active = r["qualified"] == "32"
+            assert bool(int(r["direction"])) == active
+            c = (ACCENT if b > 0 else WARM) if active else MUTED
+            ax.plot([lo, hi], [j, j], color=c, lw=1.8)
+            ax.scatter(
+                b, j, s=37, facecolor=c if active else "white", edgecolor=c, lw=1.55, zorder=3
+            )
+        if i == 0:
+            ax.text(
+                0,
+                1.068,
+                "Inferred field wins on six qualified laws",
+                color=ACCENT,
+                fontsize=10.4,
+                transform=ax.transAxes,
+            )
+        else:
+            ax.text(0, 1.068, "Favors field", color=WARM, fontsize=10.4, transform=ax.transAxes)
+            ax.text(
+                1,
+                1.068,
+                "Favors Wide",
+                color=ACCENT,
+                fontsize=10.4,
+                ha="right",
+                transform=ax.transAxes,
+            )
+    finish(
+        fig,
+        "planar_recovery.png",
+        "Lines show marginal paired 95% intervals. Open circles mark incomplete ID qualification. The added Gaussian noise has standard deviation 0.1.",
+    )
+
+
+def unitary_forecasts():
+    d = read(OUT / "unitary_replication/means.csv")
+    bank = {r["model"]: r for r in d if r["panel"] == "all"}
+    assert len(bank) == 62
+    fig = page(
+        "The same linear state can give very different forecasts",
+        "Pooled RMSE on eight systems, averaged over 32 draws. Lower values are better. Clean and noisy refer to the training labels.",
+        h=6.5,
+    )
+    groups = (
+        ("fluid4", "Fluid 4"),
+        ("field2", "Field 2"),
+        ("field4", "Field 4"),
+    )
+    for i, (n, k, title, stop) in enumerate(
+        (
+            ("clean_", "switch", "One switch  ·  clean", 0.12),
+            ("clean_", "chain", "24 tokens  ·  clean", 0.5),
+            ("noisy_", "chain", "24 tokens  ·  noisy", 0.68),
+        )
+    ):
+        ax = fig.add_axes([0.112 + i * 0.292, 0.221, 0.24, 0.45])
+        ax.set_title(title, loc="left", pad=12)
+        ax.set_yticks([0, 1, 2], [g[1] for g in groups] if i == 0 else [])
+        ax.set(ylim=(2.48, -0.48), xlim=(0, stop), xlabel="RMSE")
+        ax.grid(axis="x", color=RULE)
+        for j, (m, _) in enumerate(groups):
+            for idx, (h, label, color) in enumerate(
+                zip(
+                    ("linear", "end", "refresh"),
+                    ("Linear read", "Rebuild at end", "Rebuild at each step"),
+                    (MUTED, WARM, ACCENT),
+                    strict=True,
+                )
+            ):
+                r = bank[n + m + "_" + h]
+                y, x = j + 0.235 * (idx - 1), float(r[k])
+                ax.hlines(y, 0, x, color=color, lw=1.65)
+                ax.scatter(
+                    x,
+                    y,
+                    s=41,
+                    edgecolor=color,
+                    linewidth=1.5,
+                    facecolor=color if r["qualified"] == "32" else "white",
+                    label=label if i == j == 0 else None,
+                    zorder=3,
+                )
+    fig.legend(loc="center", bbox_to_anchor=(0.727, 0.733), ncol=3, frameon=False, fontsize=10)
+    finish(
+        fig,
+        "unitary_forecasts.png",
+        "Open dots miss full ID qualification. Rebuilding each step adds nonlinear feedback. The other two use identical linear transitions.",
+    )
+
+
+def switch_visibility():
+    rows = read(OUT / "switch_orders.csv")
+    assert len(rows) == 204
+    fig = page(
+        "What one final reading can reveal about the order",
+        "Three matched nine-token training orders in four dimensions. Each uses A, B and C three times, with the same counts of all adjacent pairs.",
+        h=6.1,
+    )
+    ax = fig.add_axes([0.04, 0.19, 0.455, 0.49])
+    ax.set_axis_off()
+    for x, s in zip(
+        [0.01, 0.515, 0.805], ["Training order", "All triples", "All quadruples"], strict=True
+    ):
+        ax.text(x, 0.96, s, weight="bold", ha="left" if x < 0.1 else "center", fontsize=12)
+    for i, name in enumerate(("two", "three", "four")):
+        group = [r for r in rows if r["design"] == name and float(r["horizon"]) == 1]
+        y = 0.745 - 0.244 * i
+        ax.axhline(y + 0.12, color=RULE)
+        ax.text(0.01, y, group[0]["order"], fontfamily="monospace", fontsize=17, va="center")
+        for x, length in zip([0.515, 0.805], (3, 4), strict=True):
+            g = [r for r in group if len(r["pattern"]) == length]
+            count = sum(r["covered"] == "True" for r in g)
+            ax.text(
+                x,
+                y,
+                f"{count} / {len(g)}",
+                ha="center",
+                va="center",
+                fontsize=14,
+                color=ACCENT if count == len(g) else WARM,
+                weight="bold",
+            )
+    ax.text(
+        0.01,
+        0.01,
+        "Count subsequences with unequal neighboring letters. Gaps are allowed.",
+        color=MUTED,
+        fontsize=10,
+    )
+    ax = fig.add_axes([0.615, 0.227, 0.333, 0.458])
+    for pattern, c, label in (
+        ("CAB", ACCENT, "Rotation  ·  3 steps"),
+        ("CABA", WARM, "Damping  ·  4 steps"),
+    ):
+        g = [r for r in rows if r["design"] == "four" and r["pattern"] == pattern]
+        h = np.array([float(r["horizon"]) for r in g])
+        val = np.array([float(r["train"]) for r in g])
+        assert len(g) == 17 and (val > 0).all()
+        ax.loglog(h, val, color=c, lw=2, marker="o", ms=4, label=label)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks([1, 16, 256, 4096, 65536], ["1", "16", "256", "4,096", "65,536"])
+    ax.set_yticks([1, 1e-5, 1e-10, 1e-15, 1e-20])
+    ax.set(xlabel="Forecast horizon H", ylabel="RMS training difference")
+    ax.set_title("On the third order, both signals shrink", loc="left", pad=12)
+    ax.grid(color=RULE)
+    ax.legend(loc="lower left", fontsize=10, frameon=False)
+    finish(
+        fig,
+        "switch_visibility.png",
+        "The paired systems slow down as 1/H. Their test separation stays fixed. On orders missing CAB or CABA, its training signal is exactly zero.",
+    )
+
+
+def retiming():
+    root = OUT / "retiming_replication"
+    checks = [
+        r
+        for r in read(OUT / "retiming_replication_checks/checks.csv")
+        if r["task"].endswith("_even")
+    ]
+    fits = {
+        (r["task"], r["seed"]): r["id_ok"] == "True"
+        for r in read(root / "report/trials.csv")
+        if r["model"] == "kick"
+    }
+    ok = np.array([fits[r["task"], r["seed"]] for r in checks])
+    assert len(checks) == 144 and ok.sum() == 120
+    assert all(r["same_even"] == r["same_weights"] == r["same_trace"] == "True" for r in checks)
+    fig = page(
+        "The same physical trajectory can give opposite model rankings",
+        "Each test reuses the starting point, command, elapsed time and final reading. Only the subdivision changes.",
+        h=6.6,
+    )
+    ax = fig.add_axes([0.08, 0.225, 0.35, 0.425])
+    ax.set_title("Two fits that agree at every even length", loc="left", pad=33, fontsize=13)
+    ax.text(0, 1.055, "Seven-token errors after Even training", transform=ax.transAxes, color=MUTED)
+    x, y = np.array([[float(r[k]) for k in ("kick", "shifted")] for r in checks]).T
+    ax.plot([0, 1.6], [0, 1.6], color=MUTED, lw=1.3, ls=":")
+    ax.text(1.19, 1.04, "Equal error", va="top", ha="left", color=MUTED, fontsize=10)
+    for keep, c, label, marker in (
+        (ok, ACCENT, "120 passed ID", "o"),
+        (~ok, WARM, "24 failed ID", "x"),
+    ):
+        ax.scatter(x[keep], y[keep], marker=marker, color=c, label=label, alpha=0.82, s=21)
+    ax.set(
+        xlim=(0, 1.65),
+        ylim=(0, 1.65),
+        xlabel="Kick RMSE",
+        ylabel="Shifted RMSE",
+        xticks=np.arange(0, 1.7, 0.4),
+        yticks=np.arange(0, 1.7, 0.4),
+    )
+    ax.set_axisbelow(True)
+    ax.grid(color=RULE)
+    ax.legend(loc="lower right", frameon=False, fontsize=10)
+    ax = fig.add_axes([0.555, 0.225, 0.399, 0.425])
+    ax.set_title("Changing the training lengths", loc="left", pad=33, fontsize=13)
+    ax.text(
+        0,
+        1.055,
+        "Direct Transformers, 24 draws across six systems",
+        transform=ax.transAxes,
+        color=MUTED,
+    )
+    names = ["SwiGLU", "GRU", "Liquid", "Shear"]
+    results = {
+        (r["model"], r["metric"]): r
+        for r in read(root / "contrasts.csv")
+        if r["panel"] == "all" and r["policy"] == "adjacent" and r["reference"] == "even"
+    }
+    ax.axvline(0, color=MUTED, lw=1.5)
+    for key, c, offset, marker in (("seven", WARM, 0.1, "o"), ("eight", ACCENT, -0.1, "s")):
+        for j, name in enumerate(names):
+            r = results[name.lower(), key]
+            assert int(r["qualified"]) == 24
+            ax.plot([float(r["low"]), float(r["high"])], [3 - j + offset] * 2, lw=2, color=c)
+            ax.scatter(
+                float(r["benefit"]),
+                3 - j + offset,
+                marker=marker,
+                color=c,
+                s=45,
+                label=key.title() + " tokens" if j == 0 else None,
+            )
+    ax.set(
+        yticks=range(4),
+        yticklabels=names[::-1],
+        ylim=(-0.55, 4.03),
+        xlim=(-0.122, 0.59),
+        xlabel="RMSE after Even training minus RMSE after Adjacent",
+    )
+    ax.grid(axis="x", color=RULE)
+    ax.set_axisbelow(True)
+    ax.legend(loc="upper right", frameon=False, ncol=2, fontsize=10)
+    finish(
+        fig,
+        "retiming.png",
+        "Even uses 2, 4 or 6 tokens. Adjacent uses 3, 4 or 5 with the same pool of durations. Intervals are paired marginal 95% intervals.",
+    )
+
+
+def switch_adaptation():
+    data = read(OUT / "switch_coverage.csv")
+    fig = page(
+        "How much shorter can a training experiment be?",
+        "With three commands and free timing, two opposite cycles suffice at 1.5 times the hidden pattern length.",
+        h=6.15,
+    )
+    ax = fig.add_axes([0.083, 0.242, 0.374, 0.427])
+    ax.set_title("Best coverage of one fixed order", loc="left", pad=16, fontsize=14)
+    for n, c in ((16, MUTED), (64, WARM), (128, ACCENT)):
+        rows = [
+            r for r in data if r["q"] == "3" and r["reduced"] == "True" and int(r["length"]) == n
+        ]
+        x = [int(r["cap"]) / n for r in rows]
+        y = [float(r["fraction"]) for r in rows]
+        assert y[x.index(1.5)] == 0.5 and y[-1] == 1
+        ax.plot(x, y, color=c, lw=2.2, label=f"L = {n}")
+    ax.axvline(1.5, color=INK, lw=1.0, ls=":")
+    ax.scatter([1.5], [0.5], s=48, c=INK, zorder=4)
+    ax.text(1.54, 0.42, "50%", weight="bold")
+    ax.set(
+        xlim=(1, 2.065),
+        ylim=(-0.02, 1.03),
+        xticks=[1, 1.25, 1.5, 1.75, 2],
+        yticks=np.arange(0, 1.01, 0.25),
+        yticklabels=["0", "25%", "50%", "75%", "100%"],
+        xlabel="Maximum training tokens / L",
+        ylabel="Share of reduced patterns",
+    )
+    ax.grid(axis="y", color=RULE)
+    ax.legend(loc="upper left", frameon=False, fontsize=10)
+    ax = fig.add_axes([0.569, 0.242, 0.379, 0.427])
+    ax.set_title("When batches can use earlier answers", loc="left", pad=16, fontsize=14)
+    rr = np.arange(1, 7)
+    for q, c in ((6, MUTED), (4, WARM), (3, ACCENT)):
+        ratio = 1 / (1 - (1 - 2 / q) ** rr)
+        ax.plot(rr, ratio, "o-", color=c, lw=2.3, ms=5.5, label=f"{q} commands")
+    ax.set(
+        xlim=(0.85, 6.15),
+        ylim=(0.925, 3.07),
+        xticks=rr,
+        yticks=np.arange(1, 3.1, 0.5),
+        xlabel="Number of adaptive batches",
+        ylabel="Required length ratio",
+    )
+    ax.grid(axis="y", color=RULE)
+    ax.legend(loc="upper right", frameon=False, fontsize=10)
+    ax.annotate(
+        "9/8", xy=(2, 1.125), xytext=(1.39, 1.065), fontsize=10, color=ACCENT, weight="bold"
+    )
+    finish(
+        fig,
+        "switch_adaptation.png",
+        "L is the length of a required pattern. Right panel gives the sharp leading ratio for polynomially many scalar readings as dimension grows.",
+    )
+
+
+def switch_acquisition():
+    folder = OUT / "switch_acquisition_replication"
+    data = read(folder / "means.csv")
+    contrasts = read(folder / "contrasts.csv")
+    fig = page(
+        "Choosing what to repeat can change the forecast",
+        "Probe RMSE at time 1.25 per command. Same total noisy measurements, same estimator and 32 paired draws.",
+        h=7.1,
+    )
+    panels = ("sign", "damping", "dense")
+    n = [484, 4840, 32768]
+    styles = (
+        ("fork_full", "Fixed fork, 52 settings", WARM, "^"),
+        ("complete_full", "All prefixes, 484 settings", INK, "s"),
+        ("active_full", "Adaptive, 52 settings", ACCENT, "o"),
+    )
+    grid = {
+        (r["panel"], r["model"], int(r["budget"])): float(r["probe"])
+        for r in data
+        if r["step"] == "1.0" and r["qualified"] == "32"
+    }
+    for i, p in enumerate(panels):
+        ax = fig.add_axes([0.069 + 0.212 * i, 0.25, 0.181, 0.366])
+        ax.set_title(p.title(), loc="left", pad=14, fontsize=13)
+        for m, label, color, marker in styles:
+            ax.plot(
+                n, [grid[p, m, k] for k in n], lw=2.3, color=color, marker=marker, ms=7,
+                label=label, mec="white", mew=0.7
+            )
+        ax.set(xscale="log", yscale="log", ylim=(0.0095, 0.8), xlim=(325, 50000))
+        ax.minorticks_off()
+        ax.set_xticks(n, ["484", "4,840", "32,768"])
+        ax.set_yticks([0.01, 0.03, 0.1, 0.3, 0.6], [".01", ".03", ".10", ".30", ".60"] if not i else [])
+        ax.tick_params(labelsize=10, pad=7)
+        ax.grid(axis="y", color=RULE)
+        ax.set_axisbelow(True)
+        if i == 1:
+            ax.set_xlabel("Number of readings at unit time", labelpad=12)
+            fig.legend(*ax.get_legend_handles_labels(), loc="upper left", frameon=False,
+                       bbox_to_anchor=(0.056, 0.767), ncol=3, columnspacing=1.3, fontsize=10.6)
+    edge = {
+        r["panel"]: r for r in contrasts
+        if r["kind"] == "paired" and r["model"] == "active_full"
+        and r["control"] == "complete_full" and r["metric"] == "probe"
+        and r["budget"] == "4840" and r["step"] == "0.35"
+    }
+    ax = fig.add_axes([0.756, 0.25, 0.202, 0.366])
+    ax.set_title("Shorter command holds", loc="left", pad=41, fontsize=13)
+    ax.text(0, 1.086, "4,840 readings at time .35", transform=ax.transAxes, color=MUTED)
+    ax.axvline(0, lw=1.3, color=MUTED)
+    for j, p in enumerate(panels):
+        r = edge[p]
+        assert r["qualified"] == "32"
+        a, b, v = (float(r[k]) for k in ("low", "high", "benefit"))
+        c = {"1": ACCENT, "-1": INK, "0": MUTED}[r["direction"]]
+        ax.plot([a, b], [2-j] * 2, color=c, lw=2.2)
+        ax.scatter(v, 2-j, s=50, edgecolor=c, color=c if r["direction"] != "0" else "white", zorder=3)
+    ax.set(yticks=range(3), yticklabels=[p.title() for p in panels[::-1]], ylim=(-0.55, 2.55),
+           xticks=[-0.1, 0, 0.1, 0.2], xlim=(-0.176, 0.204))
+    ax.tick_params(labelsize=10, pad=7)
+    ax.set_xlabel("All prefixes minus adaptive", labelpad=12)
+    ax.grid(axis="x", color=RULE)
+    ax.set_axisbelow(True)
+    finish(
+        fig, "switch_acquisition.png",
+        "Left panels use log scales. Right shows the mean paired RMSE difference with marginal 95% intervals. Filled markers pass the full comparison rule.",
+    )
+
+
+def switch_multiscale():
+    data = read(OUT / "switch_multiscale.csv")
+    fig = page(
+        "Partial observation can produce a fractional exponent",
+        "Only two of three initial coordinates vary. Each point compares two rotation systems with nearly matching training data.",
+        h=6.6,
+    )
+    a = fig.add_axes([0.082, 0.235, 0.388, 0.44])
+    b = fig.add_axes([0.575, 0.235, 0.379, 0.44])
+    a.set_title("Training and test differences", loc="left", pad=33, fontsize=14)
+    a.text(0, 1.06, "Test RMS × H²", transform=a.transAxes, color=MUTED)
+    b.set_title("How fast the difference changes", loc="left", pad=33, fontsize=14)
+    b.text(0, 1.06, "Slope between neighboring points in log coordinates", transform=b.transAxes, color=MUTED)
+    for slope in (1, 2 / 3):
+        b.axhline(slope, color=MUTED, ls=":", lw=1.3)
+    for j, (color, marker) in enumerate(((WARM, "o"), (MUTED, "^"), (INK, "s"), (ACCENT, "D"))):
+        x, y = np.array([
+            [float(r[k]) for k in ("scaled_training", "scaled_test")]
+            for r in data if int(r["horizon"]) == 10 ** (4 + j)
+        ]).T
+        assert len(x) == 25 and np.all(np.diff(x) > 0) and np.all(np.diff(y) > 0)
+        style = dict(marker=marker, color=color, ms=7.3-1.3*j, lw=1.6, label=rf"$H=10^{4+j}$")
+        a.loglog(x, y, **style)
+        b.semilogx(np.sqrt(x[:-1] * x[1:]), np.diff(np.log(y)) / np.diff(np.log(x)), **style)
+    for ax in (a, b):
+        ax.set_xscale("log")
+        ax.minorticks_off()
+        ax.set_xlim(1e-8, 1e9)
+        ax.set_xticks(10.**np.arange(-7, 9, 3))
+        ax.grid(axis="x", color=RULE)
+        ax.set_axisbelow(True)
+        ax.tick_params(pad=6, labelsize=10)
+        ax.set_xlabel("Training RMS × H⁶", labelpad=8)
+    a.set_yticks(10.**np.arange(-9, 4, 3))
+    a.legend(frameon=False, loc="upper left", fontsize=10, ncol=2, columnspacing=1.2, handlelength=1.4)
+    b.set(ylim=(0.616, 1.045), yticks=[2/3, 0.8, 0.9, 1], yticklabels=["2/3", ".8", ".9", "1"])
+    b.text(0.74, 0.80, "Linear", transform=b.transAxes, color=MUTED)
+    b.text(0.05, 0.15, "Fractional", transform=b.transAxes, color=MUTED)
+    finish(
+        fig, "switch_multiscale.png",
+        "Computed with 145-digit arithmetic. Each curve covers 25 pairs. The curves nearly coincide after rescaling. H is the prediction horizon.",
+    )
+
+
+def motifs_fit():
+    d = OUT / "motifs_replication"
+    b = OUT / "motifs_recovery_replication"
+    scores = read(d / "means.csv") + read(b / "means.csv")
+    grid = {(r["panel"], r["model"], r["policy"]): r for r in scores}
+    fig = page(
+        "The forecast improves when the missing pattern appears",
+        "Each fit sees one nine-command order and 32,768 final readings. Only the order changes across columns within each panel.",
+        h=7,
+    )
+    clean = "clean_control_contraction_peel"
+    styles = (
+        ("liquid", "Liquid", INK, "s"),
+        ("full", "Full, AdamW", WARM, "^"),
+        (clean.replace("clean", "noisy"), "Full, integral fit with noise", "#7B61AF", "D"),
+        (clean, "Full, integral fit", ACCENT, "o"),
+    )
+    orders = ("two", "three", "four")
+    for i, (panel, title) in enumerate((
+        ("sign", "Sign  ·  needs CAB"),
+        ("damping", "Damping  ·  needs CABA"),
+        ("dense", "Dense  ·  general controls"),
+    )):
+        ax = fig.add_axes([0.07 + 0.308*i, 0.24, 0.268, 0.374])
+        ax.set_title(title, loc="left", pad=14, fontsize=13)
+        if i < 2:
+            ax.axvspan(-.25, i + .5, color="#F5F1EB")
+            floor = float(grid[panel, clean, "two"]["floor"])
+            ax.axhline(floor, color=MUTED, lw=1.2, ls=(0, (3, 3)))
+            ax.text(2.16, floor*(.91 if i else .79), f"Blind bound  {floor:.3f}", color=MUTED, ha="right", va="top", fontsize=9)
+        for model, label, color, marker in styles:
+            cells = [grid[panel, model, j] for j in orders]
+            y = np.array([float(r["probe"]) for r in cells])
+            ax.plot(range(3), y, color=color, lw=2.1, label=label, marker=marker, ms=7,
+                    mec="white", mew=.7)
+            for j, r in enumerate(cells):
+                if r["qualified"] != "32":
+                    ax.scatter(j, y[j], color="white", edgecolor=color, marker=marker,
+                               s=40, linewidth=1.3, zorder=3)
+        ax.set(yscale="log", ylim=(.009, 2), xlim=(-.25, 2.25))
+        ax.minorticks_off()
+        ax.set_xticks(range(3), [p.title() for p in orders])
+        ax.set_yticks([.01, .03, .1, .3, 1], [".01", ".03", ".10", ".30", "1"] if not i else [])
+        ax.tick_params(labelsize=10.5, pad=7)
+        ax.grid(axis="y", color=RULE, lw=.8)
+        ax.set_axisbelow(True)
+        if i == 0:
+            ax.set_ylabel("Probe RMSE", labelpad=11)
+            fig.legend(*ax.get_legend_handles_labels(), loc="upper center", frameon=False,
+                       bbox_to_anchor=(.5, .765), ncol=4, columnspacing=2.3, fontsize=11)
+        if i == 1:
+            ax.set_xlabel("Coverage of words without adjacent repeats", labelpad=12)
+    finish(
+        fig, "motifs_fit.png",
+        "Mean of 32 paired draws on a log scale. Shading marks orders that hide the distinction. Open markers include fits that failed the in-distribution test.",
+    )
+
+
+def motifs_effect():
+    scores = read(OUT / "motifs_recovery_replication/thresholds.csv")
+    effects = {r["model"]: r for r in scores if r["metric"] == "interaction"}
+    fig = page(
+        "Which models respond at the predicted order?",
+        "Positive values mean the early improvement favors Sign and the later improvement favors Damping, in total.",
+        h=7.5,
+    )
+    groups = (
+        ("Direct prediction", ("swiglu", "gru", "liquid", "affine", "cfc", "delta", "standalone",
+            "read_swiglu", "read_gru", "read_liquid"),
+            ("SwiGLU", "GRU", "Liquid", "Affine", "CfC", "Delta", "GRU alone", "Read SwiGLU",
+             "Read GRU", "Read Liquid")),
+        ("Shared physical state", ("skew", "one", "full", "fixed", "midpoint",
+           "clean_raw_contraction_peel", "clean_control_skew_peel",
+           "clean_control_contraction_peel", "noisy_control_contraction_peel"),
+           ("Skew", "One", "Full", "Fixed", "Midpoint", "Raw integral", "Skew integral",
+            "Full integral", "Full integral, noisy")),
+    )
+    for i, (title, models, labels) in enumerate(groups):
+        ax = fig.add_axes([.134+.482*i, .22, .336, .454])
+        ax.set_title(title, loc="left", pad=15, fontsize=13)
+        ax.axvline(0, color=INK, lw=1.2)
+        ys = np.linspace(0, 1, len(models))[::-1]
+        for y, model in zip(ys, models, strict=True):
+            r = effects[model]
+            a, b, v = (float(r[k]) for k in ("low", "high", "benefit"))
+            marker = "x" if r["qualified"] != "32" else "o"
+            color = ACCENT if r["direction"] == "1" else MUTED if marker == "x" else INK
+            ax.plot([a,b], [y,y], color=color, lw=2)
+            ax.plot(v, y, marker, mec=color, ms=7, mew=1.5, mfc=color if r["direction"] == "1" else "white")
+        ax.set(yticks=ys, yticklabels=labels, ylim=(-.07, 1.07), xlim=(-.53, 1.17),
+               xticks=np.arange(-.5, 1.01, .25))
+        ax.tick_params(labelsize=10, pad=8)
+        ax.set_xlabel("Difference of changes in Probe RMSE", labelpad=12)
+        ax.grid(axis="x", color=RULE, lw=.8)
+        ax.set_axisbelow(True)
+    finish(
+        fig, "motifs_effect.png",
+        "Marginal paired 95% intervals. Filled points meet the joint decision rule. Crosses fail qualification. All integral fits shown use the original sensor estimate.",
+    )
+
+
+def motifs_gauss():
+    records = read(OUT / "motifs_gauss_replication/exposed.csv")
+    records.extend(read(OUT / "motifs_batch_replication/exposed.csv"))
+    fig = page(
+        "A low median can hide a bad forecast",
+        "Each row has 192 Probe errors across six exposed conditions and 32 shared draws. All models use the same 52-parameter forecast.",
+        h=7.5,
+    )
+    panels = (
+        ("Clean readings", "clean_", (.85e-8, 1.7),
+         (1e-8,1e-6,1e-4,1e-2,1), ("10⁻⁸","10⁻⁶","10⁻⁴",".01","1"),
+         (("copy_full","Integral fit"),("cold_full","Full"),("twice_full","Full twice"),
+          ("adam_full","After AdamW"),("warm_full","Warm Full"),("warm_direct","Warm Direct"),
+          ("cold_direct","Direct"))),
+        ("Training noise with standard deviation .1", "noisy_", (.003, 1.15),
+         (.005,.01,.03,.1,.3,1), (".005",".01",".03",".10",".30","1"),
+         (("copy_full","Integral fit"),("cold_full","Full"),("cold_direct","Direct"),
+          ("large_direct","Large"),("growing_direct","Growing"),("mean_direct","Mean"),
+          ("proposals_direct","Proposals"))),
+    )
+    for i,(title,prefix,limits,ticks,labels,methods) in enumerate(panels):
+        ax = fig.add_axes([.135+.475*i,.225,.343,.415])
+        ax.set_title(title, loc="left", pad=15, fontsize=12.5)
+        for j,(m,label) in enumerate(methods):
+            vals = np.array([float(r["probe"]) for r in records if r["model"]==prefix+m])
+            assert len(vals)==192 and min(vals)>limits[0] and max(vals)<limits[1]
+            lo, q1, med, q3, hi = np.quantile(vals, [0,.1,.5,.9,1])
+            color = ACCENT if m in ("proposals_direct","cold_direct") else INK
+            y = len(methods)-1-j
+            ax.plot([lo,hi],[y,y],lw=1.2,color=MUTED,alpha=.65)
+            ax.plot([q1,q3],[y,y],lw=5,color=color,solid_capstyle="round")
+            ax.plot(med,y,"o",color="white",mec=color,mew=1.9,ms=6.8)
+            ax.plot(hi,y,"x",color=WARM,mew=1.6,ms=6.7)
+        ax.set(xscale="log",xlim=limits,ylim=(-.6,len(methods)-.4))
+        ax.minorticks_off()
+        ax.set_xticks(ticks,labels)
+        ax.set_yticks(range(len(methods)),[label for _, label in methods[::-1]])
+        ax.tick_params(labelsize=10.5,pad=8)
+        ax.set_xlabel("Probe RMSE  ·  log scale",labelpad=13)
+        ax.grid(axis="x",color=RULE,lw=.8)
+        ax.set_axisbelow(True)
+    fig.text(.135,.72,"Thin line   full range        Thick line   middle 80%        Circle   median",color=MUTED,fontsize=11)
+    fig.text(.642,.72,"×   worst case",color=WARM,weight="bold",fontsize=11)
+    finish(
+        fig,"motifs_gauss.png",
+        "Full fits triangular factors. Direct fits matrix entries. Large and Growing change batch sizes. Mean and Proposals average after and before the constraint.",
+    )
+
+
+def motifs_window():
+    data = [r for s in range(57101,57133) for r in read(OUT / f"motifs_window/{s}/scores.csv")]
+    assert len(data)==3456
+    fig = page(
+        "Why averaging can help, and when it can fail",
+        "Development diagnostics on the same 32 draws. Training noise has standard deviation .1. No new measurements.",
+        h=7.4,
+    )
+    ax = fig.add_axes([.081,.236,.366,.414])
+    ax.set_title("False damping in pure rotations", loc="left", pad=14, fontsize=13)
+    for mode,color,label in (("cold",INK,"Random start"),("warm",ACCENT,"Integral start")):
+        paired = {}
+        for r in data:
+            if r["mode"]!=mode or r["system"] not in ("rotation", "plus", "minus", "lossless"):
+                continue
+            if r["system"]!="rotation" and r["policy"]!="four" and (r["policy"]=="two" or r["system"]=="lossless"):
+                continue
+            key = (r["seed"],r["policy"],r["system"])
+            paired.setdefault(key,{})[r["method"]] = float(r["decay"])
+        xy = np.array([(z["projected"],z["proposal"]) for z in paired.values()])
+        assert xy.shape==(256,2)
+        ax.scatter(*xy.T,c=color,s=17,alpha=.46,label=label,linewidths=0)
+    ax.plot([.0012,.148],[.0012,.148],color=MUTED,ls="--",lw=1.4)
+    ax.set(xscale="log",yscale="log",xlim=(.0012,.148),ylim=(.0012,.148))
+    ax.minorticks_off()
+    for fun in (ax.set_xticks,ax.set_yticks):
+        fun([.002,.005,.01,.02,.05,.1],[".002",".005",".010",".020",".050",".100"])
+    ax.set_xlabel("Project each proposal, then average",labelpad=12)
+    ax.set_ylabel("Average, then project",labelpad=12)
+    ax.legend(loc="upper left",frameon=False)
+    ax.grid(color=RULE,lw=.8)
+    ax.set_axisbelow(True)
+    ax = fig.add_axes([.563,.236,.385,.414])
+    ax.set_title("The three large errors after averaging",loc="left",pad=14,fontsize=13)
+    target=[r for r in data if r["system"]=="rotation" and r["mode"]=="cold" and r["method"]=="proposal"]
+    y = np.array([[float(r[f"block_{j}"])**.5 for j in range(1,17)] for r in target])
+    mask = np.array([float(r["probe"])>.1 for r in target])
+    assert mask.sum()==3 and len(y)==96
+    ax.axvspan(64,128,color="#F6EDE6")
+    ax.axvspan(112,128,color="#D6F1EC")
+    n=np.arange(8,129,8)
+    ax.plot(n,np.median(y[~mask],axis=0),color=INK,lw=2.4,label="Median of other runs")
+    for i,row in enumerate(y[mask]):
+        ax.plot(n,row,color=WARM,alpha=.9,lw=1.75,marker="o",ms=3.8,label=None if i else "Late improvement")
+    ax.text(86,.91,"64 steps",ha="center",color=WARM,fontsize=10)
+    ax.text(120,.91,"16",ha="center",color=ACCENT,fontsize=10,weight="bold")
+    ax.set(xlim=(0,128),ylim=(0,1),xticks=[0,32,64,96,112,128])
+    ax.set_ylabel("Training RMSE before each update",labelpad=12)
+    ax.set_xlabel("Completed batches  ·  groups of eight",labelpad=12)
+    ax.grid(axis="y",color=RULE,lw=.8)
+    ax.set_axisbelow(True)
+    ax.legend(loc="upper left",bbox_to_anchor=(.16,.84),frameon=False,fontsize=9.4)
+    for a in fig.axes:
+        a.tick_params(labelsize=10,pad=6)
+    finish(
+        fig,"motifs_window.png",
+        "Left shows the negative trace per coordinate on log scales for 256 exposed pure rotations per start method. Right shows the two averaging windows.",
+    )
+
+
+def motifs_validation():
+    root = OUT / "motifs_validation"
+    cases = read(root / "exposed.csv")
+    data = [r for s in range(57801,57897) for r in read(root / str(s) / "scores.csv")]
+    assert len(data) == 10368 and len(cases) == 6912
+    fig = page(
+        "Averaging helps on fresh data, with one large miss",
+        "96 independent draws. Each fit sees 32,768 noisy scalar readings in a single command order. The noise standard deviation is .1.",
+        h=7.4,
+    )
+    ax = fig.add_axes([.08,.236,.385,.425])
+    ax.set_title("How often is the error large?",loc="left",pad=16,fontsize=13)
+    for m, label, c in (("final","Final",INK),("projected","Project first",WARM),("proposals","Average first",ACCENT)):
+        v = np.array([float(r["probe"]) for r in cases if r["model"]==m])
+        assert len(v)==1152
+        y = np.sort(v)[::-1]
+        ax.step(y,np.arange(1,len(y)+1),where="post",lw=2,c=c,label=label)
+        ax.scatter(y[0],1,color=c,s=30)
+    ax.axvline(.1,ls=":",color=MUTED,lw=1)
+    ax.set(xscale="log",yscale="log",xlim=(.0028,.7),ylim=(.76,1800))
+    ax.set_xticks([.005,.01,.02,.05,.1,.2,.5],[".005",".01",".02",".05",".10",".20",".50"])
+    ax.set_yticks([1,3,10,30,100,300,1000],["1","3","10","30","100","300","1,000"])
+    ax.set_xlabel("Probe RMSE threshold",labelpad=12)
+    ax.set_ylabel("Exposed cases at or above threshold",labelpad=9)
+    ax.legend(frameon=False,fontsize=10,loc="lower left")
+    ax = fig.add_axes([.566,.236,.38,.425])
+    ax.set_title("How much damping did the fit learn?",loc="left",pad=16,fontsize=13)
+    paired = {}
+    for r in data:
+        row = paired.setdefault((r["seed"],r["policy"],r["system"]),{})
+        row[r["model"]] = float(r["decay"])
+        row["true"] = float(r["true_decay"])
+    x,y,t = np.array([[r["projected"],r["proposals"],r["true"]] for r in paired.values()]).T
+    assert len(x)==1728 and (y<x).all()
+    for flag,c,label in ((t>1e-10,INK,"True damping"),(t<=1e-10,ACCENT,"Pure rotation")):
+        ax.scatter(x[flag],y[flag],s=17,linewidths=0,alpha=.45,color=c,label=label)
+    ax.plot([.001,.25],[.001,.25],ls="--",lw=1.2,c=MUTED)
+    ax.set(xscale="log",yscale="log",xlim=(.001,.25),ylim=(.001,.25))
+    for method in (ax.set_xticks,ax.set_yticks):
+        method([.001,.002,.005,.01,.02,.05,.1,.2],[".001",".002",".005",".01",".02",".05",".10",".20"])
+    ax.set_xlabel("Project first",labelpad=12)
+    ax.set_ylabel("Average first",labelpad=12)
+    ax.legend(loc="upper left",fontsize=10,frameon=False)
+    for a in fig.axes:
+        a.tick_params(labelsize=10,pad=7)
+        a.minorticks_off()
+        a.grid(color=RULE,lw=.8)
+        a.set_axisbelow(True)
+    finish(
+        fig,"motifs_validation.png",
+        "Left covers the 1,152 cases with the relevant information. Right includes all 1,728 fits and plots the mean negative trace per coordinate. All axes use log scales.",
+    )
+
+
+def switch_repeats():
+    rr=read(OUT/"switch_repeat_bayes_replication/means.csv")
+    rr=[r for r in rr if r["method"]=="bayes"]
+    assert len(rr)==43 and all(r["draws"]=="256" for r in rr)
+    fig=page(
+        "Repeating a start helps until too few starts remain",
+        "Fraction of the uncertainty about the rotation speed left after a fixed number of noisy measurements. Lower means easier to distinguish.",
+        h=7.55,
+    )
+    palette=((4096,INK,"4,096 labels","o"),(16384,ACCENT,"16,384 labels","s"),(65536,WARM,"65,536 labels","^"))
+    for j,label in enumerate(("Same two systems at every repeat count","Harder pair as more repeats are allowed")):
+        ax=fig.add_axes([.08+.477*j,.223,.391,.413])
+        ax.set_title(label,loc="left",fontsize=13,pad=16)
+        for n,c,caption,m in palette:
+            rows=[r for r in rr if int(r["n"])==n and int(r["cap"])==(int(r["repeats"]) if j else 1)]
+            x=np.array([int(r["repeats"]) for r in rows])
+            y=np.array([float(r["remaining"]) for r in rows])*100
+            assert len(x)==(7 if n==4096 else 8)
+            ax.plot(x,y,color=c,lw=2,marker=m,ms=6,mec="white",mew=.7,label=caption)
+            if j:
+                ax.plot(x,[100*float(r["lower_bound"]) for r in rows],color=c,ls="--",lw=1.4,alpha=.87)
+        ax.set_xscale("log",base=2)
+        ax.set_xticks([1,4,16,64,256,1024,4096,16384,65536],["1","4","16","64","256","1k","4k","16k","65k"])
+        ax.set(xlim=(.7,94000),ylim=(-2,103),yticks=range(0,101,20))
+        ax.set_yticklabels([f"{v}%" for v in range(0,101,20)])
+        ax.tick_params(labelsize=10,pad=7)
+        ax.set_xlabel("Measurements per starting point   ·   log scale",labelpad=13)
+        ax.grid(axis="y",color=RULE,lw=.8)
+        ax.set_axisbelow(True)
+        if not j:
+            ax.legend(loc="upper left",bbox_to_anchor=(-.022,1.4),ncol=3,frameon=False,fontsize=10.5,columnspacing=1.6)
+        else:
+            ax.text(245,57,"Dashed lines bound the mean\nuncertainty from below.",ha="center",color=MUTED,fontsize=11)
+    finish(
+        fig,"switch_repeats.png",
+        "256 paired draws per design. Simultaneous 95% Monte Carlo intervals extend at most 12.1 percentage points either way. Each pair shares the point at one reading.",
+    )
+
+
+def mixing_fit():
+    rows = read(OUT / "mixing_replication/means.csv")
+    by = {(r["panel"], r["model"]): r for r in rows}
+    fig = page(
+        "Updating from the current angle improves forecasts on mild controls",
+        "Mean test RMSE across 32 systems after training on four commands. Every curve shown passed the training-length check on all 32.",
+        h=7.3,
+    )
+    groups = (
+        ("mild", "Mild controls", (
+            ("liquid", "Liquid", INK, "o"),("static","Field at reset", WARM, "s"),
+            ("field","Field at current state", "#7B5691", "^"),("tied","Tied",ACCENT,"D"))),
+        ("strong", "Strong controls", (
+            ("substeps","Four Euler steps", WARM, "s"),("second","Two harmonics", "#7B5691", "^"),
+            ("tied","Tied", ACCENT,"D"))),
+    )
+    labels = ("id","eight","mixed","m24","m32","m48","m64","m96")
+    xs=(4,8,16,24,32,48,64,96)
+    for j, (panel,title,models) in enumerate(groups):
+        ax=fig.add_axes([.078+.477*j,.216,.392,.432])
+        ax.set_title(title,loc="left",pad=18,fontsize=13)
+        ax.grid(axis="y",color=RULE,lw=.8)
+        ax.set_axisbelow(True)
+        ax.axhline(1,color=MUTED,lw=1.05,ls=(0,(3,3)))
+        for m,label,c,marker in models:
+            r=by[panel,m]
+            assert r["qualified"]=="32"
+            y=[float(r[t]) for t in labels]
+            ax.plot(xs,y,color=c,marker=marker,ms=6.3,mew=.8,mec="white",lw=2.1,label=label)
+        ax.set(ylim=(-.045,1.505),yticks=np.arange(0,1.51,.25),xlim=(0,100),xticks=xs)
+        ax.tick_params(labelsize=10,pad=6)
+        ax.set_xlabel("Commands at test time",labelpad=11)
+        ax.legend(frameon=False,loc="upper left",bbox_to_anchor=(-.028,1.335),ncol=len(models),fontsize=10.1,handletextpad=.45,columnspacing=1.17,handlelength=1.5)
+        if not j:
+            ax.text(31,.29,"SwiGLU tracks Liquid within 0.003 RMSE.",color=INK,fontsize=10)
+            assert max(abs(float(by[panel,"liquid"][t])-float(by[panel,"swiglu"][t])) for t in labels)<.003
+    finish(fig,"mixing_fit.png",
+        "The dashed line marks the population error of zero. Tied uses one harmonic and the known coupling. No general model qualified on strong controls.")
+
+
+def mixing_risk():
+    rr = read(OUT/"mixing_identification_replication/means.csv")
+    rows = {(r["method"],int(r["length"])):r for r in rr if r["panel"]=="strong"}
+    assert len(rows)==81
+    fig = page(
+        "Averaging plausible trajectories extends the useful forecast",
+        "32 systems with strong controls. All estimates use the same 32,768 noisy readings per system, each taken after just four commands.",
+        h=7.4,
+    )
+    xs=(4,8,16,24,32,48,64,96)
+    def get(name,key):
+        return np.array([float(rows[name,n][key]) for n in xs])
+    for j,label in enumerate(("Test MSE across all questions","Error of the point estimate by confidence")):
+        ax=fig.add_axes([.076+.475*j,.214,.39,.436])
+        ax.set_title(label,loc="left",pad=17,fontsize=13)
+        ax.set(ylim=(-.035,2.05),xlim=(0,100),xticks=xs,yticks=[0,.5,1,1.5,2])
+        ax.tick_params(labelsize=10,pad=6)
+        ax.set_xlabel("Commands at test time",labelpad=10)
+        ax.grid(axis="y",color=RULE,lw=.8)
+        ax.set_axisbelow(True)
+        ax.axhline(1,color=MUTED,ls=(0,(3,3)),lw=1.1)
+        if not j:
+            for name,lbl,c,marker in (("warm","Point",INK,"o"),("gate","Cutoff",WARM,"^"),("soft","Soft","#7B5691","D"),("ensemble","32 trajectories",ACCENT,"s")):
+                assert all(rows[name,n]["qualified"]=="32" for n in xs)
+                ax.plot(xs,get(name,"mse"),color=c,marker=marker,lw=2,ms=6,mew=.7,mec="white",label=lbl)
+            ax.annotate("0.473",xy=(48,.473),xytext=(58,.26),color=ACCENT,weight="bold",arrowprops=dict(arrowstyle="-",color=ACCENT))
+            ax.legend(loc="upper left",bbox_to_anchor=(-.025,1.337),ncol=4,frameon=False,handlelength=1.6,columnspacing=1.3,fontsize=10)
+        else:
+            for field,lbl,c,mk in (("accepted","Kept by cutoff",ACCENT,"o"),("rejected","Set to zero by cutoff",WARM,"s")):
+                xx=[n for n in xs if int(rows["warm",n]["n"])*256*min(float(rows["warm",n]["coverage"]),1-float(rows["warm",n]["coverage"]))>=32]
+                yy=[float(rows["warm",n][field]) for n in xx]
+                ax.plot(xx,yy,color=c,marker=mk,lw=2,ms=6,mew=.7,mec="white",label=lbl)
+            ax.legend(loc="upper left",bbox_to_anchor=(-.025,1.337),ncol=2,frameon=False,handlelength=1.6,columnspacing=2,fontsize=10)
+            ax.text(6,1.78,"Share kept at 48 steps",color=MUTED,fontsize=10.5)
+            ax.text(6,1.51,f'{float(rows["warm",48]["coverage"]):.1%}',color=INK,fontsize=16,weight="bold")
+    finish(fig,"mixing_risk.png",
+        "Zero has population MSE 1. The right panel shows the original forecast before applying the cutoff, where both groups contain at least 32 questions.")
+
+
+def mixing_precision():
+    data=read(OUT/"mixing_precision/means.csv")
+    by={(r["panel"],int(r["bits"]),int(r["length"])):r for r in data if r["subset"]=="all"}
+    assert len(by)==36
+    fig=page(
+        "The same learned rule can give different answers in a batch",
+        "One trajectory versus batches of 128 with identical weights and inputs. Each point covers 8,192 paths from 32 fitted Field models.",
+        h=7.4,
+    )
+    x=np.array([2,4,8,16,24,32,48,64,96])
+    for j,title in enumerate(("RMS difference for strong controls","Share above tolerance for strong controls")):
+        ax=fig.add_axes([.084+.47*j,.216,.384,.431])
+        ax.set_title(title,loc="left",pad=19,fontsize=13)
+        for bits,c,lab,mk in ((32,WARM,"Single precision","o"),(64,ACCENT,"Double precision","s")):
+            rows=[by["strong",bits,n] for n in x]
+            y=[float(r["shape_fail"])/int(r["n"]) if j else float(r["difference"]) for r in rows]
+            ax.plot(x,y,lw=2.1,marker=mk,ms=6,mec="white",mew=.8,color=c,label=lab)
+        ax.set(xlim=(0,100),xticks=x[1:])
+        ax.grid(axis="y",color=RULE,lw=.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(labelsize=10,pad=6)
+        ax.set_xlabel("Commands at test time",labelpad=11)
+        if not j:
+            ax.set_yscale("log")
+            ax.set(ylim=(1e-17,4),yticks=[1e-16,1e-12,1e-8,1e-4,1])
+            ax.legend(frameon=False,loc="upper left",bbox_to_anchor=(-.027,1.34),ncol=2,fontsize=10.5)
+        else:
+            ax.set(ylim=(-.025,1.02),yticks=np.arange(5)/4)
+            ax.set_yticklabels([f"{v}%" for v in range(0,101,25)])
+            ax.text(5,.80,"Mild controls stayed within both\ntolerances through 96 commands.",fontsize=10.5,color=MUTED)
+            assert all(int(r["shape_fail"])==0 for r in by.values() if r["panel"]=="mild")
+    finish(fig,"mixing_precision.png",
+        "Absolute tolerance scales with one plus the magnitude of the batched output. The multiplier is 0.0001 in single precision and one billionth in double.")
+
+
+def mixing_active():
+    root = OUT / "mixing_active_replication"
+    estimates = {(int(r["labels"]), r["policy"], int(r["cap"])): r for r in read(root / "fits.csv")}
+    risk = {(int(r["labels"]), r["policy"], int(r["length"])): r
+            for r in read(root / "means.csv") if r["cap"]=="16" and r["head"]=="soft"}
+    assert len(estimates)==34 and len(risk)==120
+    fig=page(
+        "Choosing commands from earlier readings extends the forecast",
+        "64 systems with noisy training labels and exact controls. Both methods use the same number of commands at each training budget.",
+        h=7.55,
+    )
+    axes=[fig.add_axes([.077+.476*j,.221,.393,.457]) for j in range(2)]
+    for j,(ax,title) in enumerate(zip(axes,("Median phase error in radians","Mean squared error after training up to length 16"))):
+        ax.set_title(title,loc="left",pad=18,fontsize=12.6)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y",color=RULE,lw=.8)
+        ax.tick_params(labelsize=10,pad=6)
+        for m,c,mk in (("spread",WARM,"o"),("adaptive",ACCENT,"s")):
+            for n,ls in ((32768,"-"),(4096,(0,(3,2)))):
+                xs=(4,8,12,16) if not j else range(32,193,16)
+                src,field=(estimates,"median") if not j else (risk,"mse")
+                yy=[float(src[n,m,x][field]) for x in xs]
+                assert all(int(src[n,m,x]["draws"])==64 for x in xs)
+                ax.plot(xs,yy,label=f"{m.title()}   {n:,} labels",lw=2,ls=ls,color=c,
+                        marker=mk,ms=6.3,mec="white" if n==32768 else c,mew=1,
+                        mfc=c if n==32768 else "white")
+        if not j:
+            ax.set_yscale("log")
+            ax.set(xticks=xs,ylim=(7e-12,2e-3),yticks=[10.**i for i in range(-11,-2,2)])
+            ax.set_xlabel("Maximum training length",labelpad=12)
+        else:
+            ax.set(xlim=(27,197),xticks=range(32,193,32),ylim=(-.055,1.072),yticks=np.arange(5)/4)
+            ax.set_xlabel("Test length in commands",labelpad=12)
+            ax.axhline(1,color=MUTED,ls=(0,(3,3)),lw=1)
+            ax.axvline(128,color=MUTED,ls=(0,(3,3)),lw=1,zorder=0)
+            ax.legend(loc="upper left",frameon=False,fontsize=10.2,handlelength=2.35,
+                      bbox_to_anchor=(.003,.932),labelspacing=.63)
+    finish(fig,"mixing_active.png",
+           "Both policies fit four phases in a known system. Spread uses random centers. Adaptive updates them after each length. Zero has population MSE 1.")
+
+
+def mixing_grid():
+    root = OUT / "mixing_grid_replication"
+    phases={r["policy"]:float(r["median"]) for r in read(root/"fits.csv") if r["labels"]=="32768"}
+    risk={r["policy"]:float(r["mse"]) for r in read(root/"means.csv")
+          if r["labels"]=="32768" and r["head"]=="soft" and r["length"]=="128"}
+    assert len(phases)==len(risk)==26
+    fig=page(
+        "The same four directions can give very different forecasts",
+        "64 systems and 32,768 readings apiece. Track simulates the next sequence. Snap rounds the phase estimate once per sequence.",
+        h=7.55,
+    )
+    bits=(2,3,4,6,8,12,16,20,24,28,32)
+    for j,(data,title) in enumerate(((phases,"Median phase error in radians"),(risk,"Forecast MSE at 128 commands"))):
+        ax=fig.add_axes([.084+.47*j,.221,.385,.448])
+        ax.set_title(title,loc="left",pad=18,fontsize=13)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y",color=RULE,lw=.8)
+        ax.tick_params(labelsize=10,pad=6)
+        for m,c,mk in (("snap",WARM,"o"),("track",ACCENT,"s")):
+            y=[data[f"{m}{b}"] for b in bits]
+            ax.plot(bits,y,label=m.title(),lw=2,marker=mk,ms=6.4,mec="white",mew=.85,color=c)
+        ax.axhline(data["adaptive"],label="Unrestricted",ls=(0,(3,3)),lw=1.15,color=INK,zorder=1)
+        ax.set(xlim=(.9,33), xticks=[2,4,8,12,16,20,24,28,32])
+        ax.set_xlabel("Bits per control angle",labelpad=11)
+        if not j:
+            ax.set_yscale("log")
+            ax.set(ylim=(8e-12,3e-6),yticks=[10.**i for i in range(-11,-5)])
+            ax.legend(frameon=False,loc="upper left",bbox_to_anchor=(-.025,1.31),ncol=3,
+                      fontsize=10.4,handlelength=1.9,columnspacing=1.8)
+        else:
+            ax.set(ylim=(-.022,1.005),yticks=np.arange(0,1.01,.2))
+            ax.text(17,.847,"Four directions",fontsize=10.5,color=MUTED)
+            ax.text(17,.728,f'{risk["snap2"]:.3f}  →  {risk["track2"]:.3f}',fontsize=16,color=INK,weight="bold")
+    finish(fig,"mixing_grid.png",
+           "All commands are fixed before the apparatus runs. Each training sequence has at most 16 commands. The controller can compute in double precision.")
+
+
+def mixing_jitter():
+    root=OUT/"mixing_jitter_replication"
+    risks={(int(r["cap"]),r["policy"],int(r["length"])):float(r["mse"]) for r in
+           read(root/"means.csv") if r["head"]=="soft"}
+    assert len(risks)==45*15
+    fig=page(
+        "Small errors in training commands shorten the forecast",
+        "64 systems with 32,768 noisy readings apiece. Each training command has an unobserved angular error. Commands at test time are exact.",
+        h=7.55,
+    )
+    for j,title in enumerate(("Prediction MSE with 0.0001 radians of jitter","MSE at 96 commands as training length rises")):
+        ax=fig.add_axes([.076+.476*j,.222,.398,.434])
+        ax.set_title(title,loc="left",pad=18,fontsize=12.4)
+        ax.grid(axis="y",color=RULE,lw=.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(labelsize=10,pad=6)
+        if j==0:
+            xs=range(16,193,16)
+            for m,label,c,mk in (("naive4","Ignore jitter",WARM,"o"),("stop4","Stop early",INK,"^"),
+                                 ("repeat4","Repeat",ACCENT,"s"),("exact","No jitter",MUTED,"D")):
+                yy=[risks[16,m,x] for x in xs]
+                ax.plot(xs,yy,label=label,lw=2,marker=mk,ms=6.5,mec="white",mew=.85,color=c)
+            ax.axhline(1,color=MUTED,ls=(0,(3,3)),lw=1,zorder=1)
+            ax.set(xlim=(10,198),xticks=range(32,193,32),ylim=(-.055,2),yticks=np.arange(5)/2)
+            ax.set_xlabel("Test length after training up to 16",labelpad=12)
+            ax.legend(loc="upper left",bbox_to_anchor=(-.03,1.34),ncol=4,frameon=False,
+                      handlelength=1.5,columnspacing=1.26,handletextpad=.48,fontsize=10.2)
+        else:
+            caps=(8,16,32,64)
+            for p,c,mk in ((2,WARM,"o"),(4,INK,"^"),(6,ACCENT,"s")):
+                for m,ls in (("stop","--"),("repeat","-")):
+                    yy=[risks[k,m+str(p),96] for k in caps]
+                    ax.plot(range(4),yy,color=c,ls=ls,marker=mk,lw=2,ms=6.5,
+                            mec=c if m=="stop" else "white",mfc="white" if m=="stop" else c,mew=.85)
+                ax.text(3.16,yy[-1],r"$10^{-"+str(p)+r"}$ rad",va="center",fontsize=10.5,color=c)
+            ax.set(ylim=(-.04,1.04),yticks=np.arange(5)/4,xlim=(-.14,3.88),xticks=range(4),xticklabels=caps)
+            ax.set_xlabel("Maximum training length",labelpad=12)
+            for ls,lab in (("--","Stop early"),("-","Repeat")):
+                ax.plot([],[],ls=ls,lw=2.1,color=INK,label=lab)
+            ax.legend(loc="upper left",bbox_to_anchor=(-.03,1.34),ncol=2,frameon=False,
+                      handlelength=2.6,columnspacing=1.8,fontsize=10.2)
+    finish(fig,"mixing_jitter.png",
+           "Zero has expected MSE 1. Stop can use fewer commands. Repeat spends the remaining budget on the first movement before amplifying the response.")
+
+
+def encoder_starts():
+    root=OUT/"encoders_replication"
+    old={r["model"]:r for r in read(root/"means.csv") if r["panel"]=="sign" and r["policy"]=="four"}
+    gaps=[r for r in read(root/"contrast_seeds.csv") if r["panel"]=="sign" and
+          r["model"]=="head_liquid" and r["control"]=="lift_liquid" and
+          r["policy"]==r["reference"]=="four"]
+    assert len(old)==17 and len(gaps)==32
+    fig=page(
+        "The effect of reset features reverses when commands change",
+        "The same two Liquid models on 32 matched draws. Lift sees the reset features in its first token. Head uses them directly in its final prediction.",
+        h=7.55,
+    )
+    for j,(key,title) in enumerate((("outer","Change the starting range"),("joint","Change the starting range and commands"))):
+        ax=fig.add_axes([.073+.476*j,.219,.394,.455])
+        ax.set_title(title,loc="left",pad=18,fontsize=12.5)
+        ax.grid(axis="y",color=RULE,lw=.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(labelsize=10,pad=6)
+        yy=[float(r[key]) for r in gaps]
+        assert all(v>0 if j==0 else v<0 for v in yy)
+        color=ACCENT if j==0 else WARM
+        ax.bar(range(1,33),yy,width=.8,color=color)
+        mu=np.mean(yy)
+        ax.axhline(mu,color=INK,ls=(0,(3,3)),lw=1.25)
+        ax.set(xticks=[1,8,16,24,32],xlim=(0,33))
+        ax.set_xlabel("Paired draw",labelpad=11)
+        ax.text(.0,1.21,f"Mean RMSE reduction from Head    {mu:+.3f}",color=color,fontsize=11,weight="bold",transform=ax.transAxes)
+    finish(fig,"encoder_starts.png",
+           "Sign systems trained on the order covering every reduced four-letter pattern. Positive bars favor Head. The same 32 draws appear in each panel.")
+
+
+def encoder_fit():
+    root=OUT/"encoders_identification_replication"
+    groups={(r["model"],r["panel"],r["policy"]):float(r["probe"]) for r in read(root/"means.csv")}
+    assert len(groups)==180
+    fig=page(
+        "Which commands reveal the rule in an unknown coordinate system?",
+        "Learn both coordinates and motion from one reading per trajectory. Each point averages 32 draws of the paired systems.",
+        h=7.55,
+    )
+    for j,kind in enumerate(("clean","noisy")):
+        ax=fig.add_axes([.087+.475*j,.224,.387,.43])
+        title=("Clean training labels","Training noise with standard deviation 0.1")[j]
+        ax.set_title(title,loc="left",pad=18,fontsize=12.5)
+        ax.grid(axis="y",color=RULE,lw=.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(labelsize=10,pad=6)
+        ax.set(xlim=(-.18,2.18),xticks=[0,1,2],xticklabels=["Two","Three","Four"])
+        ax.set_xlabel("Training order",labelpad=10)
+        for i,(panel,c,mk,label) in enumerate((("sign",WARM,"o","Sign"),("damping",ACCENT,"s","Damping"),("dense",INK,"^","General"))):
+            y=[groups[kind+"_warm",panel,x] for x in ("two","three","four")]
+            ax.plot(np.arange(3)+.047*(i-1),y,label=label,color=c,marker=mk,lw=2,ms=7,mec="white",mew=.9)
+        ax.set_yscale("log")
+        if j:
+            ax.set(ylim=(.01,1),yticks=[.01,.02,.05,.1,.2,.5,1])
+            ax.set_yticklabels([".01",".02",".05",".10",".20",".50","1"])
+        else:
+            ax.set(ylim=(1e-8,2),yticks=[1e-8,1e-6,1e-4,1e-2,1])
+            ax.legend(frameon=False,loc="upper left",bbox_to_anchor=(-.025,1.34),ncol=3,fontsize=10.4)
+    finish(fig,"encoder_fit.png",
+           "Probe RMSE, with a different log scale in each panel. All orders match command counts and adjacent pairs. Sign requires CAB and damping requires CABA.")
+
+
+def mixing_twins():
+    root=OUT/"mixing_twins_replication"
+    data=read(root/"means.csv")
+    assert len(data)==414 and all(int(r["n"])==32 for r in data)
+    rows={(r["panel"],r["model"],int(r["t"])):r for r in data if r["changed"]=="pair"}
+    fig=page(
+        "A short test can be passed while ignoring the commands",
+        "Hold the starting angles and final question fixed, then replace all four commands. Each point averages 32 systems.",
+        h=7.55,
+    )
+    order=["swiglu","gru","liquid","cfc","axes","radii","additive","frozen","free","tied"]
+    labels=["SwiGLU","GRU","Liquid","CfC","Axes","Radii","Additive","Frozen","Free","Tied"]
+    for j,(key,title) in enumerate((("rmse","Ordinary prediction error"),("fraction","Fraction of change explained"))):
+        ax=fig.add_axes([.119+.455*j,.202,.358,.514])
+        ax.set_title(title,loc="left",pad=18,fontsize=12.5)
+        ax.set(xlim=(-.028,1.045),ylim=(9.6,-.6),yticks=range(10),yticklabels=labels)
+        ax.grid(axis="x",color=RULE,lw=.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(labelsize=10,pad=5,length=0)
+        x=np.array([[float(rows[p,m,4][key]) for m in order] for p in ("mild","strong")])
+        y=np.arange(10)
+        ax.hlines(y,x[0],x[1],color=RULE,lw=2)
+        ax.scatter(x[0],y-.09,c=ACCENT,s=62,label="Mild",edgecolor="white",zorder=3)
+        ax.scatter(x[1],y+.09,c=WARM,s=53,label="Strong",edgecolor="white",marker="D",zorder=3)
+        if j==0:
+            ax.legend(frameon=False,loc="upper right",bbox_to_anchor=(1.01,1.156),ncol=2,fontsize=10.4)
+        else:
+            ax.axvline(.10,ls="--",color=INK,lw=1)
+        ax.set_xlabel(("RMSE, lower is better","Response score, higher is better")[j],labelpad=11)
+    finish(fig,"mixing_twins.png",
+           "Axes and Radii are analytic controls. Additive uses the true phases. The dashed line marks the minimum response score of 0.10.")
+
+
+def mixing_width():
+    data=read(OUT/"mixing_tail"/"comparison.csv")
+    assert len(data)==2813
+    rows={(int(r["rank"]),int(r["t"])):r for r in data}
+    ranks=[80,1088,16640,263168,1050624]
+    colors=["#a6a9b0","#638092",INK,ACCENT,WARM]
+    fig=page(
+        "Even a million fixed features lose half the signal by step 47",
+        "Strong commands, exact equations, known parameters. Each new command can change every coefficient of a linear readout.",
+        h=7.4,
+    )
+    ax=fig.add_axes([.084,.223,.63,.502])
+    ax.set(xlim=(0,96),ylim=(-.015,1.025),xticks=np.arange(0,97,16))
+    ax.grid(axis="y",color=RULE,lw=.8)
+    ax.set_axisbelow(True)
+    ax.set_title("Best possible mean squared error",loc="left",pad=15,fontsize=12.5)
+    ax.set_xlabel("Number of commands",labelpad=11)
+    ax.tick_params(labelsize=10,pad=5,length=0)
+    ax.axhline(.5,ls="--",color=MUTED,lw=1)
+    for rank,color in zip(ranks,colors,strict=True):
+        xx=np.arange(97)
+        yy=np.array([[float(rows[rank,t][k]) for t in xx] for k in ("lower","linear_upper")])
+        ax.fill_between(xx,*yy,color=color,alpha=.6)
+        ax.plot(xx,yy.mean(0),color=color,lw=2.4,label=f"{rank:,}")
+        k=int(np.argmax(yy[0]>=.5))
+        assert k==np.argmax(yy[1]>=.5)
+        ax.plot(k,yy[:,k].mean(),marker="o",ms=8,mec="white",color=color)
+        ax.text(k+.18,.427,str(k),ha="left",color=color,weight="bold",fontsize=10,bbox=dict(facecolor="white",edgecolor="none",pad=.15))
+    ax.legend(frameon=False,loc="center left",bbox_to_anchor=(1.076,.56),title="Features of the start",title_fontsize=11,fontsize=11,labelspacing=1.05)
+    finish(fig,"mixing_width.png",
+           "Dots mark the first step with MSE at least 0.5. Lines use the midpoint of the numerical bounds. The maximum interval width is 0.0086.")
+
+
+def mixing_orders():
+    data=read(OUT/"mixing_orders"/"bounds.csv")
+    assert len(data)==4288
+    fig=page(
+        "How many commands have to interact to explain half the signal?",
+        "Every term in the prediction has access to the starting point, the final question and a subset of the commands.",
+        h=7.55,
+    )
+    names=[("mild","Mild commands",ACCENT),("strong","Strong commands",WARM)]
+    for j,(panel,title,color) in enumerate(names):
+        ax=fig.add_axes([.081+.477*j,.206,.389,.488])
+        ax.set_title(title,loc="left",pad=18,fontsize=12.5)
+        ax.set(xticks=[0,16,32,48,64],yticks=[0,16,32,48,64],xlim=(0,65),ylim=(-2,67))
+        ax.grid(color=RULE,lw=.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(labelsize=10,pad=6)
+        ax.set_xlabel("Number of commands",labelpad=9)
+        if not j:
+            ax.set_ylabel("Interaction order",labelpad=9)
+        curves=[]
+        for t in range(1,65):
+            group=[r for r in data if r["panel"]==panel and int(r["t"])==t]
+            assert [int(r["order"]) for r in group]==list(range(t+1))
+            curves.append([[next(int(r["order"]) for r in group if float(r[k])>=p) for k in ("upper","lower")] for p in (.1,.5,.9)])
+        y=np.array(curves)
+        x=np.arange(1,65)
+        ax.fill_between(x,y[:,0,0],y[:,2,1],color=color,alpha=.15)
+        ax.plot(x,x,ls="--",color=MUTED,lw=1.2)
+        ax.plot(x,y[:,1].mean(axis=1),color=color,lw=2.5)
+        for n in (16,32,48,64):
+            k=y[n-1,1,0]
+            assert k==y[n-1,1,1]
+            ax.scatter(n,k,s=54,edgecolor="white",c=color,zorder=3)
+            ax.annotate(str(k),(n,k),xytext=(-6,9),textcoords="offset points",ha="right",color=color,weight="bold",fontsize=11)
+    finish(fig,"mixing_orders.png",
+           "The line marks 50% of target power. Shading extends from 10% to 90%, including numerical uncertainty. The dashed line uses every command.")
+
+
+def impact():
+    data=read(OUT/"impact_replication"/"means.csv")
+    assert len(data)==162 and all(int(r["n"])==32 for r in data)
+    rows={(r["panel"],r["model"]):r for r in data if r["design"]=="iid"}
+    fig=page(
+        "Evaluating motion at the current position changes the forecast",
+        "Trained on four commands with one noisy final reading per example. Mean RMSE over 32 systems, lower is better.",
+        h=7.65,
+    )
+    labels=["Raw Liquid","Fixed Liquid","Live Liquid","Live SwiGLU","Live GRU","Live CfC","Live table","Tied"]
+    order=["raw_liquid","fixed_liquid","live_liquid","live_swiglu","live_gru","live_cfc","table_live","tied"]
+    for j,(panel,xmax) in enumerate((("mild",.8),("strong",1.5))):
+        ax=fig.add_axes([.136+.452*j,.19,.338,.525])
+        ax.set_title(panel.title()+" commands",loc="left",pad=17,fontsize=12.7)
+        ax.set(xlim=(-xmax*.035,xmax*1.07),ylim=(7.62,-.6),yticks=range(8),yticklabels=labels)
+        ax.grid(axis="x",color=RULE,lw=.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(labelsize=10.4,pad=5,length=0)
+        x,y=np.array([[float(rows[panel,m][k]) for m in order] for k in ("id","mixed")])
+        h=np.arange(len(order))
+        ax.hlines(h,x,y,color=RULE,lw=2)
+        ax.scatter(x,h,c=ACCENT,s=55,label="4 steps",edgecolor="white",zorder=3)
+        colors=[WARM if int(rows[panel,m]["eligible"])==32 else "white" for m in order]
+        ax.scatter(y,h,c=colors,s=43,label="16 steps",edgecolor=WARM,marker="D",zorder=3)
+        if j==0:
+            ax.legend(frameon=False,loc="upper right",bbox_to_anchor=(1.03,1.16),ncol=2,fontsize=10.4)
+        ax.set_xlabel("Prediction error",labelpad=10)
+    finish(fig,"impact.png",
+           "Hollow diamonds mark a failure to meet both short tests on all systems. Fixed uses the start. Live uses the predicted position at every step.")
+
+
+def impact_reduction():
+    data=read(OUT/"impact_reduction_replication"/"means.csv")
+    assert len(data)==1584 and all(int(r["n"])==32 for r in data)
+    rows={(r["model"],r["head"],int(r["t"])):r for r in data
+        if r["design"]=="iid" and r["test"]==r["panel"]=="strong"}
+    fig=page(
+        "What survives when the trained network is reduced to a table?",
+        "32 systems, Strong commands, independent test pairs. All reductions use the same frozen weights and no new training labels.",
+        h=7.55,
+    )
+    stages=["native","mean","block","circle","unit"]
+    labels=["Original","Average over history","Choose moving axis","Fit a circle","Set radius to one"]
+    series=[("live_liquid","Liquid",ACCENT,"o"),("live_swiglu","SwiGLU",WARM,"D"),("table_live","Live table",INK,"s")]
+    for j,t in enumerate((16,32)):
+        ax=fig.add_axes([.169+.43*j,.205,.305,.497])
+        ax.set_title(f"{t} steps",loc="left",pad=18,fontsize=12.5)
+        ax.set(ylim=(4.55,-.55),yticks=range(len(stages)),yticklabels=labels)
+        ax.grid(axis="x",color=RULE,lw=.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(labelsize=10.4,pad=5,length=0)
+        for idx,(m,label,col,shape) in enumerate(series):
+            points=[rows.get((m,key,t)) for key in stages]
+            if m=="table_live":
+                points[1]=points[0]
+            assert all(int(r["qualified"])==32 for r in points)
+            x=[float(r["rmse"]) for r in points]
+            y=np.arange(len(x))+(idx-1)*.142
+            ax.plot(x,y,color=col,lw=1.5,marker=shape,ms=7,mec="white",label=label)
+        ax.set_xlim(left=0)
+        if j==0:
+            ax.legend(frameon=False,loc="upper left",bbox_to_anchor=(.335,1.166),ncol=3,fontsize=10.4)
+        ax.set_xlabel("Prediction RMSE",labelpad=10)
+    finish(fig,"impact_reduction.png",
+           "Each row adds a constraint to the previous one. The original table has no history to remove. Lower is better. Horizontal scales differ.")
+
+
+def mixing_sensitivity():
+    data = read(OUT / "mixing_sensitivity" / "bounds.csv")
+    rows = {(int(r["t"]), float(r["budget"])): r for r in data}
+    assert len(rows) == len(data) == 1746
+    fig = page(
+        "A more precise start buys a longer forecast",
+        "Strong commands with the exact dynamics. Both panels show the best attainable MSE under one restriction at a time.",
+        h=6.6,
+    )
+    t = np.arange(65)
+    for j, (key, title) in enumerate([
+        ("noise_", "Gaussian start error of 1/D radians per angle"),
+        ("", "RMS gradient in the starting angles at most D"),
+    ]):
+        ax = fig.add_axes([.076 + .477 * j, .22, .405, .44])
+        ax.set_title(title, loc="left", pad=14, fontsize=12)
+        ax.set(xlim=(0, 64), ylim=(-.015, 1.015), xticks=t[::8], yticks=np.arange(5) / 4)
+        ax.grid(axis="y", color=RULE)
+        ax.axhline(.5, ls=(0, (4, 3)), lw=1.2, c=MUTED)
+        ax.set_xlabel("Commands after reset", labelpad=9)
+        ax.tick_params(length=0, pad=6)
+        for d, color in zip((4, 16, 64, 1024), (INK, WARM, ACCENT, "#705696")):
+            lo, hi = (np.array([float(rows[i, d][key + k]) for i in t]) for k in ("floor", "ceiling"))
+            assert np.all(lo <= hi + 1e-12)
+            ax.fill_between(t, lo, hi, color=color, alpha=.27)
+            ax.plot(t, lo, color=color, lw=2.15, label=f"D = {d:,}")
+            ax.plot(t, hi, color=color, lw=1.1)
+            if key:
+                first = np.flatnonzero(lo > .5)[0]
+                assert np.all(hi[:first] < .5)
+                ax.scatter(first, .5, s=40, c=color, zorder=5, edgecolors="white")
+                ax.text(first + .9, .438, str(first), color=color, fontsize=10)
+        if j == 0:
+            ax.legend(frameon=False, ncol=4, bbox_to_anchor=(.37, 1.31), loc="upper left", fontsize=10.5)
+    finish(fig, "mixing_sensitivity.png",
+           "Dots mark the first step above half the target variance. Shading spans numerical bounds. Always predicting zero has MSE 1.")
+
+
+def curves_identification():
+    items = read(OUT / "curves_identification_replication" / "means.csv")
+    assert len(items) == 78 and all(int(r["n"]) == 32 for r in items)
+    data = {(r["panel"], r["model"]): r for r in items}
+    methods = [("cold", "Zero start", MUTED, "o"), ("smooth", "Filtered start", WARM, "s"),
+               ("select", "Select and refit", ACCENT, "D")]
+    fig = page(
+        "Which frequencies are worth keeping?",
+        "Same 32,768 noisy readings from four-command paths. Mean 16-command RMSE across 32 systems, with lower values preferred.",
+        h=6.2,
+    )
+    for j, level in enumerate(("mild", "strong")):
+        ax = fig.add_axes([.102 + .467*j, .221, .35, .427])
+        ax.set_title(level.title() + " commands", loc="left", pad=13, fontsize=13)
+        ax.set(yticks=[0,1,2],yticklabels=["Circle", "Ripple", "Loops"], ylim=(2.45, -.45))
+        ax.grid(axis="x", color=RULE)
+        ax.set_axisbelow(True)
+        ax.tick_params(length=0, pad=6)
+        for i, (m, label, color, mark) in enumerate(methods):
+            group = [data[f"{law}_{level}", m] for law in ("circle", "ripple", "loops")]
+            assert all(int(r["eligible"]) == 32 for r in group)
+            x = [float(r["mixed"]) for r in group]
+            y = np.arange(3) + (i-1)*.206
+            ax.scatter(x, y, c=color, s=47, marker=mark, edgecolor="white", label=label, zorder=4)
+            if i == 2:
+                for a, b in zip(x, y):
+                    ax.text(a + (.00155 if j==0 else .013), b, f"{a:.3f}", va="center", color=color, fontsize=10.5)
+        ax.set_xlim(0, [.071,.61][j])
+        ax.set_xlabel("Prediction RMSE", labelpad=9)
+        if j == 0:
+            ax.legend(loc="upper left", bbox_to_anchor=(.33, 1.36), ncol=3, frameon=False, fontsize=10.7)
+    finish(fig, "curves_identification.png",
+           "Selection helped on Circle and Ripple. It hurt on Mild Loops and had little impact on Strong Loops. Horizontal scales differ.")
+
+
+def curves_active():
+    rows = read(OUT / "curves_active_replication" / "means.csv")
+    assert len(rows) == 228 and all(int(r["n"])==32 for r in rows)
+    data = {(r["law"], r["model"]): r for r in rows}
+    fig = page(
+        "How to spend 32,768 noisy readings",
+        "At 64 grid points per type, changing which angle moves during calibration cuts forecast error. All pairs use 69,272 commands.",
+        h=6.5,
+    )
+    t = np.array([4,8,16,24,32,48])
+    cols = ["id", "eight", "mixed", "m24", "m32", "m48"]
+    for j, law in enumerate(("circle", "ripple", "loops")):
+        ax = fig.add_axes([.072+.314*j,.214,.264,.451])
+        ax.set_title(law.title(),loc="left",pad=11,fontsize=13)
+        ax.set(xlim=(1,50),ylim=(-.03,1.42),xticks=[4,16,24,32,48],yticks=[0,.3,.6,.9,1.2])
+        ax.grid(axis="y", color=RULE)
+        ax.set_axisbelow(True)
+        ax.tick_params(length=0,pad=5)
+        for key, label, color, marker in [("repeat","Repeat",WARM,"s"),("stretch","Stretch",ACCENT,"o")]:
+            row=data[law, f"32768_64_{key}_4"]
+            assert int(row["eligible"])==32 and all(int(row["failed_gap_"+k])==0 for k in cols)
+            assert float(row["tokens"]) == 69272
+            y=np.array([float(row[c]) for c in cols])
+            ax.plot(t,y,c=color,marker=marker,mec="white",lw=2.2,ms=7,label=label)
+            ax.annotate(f"{y[2]:.3f}",(16,y[2]),xytext=(-9,10) if key=="repeat" else (7,-5),
+                        textcoords="offset points",fontsize=10,color=color,ha="right" if key=="repeat" else "left")
+        ax.set_xlabel("Test commands",labelpad=10)
+        if j==0:
+            ax.legend(ncol=2,loc="upper left",bbox_to_anchor=(1.17,1.32),frameon=False,fontsize=11)
+    finish(fig,"curves_active.png",
+           "Mean RMSE across 32 systems. Labels mark 16 steps. Both policies calibrate with up to four commands and one scalar answer per word.")
+
+
+def mixing_kicks():
+    rows = read(OUT / "mixing_kicks" / "means.csv")
+    data = {(int(r["t"]), r["mode"], float(r["value"])): r for r in rows}
+    assert len(data) == len(rows) == 871 and sum(r["overlap"] == "1" for r in rows) == 96
+    fig = page(
+        "When uncertainty enters more than once",
+        "The system is known. The best possible forecast still loses accuracy when hidden shifts affect both angles along a path.",
+        h=6.6,
+    )
+    t = sorted({k[0] for k in data})
+    for j, (title, modes, limits) in enumerate([
+        ("Critical noise at two times", [
+            ("joint", .5, "Start and midpoint", WARM),
+            ("joint_crossing", .5, "Threshold approximation", ACCENT),
+            ("initial", 0, "Start alone", INK),
+        ], (.45, .86)),
+        ("Extra log precision of ν√m for m commands", [
+            ("series", 1, "Every time", WARM),
+            ("peak_crossing", 1, "Threshold approximation", ACCENT),
+            ("initial", 1, "Start alone", INK),
+        ], (.1, .76)),
+    ]):
+        ax = fig.add_axes([.07 + .48*j, .22, .405, .44])
+        ax.set_title(title, fontsize=13, loc="left", pad=12)
+        ax.set(xscale="log", ylim=limits, xlim=(3.6, 2380))
+        marks = [4, 16, 64, 256, 1024, 2048]
+        ax.set_xticks(marks, map(str, marks))
+        ax.minorticks_off()
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=RULE)
+        ax.tick_params(pad=6)
+        ax.set_xlabel("Commands", labelpad=9)
+        for key, value, label, color in modes:
+            sample = [data[m, key, value] for m in t]
+            assert all(int(r["n"]) == 262144 for r in sample)
+            lo, y, hi = [[float(r[k]) for r in sample] for k in ("low", "risk", "high")]
+            ax.fill_between(t, lo, hi, color=color, alpha=.18, lw=0)
+            ax.plot(t, y, color=color, label=label, lw=2.2)
+            if color != ACCENT:
+                ax.axhline(float(sample[0]["limit"]), color=color, ls=(0,(4,3)), lw=1.25, alpha=.8)
+        ax.legend(frameon=False, loc="upper right", fontsize=10)
+    finish(fig, "mixing_kicks.png",
+           "MSE across 262,144 paths. Shading gives simultaneous 95% bounds. Dashes mark limits. The log growth scale ν is about .376.")
+
+
+def curves_window():
+    base = OUT / "curves_window_replication"
+    items = read(base / "means.csv")
+    assert len(items) == 150 and all(int(r["n"]) == 32 for r in items)
+    rows = {r["model"]: r for r in items if r["law"] == "loops"}
+    modes = [
+        ("near_near", "Adjacent", WARM),
+        ("pool_near", "Site only", "#996114"),
+        ("near_pool", "Partner only", "#705696"),
+        ("pool_pool", "Both", ACCENT),
+        ("ideal_ideal", "True directions", MUTED),
+    ]
+    fig = page(
+        "The direction used at many sites matters most",
+        "Loops with up to eight calibration commands. We change where to pool neighboring measurements when estimating direction.",
+        h=6.6,
+    )
+    ax = fig.add_axes([.17, .23, .32, .43])
+    ax.set_title("256 locations per type", loc="left", pad=14, fontsize=13)
+    for i, (key, label, color) in enumerate(modes):
+        r = rows[f"131072_256_{key}_8"]
+        assert int(r["eligible"]) == 32 and not int(r["failed_gap_mixed"])
+        y = float(r["mixed"])
+        ax.barh(i, y, color=color, height=.55)
+        ax.text(y + .006, i, f"{y:.3f}", va="center", color=color, weight="bold")
+    ax.set(yticks=range(5), yticklabels=[x[1] for x in modes], xlim=(0, .406), ylim=(4.55, -.55))
+    ax.grid(axis="x", color=RULE)
+    ax.tick_params(pad=6)
+    ax.set_axisbelow(True)
+    ax.set_xlabel("16-command RMSE", labelpad=10)
+    ax = fig.add_axes([.569, .23, .38, .43])
+    ax.set_title("Doubling resolution still hurts", loc="left", pad=14, fontsize=13)
+    t = [4, 8, 16, 24, 32, 48]
+    cols = ("id", "eight", "mixed", "m24", "m32", "m48")
+    for n, color in [(256, ACCENT), (128, INK)]:
+        r = rows[f"131072_{n}_pool_pool_8"]
+        assert all(not int(r["failed_gap_" + k]) for k in cols)
+        ax.plot(t, [float(r[k]) for k in cols], c=color, marker="o", mec="white", lw=2.2,
+                label=f"Both, {n} locations")
+    ax.set(xticks=t, yscale="log", ylim=(.0002, 1.22))
+    ax.grid(axis="y", color=RULE)
+    ax.minorticks_off()
+    ax.tick_params(pad=6)
+    ax.legend(loc="lower right", frameon=False, fontsize=10)
+    ax.set_xlabel("Test commands", labelpad=10)
+    ax.set_ylabel("RMSE", labelpad=6)
+    finish(fig, "curves_window.png",
+           "Means over 32 systems with 131,072 noisy readings each. True directions use privileged information. Right panel uses a log scale.")
+
+
+def curve_coupling():
+    root = OUT / "curves_replication"
+    rows = read(root / "contrasts.csv")
+    fits = read(OUT / "velnorm_replication" / "means.csv")
+    panels = ["circle", "ripple", "loops"]
+    fig = page(
+        "Restricting the motion rule helps long forecasts",
+        "32 systems per condition   /   4 commands in training, 16 at test   /   mean error and separate numerical checks",
+        5.9,
+    )
+    left = fig.add_axes((0.13, 0.21, 0.39, 0.47))
+    right = fig.add_axes((0.69, 0.21, 0.26, 0.47))
+    labels = []
+    for i, name in enumerate(panels):
+        for j, level in enumerate(("mild", "strong")):
+            k = name + "_" + level
+            y = 2 * i + j
+            labels.append(name.title() + "   " + level)
+            trial = next(
+                r
+                for r in rows
+                if r["panel"] == k
+                and r["metric"] == "mixed"
+                and r["model"] == "cross7"
+                and r["control"] == "full7"
+            )
+            a, b = float(trial["candidate"]), float(trial["baseline"])
+            left.plot([a, b], [y, y], color=RULE, linewidth=3)
+            for x, color in ((a, ACCENT), (b, WARM)):
+                left.scatter(
+                    x,
+                    y,
+                    color=color,
+                    s=48,
+                    zorder=3,
+                    facecolor=color if trial["qualified"] == "32" else "white",
+                )
+            left.text(b + 0.045, y, f"{a:.3f} vs {b:.3f}", va="center", fontsize=9)
+            result = next(
+                r
+                for r in fits
+                if r["panel"] == k and r["model"] == "full_cap_base_liquid"
+            )
+            ok = int(result["eligible"])
+            right.barh(y, 32, height=0.58, color=RULE)
+            right.barh(y, ok, height=0.58, color=ACCENT)
+            right.text(33, y, f"{ok}/32", va="center", fontsize=10)
+    for ax in (left, right):
+        ax.set_ylim(5.5, -0.5)
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", color=RULE, linewidth=0.7)
+    left.set_yticks(range(6), labels, fontsize=10)
+    left.set_xticks([0, 0.4, 0.8, 1.2, 1.6])
+    left.set_xlim(-0.05, 1.83)
+    left.set_title(
+        "Cross7 (teal) vs Full7 (orange)   /   RMSE", fontsize=12, loc="left", pad=11
+    )
+    right.set_yticks(range(6), labels, fontsize=10)
+    right.set_xticks([0, 8, 16, 24, 32])
+    right.set_xlim(0, 40)
+    right.set_title(
+        "Capped liquid graft   /   eligible fits", fontsize=12, loc="left", pad=11
+    )
+    finish(
+        fig,
+        "curve_coupling.png",
+        "The hollow pair missed the short-task gate. Every capped liquid fit passed the batch probe. Many still missed the short-task criteria.",
+    )
+
+
+def graft():
+    data = read(OUT / "graft_contrasts.csv")
+    panels = [
+        ("dt2", "One update"),
+        ("margin", "Increase from ID"),
+        ("fine", "Three updates"),
+    ]
+    cases = [
+        ("swiglu", "liquid", "SwiGLU → feedback"),
+        ("gru", "liquid", "GRU → feedback"),
+        ("power", "liquid", "Timed GRU → feedback"),
+        ("affine", "liquid", "Affine → feedback"),
+        ("unit", "power", "GRU, add elapsed time"),
+        ("affine_const", "affine", "Affine, add elapsed time"),
+        ("liquid_const", "liquid", "Feedback, add elapsed time"),
+        ("constant", "two_stage", "Two-stage, add elapsed time"),
+        ("swiglu", "swi_timed", "SwiGLU, time only"),
+        ("swi_carry", "swi_decay", "SwiGLU carry, add time"),
+        ("swi_feedback", "swi_liquid", "SwiGLU feedback, add time"),
+        ("swi_decay", "swi_liquid", "SwiGLU decay, add feedback"),
+        ("two_stage", "two_stage_both", "Two-stage, last → both"),
+    ]
+    fig = page(
+        "What helps the Transformer on longer holds?",
+        "Switching system   /   24 paired training draws   /   RMSE reduction after the change   /   positive favors the change",
+        7,
+    )
+    for j, (metric, title) in enumerate(panels):
+        ax = fig.add_axes((0.251 + 0.25 * j, 0.17, 0.211, 0.54))
+        ax.axvline(0, color=INK, lw=0.85)
+        for i, (a, b, _) in enumerate(cases):
+            (item,) = [
+                r
+                for r in data
+                if r["metric"] == metric and {r["control"], r["model"]} == {a, b}
+            ]
+            sign = 1 if item["control"] == a else -1
+            mean = sign * float(item["benefit"])
+            lo, hi = sorted(sign * float(item[k]) for k in ("low", "high"))
+            good = int(item["direction"]) != 0
+            c = (ACCENT if mean > 0 else WARM) if good else MUTED
+            ax.plot([lo, hi], [i, i], color=c, lw=1.6, solid_capstyle="round")
+            ax.scatter(
+                mean, i, facecolors=c if good else "white", edgecolors=c, s=39, zorder=4
+            )
+        ax.set_ylim(len(cases) - 0.4, -0.6)
+        ax.set_title(title, fontsize=12, loc="left", pad=12)
+        ax.set_yticks(
+            range(len(cases)),
+            labels=[r[2] if j == 0 else "" for r in cases],
+            fontsize=10,
+        )
+        ax.tick_params(axis="x", labelsize=9)
+        ax.locator_params(axis="x", nbins=4)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=RULE, lw=0.7)
+    finish(
+        fig,
+        "graft.png",
+        "Bars are paired 95% intervals. Filled points meet all criteria including Holm correction across 2,208 tests. Each panel has its own scale.",
+    )
+
+
+def graft_cost():
+    rows = read(OUT / "graft_timing/means.csv")
+    entries = {
+        (r["model"], int(r["folds"])): (float(r["ms_128"]), float(r["rmse"]))
+        for r in rows
+    }
+    raw = read(OUT / "graft_timing/scores.csv")
+    scores = {
+        (r["model"], int(r["seed"]), int(r["folds"])): float(r["rmse"])
+        for r in raw
+        if r["batch"] == "128"
+    }
+    assert len(entries) == 21 and len(scores) == 504
+    assert all(v < scores[m, s, 3] for (m, s, n), v in scores.items() if n == 2)
+    fig = page(
+        "A second update helps every model. A third costs time and accuracy.",
+        "Original switching simulation    /    24 paired fits per model    /    128 autonomous paths per timed batch    /    lower is better on both axes",
+        6.65,
+    )
+    ax = fig.add_axes((0.09, 0.22, 0.54, 0.49))
+    right = fig.add_axes((0.718, 0.22, 0.244, 0.49))
+    ax.set_ylabel("Mean rollout RMSE", labelpad=10)
+    ax.set_xlabel("Milliseconds for 24 commands", labelpad=8)
+    ax.set_xlim(5.6, 32)
+    ax.set_ylim(0.0035, 0.092)
+    ax.set_yscale("log")
+    ax.set_yticks(
+        [0.005, 0.01, 0.02, 0.04, 0.08], [".005", ".010", ".020", ".040", ".080"]
+    )
+    ax.minorticks_off()
+    ax.grid(axis="y", color=RULE, lw=0.9)
+    right.set_title("Two updates per hold", fontsize=12, loc="left", pad=14)
+    right.set_xlim(0, 0.031)
+    right.set_ylim(-0.55, 6.6)
+    right.set_xlabel("Mean rollout RMSE", labelpad=8)
+    right.set_xticks([0, 0.01, 0.02, 0.03], ["0", ".01", ".02", ".03"])
+    right.grid(axis="x", color=RULE, lw=0.9)
+    for panel in (ax, right):
+        panel.set_axisbelow(True)
+    choices = [
+        ("swiglu", "SwiGLU", INK),
+        ("affine", "Affine", MUTED),
+        ("two_stage_both", "Two-stage ×2", MUTED),
+        ("two_stage", "Two-stage", MUTED),
+        ("gru", "GRU", WARM),
+        ("liquid", "Feedback", ACCENT),
+        ("low_rank", "Low rank", "#6651a4"),
+    ]
+    for n, marker in enumerate(("o", "s", "^"), 1):
+        ax.scatter(
+            [],
+            [],
+            label=f"{n} update" + ("s" if n > 1 else ""),
+            s=52,
+            color=MUTED,
+            marker=marker,
+        )
+    symbols = ax.legend(
+        ncol=3,
+        loc="lower left",
+        bbox_to_anchor=(-0.013, 1.02),
+        frameon=False,
+        handletextpad=0.2,
+        borderaxespad=0,
+    )
+    ax.add_artist(symbols)
+    right.set_yticks(range(7), [a[1] for a in choices])
+    for i, (m, label, col) in enumerate(choices):
+        x, y = np.array([entries[m, n] for n in (1, 2, 3)]).T
+        strong = col != MUTED
+        ax.plot(
+            x,
+            y,
+            color=col if strong else RULE,
+            label=label if strong else None,
+            lw=1.9 if strong else 1.2,
+            zorder=2 if strong else 1,
+        )
+        for j, mark in enumerate(("o", "s", "^")):
+            ax.scatter(
+                x[j],
+                y[j],
+                s=67 if strong else 39,
+                marker=mark,
+                color=col,
+                edgecolor="white",
+                lw=0.6,
+                zorder=4 if strong else 3,
+            )
+        right.hlines(i, 0, y[1], lw=2.2, color=col)
+        right.scatter(y[1], i, s=55, color=col)
+        right.text(
+            y[1] + 0.001,
+            i,
+            f"{y[1]:.4f}".lstrip("0"),
+            color=col,
+            va="center",
+            fontsize=10,
+        )
+    handles, titles = ax.get_legend_handles_labels()
+    ax.legend(
+        handles[3:],
+        titles[3:],
+        loc="upper right",
+        ncol=2,
+        handlelength=1.55,
+        fontsize=10.5,
+        frameon=True,
+        edgecolor="white",
+        columnspacing=1.25,
+    )
+    finish(
+        fig,
+        "graft_cost.png",
+        "RTX PRO 6000 Blackwell with cached attention and recurrent state. Points are means over fits. Each time uses the median of seven measured rounds.",
+    )
+
+
+def recordings():
+    from scripts.array_contrasts import CELLS, TYPES, baselines
+
+    refs = baselines()
+    means = {}
+    for study in ("array_eval", "response_eval"):
+        for r in read(OUT / study / "means.csv"):
+            assert int(r["n"]) == 24
+            mix = r["task"].split("_")[1]
+            key = r["model"] + ("_rollout" if study == "array_eval" else "")
+            assert (mix, key) not in means
+            means[mix, key] = float(r["longer"])
+    assert len(means) == 96
+    fig = page(
+        "A forecast from one observation on two recorded schedules",
+        "Six post-change readings, 16 channels    /    one update every six seconds    /    each dot averages 24 fits    /    lower is better",
+        6.7,
+    )
+    important = {
+        "swiglu": (INK, "o", "SwiGLU"),
+        "liquid": (WARM, "D", "Feedback"),
+        "two_stage_both": (ACCENT, "s", "Two-stage ×2"),
+        "constant_both": ("#705694", "^", "Its fixed clock"),
+    }
+    for i, (mix, title) in enumerate(
+        (
+            ("co", "CO schedule    /    64 events"),
+            ("methane", "Methane schedule    /    61 events"),
+        )
+    ):
+        ax = fig.add_axes((0.178 + 0.421 * i, 0.207, 0.365, 0.465))
+        ax.set_title(title, loc="left", fontsize=14, pad=17)
+        ax.set_xlim(0.06, 0.82)
+        ax.set_xticks(np.arange(0.1, 0.81, 0.1))
+        ax.set_xlabel("Test RMSE in training standard deviations", labelpad=9)
+        ax.set_ylim(-0.6, 5.6)
+        labels = [
+            "One-step rollout",
+            "Direct",
+            "Direct + clock",
+            "Direct + clock\n+ prior setting",
+            "Hold first reading",
+            "Curve regression",
+        ]
+        ax.set_yticks(np.arange(5, -1, -1), labels if i == 0 else [""] * 6)
+        ax.tick_params(axis="y", pad=10)
+        ax.grid(axis="x", color=RULE, lw=0.9)
+        ax.axhline(1.5, color=RULE)
+        ax.set_axisbelow(True)
+        for j, method in enumerate(TYPES):
+            y = 5 - j
+            other = sorted(
+                means[mix, m + "_" + method] for m in CELLS if m not in important
+            )
+            ax.scatter(
+                other,
+                y + np.linspace(-0.155, 0.155, len(other)),
+                s=27,
+                color="#aabac3",
+                zorder=3,
+            )
+            for off, (m, (color, marker, _)) in zip(
+                (0.245, 0.08, -0.085, -0.25), important.items(), strict=True
+            ):
+                ax.scatter(
+                    means[mix, m + "_" + method],
+                    y + off,
+                    color=color,
+                    marker=marker,
+                    s=58,
+                    edgecolor="white",
+                    lw=0.6,
+                    zorder=4,
+                )
+        for j, name in enumerate(("persist", "radial")):
+            error = refs[mix, name]["longer"]
+            ax.scatter(error, 1 - j, marker="|", color=INK, s=170, lw=2.5)
+            ax.text(
+                error + 0.02, 1 - j, f"{error:.3f}", va="center", fontsize=11, color=INK
+            )
+    for x, (color, marker, title) in zip(
+        (0.18, 0.32, 0.47, 0.63, 0.79),
+        [*important.values(), ("#aabac3", "o", "Eight others")],
+        strict=True,
+    ):
+        fig.add_artist(
+            plt.Line2D(
+                [x],
+                [0.766],
+                color=color,
+                marker=marker,
+                ms=8,
+                transform=fig.transFigure,
+            )
+        )
+        fig.text(x + 0.012, 0.766, title, va="center", fontsize=11)
+    finish(
+        fig,
+        "recordings.png",
+        "Forecasts use one early sensor vector and known settings. The two chronological tests share a platform. Every fit contributes, including those that failed validation.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -5154,6 +9472,76 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    recordings()
+    graft_cost()
+    graft()
+    curve_coupling()
+    curves_window()
+    mixing_kicks()
+    curves_active()
+    curves_identification()
+    mixing_sensitivity()
+    impact_reduction()
+    impact()
+    mixing_orders()
+    mixing_width()
+    mixing_twins()
+    encoder_fit()
+    encoder_starts()
+    mixing_jitter()
+    mixing_grid()
+    mixing_active()
+    mixing_precision()
+    mixing_risk()
+    mixing_fit()
+    switch_repeats()
+    motifs_validation()
+    motifs_window()
+    motifs_gauss()
+    motifs_effect()
+    motifs_fit()
+    switch_multiscale()
+    switch_acquisition()
+    switch_adaptation()
+    retiming()
+    switch_visibility()
+    unitary_forecasts()
+    planar_recovery()
+    planar_phase()
+    planar_switch()
+    speed_comparisons()
+    readout_uncertainty()
+    readout_switch()
+    readout_noisy()
+    endpoint_budget()
+    hidden_turns()
+    endpoint_validation()
+    endpoint_physics()
+    endpoint_cancellation()
+    torus_deployment()
+    motion_storage()
+    broad_comparisons()
+    torus_comparisons()
+    orbit_swap()
+    orbit_comparisons()
+    solver_rates()
+    flow_rates()
+    frequency()
+    sensor_calibration()
+    surface_parameters()
+    detector_gap()
+    target_gain()
+    clock_holdout()
+    signed_choice()
+    signed_clock()
+    order_filter()
+    learned_ranks()
+    hidden_changes()
+    rank_cost()
+    harmonic_selection()
+    polarity()
+    innovation_length()
+    feature_length()
     evidence_replication()
     one_change()
     filter_cost()

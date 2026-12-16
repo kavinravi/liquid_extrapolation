@@ -1,0 +1,7 @@
+# Checking rare disagreements in long forecasts
+
+16 December 2026 UTC. Supplementary numerical diagnostic selected after the [active](mixing_active_replication.md), [grid](mixing_grid_replication.md) and [actuation](mixing_jitter_replication.md) experiments. Preserve all decisions, including the system-mean precision checks. Use [every Soft discrepancy](../scripts/mixing_extremes.py) exceeding .001 in absolute difference of conditional loss between double and extended precision. The archived counts are zero, one and 83, respectively.
+
+Reconstruct the physical sine and cosine inputs with true phase zero and starting point zero, using symmetry. Simulate the two absolute paths together with the derivative of the predicted path. Integrate over the query analytically. Use the original rounded phase differences and covariance. Compute each outlier at both 80 and 110 decimal digits, requiring equality when rounded to double. Also recompute at 110 digits with the two saved phase vectors subtracted directly at that precision. This checks how much finite precision in preparing the relative inputs contributes. It cannot remove errors in the acquired training labels or in estimating parameters. These are selected extremes. They cannot measure typical loss or independently certify every trajectory.
+
+One low-priority CPU worker, up to five minutes including replay. Allow 10 MiB privately. No GPU.

@@ -1,0 +1,13 @@
+# A direct short transition by shifting late time weights
+
+15 December 2026 UTC. Development experiment on 45991 only. Test the [exact population formula](endpoint_rates.md#estimation-by-shifting-the-weight) after the existing finite Fourier regressions. This uses the independently fitted displacement regression as an input and no velocity model. The theorem uses a different smoothing method for its worst-case guarantee. The purpose here is to check the identity on numerical estimates and expose practical errors.
+
+Reuse the eight training-only displacement fits at each of the following settings from [the convergence study](endpoint_convergence.md). Use regression bandwidths eight, ten and twelve at degree nineteen with the 512-step cap and without drift subtraction. The full displacement convention is $G_t(x)=x+t e_1+R(x,t)$. All fitting observations have durations between one and two. No new training.
+
+For each desired step $0<h\le1/2$ use the late-time weight $w$ on $[1,1.5]$ and its shift $w(\cdot-h)$. Test an atom at $1.25$, the uniform density on the window, and the normalized $6z(1-z)$ with $z=2(t-1)$. Integrate the time polynomial analytically by a Gauss rule of sufficient order. For an estimated time average $U_h(x)=\int w(r)R(x,r+h)\,dr$ solve for the next state $y$ using
+$$
+ y+U_0(y)=x+h e_1+U_h(x).
+$$
+Start Newton iteration at the unit translation plus fitted constant drift times the requested duration, with eight updates. Record every iterate, residual and smallest singular value. Failure to reach absolute residual $10^{-9}$ on a point is a failure for that prediction, even if it happens to forecast well. Keep finite answers. Abort on a singular solve or nonfinite result. Compare two versus eight calls to this map per unit of time, rounded up separately on the four groups. For all 128 points per group use respectively 2, 4, 2 and 6 equal substeps at the lower setting and four times as many at the higher setting, so the scheduled maximum substep is respected throughout.
+
+Use the same query bank as the prior pilots. Compare these direct answers with the [bandwidth-eight velocity inversion](endpoint_convergence.md) on the same regression. As an unconstrained temporal extrapolation control, evaluate the fitted displacement polynomial itself once at each query time. This last control can grow very quickly away from the interval. Test the inverse formula on analytic translations and independent nonlinear changes of coordinates. Record scores, predictions, numerical conditioning, identified failures, timings and file digests. Two exact passes with a single low-priority CPU worker, GPU devices hidden, at most 25 minutes and 2 GiB.

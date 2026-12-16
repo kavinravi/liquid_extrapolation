@@ -1,0 +1,146 @@
+{
+  "tasks": [
+    "attitude_dev"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "attitude.models:Sequence",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "attitude.models:Sequence",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "attitude.models:Sequence",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "cfc": {
+      "factory": "attitude.models:Sequence",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "affine": {
+      "factory": "attitude.models:Sequence",
+      "kwargs": {
+        "kind": "affine"
+      }
+    },
+    "delta": {
+      "factory": "attitude.models:Sequence",
+      "kwargs": {
+        "kind": "delta"
+      }
+    },
+    "spiral": {
+      "factory": "attitude.models:Sequence",
+      "kwargs": {
+        "kind": "spiral"
+      }
+    },
+    "standalone": {
+      "factory": "attitude.models:Sequence",
+      "kwargs": {
+        "kind": "standalone"
+      }
+    },
+    "axis_static": {
+      "factory": "attitude.models:Sequence",
+      "kwargs": {
+        "kind": "axis_static"
+      }
+    },
+    "axis_phase": {
+      "factory": "attitude.models:Sequence",
+      "kwargs": {
+        "kind": "axis_phase"
+      }
+    },
+    "axis_rate": {
+      "factory": "attitude.models:Sequence",
+      "kwargs": {
+        "kind": "axis_rate"
+      }
+    },
+    "axis": {
+      "factory": "attitude.models:Sequence",
+      "kwargs": {
+        "kind": "axis"
+      }
+    },
+    "blind": {
+      "factory": "attitude.models:Motion",
+      "kwargs": {
+        "kind": "blind"
+      }
+    },
+    "rigid": {
+      "factory": "attitude.models:Motion",
+      "kwargs": {
+        "kind": "rigid"
+      }
+    },
+    "linear": {
+      "factory": "attitude.models:Motion",
+      "kwargs": {
+        "kind": "linear"
+      }
+    },
+    "fixed": {
+      "factory": "attitude.models:Motion",
+      "kwargs": {
+        "kind": "fixed"
+      }
+    },
+    "learned": {
+      "factory": "attitude.models:Motion",
+      "kwargs": {
+        "kind": "learned"
+      }
+    },
+    "phase": {
+      "factory": "attitude.models:Motion",
+      "kwargs": {
+        "kind": "phase"
+      }
+    },
+    "rate": {
+      "factory": "attitude.models:Motion",
+      "kwargs": {
+        "kind": "rate"
+      }
+    },
+    "both": {
+      "factory": "attitude.models:Motion",
+      "kwargs": {
+        "kind": "both"
+      }
+    }
+  },
+  "seeds": [
+    47991
+  ],
+  "baseline": "swiglu",
+  "eval_size": 2048,
+  "training": {
+    "width": 36,
+    "steps": 384,
+    "warmup": 24,
+    "batch_size": 32
+  },
+  "extra_sources": [
+    "notes/broad_design.md",
+    "notes/broad_pilot.md",
+    "attitude/sources.json",
+    "turns/__init__.py",
+    "turns/models.py",
+    "turns/__main__.py"
+  ]
+}

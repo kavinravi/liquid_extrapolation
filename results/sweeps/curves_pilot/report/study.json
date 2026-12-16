@@ -1,0 +1,192 @@
+{
+  "identity": "413b0773e218e8022c3f9d5f3506e3f56272d87610d7afe3a37e712f8d142b00",
+  "config": {
+    "eval_size": 512,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "raw_swiglu",
+    "extra_sources": [
+      "notes/curves_pilot.md",
+      "mixing/__init__.py",
+      "readouts/__init__.py"
+    ],
+    "tasks": [
+      "curves_circle_mild",
+      "curves_circle_strong",
+      "curves_ripple_mild",
+      "curves_ripple_strong",
+      "curves_loops_mild",
+      "curves_loops_strong"
+    ],
+    "models": {
+      "raw_swiglu": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "raw_swiglu"
+        }
+      },
+      "raw_liquid": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "raw_liquid"
+        }
+      },
+      "raw_gru": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "raw_gru"
+        }
+      },
+      "raw_cfc": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "raw_cfc"
+        }
+      },
+      "plane_swiglu": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "plane_swiglu"
+        }
+      },
+      "plane_liquid": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "plane_liquid"
+        }
+      },
+      "plane_gru": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "plane_gru"
+        }
+      },
+      "plane_cfc": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "plane_cfc"
+        }
+      },
+      "series_swiglu": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "series_swiglu"
+        }
+      },
+      "series_liquid": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "series_liquid"
+        }
+      },
+      "series_gru": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "series_gru"
+        }
+      },
+      "series_cfc": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "series_cfc"
+        }
+      },
+      "full1": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "full1"
+        }
+      },
+      "full7": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "full7"
+        }
+      },
+      "cross1": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "cross1"
+        }
+      },
+      "cross7": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "cross7"
+        }
+      },
+      "gate7": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "gate7"
+        }
+      },
+      "static7": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "static7"
+        }
+      },
+      "local7": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "local7"
+        }
+      },
+      "neural": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "neural"
+        }
+      },
+      "frozen": {
+        "factory": "curves.models:model",
+        "kwargs": {
+          "kind": "frozen"
+        }
+      }
+    },
+    "seeds": [
+      61092
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 126,
+      "sha256": "56bd01e5d333edd4ab7bde015cd9792a0ebc8ecb0f73e62e4f3e73d37cb18b32"
+    },
+    "attempts.csv": {
+      "rows": 126,
+      "sha256": "56bd01e5d333edd4ab7bde015cd9792a0ebc8ecb0f73e62e4f3e73d37cb18b32"
+    },
+    "metrics.csv": {
+      "rows": 5198,
+      "sha256": "235a973f8c24b09f1316fa6d9a5752ff06d7e11886c7ceb4b2dfdc790df27079"
+    },
+    "summary.csv": {
+      "rows": 126,
+      "sha256": "2c746d026140a15e46fc3e07759d90a02f9384feb9307200618bc00f2507049f"
+    },
+    "paired.csv": {
+      "rows": 120,
+      "sha256": "f55a2f67221289802fb9c2daadd403320ec00822b1a74f26a2b2d4ffa401b67b"
+    },
+    "pairs.csv": {
+      "rows": 107,
+      "sha256": "93201d716f07d439bafeaba297796a4d699defe96ce1c096915a1086465fe011"
+    },
+    "curves.csv": {
+      "rows": 1017,
+      "sha256": "5e6ab56e85a687db631bcd965442e1943800151ac6e7a7e1bf9d7a314f2ff7a4"
+    }
+  }
+}

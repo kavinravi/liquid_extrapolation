@@ -1,0 +1,143 @@
+{
+  "tasks": [
+    "signed_curve0",
+    "signed_curve1",
+    "signed_curve2",
+    "signed_mix0",
+    "signed_mix1",
+    "signed_mix2"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "feedback": {
+      "factory": "evidence.models:model",
+      "kwargs": {
+        "kind": "feedback"
+      }
+    },
+    "late_feedback": {
+      "factory": "signed:model",
+      "kwargs": {
+        "rule": "feedback"
+      }
+    },
+    "late_linear": {
+      "factory": "signed:model",
+      "kwargs": {
+        "rule": "linear"
+      }
+    },
+    "late_disk": {
+      "factory": "signed:model",
+      "kwargs": {
+        "rule": "disk"
+      }
+    },
+    "late_liquid": {
+      "factory": "signed:model",
+      "kwargs": {
+        "rule": "liquid"
+      }
+    },
+    "late_gru": {
+      "factory": "signed:model",
+      "kwargs": {
+        "rule": "gru"
+      }
+    },
+    "late_fixed": {
+      "factory": "signed:model",
+      "kwargs": {
+        "rule": "feedback",
+        "fixed": true
+      }
+    },
+    "scalar": {
+      "factory": "signed:model",
+      "kwargs": {
+        "strength": 1
+      }
+    },
+    "linear": {
+      "factory": "signed:model",
+      "kwargs": {
+        "strength": 0
+      }
+    },
+    "soft": {
+      "factory": "signed:model",
+      "kwargs": {
+        "strength": 0.5
+      }
+    },
+    "strong": {
+      "factory": "signed:model",
+      "kwargs": {
+        "strength": 2
+      }
+    },
+    "learn": {
+      "factory": "signed:model",
+      "kwargs": {
+        "strength": "learn"
+      }
+    },
+    "fixed": {
+      "factory": "signed:model",
+      "kwargs": {
+        "strength": 1,
+        "fixed": true
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    32959
+  ],
+  "case_seed": null,
+  "eval_size": 128,
+  "eval_batch": 32,
+  "training": {
+    "width": 32,
+    "batch_size": 32,
+    "steps": 768,
+    "warmup": 48
+  },
+  "extra_sources": [
+    "curved/__init__.py",
+    "curved/__main__.py",
+    "feature/__init__.py",
+    "feature/__main__.py",
+    "innovation/__init__.py",
+    "sensor/__init__.py",
+    "sensor/__main__.py",
+    "latent/__init__.py",
+    "aliasing/__init__.py",
+    "deformations/__init__.py",
+    "transport/__init__.py",
+    "time_input/__init__.py",
+    "scripts/feature_scores.py",
+    "harmonic/__init__.py",
+    "interactions/__init__.py",
+    "scripts/signed_scores.py",
+    "notes/signed_pilot.md",
+    "notes/learning_changes.md"
+  ]
+}

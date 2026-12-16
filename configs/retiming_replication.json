@@ -1,0 +1,148 @@
+{
+  "tasks": [
+    "retiming_linear_unit_fixed",
+    "retiming_linear_unit_jitter",
+    "retiming_linear_unit_even",
+    "retiming_linear_unit_adjacent",
+    "retiming_linear_oblique_fixed",
+    "retiming_linear_oblique_jitter",
+    "retiming_linear_oblique_even",
+    "retiming_linear_oblique_adjacent",
+    "retiming_coupled_unit_fixed",
+    "retiming_coupled_unit_jitter",
+    "retiming_coupled_unit_even",
+    "retiming_coupled_unit_adjacent",
+    "retiming_coupled_oblique_fixed",
+    "retiming_coupled_oblique_jitter",
+    "retiming_coupled_oblique_even",
+    "retiming_coupled_oblique_adjacent",
+    "retiming_vortices_unit_fixed",
+    "retiming_vortices_unit_jitter",
+    "retiming_vortices_unit_even",
+    "retiming_vortices_unit_adjacent",
+    "retiming_vortices_oblique_fixed",
+    "retiming_vortices_oblique_jitter",
+    "retiming_vortices_oblique_even",
+    "retiming_vortices_oblique_adjacent"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "shear": {
+      "factory": "readouts.models:Sequence",
+      "kwargs": {
+        "kind": "shear"
+      }
+    },
+    "field": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "field"
+      }
+    },
+    "refined": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "refined"
+      }
+    },
+    "drift": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "drift"
+      }
+    },
+    "context_swiglu": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "context_gru": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "context_liquid": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "context_shear": {
+      "factory": "planar.models:Field",
+      "kwargs": {
+        "kind": "shear"
+      }
+    },
+    "clock": {
+      "factory": "retiming.models:clock"
+    },
+    "kick": {
+      "factory": "retiming.models:Kick"
+    },
+    "shifted": {
+      "factory": "retiming.models:Kick",
+      "kwargs": {
+        "shifted": true
+      }
+    }
+  },
+  "seeds": [
+    56101,
+    56102,
+    56103,
+    56104,
+    56105,
+    56106,
+    56107,
+    56108,
+    56109,
+    56110,
+    56111,
+    56112,
+    56113,
+    56114,
+    56115,
+    56116,
+    56117,
+    56118,
+    56119,
+    56120,
+    56121,
+    56122,
+    56123,
+    56124
+  ],
+  "baseline": "swiglu",
+  "eval_size": 256,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 64
+  },
+  "extra_sources": [
+    "notes/retiming_pilot.md",
+    "torus/__init__.py",
+    "orbits/__init__.py",
+    "notes/retiming_replication.md"
+  ]
+}

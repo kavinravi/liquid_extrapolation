@@ -1,0 +1,186 @@
+{
+  "identity": "b6f77278d37b0a6c34dfe8f37f67112cda4d95ebad1146c1080dfd2b79de40b0",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "notes/retiming_pilot.md",
+      "torus/__init__.py",
+      "orbits/__init__.py",
+      "notes/retiming_replication.md"
+    ],
+    "tasks": [
+      "retiming_linear_unit_fixed",
+      "retiming_linear_unit_jitter",
+      "retiming_linear_unit_even",
+      "retiming_linear_unit_adjacent",
+      "retiming_linear_oblique_fixed",
+      "retiming_linear_oblique_jitter",
+      "retiming_linear_oblique_even",
+      "retiming_linear_oblique_adjacent",
+      "retiming_coupled_unit_fixed",
+      "retiming_coupled_unit_jitter",
+      "retiming_coupled_unit_even",
+      "retiming_coupled_unit_adjacent",
+      "retiming_coupled_oblique_fixed",
+      "retiming_coupled_oblique_jitter",
+      "retiming_coupled_oblique_even",
+      "retiming_coupled_oblique_adjacent",
+      "retiming_vortices_unit_fixed",
+      "retiming_vortices_unit_jitter",
+      "retiming_vortices_unit_even",
+      "retiming_vortices_unit_adjacent",
+      "retiming_vortices_oblique_fixed",
+      "retiming_vortices_oblique_jitter",
+      "retiming_vortices_oblique_even",
+      "retiming_vortices_oblique_adjacent"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "liquid": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "shear": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "shear"
+        }
+      },
+      "field": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "field"
+        }
+      },
+      "refined": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "refined"
+        }
+      },
+      "drift": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "drift"
+        }
+      },
+      "context_swiglu": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "context_gru": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "context_liquid": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "context_shear": {
+        "factory": "planar.models:Field",
+        "kwargs": {
+          "kind": "shear"
+        }
+      },
+      "clock": {
+        "factory": "retiming.models:clock"
+      },
+      "kick": {
+        "factory": "retiming.models:Kick"
+      },
+      "shifted": {
+        "factory": "retiming.models:Kick",
+        "kwargs": {
+          "shifted": true
+        }
+      }
+    },
+    "seeds": [
+      56101,
+      56102,
+      56103,
+      56104,
+      56105,
+      56106,
+      56107,
+      56108,
+      56109,
+      56110,
+      56111,
+      56112,
+      56113,
+      56114,
+      56115,
+      56116,
+      56117,
+      56118,
+      56119,
+      56120,
+      56121,
+      56122,
+      56123,
+      56124
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 8064,
+      "sha256": "e08274ec6c3e82ec6b87e79db887c526ed25262353010554ad115922bbb213a6"
+    },
+    "attempts.csv": {
+      "rows": 8064,
+      "sha256": "e08274ec6c3e82ec6b87e79db887c526ed25262353010554ad115922bbb213a6"
+    },
+    "metrics.csv": {
+      "rows": 274176,
+      "sha256": "08c1c8a944472c5f3f51eb3861eb0cc27f2c9a4a5f36afb9910d12314efc5c13"
+    },
+    "summary.csv": {
+      "rows": 336,
+      "sha256": "a2d669f15664d71892f220ae07ff21786a6af3612ddbba9e5eefe6dba24beeb3"
+    },
+    "paired.csv": {
+      "rows": 312,
+      "sha256": "de0bf0f64334ff069ddc18e421578449e6def828262f6798b655f3c5a5788983"
+    },
+    "pairs.csv": {
+      "rows": 7488,
+      "sha256": "b17cf5b1897d83509208011b8899554f0fc1850b4071cca1b307cdf60ba6b0fc"
+    },
+    "curves.csv": {
+      "rows": 3696,
+      "sha256": "7ff2b7f900fe7c3b991e8050f42c40fac1d82e68ac19753f69c259e9e23399ad"
+    }
+  }
+}

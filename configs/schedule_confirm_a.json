@@ -1,0 +1,122 @@
+{
+  "tasks": [
+    "schedule_lag_hidden",
+    "schedule_lag_visible",
+    "schedule_valve_hidden",
+    "schedule_valve_visible",
+    "schedule_exchange_hidden",
+    "schedule_exchange_visible",
+    "schedule_spring_hidden",
+    "schedule_spring_visible",
+    "schedule_lag_direct",
+    "schedule_valve_direct"
+  ],
+  "models": {
+    "swiglu": "swiglu",
+    "gru": "gru",
+    "power": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "power"
+      }
+    },
+    "affine": "affine",
+    "liquid": "liquid",
+    "liquid_const": "liquid_const",
+    "low_rank": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "LowRank"
+      }
+    },
+    "two_stage_both": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "placement": "both"
+      }
+    },
+    "split_none": "split_none",
+    "split_rate": "split_rate",
+    "split_value": "split_value",
+    "split_both": "split_both",
+    "unit": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "unit"
+      }
+    },
+    "constant_both": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "constant": true,
+        "placement": "both"
+      }
+    },
+    "no_carry_both": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "carry": false,
+        "placement": "both"
+      }
+    },
+    "swi_decay": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": true,
+        "carry": true,
+        "feedback": false
+      }
+    },
+    "swi_liquid": {
+      "factory": "grafts:model",
+      "kwargs": {
+        "timed": true,
+        "carry": true,
+        "feedback": true
+      }
+    },
+    "cfc": "cfc"
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    71327,
+    71328,
+    71329,
+    71330,
+    71331,
+    71332,
+    71333,
+    71334,
+    71335,
+    71336,
+    71337,
+    71338,
+    71339,
+    71340,
+    71341,
+    71342
+  ],
+  "eval_size": 128,
+  "training": {
+    "width": 48,
+    "steps": 768,
+    "batch_size": 32,
+    "warmup": 64,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "dynamics/clock.py",
+    "plants/__init__.py",
+    "plants/__main__.py",
+    "notes/plant_pilot.md",
+    "notes/held_duration.md",
+    "scheduling/__init__.py",
+    "scheduling/__main__.py",
+    "notes/scheduling.md",
+    "notes/schedule_pilot.md",
+    "notes/schedule_confirmation.md"
+  ]
+}

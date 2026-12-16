@@ -1,0 +1,188 @@
+{
+  "identity": "4c172a3e193f2d91664908a5be37ac163a9d45b9fb0ec75b525e3cdc89b3e6a1",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "notes/readout_pilot.md"
+    ],
+    "tasks": [
+      "readouts_slow",
+      "readouts_linear",
+      "readouts_cross",
+      "readouts_ripple",
+      "readouts_fullp",
+      "readouts_fullm",
+      "readouts_weakp",
+      "readouts_weakm",
+      "readouts_blindp",
+      "readouts_blindm"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "gru"
+        }
+      },
+      "liquid": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "liquid"
+        }
+      },
+      "cfc": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "cfc"
+        }
+      },
+      "affine": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "affine"
+        }
+      },
+      "delta": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "delta"
+        }
+      },
+      "spiral": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "spiral"
+        }
+      },
+      "standalone": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "standalone"
+        }
+      },
+      "shear": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "shear"
+        }
+      },
+      "translation": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "translation"
+        }
+      },
+      "left": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "left"
+        }
+      },
+      "parallel": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "parallel"
+        }
+      },
+      "tangent": {
+        "factory": "readouts.models:Sequence",
+        "kwargs": {
+          "kind": "tangent"
+        }
+      },
+      "uniform": {
+        "factory": "readouts.models:Motion",
+        "kwargs": {
+          "kind": "uniform"
+        }
+      },
+      "shear1": {
+        "factory": "readouts.models:Motion",
+        "kwargs": {
+          "kind": "shear1"
+        }
+      },
+      "shear2": {
+        "factory": "readouts.models:Motion",
+        "kwargs": {
+          "kind": "shear2"
+        }
+      },
+      "negative": {
+        "factory": "readouts.models:Motion",
+        "kwargs": {
+          "kind": "negative"
+        }
+      },
+      "zero": {
+        "factory": "readouts.models:Motion",
+        "kwargs": {
+          "kind": "zero"
+        }
+      },
+      "euler": {
+        "factory": "readouts.models:Motion",
+        "kwargs": {
+          "kind": "euler"
+        }
+      },
+      "held": {
+        "factory": "readouts.models:Motion",
+        "kwargs": {
+          "kind": "held"
+        }
+      }
+    },
+    "seeds": [
+      50991
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 200,
+      "sha256": "377441f8777c92a5d7a3bc9a522efd714a55f896110cdb8b3ceeedbbac22658a"
+    },
+    "attempts.csv": {
+      "rows": 200,
+      "sha256": "377441f8777c92a5d7a3bc9a522efd714a55f896110cdb8b3ceeedbbac22658a"
+    },
+    "metrics.csv": {
+      "rows": 5600,
+      "sha256": "c0404b5e997d26d5ac88b5ed6dfcd0711cf3266e2a42e502a05bad401e37ee9d"
+    },
+    "summary.csv": {
+      "rows": 200,
+      "sha256": "93f3738f36e813b4dacffd1838256fa1c8560bc82cd2b0be31248183919d9c3d"
+    },
+    "paired.csv": {
+      "rows": 190,
+      "sha256": "74720cbff913d81cf7c3916df39b315aee5ebaee6697347c39e57a4b4ae0d402"
+    },
+    "pairs.csv": {
+      "rows": 190,
+      "sha256": "314c25308bf7f8382217b7a30145b9eca732c5527c5737048833d5feea610f87"
+    },
+    "curves.csv": {
+      "rows": 1800,
+      "sha256": "b00ff94fe19777a87f0b726ee369e76d5a24112877c7dfce2e9a405d5040cf6d"
+    }
+  }
+}

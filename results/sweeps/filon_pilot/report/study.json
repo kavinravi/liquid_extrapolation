@@ -1,0 +1,206 @@
+{
+  "identity": "80d5c7aec514d5c6b767d0063e3e413de968b6692858d83e2d9a9345118202b5",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "mean_4",
+    "extra_sources": [
+      "orbits/__init__.py",
+      "orbits/models.py",
+      "notes/orbit_pilot.md",
+      "notes/orbit_integrators.md",
+      "notes/torus_pilot.md",
+      "notes/filon_pilot.md",
+      "torus/__init__.py",
+      "torus/__main__.py",
+      "torus/models.py"
+    ],
+    "tasks": [
+      "torus_shear_unit",
+      "torus_shear_oblique",
+      "torus_cells_unit",
+      "torus_cells_oblique",
+      "torus_coupled_unit",
+      "torus_coupled_oblique",
+      "torus_vortices_unit",
+      "torus_vortices_oblique"
+    ],
+    "models": {
+      "residual_1": {
+        "factory": "filon:Residual",
+        "kwargs": {
+          "steps": 1
+        }
+      },
+      "picard_mean_2_1": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 1,
+          "rounds": 2,
+          "drift": "mean"
+        }
+      },
+      "picard_mean_3_1": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 1,
+          "rounds": 3,
+          "drift": "mean"
+        }
+      },
+      "picard_mean_4_1": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 1,
+          "rounds": 4,
+          "drift": "mean"
+        }
+      },
+      "picard_zero_4_1": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 1,
+          "rounds": 4,
+          "drift": "zero"
+        }
+      },
+      "picard_unit_4_1": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 1,
+          "rounds": 4,
+          "drift": "unit"
+        }
+      },
+      "residual_2": {
+        "factory": "filon:Residual",
+        "kwargs": {
+          "steps": 2
+        }
+      },
+      "picard_mean_2_2": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 2,
+          "rounds": 2,
+          "drift": "mean"
+        }
+      },
+      "picard_mean_3_2": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 2,
+          "rounds": 3,
+          "drift": "mean"
+        }
+      },
+      "picard_mean_4_2": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 2,
+          "rounds": 4,
+          "drift": "mean"
+        }
+      },
+      "picard_zero_4_2": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 2,
+          "rounds": 4,
+          "drift": "zero"
+        }
+      },
+      "picard_unit_4_2": {
+        "factory": "filon:Filon",
+        "kwargs": {
+          "steps": 2,
+          "rounds": 4,
+          "drift": "unit"
+        }
+      },
+      "rk4_4": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "rk4",
+          "steps": 4,
+          "band": 4
+        }
+      },
+      "fourier_8": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "fourier",
+          "steps": 8,
+          "band": 4
+        }
+      },
+      "average_8": {
+        "factory": "charted:OrbitModel",
+        "kwargs": {
+          "frame": "average",
+          "steps": 8,
+          "band": 4
+        }
+      },
+      "mean_8": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "mean",
+          "steps": 8,
+          "band": 4
+        }
+      },
+      "mean_4": {
+        "factory": "torus.models:Line",
+        "kwargs": {
+          "rule": "mean",
+          "steps": 4,
+          "band": 4
+        }
+      }
+    },
+    "seeds": [
+      45991
+    ],
+    "training": {
+      "width": 32,
+      "steps": 512,
+      "warmup": 32,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 136,
+      "sha256": "aa1e3ba159bfe67102f8c1224a2959c77b4acb8006f4161273523102e5d3cb0b"
+    },
+    "attempts.csv": {
+      "rows": 136,
+      "sha256": "aa1e3ba159bfe67102f8c1224a2959c77b4acb8006f4161273523102e5d3cb0b"
+    },
+    "metrics.csv": {
+      "rows": 2040,
+      "sha256": "2b57209f6f8ff540efbae69b7b66976f516f0085d8ef7cbd7a28c36314f0aad2"
+    },
+    "summary.csv": {
+      "rows": 136,
+      "sha256": "29f3fa5e8a2018d00d2b68c0903c548da2759963b415c9a7d5e323be29fe3a5b"
+    },
+    "paired.csv": {
+      "rows": 128,
+      "sha256": "b6904a63de5aab5c405ab7df146cc2a24f31d0259698f6a2e1333ac00524681d"
+    },
+    "pairs.csv": {
+      "rows": 128,
+      "sha256": "3ad21ed2939b987649b06dfc2948e45cd93bd8d02bda07a79d1e09d9a70aa415"
+    },
+    "curves.csv": {
+      "rows": 680,
+      "sha256": "9b1277ed97a8c2f22eaf9c3e5aae4a510256ec0b47d90b505b3ff9d17b9fe143"
+    }
+  }
+}

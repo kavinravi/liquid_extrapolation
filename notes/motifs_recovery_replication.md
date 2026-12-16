@@ -1,0 +1,23 @@
+# Do the predicted thresholds separate the two kinds of motion?
+
+15 December 2026. [Estimator](motifs_recovery.md) · [Comparisons with gradient fits](motifs_replication.md) · [Derivation](switch_fit.md)
+
+In the one-draw pilot all 288 scores replayed and 286 passed ID. Control Contraction with Peel on the original readings gave paired Probe RMSE .652, .005 and .004 on Sign, .223, .220 and .012 on Damping and .013, .014 and .012 on Dense. The first drop for Sign and the second for Damping are consistent with the visibility calculation. Generic dense systems may already have full population information at the shortest coverage. The raw integral estimator did considerably worse than the control variate in these examples. This protocol tests those observations on the paired 32 draws. Keep all settings, including the test functions, solver, clipping, time distribution, two noise levels and pairing, unchanged.
+
+Use all 18 archived training conditions per draw, 57101–57132, exactly as in the [matched order replication](motifs_replication.md). No new labels or holdout access. Retain every score and parameter diagnostic, and verify the probe RMS against the error decomposition. Verify identical predictions on the blind pairs, subdivision consistency, solver bounds, exact replay of all non-timing quantities and source and data digests. No selection by the quality of a fit.
+
+## Tests
+
+Use the same RMS aggregation, qualification rules and practical and statistical criteria as the matched order replication. Call a method the complete choice of matrix class, control variate, noise and sensor. This gives sixteen methods. The earlier fifteen gradient fits are distinct controls.
+
+1. Compare all three training order pairs within each method. Within each of two noise levels and three orders vary each one of matrix class, variance reduction and sensor estimate at a time, fixing the other two settings. Candidate is greater coverage, Contractive, Control or Refit respectively. This gives $16\cdot3+2\cdot3\cdot12=120$ pairs.
+2. On clean data at each order compare Control Contraction Peel against each of the earlier SwiGLU, GRU, Liquid, Read Liquid, Skew, One and Full. Also compare Control Skew Peel against the trained Skew. These add 24 pairs. Differences include the estimation procedure and may also include priors and constraints. The small structured affine models implement the same form of recurrent prediction for the two Skew methods and the two general contractions, with different constraints during fitting.
+3. For each of these 144 pairs test Probe, gain beyond ID, Swap and Chain on all three panels, and error in the half difference on the two paired panels. This gives $144\cdot14=2016$ tests.
+4. For **each of all 31 predictors** let $R_{p,j}$ be a draw's Probe RMSE in panel $p\in\{S,D,G\}$ for Sign, Damping and Dense and $j=2,3,4$ for the three orders. Define $a_p=R_{p,2}-R_{p,3}$ and $b_p=R_{p,3}-R_{p,4}$. Test the five changes $a_S-b_S$, $b_D-a_D$, $(a_S-b_S)+(b_D-a_D)$, $a_S-a_G$ and $b_D-b_G$. The first two ask whether the larger improvement comes precisely when the needed pattern first appears. The third asks whether the response to increasing coverage differs across the two obstructions. The last two compare with the same change on general systems. Require an absolute change of at least .01, in place of the relative and absolute RMSE thresholds. Apply the ID and first-attempt rule to every participating fit, with both signs eligible. These add 155 tests.
+5. For the same 31 predictors test Sign Three, Sign Four and Damping Four each against the appropriate **blind** floor given by half the RMS difference of the two probe target vectors on that draw. The floor is a lower bound on the error of any common predictor when the training information is identical. These are paired tests of the RMSE difference with the usual practical rule, adding 93 tests. Only the fitted model needs ID qualification.
+
+One Holm family over the 2,264 two-sided paired sign tests. Keep all other diagnostics descriptive. Evidence of passing the floor requires lower error. A decision in the opposite direction is a quantified shortfall. The floor alone does not require any distributional inference. Do not treat the law-specific probes as identical tasks or the different noise conditions as independent draws.
+
+## Resources
+
+9,216 scores and 3,072 paired decompositions. The single pilot draw took twenty seconds per pass on one CPU thread and occupied 103 MB privately. Allow 35 minutes each for two low-priority CPU workers including replay, with 5 GiB private space. No GPU. Use the existing raw banks only after all first-pass training records needed to verify them are available.

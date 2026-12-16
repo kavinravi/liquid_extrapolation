@@ -1,0 +1,159 @@
+{
+  "identity": "fdb221d907c10c049ddfb9bf187c89baedd65ce9b63aa2ce4ffc2d42b7ecd355",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 32,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "notes/interaction_pilot.md",
+      "curved/__init__.py",
+      "curved/__main__.py",
+      "feature/__init__.py",
+      "feature/__main__.py",
+      "innovation/__init__.py",
+      "sensor/__init__.py",
+      "sensor/__main__.py",
+      "latent/__init__.py",
+      "aliasing/__init__.py",
+      "deformations/__init__.py",
+      "transport/__init__.py",
+      "time_input/__init__.py",
+      "scripts/feature_scores.py",
+      "harmonic/__init__.py",
+      "scripts/interaction_scores.py"
+    ],
+    "tasks": [
+      "feature_twist",
+      "feature_even",
+      "feature_single",
+      "feature_poly"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "swiglu"
+        }
+      },
+      "feedback": {
+        "factory": "evidence.models:model",
+        "kwargs": {
+          "kind": "feedback"
+        }
+      },
+      "cosine": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 0
+        }
+      },
+      "series3": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 3
+        }
+      },
+      "series8": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8
+        }
+      },
+      "series16": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 16
+        }
+      },
+      "full8": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8,
+          "full": true
+        }
+      },
+      "linear8": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8,
+          "rule": "linear"
+        }
+      },
+      "late8_feedback": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8,
+          "rule": "feedback",
+          "table": false
+        }
+      },
+      "late8_linear": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8,
+          "rule": "linear",
+          "table": false
+        }
+      },
+      "late8_liquid": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8,
+          "rule": "liquid",
+          "table": false
+        }
+      },
+      "late8_gru": {
+        "factory": "interactions:model",
+        "kwargs": {
+          "degree": 8,
+          "rule": "gru",
+          "table": false
+        }
+      }
+    },
+    "seeds": [
+      29783
+    ],
+    "training": {
+      "width": 32,
+      "steps": 768,
+      "warmup": 48,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 48,
+      "sha256": "c65ddddb3e72b9df1a116dd04b4a9d631a833fb59ab9861ee4f1f89d87849a8e"
+    },
+    "attempts.csv": {
+      "rows": 48,
+      "sha256": "c65ddddb3e72b9df1a116dd04b4a9d631a833fb59ab9861ee4f1f89d87849a8e"
+    },
+    "metrics.csv": {
+      "rows": 1152,
+      "sha256": "886a437aee6403f3cb25a497aff86e6a28b87ee5b18879387d505bfd26de1aec"
+    },
+    "summary.csv": {
+      "rows": 48,
+      "sha256": "ca37677201a945b54a3713fb1cd595205828b25f868404bd0b42ed8585b10eec"
+    },
+    "paired.csv": {
+      "rows": 44,
+      "sha256": "ddcb0098cb639f19b811b19da2ad7c2bb9411de602d61e44b765329fa7e288cd"
+    },
+    "pairs.csv": {
+      "rows": 44,
+      "sha256": "fbb9f2d7d03e253e7e2bfa2c687d7ece258ad52d5a63d5d4e33b9486221b60e6"
+    },
+    "curves.csv": {
+      "rows": 288,
+      "sha256": "70916c760faa649400f579b74fa34ea9761dda82739a70e5413e863fe94f4bf0"
+    }
+  }
+}

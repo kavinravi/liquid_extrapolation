@@ -1,0 +1,176 @@
+{
+  "tasks": [
+    "encoders_plus_two",
+    "encoders_plus_three",
+    "encoders_plus_four",
+    "encoders_minus_two",
+    "encoders_minus_three",
+    "encoders_minus_four",
+    "encoders_lossless_two",
+    "encoders_lossless_three",
+    "encoders_lossless_four",
+    "encoders_lossy_two",
+    "encoders_lossy_three",
+    "encoders_lossy_four",
+    "encoders_rotation_two",
+    "encoders_rotation_three",
+    "encoders_rotation_four",
+    "encoders_decay_two",
+    "encoders_decay_three",
+    "encoders_decay_four"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "liquid": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "liquid"
+      }
+    },
+    "cfc": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "cfc"
+      }
+    },
+    "lift_swiglu": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "lift_swiglu"
+      }
+    },
+    "lift_gru": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "lift_gru"
+      }
+    },
+    "lift_liquid": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "lift_liquid"
+      }
+    },
+    "head_swiglu": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "head_swiglu"
+      }
+    },
+    "head_gru": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "head_gru"
+      }
+    },
+    "head_liquid": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "head_liquid"
+      }
+    },
+    "orth_swiglu": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "orth_swiglu"
+      }
+    },
+    "orth_gru": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "orth_gru"
+      }
+    },
+    "orth_liquid": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "orth_liquid"
+      }
+    },
+    "linear": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "linear"
+      }
+    },
+    "mlp": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "mlp"
+      }
+    },
+    "free": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "free"
+      }
+    },
+    "orthogonal": {
+      "factory": "encoders.models:model",
+      "kwargs": {
+        "kind": "orthogonal"
+      }
+    }
+  },
+  "seeds": [
+    58001,
+    58002,
+    58003,
+    58004,
+    58005,
+    58006,
+    58007,
+    58008,
+    58009,
+    58010,
+    58011,
+    58012,
+    58013,
+    58014,
+    58015,
+    58016,
+    58017,
+    58018,
+    58019,
+    58020,
+    58021,
+    58022,
+    58023,
+    58024,
+    58025,
+    58026,
+    58027,
+    58028,
+    58029,
+    58030,
+    58031,
+    58032
+  ],
+  "baseline": "swiglu",
+  "eval_size": 256,
+  "training": {
+    "width": 32,
+    "steps": 512,
+    "warmup": 32,
+    "batch_size": 64
+  },
+  "extra_sources": [
+    "notes/encoders_pilot.md",
+    "readouts/__init__.py",
+    "motifs/__init__.py",
+    "motifs/laws.py",
+    "motifs/models.py",
+    "notes/encoders_replication.md"
+  ]
+}
