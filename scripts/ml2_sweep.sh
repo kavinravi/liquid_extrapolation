@@ -8,7 +8,7 @@ minutes=${3:?worker minutes}
 module=${4:-harness}
 [[ $minutes =~ ^[1-9][0-9]*$ && $minutes -le 180 && -f $cfg ]]
 case $module in
-    harness|research.evaluate|volume|exposure|cadence|displacements|exchange|interference|feature|curved|interactions|signed|surfaces|plants|transients|scheduling|responses|cohorts|regrid|shares|flux|twins|joint|ranking|early|budgets|commission|dwell|chains|differentials|curricula|blends|voltages|contexts|observables) ;;
+    harness|research.evaluate|volume|exposure|cadence|displacements|exchange|interference|feature|curved|interactions|signed|surfaces|plants|transients|scheduling|responses|retrofits|cohorts|regrid|shares|flux|twins|joint|ranking|early|budgets|commission|dwell|chains|differentials|curricula|blends|voltages|contexts|observables) ;;
     *) exit 2 ;;
 esac
 [[ $(hostname -s) == fowler-lpw-ml-2 ]] || { echo 'Expected the authorized ml2 host' >&2; exit 2; }

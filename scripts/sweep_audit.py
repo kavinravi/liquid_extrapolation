@@ -88,6 +88,7 @@ def tasks(first):
             "schedule": "scheduling",
             "array": "transients",
             "response": "responses",
+            "retro": "retrofits",
             "cohort": "cohorts",
             "regrid": "regrid",
             "share": "shares",
@@ -210,9 +211,14 @@ def study(folder, raw=False):
         if raw and not (LOCAL / folder.name).exists():
             return row
     if raw:
+        # The frozen adapter runs reuse the source task name for checkpoint paths.
+        config = plan["config"]
+        first = config["tasks"][0]
+        if any(v.get("factory") == "retrofits:Graft" for v in config["models"].values()):
+            first = "retro_" + first
         with (
             TemporaryDirectory() as tmp,
-            tasks(plan["config"]["tasks"][0]),
+            tasks(first),
             redirect_stdout(io.StringIO()),
         ):
             report(LOCAL / folder.name, tmp)

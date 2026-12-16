@@ -8,6 +8,20 @@ Run `python -m scripts.gpu_usage` on the exported repository. It verifies the ML
 
 For the post-pilot studies use `CUDA_VISIBLE_DEVICES="" python -m scripts.sweep_audit` for read-only checks on the compact export. Use `bash scripts/reproduce_sweeps.sh` on a disposable copy for a full rebuild of derived tables and figures. It includes the compute ledger. Raw weights, prediction archives and most third-party data are kept separately. The sections below describe the original experiments.
 
+### Reusing saved Transformer weights
+
+The [frozen clock](folding.md), [reference population](cohorts.md) and [branch](retrofit.md) experiments all depend on private source weights. Compact analysis only requires their verified summaries. To evaluate again on ML2, the working directory for each package is a sibling of `sweeps/`. Preserve the original `sweeps/<study>/trials/<task>/<seed>/<model>/attempt-001/` layout. Verify the corresponding source package and input hashes before reusing it.
+
+| Config prefix | Run with | Original folders | Check of the source models |
+|---|---|---|---|
+| fold | `python -m blends` | blend_a, blend_b | `python -m scripts.fold_weights` |
+| cohort | `python -m cohorts` | share_a, share_b | `python -m scripts.cohort_weights` |
+| retro | `python -m retrofits` | blend_a for the pilot | `python -m scripts.retro_verify retro_pilot` |
+
+The `plan` and `check` subcommands expect the full configuration path, such as `configs/retro_pilot.json`. Use a new output directory for a new run. The original frozen and branch verifiers also accept `--verify` after completion. This option expects the named historical outputs in the original layout. The branch test reuses the original task names so that each job has an unambiguous source checkpoint. Its own module supplies the training stream, post-training branch and additional longer tests.
+
+The independent [peer information bound](peer_scale.md) has no model weights. To regenerate its Monte Carlo evidence on a clean CPU copy, create `results/sweeps/private/` and use `CUDA_VISIBLE_DEVICES="" python -m scripts.peer_scale --record`. The private peers folder must be absent when recording. With the original private draws available, omit `--record` to verify the arrays and scores. The compact rebuild checks the exported risk table and renders the figure without the multi-gigabyte draws.
+
 ## Rebuild the report without weights or a GPU
 
 Run from the repository root on Linux or WSL. The local analysis used Python 3.12.3 and [these packages](../requirements.txt). Install the appropriate PyTorch build for your machine. The CUDA machine used Python 3.14.4, [these training packages](../results/study/requirements-ml2.txt) and a separate SciPy 1.16.1 installation for harness reporting. The [cluster log](cluster_log.md) records the actual environment and exceptions. Leave Python assertions enabled.
