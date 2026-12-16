@@ -10672,12 +10672,12 @@ def calibration_time():
     a.axis("off")
     a.text(0.002, -1.2, "Encoder or reference", va="center", weight="bold")
     a.text(0.283, -1.2, "Mean error and individual fits", va="center", weight="bold")
-    for x, l in zip(
+    for x, label in zip(
         (0.686, 0.776, 0.868, 0.955),
         ("RMSE", "Below\nlimit", "Max split\nchange", "Time\n(ms)"),
         strict=True,
     ):
-        a.text(x, -1.22, l, ha="center", va="center", weight="bold", size=10.5)
+        a.text(x, -1.22, label, ha="center", va="center", weight="bold", size=10.5)
 
     def locate(v):
         return 0.283 + 1.75 * v
@@ -11095,6 +11095,256 @@ def goal_dependence():
     )
 
 
+def early_decisions():
+    data = {r["model"]: r for r in read(OUT / "early_means.csv")}
+    tests = {
+        (r["model"], r["metric"]): r for r in read(OUT / "early_affine_contrasts.csv")
+    }
+    rows = [
+        ("nearest", "64 neighbors"),
+        ("liquid_const_odd", "Fixed clock"),
+        ("gru_odd", "GRU"),
+        ("swiglu_odd", "SwiGLU"),
+        ("liquid_odd", "Timed feedback"),
+        ("mlp_odd", "MLP"),
+        ("least_squares", "Least squares"),
+    ]
+    fig = page(
+        "A better late choice can still miss half the reversals",
+        "Each rule extrapolates an early slope. The best straight line can use all the late answers. The forecasters get none.",
+        h=6.7,
+    )
+    ys = np.arange(len(rows))[::-1]
+    for j, (x0, metric, label, xticks) in enumerate(
+        [
+            (0.17, "project_long_error", "Late error, original", [22, 24, 26, 28, 30]),
+            (
+                0.44,
+                "shift_project_long_error",
+                "Late error, shifted",
+                [30, 32, 34, 36, 38],
+            ),
+            (0.708, "", "Either choice wrong, original", [0, 20, 40, 60]),
+        ]
+    ):
+        ax = fig.add_axes([x0, 0.225, 0.225 if j < 2 else 0.249, 0.455])
+        ax.set(
+            ylim=(-0.55, 6.65),
+            yticks=ys,
+            yticklabels=[name for _, name in rows] if j == 0 else [],
+            xticks=xticks,
+            xlim=(
+                xticks[0] - (1 if j == 1 else 0),
+                xticks[-1] + (7 if j == 2 else 0.7),
+            ),
+        )
+        ax.set_title(label + " (%)", fontsize=12, pad=23)
+        ax.grid(axis="x", color=RULE)
+        limit = 100 * float(tests[rows[0][0], metric]["reference"]) if metric else 50.0
+        ax.axvline(limit, color=INK, ls=(0, (3, 3)), zorder=2, lw=1.2)
+        ax.text(
+            limit,
+            6.93,
+            f"Best line   {limit:.2f}" if metric else "50%",
+            ha="center",
+            color=INK,
+            fontsize=10,
+        )
+        for i, ((m, name), y) in enumerate(zip(rows, ys, strict=True)):
+            if metric:
+                x = 100 * float(data[m][metric])
+                d = int(tests[m, metric]["direction"])
+                color = {1: ACCENT, 0: MUTED, -1: WARM}[d]
+                ax.plot([limit, x], [y, y], color=color, alpha=0.64, lw=1.8)
+                ax.scatter(
+                    x,
+                    y,
+                    c=color,
+                    s=60,
+                    marker="o" if d else "D",
+                    zorder=3,
+                    edgecolor="white",
+                )
+                left = x < limit
+                ax.text(
+                    x + (-0.25 if left else 0.25),
+                    y,
+                    f"{x:.1f}",
+                    color=color,
+                    ha="right" if left else "left",
+                    va="center",
+                    fontsize=10,
+                )
+            else:
+                a, b = [
+                    100 * float(data[m]["project_long_either_" + key])
+                    for key in ("stable", "flip")
+                ]
+                ax.plot([a, b], [y, y], color=RULE, lw=2)
+                for x, c, marker, lab in [
+                    (a, ACCENT, "s", "Same winner"),
+                    (b, WARM, "o", "Reversal"),
+                ]:
+                    ax.scatter(
+                        x,
+                        y,
+                        c=c,
+                        marker=marker,
+                        s=55,
+                        zorder=3,
+                        label=lab if i == 0 else None,
+                    )
+                    ax.text(
+                        x + 1.75,
+                        y,
+                        f"{x:.1f}",
+                        fontsize=9.5,
+                        ha="left",
+                        va="center",
+                        color=c,
+                    )
+    fig.text(
+        0.17,
+        0.115,
+        "First two panels only. Circles pass the one-point margin and tests. Diamonds miss.",
+        color=MUTED,
+        fontsize=10.8,
+    )
+    fig.legend(
+        *ax.get_legend_handles_labels(),
+        loc="lower center",
+        bbox_to_anchor=(0.821, 0.093),
+        frameon=False,
+        ncol=2,
+        handletextpad=0.25,
+        columnspacing=1.0,
+    )
+    finish(
+        fig,
+        "early_decisions.png",
+        "Simulated responses, 32 paired draws. Neural models enforce wiring symmetry. Shift changes the rates and crossover times. Lower is better.",
+    )
+
+
+def matched_attention():
+    data = {
+        (r["task"], r["model"]): float(r["longer_regret"])
+        for r in read(OUT / "erlang_means.csv")
+    }
+    order = ["exchange", "valve", "lag", "direct", "chain", "delay", "difference"]
+    labels = [
+        "Exchange",
+        "Valve",
+        "Lag",
+        "Direct",
+        "3 stages",
+        "Transport",
+        "Difference",
+    ]
+    fig = plt.figure(figsize=(14, 4), facecolor="white")
+    ax = fig.add_axes([0.075, 0.28, 0.9, 0.54])
+    x = np.arange(len(order))
+    y = np.array(
+        [data[k, "mass_command_context"] - data[k, "clock_lag_both"] for k in order]
+    )
+    assert y.argmin() == 4 and np.all(y[:3] > 0)
+    ax.bar(x, y, width=0.51, color=[ACCENT if k > 0 else WARM for k in y])
+    ax.set(
+        xticks=x,
+        xticklabels=labels,
+        yticks=[-0.04, -0.02, 0, 0.01],
+        ylim=(-0.048, 0.014),
+    )
+    ax.axhline(0, c=INK, lw=1)
+    ax.axvline(3.5, c=RULE)
+    for i, v in enumerate(y):
+        ax.text(
+            i,
+            v + np.sign(v) * 0.0014,
+            f"{v:+.4f}".replace("-", "−"),
+            fontsize=12,
+            ha="center",
+            va="bottom" if v > 0 else "top",
+        )
+    fig.text(
+        0.042,
+        0.91,
+        "Regret saved by local two-stage recurrence relative to contextual attention",
+        weight="bold",
+        fontsize=15,
+    )
+    finish(
+        fig,
+        "matched_attention.png",
+        "Higher favors the graft. The first four systems were present during training. Three stages account for most of the loss on new systems.",
+    )
+
+
+def sampling_limit():
+    from scripts.sector_transfer import limit, R, BOUND
+
+    cut = 2 * (np.arccos(1 / (np.sqrt(2) * R)) - np.pi / 6)
+    crossing = np.tan(cut) / (1 + np.tan(cut))
+    assert np.isclose(np.arccos(limit(3, crossing)) / np.pi, 0.25)
+    fig = plt.figure(figsize=(14, 4.25), facecolor="white")
+    left = fig.add_axes([0.028, 0.17, 0.294, 0.714], aspect="equal")
+    left.axis("off")
+    left.set(xlim=(-1.26, 1.26), ylim=(-1.07, 1.10))
+    left.add_patch(plt.Circle((0, 0), 1, fill=False, lw=1.6, color=RULE))
+    for deg in (0, 60, 120):
+        a = np.deg2rad(deg)
+        x, y = np.cos(a), np.sin(a)
+        left.plot([-x, x], [-y, y], color=ACCENT, lw=2)
+        left.text(
+            1.14 * x,
+            1.14 * y,
+            str(deg) + "°",
+            ha="center",
+            va="center",
+            weight="bold",
+            fontsize=12,
+        )
+    mid = np.pi / 6
+    half = np.arctan2(BOUND, 1 - BOUND) / 2
+    theta = np.linspace(mid - half, mid + half, 120)
+    left.plot(np.cos(theta), np.sin(theta), lw=7, color=WARM, solid_capstyle="round")
+    left.plot([0, np.cos(mid)], [0, np.sin(mid)], c=INK, ls="--")
+    ax = fig.add_axes([0.365, 0.28, 0.60, 0.575])
+    b = np.linspace(0, 0.60, 151)
+    ax.set(
+        xlim=(0, 60),
+        ylim=(14, 41),
+        yticks=[15, 20, 25, 30, 35, 40],
+        xticks=[0, 10, 20, 30, 40, 50, 60],
+    )
+    ax.axhline(25, color=INK, lw=1.2, ls=(0, (5, 4)))
+    ax.axvline(100 * BOUND, color=MUTED, lw=1.1, ls=":")
+    ax.axvspan(0, crossing * 100, color="#eaf6f1", zorder=-3)
+    ax.grid(axis="y", color=RULE)
+    for k, c, label in ((2, WARM, "Two times"), (3, ACCENT, "Three times")):
+
+        def f(z):
+            return 100 * np.arccos(limit(k, z)) / np.pi
+
+        ax.plot(b * 100, [f(x) for x in b], color=c, lw=2.5)
+        ax.text(2, f(0.02) + 2, label, weight="bold", color=c, fontsize=12)
+        ax.scatter(100 * BOUND, f(BOUND), color=c, s=52, zorder=4)
+        ax.text(
+            100 * BOUND + 1, f(BOUND) - 2.65, f"{f(BOUND):.2f}%", color=c, fontsize=12
+        )
+    ax.scatter(100 * crossing, 25, color=INK, marker="D", zorder=5)
+    ax.text(
+        100 * crossing + 2, 22.5, f"Limit at {crossing:.1%}", color=INK, fontsize=12
+    )
+    ax.set_title("Best worst-case error (%)", fontsize=14, loc="left", pad=10)
+    ax.set_xlabel("Upper bound on the share of delays beyond 1.25 (%)")
+    finish(
+        fig,
+        "sampling_limit.png",
+        "Three lines of measurement, with the hardest arc shown in orange at 25% slow mass. The dashed horizontal line marks the passive error limit.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -11104,6 +11354,9 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    matched_attention()
+    sampling_limit()
+    early_decisions()
     goal_dependence()
     one_reading()
     order_transfer()

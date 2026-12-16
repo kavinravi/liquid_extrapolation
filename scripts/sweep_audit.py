@@ -21,6 +21,7 @@ from study.run import configure, file_hash
 
 LOCAL = ROOT / "results/local"
 ARCHIVES = {
+    "early/__init__.py": "early.py.txt",
     "scripts/ml2_telemetry.py": "ml2_telemetry.py.txt",
     "notes/response_rule.md": "response_rule.md.txt",
     "passive/__init__.py": "rearrangement/passive.py.txt",
@@ -188,7 +189,17 @@ def study(folder, raw=False):
     row = index(folder / "report")
     require(row.get("replayed", 0) == row["complete"], f"Missing replay in {folder}")
     if row["device"] == "cuda":
-        check_remote(folder, identity)
+        if folder.name == "early_serialization":
+            # All trials stopped in the score writer. The retry has its own replay.
+            require(
+                row["failed"] == row["planned"] == row["attempts"] == 64
+                and not row["complete"]
+                and not any(folder.glob("replay*.json")),
+                "Unexpected status for the failed validation run",
+            )
+            receipt_for(folder, identity, folder.name, folder.name, {"plan.json", "report/study.json"})
+        else:
+            check_remote(folder, identity)
         if raw and not (LOCAL / folder.name).exists():
             return row
     if raw:

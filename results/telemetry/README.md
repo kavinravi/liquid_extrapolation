@@ -1,10 +1,10 @@
 # ML2 GPU usage
 
-**69.247 GPU-hours** recorded across 41,711 attempts and their verification jobs. The most recent complete study is `erlang_a`. Its last trial ended 2026-12-16 13:04:26 UTC. Replay time is included.
+**71.501 GPU-hours** recorded across 42,927 attempts and their verification jobs. The latest checked export is `early_b`. Its last trial ended 2026-12-16 13:51:01 UTC. Replay time is included.
 
-Another 0.387 GPU-hours are estimated from 26 separate benchmark and preflight logs. The combined estimate is **69.634 GPU-hours**. Active studies enter this table after their exports are checked.
+Another 0.387 GPU-hours are estimated from 26 separate benchmark and preflight logs. The combined estimate is **71.888 GPU-hours**. Active studies enter this table after their exports are checked.
 
-Since 2026-12-16 02:46:53 UTC, the current sweeps account for **36.317 GPU-hours** including 0.056 auxiliary hours. All trial intervals were checked for overlaps on each GPU.
+Since 2026-12-16 02:46:53 UTC, the current sweeps account for **38.572 GPU-hours** including 0.056 auxiliary hours. All trial intervals were checked for overlaps on each GPU.
 
 | Scope | Attempts | Failed | Training h | Explicit eval h | Other trial h | Replay h | GPU-hours |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -12,20 +12,20 @@ Since 2026-12-16 02:46:53 UTC, the current sweeps account for **36.317 GPU-hours
 | Original replays | 0 | 0 | 0.000 | 0.000 | 0.000 | 1.934 | 1.934 |
 | Integration checks | 736 | 0 | 0.005 | 0.033 | 0.016 | 0.051 | 0.105 |
 | Earlier sweeps | 16,604 | 5 | 20.681 | 1.056 | 0.409 | 1.864 | 24.010 |
-| Current sweeps | 19,376 | 0 | 30.213 | 2.004 | 0.536 | 3.508 | 36.261 |
-| Total | 41,711 | 11 | 57.591 | 3.094 | 1.205 | 7.356 | 69.247 |
+| Current sweeps | 20,592 | 64 | 32.210 | 2.053 | 0.562 | 3.691 | 38.516 |
+| Total | 42,927 | 75 | 59.588 | 3.142 | 1.231 | 7.539 | 71.501 |
 
 [Explore the ledger offline](usage.html) to filter studies and compare model costs.
 
-Counting each worker from first attempt start to last attempt end, including gaps within a shard, gives 69.862 GPU-hours with replay. This alternative excludes the separate benchmark logs. Never add it to the totals above.
+Counting each worker from first attempt start to last attempt end, including gaps within a shard, gives 72.132 GPU-hours with replay. This alternative excludes the separate benchmark logs. Never add it to the totals above.
 
-[Model costs within each study](models.csv) cover 32,186,085,376 reported training tokens. Replay and auxiliary time are separate. The model rows include failures and give training throughput and peak allocated memory where recorded. Forwards have 41,234 trial medians and 36,567 counts of supported operations on a single ordinary example.
+[Model costs within each study](models.csv) cover 32,580,349,952 reported training tokens. Replay and auxiliary time are separate. The model rows include failures and give training throughput and peak allocated memory where recorded. Forwards have 42,450 trial medians and 37,719 counts of supported operations on a single ordinary example.
 
 ## Hardware samples
 
-From 2026-12-16T07:36:22 UTC, the checked samples cover **19.218 GPU-hours** with **2.243 kWh** of board energy. Mean GPU utilization was 36.9% and mean board power was 116.7 W over those intervals. These windows overlap the jobs above.
+From 2026-12-16T07:36:22 UTC, the checked samples cover **21.303 GPU-hours** with **2.480 kWh** of board energy. Mean GPU utilization was 36.5% and mean board power was 116.4 W over those intervals. These windows overlap the jobs above.
 
-The last sample was at 2026-12-16T13:06:57 UTC. Across 8,608 card readings, 1 had another compute process present. There were 0 per-card gaps over 25 seconds. Shared intervals, intervals without our process and interrupted intervals are excluded from energy and utilization.
+The last sample was at 2026-12-16T13:51:26 UTC. Across 9,844 card readings, 1 had another compute process present. There were 0 per-card gaps over 25 seconds. Shared intervals, intervals without our process and interrupted intervals are excluded from energy and utilization.
 
 | Study | Phase | Covered GPU-h | Board kWh | Mean GPU % | Mean W | Peak MiB | Max °C |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -43,8 +43,23 @@ The last sample was at 2026-12-16T13:06:57 UTC. Across 8,608 card readings, 1 ha
 | commission_dev_low | replay | 0.011 | 0.001 | 3.8 | 90.2 | 980 | 36 |
 | context_time | fit | 1.481 | 0.172 | 32.3 | 115.9 | 930 | 45 |
 | context_time | replay | 0.061 | 0.006 | 10.8 | 92.2 | 864 | 35 |
+| early_a | fit | 0.189 | 0.021 | 29.8 | 111.7 | 874 | 43 |
+| early_a | replay | 0.010 | 0.001 | 26.3 | 131.8 | 800 | 41 |
+| early_b | fit | 0.175 | 0.020 | 31.7 | 116.1 | 874 | 45 |
+| early_b | replay | 0.010 | 0.001 | 19.5 | 134.9 | 800 | 43 |
+| early_dev_high | fit | 0.042 | 0.004 | 28.9 | 107.6 | 874 | 38 |
+| early_dev_high | replay | 0.000 | 0.000 | 6.0 | 95.3 | 768 | 35 |
+| early_dev_low | fit | 0.042 | 0.005 | 26.8 | 108.6 | 874 | 41 |
+| early_dev_low | replay | 0.001 | 0.000 | 4.9 | 100.8 | 800 | 38 |
+| early_serialization | fit | 0.039 | 0.004 | 28.7 | 106.2 | 870 | 38 |
 | erlang_a | fit | 0.981 | 0.113 | 32.8 | 114.9 | 2152 | 45 |
 | erlang_a | replay | 0.054 | 0.006 | 16.0 | 103.3 | 2084 | 38 |
+| erlang_b | fit | 0.953 | 0.110 | 33.9 | 115.9 | 2152 | 45 |
+| erlang_b | replay | 0.054 | 0.006 | 16.7 | 102.3 | 2084 | 37 |
+| gap_cal_high | fit | 0.267 | 0.030 | 35.5 | 113.6 | 1064 | 44 |
+| gap_cal_high | replay | 0.009 | 0.001 | 6.0 | 94.6 | 988 | 38 |
+| gap_cal_low | fit | 0.286 | 0.032 | 33.8 | 111.3 | 1064 | 44 |
+| gap_cal_low | replay | 0.009 | 0.001 | 6.1 | 94.4 | 988 | 38 |
 | pulse_cal_high | fit | 0.303 | 0.034 | 37.0 | 112.6 | 964 | 44 |
 | pulse_cal_high | replay | 0.011 | 0.001 | 3.9 | 93.6 | 888 | 37 |
 | pulse_cal_low | fit | 0.300 | 0.033 | 37.3 | 111.5 | 964 | 43 |

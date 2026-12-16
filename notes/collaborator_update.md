@@ -12,6 +12,8 @@ We also asked which single measurement to keep when we know the upcoming questio
 
 [Working paper](../paper/one_update.pdf) · [What we tested](capabilities.md) · [One corrective move](sweeps.md#can-history-tell-us-which-way-to-move) · [Explore the six orders offline](../results/sweeps/requests.html) · [Compare encoders](../results/sweeps/devices.html) · [GPU usage](../results/telemetry/README.md)
 
+**Can we learn to choose before seeing any reversal?** In [a new simulated test](sweeps.md#can-a-model-anticipate-a-reversal-it-has-never-seen), we could choose the better channel at a late deadline using only early training labels and an explicit slope projection. Fixed-clock feedback beat every straight boundary fitted to the late answers on all 32 draws. Nearest neighbors had an even smaller mean error. No method met the stricter goal of reliably making both early and late decisions on devices that switch. In [a separate one-bit experiment](sampling_times.md), a geometric rule with three possible sampling times guaranteed a result that the neural models missed.
+
 ## Earlier update · 14 December 2026
 
 **We found one strong interval-extrapolation result and a more general problem with how we test length.**

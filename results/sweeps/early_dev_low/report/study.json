@@ -1,0 +1,182 @@
+{
+  "identity": "7709f5efc43ea27167b12d33c5fb381800e9a364ad4d81fe2067df48a99b863b",
+  "config": {
+    "eval_size": 4096,
+    "eval_batch": 512,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "early/__init__.py",
+      "early/__main__.py",
+      "scripts/crossover.py",
+      "scripts/early_controls.py",
+      "scripts/early_contrasts.py",
+      "notes/early_transfer.md",
+      "notes/crossover_transfer.md",
+      "contexts/__init__.py",
+      "plants/__init__.py"
+    ],
+    "tasks": [
+      "early_dev"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "swiglu",
+          "odd": false
+        }
+      },
+      "liquid": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "liquid",
+          "odd": false
+        }
+      },
+      "gru": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "gru",
+          "odd": false
+        }
+      },
+      "affine": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "affine",
+          "odd": false
+        }
+      },
+      "liquid_const": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "liquid_const",
+          "odd": false
+        }
+      },
+      "delta": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "delta",
+          "odd": false
+        }
+      },
+      "cfc": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "cfc",
+          "odd": false
+        }
+      },
+      "mlp": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "mlp",
+          "odd": false
+        }
+      },
+      "swiglu_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "swiglu",
+          "odd": true
+        }
+      },
+      "liquid_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "liquid",
+          "odd": true
+        }
+      },
+      "gru_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "gru",
+          "odd": true
+        }
+      },
+      "affine_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "affine",
+          "odd": true
+        }
+      },
+      "liquid_const_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "liquid_const",
+          "odd": true
+        }
+      },
+      "delta_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "delta",
+          "odd": true
+        }
+      },
+      "cfc_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "cfc",
+          "odd": true
+        }
+      },
+      "mlp_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "mlp",
+          "odd": true
+        }
+      }
+    },
+    "seeds": [
+      128003,
+      128004,
+      128005,
+      128006
+    ],
+    "training": {
+      "width": 32,
+      "steps": 1024,
+      "warmup": 64,
+      "batch_size": 64,
+      "learning_rate": 0.001,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 64,
+      "sha256": "356cd67f33c7bee05efaa76d36900afde387fe6b103b9398d1cb1de3a019cd1f"
+    },
+    "attempts.csv": {
+      "rows": 64,
+      "sha256": "356cd67f33c7bee05efaa76d36900afde387fe6b103b9398d1cb1de3a019cd1f"
+    },
+    "metrics.csv": {
+      "rows": 1664,
+      "sha256": "fb056562592a02a166f124702ad7148ff714cae185d5d8b198d309da913aad12"
+    },
+    "summary.csv": {
+      "rows": 16,
+      "sha256": "31a9938e67a58a8efb27bae217919dc233fd1dbf8f5af6a02e6a24f98af8779a"
+    },
+    "paired.csv": {
+      "rows": 15,
+      "sha256": "41e9a4c0268d2c384e2056962e4b37dbdcad9e2339bbb616343c8d0ac9d11a92"
+    },
+    "pairs.csv": {
+      "rows": 60,
+      "sha256": "7da7ecc70e13c4e785574e82e5783005648e2cefdb6ee01a82aacaea6b152eba"
+    },
+    "curves.csv": {
+      "rows": 32,
+      "sha256": "3846735d088a9326f532e673e85f55b84adde14b469fa70485eabcd5a3c4ba7b"
+    }
+  }
+}

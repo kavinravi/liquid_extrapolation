@@ -114,6 +114,8 @@ Across three unfamiliar kinds of devices the two-stage graft reduced excess erro
 
 The pattern of individual wins is informative. Three familiar delayed sensors, a three-stage cascade and a fixed transport delay passed both comparisons against ordinary SwiGLU and beat the blind bound. On the directly observed actuator the benefit changed little with duration. For a sensor reporting the difference between two responses, every method missed the decision criterion. The same five wins appeared with time-aware attention alone and with fixed filters. This points toward representing response time and using a short calibration as the important ingredients. The experiment leaves the value of specifically nonlinear feedback open.
 
+**A stronger Transformer control matters.** [Sixteen matched designs](sweeps.md#what-if-the-clock-is-part-of-attention) included a Transformer using earlier commands in its attention keys, a clock in its weights and ordinary feedforward layers. Against this control, a local two-stage model cut regret on familiar delayed systems from .0196 to .0134. After adjustment for Short, the gain missed our .005 margin. On unfamiliar systems the control had lower regret in all 32 runs, .0810 against .0941. Most of that reversal came from the three-stage cascade. Giving the graft the same contextual keys removed almost the whole gap.
+
 **Delayed onset alone failed as a predictor.** On [new shapes with identical times to half response](sweeps.md#does-delayed-onset-itself-explain-the-five-wins), no method met the combined criterion on the pooled delayed averages. Two stages reduced mean regret by 45% relative to ordinary SwiGLU but fell short of the evidence needed against the best blind planner. Switching from an average to a difference made the margin over the blind planner smaller when targeting a specified reading and larger when maximizing the reading. Choosing a use case also requires specifying the goal.
 
 ## What if the instrument can report only one bit?
@@ -125,6 +127,16 @@ Give the recorder the question first. On a [simulated two-input system](sweeps.m
 ![Error and normalized loss when the question precedes measurement](../results/sweeps/one_reading.png)
 
 A harder [switching preference test](sweeps.md#can-the-model-tell-when-to-switch-inputs) exposes a failure of the average. The two-stage model made 28.6% errors overall but 54.6% on the devices where the best input changed. None of 36 methods met the planned condition for recognizing those reversals.
+
+**How many opportunities to measure does a recorder need?** We [solved a narrower version](sampling_times.md) for bounded transport delays, two independent unknown gains and a deterministic choice of time once the question is known. With two available times the worst error is at least 30.12%. Three suffice to guarantee 21.79%. The [trained model](sweeps.md#how-many-sampling-times-are-enough) cleared both passive limits for every allowed delay on just 45.30% of the programs. A geometric rule covered 100%.
+
+## Can the model get past a linear readout?
+
+We [trained on the early part of a pair of responses](sweeps.md#can-a-model-anticipate-a-reversal-it-has-never-seen). A choice based on predicted level and slope at the last training time beat the best straight decision boundary fitted directly to the later answers. Fixed-clock feedback made 24.43% errors against the best line's 26.08%. The gain appeared on all 32 paired draws. This is a property of nonlinear prediction with an explicit continuation rule. Ordinary attention also passed and a nearest-neighbor rule had the smallest mean at 23.72%.
+
+![Errors overall and on devices that change order](../results/sweeps/early_decisions.png)
+
+The stronger capability remains open. Timed feedback missed at least one of two decisions on 54.30% of devices that changed order. Even its average gain over the line vanished under a change of rates. On the slowest family the two readings were identical across opposite late answers, making a reliable decision impossible.
 
 ## Does a simulation-trained model transfer to measured levels?
 

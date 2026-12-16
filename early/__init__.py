@@ -118,7 +118,8 @@ class Early(Task):
 
 
 def wrong(prediction, target):
-    return 0.5 * (1 - np.sign(prediction[:, -1, 0]) * np.sign(target[:, -1, 0]))
+    signs = np.sign(prediction[:, -1, 0]) * np.sign(target[:, -1, 0])
+    return 0.5 * (1 - signs.astype(float))
 
 
 def score(prediction, target):

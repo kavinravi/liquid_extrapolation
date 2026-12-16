@@ -1,0 +1,170 @@
+{
+  "identity": "317b80f9d82431e42101728459bc2994dba90117e732d46e9055c6c57a5e7797",
+  "config": {
+    "eval_size": 4096,
+    "eval_batch": 512,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "early/__init__.py",
+      "early/__main__.py",
+      "scripts/crossover.py",
+      "scripts/early_controls.py",
+      "scripts/early_contrasts.py",
+      "notes/early_transfer.md",
+      "notes/crossover_transfer.md",
+      "contexts/__init__.py",
+      "plants/__init__.py"
+    ],
+    "tasks": [
+      "early_dev"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "swiglu",
+          "odd": false
+        }
+      },
+      "liquid": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "liquid",
+          "odd": false
+        }
+      },
+      "gru": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "gru",
+          "odd": false
+        }
+      },
+      "affine": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "affine",
+          "odd": false
+        }
+      },
+      "liquid_const": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "liquid_const",
+          "odd": false
+        }
+      },
+      "delta": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "delta",
+          "odd": false
+        }
+      },
+      "cfc": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "cfc",
+          "odd": false
+        }
+      },
+      "mlp": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "mlp",
+          "odd": false
+        }
+      },
+      "swiglu_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "swiglu",
+          "odd": true
+        }
+      },
+      "liquid_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "liquid",
+          "odd": true
+        }
+      },
+      "gru_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "gru",
+          "odd": true
+        }
+      },
+      "affine_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "affine",
+          "odd": true
+        }
+      },
+      "liquid_const_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "liquid_const",
+          "odd": true
+        }
+      },
+      "delta_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "delta",
+          "odd": true
+        }
+      },
+      "cfc_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "cfc",
+          "odd": true
+        }
+      },
+      "mlp_odd": {
+        "factory": "early:Predictor",
+        "kwargs": {
+          "arm": "mlp",
+          "odd": true
+        }
+      }
+    },
+    "seeds": [
+      128003,
+      128004,
+      128005,
+      128006
+    ],
+    "training": {
+      "width": 32,
+      "steps": 1024,
+      "warmup": 64,
+      "batch_size": 64,
+      "learning_rate": 0.001,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 64,
+      "sha256": "4fca5ab439559bcad7a4770abea1f5bf03f5a1d3f3262fc73423e8450df07ec1"
+    },
+    "attempts.csv": {
+      "rows": 64,
+      "sha256": "4fca5ab439559bcad7a4770abea1f5bf03f5a1d3f3262fc73423e8450df07ec1"
+    },
+    "summary.csv": {
+      "rows": 16,
+      "sha256": "0d224d2d59b6b47b9ff0e872cd2f41916ef34bf145b2b44f8fc8f7cec51b120c"
+    },
+    "paired.csv": {
+      "rows": 15,
+      "sha256": "9ead9051c782b3d5d824ec5256ad1d478b8b5d3502bf94cc7ebb74410d9644c4"
+    }
+  }
+}

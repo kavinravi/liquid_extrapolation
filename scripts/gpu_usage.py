@@ -441,7 +441,8 @@ def hardware(studies):
         name = receipt.name.removesuffix("_telemetry_references.json")
         check(name in studies, "Unknown hardware study")
         hashes = read(receipt)["public"]
-        for phase in ("fit", "replay"):
+        # No replay worker was launched for the all-failed validation attempt.
+        for phase in (("fit",) if name == "early_serialization" else ("fit", "replay")):
             file = OUT / "samples" / f"{name}-{phase}.csv"
             check(
                 file in remaining
@@ -540,7 +541,7 @@ def report():
     lines = [
         "# ML2 GPU usage",
         "",
-        f"**{total['worker_h']:.3f} GPU-hours** recorded across {total['attempts']:,} attempts and their verification jobs. The most recent complete study is `{last['study']}`. Its last trial ended {utc(last['last']).strftime('%Y-%m-%d %H:%M:%S UTC')}. Replay time is included.",
+        f"**{total['worker_h']:.3f} GPU-hours** recorded across {total['attempts']:,} attempts and their verification jobs. The latest checked export is `{last['study']}`. Its last trial ended {utc(last['last']).strftime('%Y-%m-%d %H:%M:%S UTC')}. Replay time is included.",
         "",
         f"Another {aux:.3f} GPU-hours are estimated from {len(extra)} separate benchmark and preflight logs. The combined estimate is **{total['estimate_h']:.3f} GPU-hours**. Active studies enter this table after their exports are checked.",
         "",

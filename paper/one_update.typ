@@ -383,6 +383,32 @@ The graft also beat timed GRU and feedback. The 180 fixed responses reached .078
 #caption[An ordinary forward pass took 1.30 ms for two stages versus .64 ms for SwiGLU. Training and verification on the four ML2 GPUs took 3.71 GPU-hours in total for the 1,024 main fits. See notes/commission.md.]
 
 #pagebreak()
+#panel[Architecture controls  /  32 paired draws][Can the clock be in attention alone?]
+
+A command that started long ago might just now reach a sensor. One way of encoding that delay is to give attention heads weights that depend on the age of each command. Does the network still need two stages of recurrent state?
+
+We integrated a positive density over the age interval of each command, with a learned rate. The exponential density gives greater weight to the present. A gamma density of order two or three reaches a peak later. We also tried a learned mixture. In one implementation each command supplies its own keys and values. In the other, earlier commands can influence those representations. We tested both with ordinary SwiGLU and with two stages of recurrence in each of the two feedforward positions.
+
+#graph("matched_attention","Comparing the two pilot choices, a single unfamiliar system accounts for the large gain by time-aware attention.")
+
+== Four ways of using an exponential clock
+
+#tab((1fr,auto,auto,auto,auto,auto),
+  table.header([*Keys and values*],[*Sublayer*],[*Familiar*],[*Growth*],[*New*],[*Growth*]),
+  [Local],[SwiGLU],[.02489],[.01086],[.09368],[.02215],
+  [Local],[Two stages],[*.01339*],[*.00683*],[.09407],[.03068],
+  [Contextual],[SwiGLU],[.01956],[.01067],[*.08100*],[.01885],
+  [Contextual],[Two stages],[.01600],[.00951],[.08115],[*.01864*],
+)
+#caption[Mean normalized excess loss of the chosen program on three familiar delayed systems and three new systems. Growth subtracts loss on shorter commands. Lower is better. All four have 48,508 parameters. The full extension checks 60,508 hypotheses together on the original paired draws. See notes/delayed_attention.md.]
+
+*The two pilot choices.* On familiar devices the local two-stage model beat contextual SwiGLU on all 32 draws, by .00617 on average (95% interval .00523 to .00710). The gap in growth fell short of .005. On new devices the contextual model won by .01307 (.01095 to .01519) and also won on growth. Nearly all this difference occurred on the unfamiliar three-stage cascade. Changing both the keys and the sublayer prevents attributing the result solely to recurrence.
+
+*Change only the sublayers.* With contextual keys and values fixed, the two-stage graft improved forecast RMSE and its growth on familiar delayed devices. It missed both decision tests there and on the new devices. The local graft beat three local delayed attention alternatives on both decision measures on familiar systems. No graft beat all eight time-aware attention controls on both.
+
+#note[*Compute matters.* The local two-stage model took 2.28 ms per forward and 18.24 seconds to fit, versus .78 ms and 7.41 seconds for contextual SwiGLU. Both used the same training schedule on ML2. Repeating two earlier controls gave identical scores. Every additional fit passed exact replay.]
+
+#pagebreak()
 #panel[Testing a boundary  /  New simulated devices][Which delays predict better choices?]
 
 Five individual laws met the main action criteria. All five measured a delayed response. Direct missed the duration criterion, and no method passed the blind regret comparison on Difference. We used these results to design a second test with the same weights and fresh commands, parameters and noise. We asked whether onset shape, response time and polarity predicted the gain.
@@ -409,6 +435,41 @@ Reveal the request *before* measurement. Pick one of twelve timestamps using onl
 #caption[Mean risks integrated over Gaussian gains and observation noise. A bit selected in advance cannot cross either dashed line. The same thresholds hold for a preselected real linear measurement. See notes/one_bit.md and #link("https://arxiv.org/pdf/0810.2937#page=8")[Ambainis et al., Theorem 2] for the classical sign problem.]
 
 On the familiar delayed group two stages made 14.03% errors. Choosing the time for the other request gave 37.41%, a uniform time 26.88% and using all readings 3.59%. The untrained version achieved 18.04%. The unfamiliar pool missed the joint criterion, with normalized loss 16.75%. A fixed cascade beat the graft on familiar delayed devices. Useful choice of measurement does not require learned recurrence.
+
+#pagebreak()
+#panel[Measurement design  /  Bounded uncertainty][How many possible times are enough?]
+
+Can a fixed recorder guarantee an error below 25% on *every* program and request? Consider two channels with the same unknown mixture of transport delays in $(.75,1.50]$. The mixture can change after calibration. In operation the fraction $lambda$ above 1.25 is at most a quarter. Keep the two independent standard normal gains and add independent calibration noise of standard deviation .005.
+
+After resetting, hold two perpendicular commands $v,u$ of norm .8 and then zero for .625 each. The response contrast against the opposite program at time 1.875 is proportional to $lambda v+(1-lambda)u$. Its direction ranges over an arc of length $delta = arctan(1/3)$. Each possible request is a rotation of this construction.
+
+#note[*A sharp bound for one reading.* Fix a calibration schedule and $K$ permitted times before the request. Choose one time deterministically after learning the request. For $K=2,3$ the best attainable worst-case mistake probability is
+$ 1/pi arccos(R cos(pi/(2K) + delta/2)), quad R=.8/sqrt(.8^2 + .005^2). $
+This gives 30.12% for two times, *21.79% for three*. The same design minimizes worst normalized loss, achieving .1126 with three times.]
+
+*Construction.* Hold vectors of magnitude .8 oriented at 0°, 60° and 120° in succession for .75 each, then zero. Read at 1.50, 2.25 or 3.00. Every possible calibration delay selects the intended vector. Choose the line closest to the middle of the requested arc and the sign toward it. The midpoint is at most 30° from that line. The unknown delay adds at most another 9.22°.
+
+*Converse.* Fix one calibration law. Each measurement projects the gains onto one direction with magnitude at most .8. Among $K$ lines the largest gap is at least $pi/K$. Center the requested arc there. For each selected line some admissible operation law puts the target at least $pi/(2K)+delta/2$ away, up to a right angle. Gaussian sign error equals angle divided by $pi$, with independent noise adding a perpendicular coordinate. See notes/sampling_times.md and #link("https://math.mit.edu/~goemans/PAPERS/maxcut-jacm.pdf#page=8")[Goemans and Williamson, Lemma 3.2].
+
+#graph("sampling_limit","The best worst-case error for three measurement times reaches the 25% limit when about 36.6% of the delay distribution may exceed 1.25.")
+
+== How often did the trained rule guarantee both limits?
+
+On 720 programs per draw the two-stage model covered 45.30% of programs, requiring both questions and all operating mixtures to pass. Giving it the minimum transport delay raised coverage to 47.38%. Ordinary SwiGLU with the same extra information reached 67.29%. Assuming just the second command mattered reached 88.59%. The geometric rule covered every program. Only the latter has the guarantee between tested orientations.
+
+#pagebreak()
+#panel[Reversals  /  32 paired draws][Choosing before the first reversal]
+
+Two input channels compete. A fast one leads at time .30. A slower one may overtake it by .80. Which should we use at each deadline? After one differential pulse, read its noisy response at .20 and .40. The first reading is identical for opposite late answers. On a quarter of the devices transport delay makes both readings identical. Even a model given the rates cannot do better than chance on that quarter.
+
+Every training example ends by .40, before any reversal is possible. The forecasters learn early levels and backward differences in simulation. At evaluation we compare querying .80 directly with continuing the predicted slope from .40. This projection was chosen using late outcomes on a separate design draw. No late outcome entered model training or selection.
+
+#graph("early_decisions","Several nonlinear predictions beat the optimal straight line on the original population. On switching inputs, every method shown makes at least one mistake about half the time or more.")
+#caption[Left and center show errors at .80. Right shows errors on either choice at .30 and .80. Neural rules enforce symmetry under exchanging the wires. Shift changes the rates and the crossover time. See notes/early_transfer.md and notes/early_affine.md for the 3,832 primary and 144 secondary tests.]
+
+*The readout matters.* For a fixed command sequence the calibrated linear readout divides the plane of readings by a straight line, even if its learned features are complex. Giving a line a free bias and all the late test labels, we minimized empirical error exactly on 8,192 points per draw. Fixed-clock feedback with projection beat that minimum on all 32 draws by a mean of 1.65 percentage points (1.43 to 1.87). The 64-neighbor estimator had the smallest mean error.
+
+*The harder criterion failed.* Timed feedback dropped from 33.19% direct errors to 25.10% with projection. Its gain over the line missed the one-point margin. It made at least one wrong choice on 5.39% of stable devices and 54.30% of those that switched. The primary hypothesis needed both under half. None of the twenty methods succeeded.
 
 #pagebreak()
 #panel[Recorded instruments  /  Fixed weights][Do these gains transfer to measurements?]

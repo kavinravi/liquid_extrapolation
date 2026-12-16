@@ -82,6 +82,8 @@ python -m scripts.splice_contrasts
 python -m scripts.horizon_contrasts
 python -m scripts.response_identity
 python -m scripts.context_summary context_pilot context_basis context_time
+python -m scripts.early_contrasts
+python -m scripts.early_affine
 python -m scripts.response_contrasts
 python -m scripts.deadlines_contrasts
 python -m scripts.inversion_contrasts
@@ -89,12 +91,16 @@ python -m scripts.detour_contrasts
 python -m scripts.rest_contrasts
 python -m scripts.array_contrasts
 python -m scripts.voltage_contrasts --calibration
+python -c 'from scripts.gap_contrasts import selection; selection()'
 python -m scripts.commission_contrasts
+python -m scripts.erlang_contrasts
+python -m scripts.commission_inputs
 python -m scripts.tank_contrasts
 python -m scripts.rig_contrasts
 python -m scripts.crossover_contrasts
 python -m scripts.crossover_limit
 python -m scripts.stair_contrasts
+python -m scripts.sector_contrasts
 python -m scripts.arrival_contrasts
 python -m scripts.sensing_contrasts
 python -m scripts.device_view

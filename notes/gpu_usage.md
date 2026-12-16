@@ -39,6 +39,8 @@ Read energy deltas from the [NVIDIA NVML total energy counter](https://docs.nvid
 
 Include an interval only when both ends show our process active and no other compute process on that board. Reject backward counters, exclude gaps over 25 seconds and use the monotonic clock for interval lengths. Average the two endpoint utilization readings with interval length as the weight. Brief events between observations can be missed. These data count board energy over the covered windows, including board overhead. Whole-server energy, cooling, CPU, network and facility overhead are outside the measurement. Never extrapolate the covered energy to the unmeasured history. Use raw per-card files to check coverage, shared windows and maximum temperature.
 
+The first early-response validation run finished the optimizer but failed while serializing NumPy single-precision scores in all 64 jobs. The [failed attempt](../results/sweeps/early_serialization/report/attempts.csv) is included as its own study. Its training and evaluation ran on ML2. It has fit samples only, no completed scores and zero replay time. The retry uses a separate identity and is counted separately. The original score writer is [archived](../results/sweeps/early.py.txt).
+
 ## Reproduce the ledger
 
 From the checked export run the following with CPU Python. Rebuilding the summaries uses only the standard library.

@@ -1504,6 +1504,27 @@ The two validation rates each qualified 120 of 128 fits. The lower geometric mea
 
 [Protocol](commission.md) · [Validation](../results/sweeps/commission_validation.csv) · [All 36 methods by panel](../results/sweeps/commission_means.csv) · [Intervals, qualification, adjusted tests and effect sizes](../results/sweeps/commission_contrasts.csv) · [Training group A](../results/sweeps/commission_a/report/trials.csv) · [Training group B](../results/sweeps/commission_b/report/trials.csv)
 
+### What if the clock is part of attention?
+
+The best attention-only control in the earlier [pilot](interval_attention.md) could look at the past when constructing its keys and values. The 32-model experiment had included only its local counterpart. We froze a [matched extension](delayed_attention.md) before seeing the main decision results. Each attention head integrates an exponential or a second- or third-order gamma density over each command, with command-dependent rates. A fourth setting learns a mixture. Cross all four with local or contextual keys and values and with SwiGLU or two exact lag stages in the feedforward positions of both blocks. This extension reuses the original draws.
+
+![Mean regret differences across familiar and new devices](../results/sweeps/matched_attention.png)
+
+| Exponential attention | Both feedforward layers | Familiar delayed regret | Growth | Unfamiliar regret | Growth | Unfamiliar three-stage cascade |
+|---|---|---:|---:|---:|---:|---:|
+| Local | SwiGLU | .02489 | .01086 | .09368 | .02215 | .11387 |
+| Local | Two stages | **.01339** | **.00683** | .09407 | .03068 | .13815 |
+| Contextual | SwiGLU | .01956 | .01067 | **.08100** | .01885 | **.09814** |
+| Contextual | Two stages | .01600 | .00951 | .08115 | **.01864** | .10064 |
+
+The primary pair was local two-stage against contextual SwiGLU, the respective pilot choices. On familiar delayed systems, the local graft cut mean Longer regret by .00617 (95% interval .00523–.00710), winning 32/32. Its advantage on growth from Short was .00384 (.00287–.00481), 30/32 with adjusted $p=.0074$. It missed the required .005 margin. On unfamiliar systems **contextual SwiGLU won both tests**. Its advantages were .01307 (.01095–.01519), 32/32, and .01183 (.00916–.01451), 30/32. Much of the reversal comes from the three-stage cascade. The contextual control alone reduced regret by .0400 against that local graft. The difference was below .0011 on either of the other two unfamiliar systems. This comparison changes the keys as well as the feedforward layers.
+
+Holding exponential attention fixed at the contextual setting, adding the two stages passed neither regret comparison on either pooled group. On familiar systems the graft did cut **forecast RMSE** and its growth. Keeping local keys, adding recurrence beat the corresponding order-two, order-three and mixture attention models on both regret comparisons on familiar delayed systems. None passed both against all eight attention-only competitors. All eight without recurrence beat the blind bound on both pooled groups and passed the same five of seven individual tests against ordinary SwiGLU and the bound.
+
+All four exponential variants have 48,508 parameters. The primary pair took 2.28 versus .78 ms per forward and 18.24 versus 7.41 s per fit on ML2. Two original exponential models were trained again on every draw. Scores matched exactly and each control was counted once. Recomputing every commissioning input bank matched all 1,792 validation, main and extension trial identifiers. All 512 additional fits and 60,948,480 replayed scalar outputs agreed. We corrected 60,508 additional hypotheses together, separately from the original study.
+
+[All fifty methods](../results/sweeps/erlang_means.csv) · [Paired tests](../results/sweeps/erlang_contrasts.csv) · [Input verification](../results/sweeps/commission_inputs.csv) · [Code](../delayed/__init__.py)
+
 ### Does delayed onset itself explain the five wins?
 
 The split across the seven sensors suggested testing whether the gain depends on a slowly rising response, or on sensing an average versus a difference. We [specified these predictions](arrival_transfer.md) before evaluating **new devices and commands**. The 32 trained networks per architecture are reused. In each new system, two processes have different time scales. The reading reports half the sum or half the difference of the two responses with the same additive noise. Each trial crosses three step responses with three time profiles and two signs. The Immediate and Delayed profiles match the time to half response. Fast halves that time and preserves the immediate onset.
@@ -1555,6 +1576,31 @@ The trained model cleared both bounds separately on Three stages and Transport d
 **This capability belongs to the measurement protocol more broadly.** On familiar delayed systems, the 14.03% error improved on 18.04% at initialization, but even the untrained mean passed both limits. Ordinary SwiGLU also passed them. The 1.92-point error advantage over ordinary fell short of the two-point minimum. The fixed cascade of two relaxations at rate two beat the graft on both Long metrics. A single relaxation passed both limits on Direct. We inspected simple and untrained controls during design on an excluded draw. The same seven physical laws and trained encoders recur across experiments, so these five successes do not independently validate a selection rule.
 
 [Sampling design and controls](sensing_transfer.md) · [One-bit result](one_bit.md) · [37 methods on nine panels](../results/sweeps/sensing_means.csv) · [63,270 comparisons](../results/sweeps/sensing_contrasts.csv)
+
+### How many sampling times are enough?
+
+One way to turn a pattern into a testable domain claim is to specify the class of devices and the risk that a measurement must guarantee. Here the output is a mixture of earlier commands, with delays between .75 (exclusive) and 1.50 (inclusive). During operation at most a quarter of the mixture comes from delays greater than 1.25. Each input acts on an identical channel. Both are measured through the same two independent unknown Gaussian gains. The delay mixture may change between calibration and operation. We ask which of two programs with opposite drives yields the greater final reading. There are two possible questions, related by a quarter turn.
+
+For a fixed list of candidate times and deterministic choice after learning the question, [a geometric argument](sampling_times.md) gives the exact minimax error. A recorder with two times available cannot do better than 30.12% in the worst case. With three times, **21.79% is attainable**. Both record one noisy sign. This is below the 25% limit facing even a recorder that knows the answers and must send a bit before learning the question. The three times effectively sample three different directions, equally spaced over a half circle. Choose the one nearest the middle of the possible answer directions. The guarantee ends if the allowable slow fraction rises from .25 to about .366. It applies to these distributions, amplitudes, noise and command durations.
+
+We tested whether the earlier calibrated features can perform the selection. For each program require both questions to beat both passive limits for every admissible delay law. **Coverage** reports the share of programs that pass. For each of the same 32 training draws, test 360 rotations with a random common offset and both turn directions. The 720 programs share a model. Only the 32 draws enter the significance tests. Error uses the worst delay separately for each question. The peak column averages each draw's largest error on its grid.
+
+![The error guarantee for two times and three times under increasing uncertainty](../results/sweeps/sampling_limit.png)
+
+| Rule | Coverage | Mean error | Peak error | Mean loss |
+|---|---:|---:|---:|---:|
+| Midpoint of the arc | 100% | 13.46% | 21.71% | .0492 |
+| Assume only command two arrives | 88.59% | 14.24% | 26.78% | .0570 |
+| Fixed cascade | 55.69% | 18.27% | 46.27% | .0978 |
+| Two-stage Transformer | 45.30% | 21.58% | 51.98% | .1344 |
+| Its initial weights | 27.99% | 31.57% | 77.61% | .2593 |
+| Ordinary SwiGLU | 42.45% | 21.53% | 62.35% | .1403 |
+| Two stages given minimum delay | 47.38% | 20.07% | 45.96% | .1159 |
+| SwiGLU given minimum delay | 67.29% | 16.83% | 42.28% | .0827 |
+
+Training improved both coverage and average worst error over initialization on the raw input. Giving the model the known .75 transport time reduced average error by 1.51 points on two stages, positive on every draw but below the required two points. The improvement in coverage missed the adjusted test. With this extra timing information, ordinary SwiGLU beat two stages on both measures. Only the analytic midpoint rule met the planned criterion. Its worst error on a finite grid was slightly lower than the continuous bound. This example shows how an attractive average can hide programs for which a sign cannot reliably be interpreted.
+
+[Protocol](sector_transfer.md) · [All 39 methods and two alignments](../results/sweeps/sector_means.csv) · [All 6,310 tests](../results/sweeps/sector_contrasts.csv)
 
 ## A different result with several changing inputs
 
@@ -1619,6 +1665,28 @@ On the [two-channel challenge](crossover_transfer.md), the device can be tested 
 A much better linear decision is available specifically on Cascade. With the law hidden, even the best grid direction gains only about one point against the best tested network on the overall mean. A good overall error can coexist with missing most changes of preference. Before opening these results we designed a [separate experiment](early_transfer.md) on learning directly from noisy readings under early-only supervision. Its inputs, training distribution and error calculation differ.
 
 [Method means](../results/sweeps/crossover_means.csv) · [36,450 comparisons](../results/sweeps/crossover_contrasts.csv) · [All numerical brackets](../results/sweeps/crossover_limit.csv) · [Gaps from the best possible direction](../results/sweeps/crossover_excess.csv)
+
+## Can a model anticipate a reversal it has never seen?
+
+A fast input leads at .30. At .80 it may have fallen behind. The simulator pairs the two possibilities so that the **first reading is identical**. Even with the exact rates, the first observation offers no help in choosing at .80. Now give a model two noisy responses to one pulse, at .20 and .40. Across the entire training set no preference ever reverses. Half of test devices reverse between .43 and .57. We simulate a random wiring and ask which input to choose, both early and late.
+
+The earlier calibrated model is constrained by a useful fact. Give it a fixed command sequence, and its final readout is linear in the two measurements. Even if the encoders are arbitrarily complex, choosing between the two forecasts divides the plane along a straight line. What if we feed the network the observations directly?
+
+We trained 16 neural forecasters per draw on early levels and early backward differences only. One rule asks the network for the level at .80 directly. A second uses the model at a familiar time, .40, and continues its predicted slope for another .40. This continuation is an explicit assumption. We had tried it on a separate simulation using late answers during **design**. No model was trained or selected on those answers. The symmetric variants average the result over both ways of connecting the wires, undoing the sign change.
+
+**How good is the best possible line?** For each test population of 8,192 points let the comparator choose the bias and both coefficients using all 8,192 late answers. The [exact sweep](early_affine.md) counts the best partition over orientations at every pivot. The [witnesses](../results/sweeps/early_lines.csv) reproduce these minima with integer arithmetic. A line through the origin averaged 26.26% errors across the 32 draws. Adding the intercept brought this to **26.08%**. These empirical answers are stronger competitors on each fixed set than fitting a line on early data. They say nothing by themselves about future populations.
+
+![Late choices and failures on the switching and stable sets](../results/sweeps/early_decisions.png)
+
+On timed feedback the projected choice reduced late errors from 33.19% to **25.10%**, an 8.08 point difference with a paired 95% interval of 6.52 to 9.64. This cleared the origin-constrained line by 1.16 points. With a free bias the gain fell just short of the one-point criterion at .973 point, despite 28 wins in 32. Fixed-clock feedback reached **24.43%**, beating the unrestricted line in 32 of 32 draws by a mean of 1.65 points (1.43 to 1.87, adjusted probability $6.71\times 10^{-8}$). The symmetric SwiGLU, GRU, affine relaxation, delta and CfC variants passed too. A nonlinear lookup using only the early training labels at the nearest 64 points gave the lowest mean, **23.72%**. The feedback-specific claim failed.
+
+**Where does it work?** Timed feedback with projection made .17% late errors with a single lag, 14.93% with two lags, 35.32% with three, and exactly 50% with transport. In that last group even both measurements together are identical across opposite late answers. With shifted rates and later crossings, timed feedback made 33.53% errors versus 31.92% for the best line. Neighbors still cleared that line, but failed on the same cases with both measurements and noise halved.
+
+**Could the model make both choices correctly?** For timed feedback the risk of at least one error was 5.39% on stable pairs and **54.30% on reversals**. All 32 switching risks exceeded 50%. None of the twenty methods passed the planned test for both kinds of device. Changing only the projection horizon to 1.60 left the correct late choices unchanged by construction. It reduced the corresponding reversal risk to 39.26% at the cost of raising the stable risk to 18.24%. This is an exploratory observation about how the slope is weighted. It does not rescue the .80 test.
+
+The main analysis covers 3,832 tests. The separate affine extension was specified while the first cohort was running, before opening either result. Its 144 comparisons have their own correction. Both studies use the same draws. All 512 fits and 167,772,160 scalar predictions passed replay.
+
+[Training information and design pilot](early_transfer.md) · [All means](../results/sweeps/early_means.csv) · [Primary tests](../results/sweeps/early_contrasts.csv) · [Free-intercept tests](../results/sweeps/early_affine_contrasts.csv)
 
 ## Where to place the recurrence
 
