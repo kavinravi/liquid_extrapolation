@@ -91,6 +91,7 @@ def tasks(first):
             "retro": "retrofits",
             "settle": "settling",
             "span": "spans",
+            "probe": "probes",
             "cohort": "cohorts",
             "regrid": "regrid",
             "share": "shares",

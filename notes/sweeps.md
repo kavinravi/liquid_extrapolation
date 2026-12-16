@@ -1655,6 +1655,16 @@ The new sensor sees four holds of length .325 with levels 1, 1, −.694 and .365
 
 The clean references, known order bound and steady-state gain are strong assumptions. This is a constructed example of extrapolation with a classical recurrence. The proof certifies the returned rule. It gives no estimate of how often a noisy training set or neural model would recover it.
 
+### What if the reference readings are noisy?
+
+[Protocol](probe_pilot.md) · [Physical fits](probe_physical.md) · [All rates](../results/sweeps/probe_rates.csv) · [Bounds on every curve](../results/sweeps/probe_physical_curves.csv)
+
+Giving the early references noisy measurements causes a different failure from noise in the four observations on the new device. Classical continuation from the .325-spaced trace yielded nonreal decay estimates on some references in **all eight** noisy training draws. This particular method could no longer supply a complete bank of predicted responses.
+
+Instead, on each individual channel fit a direct response and a two-stage response to the nine short readings, and choose the lower training error. The labels are three unit-step samples on each of the .125, .225 and .325 grids. Errors are uniform between −.005 and .005, independently drawn once per observation. Both models learn the rates by nonlinear least squares. Neither knows the individual rates or sensor types.
+
+With the true population bounds on rates, **eight of eight** fitted rules passed the .05 criterion at every time from zero to 2.4. With a wider prior, .05 to 20, **three of eight** passed. Five had a provable error at least .05 on some device at the final time. The tighter [continuous check](../scripts/curve_panel.py) settled the one borderline result in the original check. The guarantee for each rule covers every allowed test device and every permitted measurement error on it. The count of eight concerns only these training draws.
+
 ### How far can the wiring change?
 
 [Protocol and proof](wiring.md) · [Per-draw bounds](../results/sweeps/wiring_fits.csv) · [1,872 adjusted tests](../results/sweeps/wiring_contrasts.csv) · [Calculated tolerances](wiring_tolerance.md)

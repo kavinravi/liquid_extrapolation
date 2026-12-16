@@ -130,6 +130,8 @@ python -m scripts.affine_obstruction
 python -m scripts.four_bounds originals
 python -m scripts.probe_curve
 python -m scripts.check_curve
+python -m scripts.probe_physical
+python -m scripts.curve_panel physical
 python -m scripts.flux_summary --compact
 python -m scripts.field_summary --compact
 python -m scripts.field_effects --compact
