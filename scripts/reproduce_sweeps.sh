@@ -81,6 +81,8 @@ python -m scripts.gap_contrasts
 python -m scripts.context_summary
 python -m scripts.commission_contrasts
 python -m scripts.tank_contrasts
+python -m scripts.rig_contrasts
+python -m scripts.crossover_contrasts
 python -m scripts.blend_contrasts
 python -m scripts.curves_identification_summary
 python -m scripts.curves_active_summary
@@ -119,4 +121,5 @@ for module in offgrid_scores, multiples, lift_scores, delay_scores:
     module.analyze()
 PY
 python -m scripts.sweep_figures
+python -m scripts.gpu_usage
 python -m scripts.sweep_audit

@@ -1,0 +1,179 @@
+{
+  "identity": "b4b748ec067df5e0646eb64afb121c32ead35d61e53a2938baa244f55e7f5ca4",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "dynamics/clock.py",
+      "plants/__init__.py",
+      "plants/__main__.py",
+      "notes/plant_pilot.md",
+      "notes/held_duration.md",
+      "scheduling/__init__.py",
+      "scheduling/__main__.py",
+      "notes/scheduling.md",
+      "notes/schedule_pilot.md",
+      "notes/schedule_confirmation.md"
+    ],
+    "tasks": [
+      "schedule_lag_hidden",
+      "schedule_lag_visible",
+      "schedule_valve_hidden",
+      "schedule_valve_visible",
+      "schedule_exchange_hidden",
+      "schedule_exchange_visible",
+      "schedule_spring_hidden",
+      "schedule_spring_visible",
+      "schedule_lag_direct",
+      "schedule_valve_direct"
+    ],
+    "models": {
+      "swiglu": {
+        "builtin": "swiglu"
+      },
+      "gru": {
+        "builtin": "gru"
+      },
+      "power": {
+        "factory": "retime:retime",
+        "kwargs": {
+          "rule": "power"
+        }
+      },
+      "affine": {
+        "builtin": "affine"
+      },
+      "liquid": {
+        "builtin": "liquid"
+      },
+      "liquid_const": {
+        "builtin": "liquid_const"
+      },
+      "low_rank": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "LowRank"
+        }
+      },
+      "two_stage_both": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "TwoStage",
+          "placement": "both"
+        }
+      },
+      "split_none": {
+        "builtin": "split_none"
+      },
+      "split_rate": {
+        "builtin": "split_rate"
+      },
+      "split_value": {
+        "builtin": "split_value"
+      },
+      "split_both": {
+        "builtin": "split_both"
+      },
+      "unit": {
+        "factory": "retime:retime",
+        "kwargs": {
+          "rule": "unit"
+        }
+      },
+      "constant_both": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "TwoStage",
+          "constant": true,
+          "placement": "both"
+        }
+      },
+      "no_carry_both": {
+        "factory": "hybrids.cells:hybrid",
+        "kwargs": {
+          "kind": "TwoStage",
+          "carry": false,
+          "placement": "both"
+        }
+      },
+      "swi_decay": {
+        "factory": "grafts:model",
+        "kwargs": {
+          "timed": true,
+          "carry": true,
+          "feedback": false
+        }
+      },
+      "swi_liquid": {
+        "factory": "grafts:model",
+        "kwargs": {
+          "timed": true,
+          "carry": true,
+          "feedback": true
+        }
+      },
+      "cfc": {
+        "builtin": "cfc"
+      }
+    },
+    "seeds": [
+      71327,
+      71328,
+      71329,
+      71330,
+      71331,
+      71332,
+      71333,
+      71334,
+      71335,
+      71336,
+      71337,
+      71338,
+      71339,
+      71340,
+      71341,
+      71342
+    ],
+    "training": {
+      "width": 48,
+      "steps": 768,
+      "warmup": 64,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 2880,
+      "sha256": "f3ccc85fb2ddd53009b2eb168b3a06fae5ea9ff6ebfbec72082e980e02205a10"
+    },
+    "attempts.csv": {
+      "rows": 2880,
+      "sha256": "f3ccc85fb2ddd53009b2eb168b3a06fae5ea9ff6ebfbec72082e980e02205a10"
+    },
+    "metrics.csv": {
+      "rows": 250560,
+      "sha256": "138eed68687ed7799e7550a857c1eea143533eb6637a275b5528a39e9e078e99"
+    },
+    "summary.csv": {
+      "rows": 180,
+      "sha256": "462278500aba0571e4149c33a6155f7e114b4c2894c02eb328c3658454b59d00"
+    },
+    "paired.csv": {
+      "rows": 170,
+      "sha256": "b1dc48e7a445adfa0389b59c8c49c029fa1a560d14e14a06901485960a3c3b72"
+    },
+    "pairs.csv": {
+      "rows": 2720,
+      "sha256": "d299c51cf4ea861eb86c771f199823ba0d9514bc6d9eeb88da1f5ba05ea0b2d3"
+    },
+    "curves.csv": {
+      "rows": 1620,
+      "sha256": "a78e21ec1bf66faa425dfc858dbf657e98473faed2c829ca05b9a42a4e93c364"
+    }
+  }
+}

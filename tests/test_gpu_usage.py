@@ -1,0 +1,173 @@
+"""CPU-only telemetry checks. GPU and process discovery use fakes."""
+
+import csv
+import json
+
+import pytest
+
+from scripts import gpu_usage as g
+from scripts import ml2_telemetry as meter
+
+
+def test_rendered_worker_time_does_not_double_count_eval_or_repeated_wall_times():
+    row = dict(
+        start="2026-12-16T03:00:00+00:00",
+        end="2026-12-16T03:00:10+00:00",
+        total_s="9",
+        train_s="7",
+        eval_s="1",
+        tokens="600",
+        shard=0,
+        status="ok",
+        peak_bytes=20 * 2**20,
+    )
+    second = row | dict(shard=1)
+    failed = dict(
+        start="2026-12-16T03:00:15+00:00",
+        end="2026-12-16T03:00:18+00:00",
+        shard=1,
+        status="failed",
+        tokens="40",
+    )
+    replay = dict(shard=0, shards=1, elapsed=4, device="cuda", records=[{}, {}])
+    d = g.study_times(
+        "test", "sample", [row, second, failed], [replay, replay | dict(device="cpu")]
+    )
+    assert d["attempts"] == 3 and d["failed"] == 1
+    assert d["worker_h"] == pytest.approx(25 / 3600)
+    assert d["worker_span_s"] == 28
+    assert d["tokens"] == 1240 and d["peak_mib"] == 20
+    assert d["train_s"] == 14 and d["eval_s"] == 2 and d["timestamp_s"] == 3
+    with pytest.raises(ValueError, match="overlap"):
+        g.times([row, row])
+    with pytest.raises(ValueError, match="Overlapping trial"):
+        g.times([row | {"train_s": 9}])
+    with pytest.raises(ValueError, match="Repeated replay"):
+        g.replays([replay, replay])
+
+
+def test_meter_tracks_descendants_without_logging_identifiers(monkeypatch):
+    cards = [
+        [
+            str(i),
+            f"UID-{i}",
+            "NVIDIA RTX PRO 6000 Blackwell",
+            "40",
+            "3",
+            "989",
+            "140",
+            "45",
+            "2300",
+        ]
+        for i in range(4)
+    ]
+    owners = [["UID-0", "10"], ["UID-1", "10"], ["UID-1", "20"], ["UID-2", "20"]]
+    monkeypatch.setattr(
+        meter, "query", lambda q: cards if q.startswith("gpu=") else owners
+    )
+    monkeypatch.setattr(meter, "counter", lambda lib, u: 10000)
+    monkeypatch.setattr(meter, "family", lambda pid: {pid, 10})
+    sample = list(meter.snapshot(1, None, meter.time.monotonic(), {}))
+    assert [(r[3], r[4]) for r in sample] == [(1, 0), (1, 1), (0, 1), (0, 0)]
+    assert all(
+        len(r) == len(meter.FIELDS) and r[-1] == 0 and "UID" not in str(r)
+        for r in sample
+    )
+    cards[0][2] = "different hardware"
+    with pytest.raises(RuntimeError):
+        list(meter.snapshot(1, None, meter.time.monotonic(), {}))
+
+
+def test_only_exclusive_contiguous_samples_count_and_energy_is_not_filled(tmp_path):
+    path = tmp_path / "meter.csv"
+    with path.open("w") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(meter.FIELDS)
+        for j, t in enumerate([0, 10, 20, 30, 60]):
+            for i in range(4):
+                writer.writerow(
+                    [
+                        f"2026-12-16T03:0{j}:00+00:00",
+                        t,
+                        i,
+                        int(j != 2),
+                        int(i == 1),
+                        30 + 10 * j,
+                        4,
+                        300,
+                        125,
+                        45,
+                        2100,
+                        t * 120000,
+                    ]
+                )
+    a, b, *_ = g.samples(path)
+    assert a["covered_s"] == 10 and a["mean_gpu_pct"] == 35
+    assert a["mean_w"] == 120 and a["board_kwh"] == pytest.approx(1.2e6 / 3.6e9)
+    assert a["gaps"] == 1 and b["covered_s"] == 0 and b["mean_gpu_pct"] == ""
+    path.write_text(path.read_text().replace("1200000", "40000000"))
+    with pytest.raises(ValueError, match="reset"):
+        g.samples(path)
+
+
+def test_live_validates_trial_without_exporting_model_results(tmp_path, capsys):
+    d = tmp_path / "trials/t/s/m/attempt-001"
+    d.mkdir(parents=True)
+    (tmp_path / "manifest.json").write_text(json.dumps(dict(identity="i")))
+    data = dict(
+        hardware=dict(shard=0, device="cuda"),
+        start="2026-12-16T01:00:00+00:00",
+        end="2026-12-16T01:00:02+00:00",
+        study="i",
+        private_output="secret",
+        total_s=2,
+    )
+    source = d / "record.json"
+    sha = g.hashlib.sha256(
+        json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    source.write_text(json.dumps(data | dict(sha256=sha)))
+    g.live(tmp_path)
+    value = capsys.readouterr().out
+    assert "secret" not in value and json.loads(value)["trial_s"] == 2
+    source.write_text(json.dumps(data | dict(sha256=sha, total_s=3)))
+    with pytest.raises(ValueError, match="Invalid live"):
+        g.live(tmp_path)
+
+
+def test_primary_time_and_replay_are_verified_separately(tmp_path):
+    report = tmp_path / "report"
+    report.mkdir()
+    csv_input = b"study_id,device,status,start,end,total_s,train_s,eval_s,shard\nx,cuda,ok,2026-12-16T01:00:00+00:00,2026-12-16T01:00:04+00:00,4,3,1,0\n"
+    (report / "attempts.csv").write_bytes(csv_input)
+    (report / "study.json").write_text(
+        json.dumps(
+            dict(
+                identity="x",
+                files={
+                    "attempts.csv": {"sha256": g.hashlib.sha256(csv_input).hexdigest()}
+                },
+            )
+        )
+    )
+    replay = tmp_path / "replay-0.json"
+    replay.write_text(
+        json.dumps(dict(device="cuda", shard=0, shards=1, elapsed=5, records=[{}]))
+    )
+    (tmp_path / "ml2.json").write_text(
+        json.dumps(
+            dict(
+                study="x",
+                verified_files={
+                    replay.name: g.hashlib.sha256(replay.read_bytes()).hexdigest()
+                },
+            )
+        )
+    )
+    assert g.harness_times(report)["worker_h"] == 9 / 3600
+    replay.write_text("{}")
+    with pytest.raises(ValueError, match="Changed replay"):
+        g.harness_times(report)
+    (report / "attempts.csv").write_bytes(csv_input * 2)
+    with pytest.raises(ValueError, match="Changed trials"):
+        g.harness_times(report)

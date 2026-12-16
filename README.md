@@ -4,6 +4,8 @@ A common PyTorch evaluator for testing how sequence models handle longer inputs,
 
 [Model integration guide](notes/harness.md) · [Findings and figures](notes/study_results.md) · [Every research attempt](results/study/inventory.csv) · [Reproduction](notes/reproduction.md)
 
+The [ML2 compute ledger](results/telemetry/README.md) tracks GPU-hours by experiment, training, evaluation and replay. [Measurement details](notes/gpu_usage.md) give the coverage and limitations of board energy and utilization.
+
 ## New architecture experiments
 
 Start with the [research brief](notes/capabilities.md). We are testing **when a Transformer can use a longer time interval in a single update**. On a known switching simulator, replacing the final feedforward sublayer with a state-dependent relaxation reduced rollout RMSE from .0806 to .0279 across 24 fresh training draws. The same Transformer with a GRU in that slot reached .0657. The gap shrank with two updates per interval. [Architecture comparisons](notes/sweeps.md#a-clock-and-state-feedback-in-the-transformer) · [Timing and numerical checks](notes/sweeps.md#two-updates-can-beat-three)

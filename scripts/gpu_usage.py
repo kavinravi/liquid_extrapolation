@@ -1,0 +1,486 @@
+"""Rebuild ML2 compute totals or read an in-progress ML2 study without inspecting losses."""
+
+import argparse
+from collections import defaultdict
+import csv
+from datetime import datetime, timezone
+import hashlib
+import io
+import json
+import lzma
+import math
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "results"
+OUT = RESULTS / "telemetry"
+SESSION = "2026-12-16T02:46:53+00:00"
+CARD = "RTX PRO 6000 Blackwell"
+
+
+def check(ok, why):
+    if not ok:
+        raise ValueError(why)
+
+
+def number(x):
+    v = float(x)
+    check(math.isfinite(v) and v >= 0, "Expected nonnegative finite telemetry")
+    return v
+
+
+def utc(s):
+    q = datetime.fromisoformat(s)
+    check(q.tzinfo is not None, "Timestamp without timezone")
+    return q.astimezone(timezone.utc)
+
+
+def load(p):
+    raw = p.read_bytes()
+    return lzma.decompress(raw) if p.suffix == ".xz" else raw
+
+
+def read(p):
+    return json.loads(load(p))
+
+
+def write(name, rows):
+    check(rows, "Missing telemetry")
+    with (OUT / name).open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def times(records, shard="shard"):
+    intervals = defaultdict(list)
+    start, end = None, None
+    total = train = evaluation = by_clock = 0.0
+    missing = failures = tokens = peak = 0
+    for r in records:
+        a, b = utc(r["start"]), utc(r["end"])
+        interval = number((b - a).total_seconds())
+        start = min(start or a, a)
+        end = max(end or b, b)
+        intervals[str(r.get(shard, 0))].append((a, b))
+        t = number(r.get("train_s") or 0)
+        e = number(r.get("eval_s") or 0)
+        if r.get("total_s") in ("", None):
+            missing += 1
+            by_clock += interval
+            duration = interval
+        else:
+            duration = number(r["total_s"])
+        check(t + e <= duration + 0.001, "Overlapping trial phases")
+        total += duration
+        train += t
+        evaluation += e
+        failures += int(r.get("status", "ok") != "ok" or "error" in r)
+        tokens += int(r.get("tokens") or 0)
+        peak = max(
+            peak, int(r.get("peak_bytes") or 0), int(r.get("train_peak_bytes") or 0)
+        )
+    check(start is not None, "No recorded trials")
+    spans = 0.0
+    for jobs in intervals.values():
+        jobs.sort()
+        check(
+            all(x[1] <= y[0] for x, y in zip(jobs, jobs[1:])),
+            "Repeated or overlapping trials",
+        )
+        spans += (jobs[-1][1] - jobs[0][0]).total_seconds()
+    return dict(
+        first=start.isoformat(),
+        last=end.isoformat(),
+        attempts=len(records),
+        failed=failures,
+        train_s=train,
+        eval_s=evaluation,
+        trial_s=total,
+        timestamp_trials=missing,
+        timestamp_s=by_clock,
+        worker_span_s=spans,
+        tokens=tokens,
+        peak_mib=peak / 2**20,
+    )
+
+
+def replays(records):
+    seconds = 0.0
+    seen = set()
+    count = 0
+    for r in records:
+        if r["device"] != "cuda":
+            continue
+        shard = r["shard"]
+        check(shard not in seen and 0 <= shard < r["shards"], "Repeated replay worker")
+        seen.add(shard)
+        seconds += number(r["elapsed"])
+        count += len(r["records"])
+    return count, seconds
+
+
+def study_times(source, study, trials, proofs):
+    t = times(trials)
+    n, seconds = replays(proofs)
+    return dict(
+        source=source,
+        study=study,
+        **t,
+        replayed=n,
+        replay_s=seconds,
+        worker_h=(t["trial_s"] + seconds) / 3600,
+    )
+
+
+def old_records(folder):
+    replay = read(folder / "replay.json.xz")
+    for p in sorted(folder.glob("*.json.xz")):
+        if p.name == "replay.json.xz":
+            continue
+        d = read(p)
+        devices = d.get("devices", {"0": d.get("device")})
+        for hw in devices.values():
+            check(
+                hw["device"] == "cuda"
+                and CARD in hw["gpu"]
+                and hw["host"] == "fowler-lpw-ml-2",
+                "Wrong host",
+            )
+        name = p.name.removesuffix(".json.xz")
+        yield study_times("original", name, d["runs"], [])
+    for name, r in replay.items():
+        n, secs = replays(r)
+        yield dict(
+            source="verification",
+            study=name,
+            first="",
+            last="",
+            attempts=0,
+            failed=0,
+            train_s=0,
+            eval_s=0,
+            trial_s=0,
+            timestamp_trials=0,
+            timestamp_s=0,
+            worker_span_s=0,
+            tokens=0,
+            peak_mib=0,
+            replayed=n,
+            replay_s=secs,
+            worker_h=secs / 3600,
+        )
+
+
+def harness_times(folder, catalog=False):
+    prefix = "catalog-" if catalog else ""
+    study = read(folder / (prefix + "study.json"))
+    suffix = ".xz" if catalog else ""
+    file = (
+        "attempts.csv"
+        if (folder / (prefix + "attempts.csv" + suffix)).is_file()
+        else "trials.csv"
+    )
+    data = load(folder / (prefix + file + suffix))
+    if catalog and "v4" in folder.parts:
+        # The first integration report predates per-table digests.
+        expected = "acf3861bc89ec36e7f443e022e365bdbf83197bde1f8b0244ba06a68ff1c45d9"
+    else:
+        expected = study["files"][file]["sha256"]
+    check(hashlib.sha256(data).hexdigest() == expected, "Changed trials")
+    records = list(csv.DictReader(io.StringIO(data.decode())))
+    check(
+        all(
+            r["device"] == "cuda" and r["study_id"] == study["identity"]
+            for r in records
+        ),
+        "Mixed devices or studies",
+    )
+    if catalog:
+        label = "catalog_v4" if "v4" in folder.parts else "catalog_v5"
+        source = "integration"
+        files = sorted(folder.glob("catalog-verify-*.json.xz"))
+    else:
+        receipt = read(folder.parent / "ml2.json")
+        check(receipt["study"] == study["identity"], "Wrong study receipt")
+        label = folder.parent.name
+        source = "sweep"
+        files = sorted(folder.parent.glob("replay-*.json"))
+        for path in files:
+            check(
+                hashlib.sha256(load(path)).hexdigest()
+                == receipt["verified_files"][path.name],
+                "Changed replay",
+            )
+    result = study_times(source, label, records, [read(f) for f in files])
+    check(
+        result["attempts"] - result["failed"] == result["replayed"],
+        "Incomplete replay coverage",
+    )
+    return result
+
+
+def runs():
+    folder = RESULTS / "study"
+    rows = list(old_records(folder))
+    rows.extend(
+        harness_times(p.parent, True)
+        for p in sorted((folder / "harness").rglob("catalog-study.json"))
+        if p.parent.name == "ml2"
+    )
+    for p in sorted((RESULTS / "sweeps").glob("*/report/study.json")):
+        if (p.parents[1] / "ml2.json").is_file():
+            rows.append(harness_times(p.parent))
+        else:
+            with p.with_name("trials.csv").open() as f:
+                check(
+                    all(r["device"] == "cpu" for r in csv.DictReader(f)),
+                    f"Missing ML2 receipt for {p}",
+                )
+    check(len({r["study"] for r in rows}) == len(rows), "Duplicate study")
+    return sorted(rows, key=lambda r: (r["first"], r["study"]))
+
+
+def auxiliary(path):
+    with path.open() as f:
+        records = list(csv.DictReader(f))
+    check(len(set(r["file"] for r in records)) == len(records), "Duplicate log")
+    for r in records:
+        check(re.fullmatch(r"[a-f0-9]{64}", r["sha256"]), "Bad log hash")
+        r["seconds"] = number(
+            (utc(r["last_write_utc"]) - utc(r["created_utc"])).total_seconds()
+        )
+    return records
+
+
+def samples(path):
+    cards = defaultdict(list)
+    with path.open() as f:
+        for r in csv.DictReader(f):
+            check(set((r["active"], r["shared"])) <= {"0", "1"}, "Bad ownership flag")
+            gpu = int(r["gpu"])
+            for key in (
+                "elapsed_s",
+                "power_w",
+                "temp_c",
+                "used_mib",
+                "gpu_pct",
+                "memory_pct",
+                "sm_mhz",
+            ):
+                r[key] = number(r[key])
+            r["energy_mj"] = int(r["energy_mj"])
+            check(
+                0 <= r["energy_mj"] and r["gpu_pct"] <= 100 and r["memory_pct"] <= 100,
+                "Bad counters",
+            )
+            r["mine"] = r["active"] == "1" and r["shared"] == "0"
+            cards[gpu].append(r)
+    check(
+        set(cards) == set(range(4)) and len({len(v) for v in cards.values()}) == 1,
+        "Incomplete GPU snapshot",
+    )
+    rows = []
+    for gpu, x in sorted(cards.items()):
+        check(
+            [r["utc"] for r in x] == [r["utc"] for r in cards[0]], "Unaligned samples"
+        )
+        seconds = busy = energy = 0
+        gaps = 0
+        for a, b in zip(x, x[1:]):
+            dt = b["elapsed_s"] - a["elapsed_s"]
+            de = b["energy_mj"] - a["energy_mj"]
+            check(dt > 0 and de >= 0, "Timer or energy counter reset")
+            if dt > 25:
+                gaps += 1
+            elif a["mine"] and b["mine"]:
+                seconds += dt
+                busy += dt * (a["gpu_pct"] + b["gpu_pct"]) / 2
+                energy += de
+        active = [r for r in x if r["mine"]]
+        rows.append(
+            dict(
+                gpu=gpu,
+                first=x[0]["utc"],
+                last=x[-1]["utc"],
+                samples=len(x),
+                active=len(active),
+                shared=sum(r["shared"] == "1" for r in x),
+                gaps=gaps,
+                covered_s=round(seconds, 3),
+                board_kwh=energy / 3.6e9,
+                mean_w=energy / 1000 / seconds if seconds else "",
+                mean_gpu_pct=busy / seconds if seconds else "",
+                peak_mib=max((r["used_mib"] for r in active), default=""),
+                max_temp_c=max((r["temp_c"] for r in active), default=""),
+            )
+        )
+    return rows
+
+
+def live(path):
+    manifest = read(path / "manifest.json")
+    records = []
+    for p in sorted((path / "trials").glob("*/*/*/attempt-*/record.json")):
+        r = read(p)
+        sha = r.pop("sha256")
+        actual = hashlib.sha256(
+            json.dumps(
+                r, sort_keys=True, separators=(",", ":"), allow_nan=False
+            ).encode()
+        ).hexdigest()
+        check(
+            r["study"] == manifest["identity"]
+            and sha == actual
+            and r["hardware"]["device"] == "cuda",
+            "Invalid live record",
+        )
+        records.append(r | {"shard": r["hardware"]["shard"]})
+    if records:
+        print(json.dumps(times(records), indent=2))
+    for phase in ("fit", "replay"):
+        file = path.parents[1] / "logs" / f"{path.name}-{phase}.gpu.csv"
+        if file.exists():
+            x = samples(file)
+            sec = sum(a["covered_s"] for a in x)
+            kwh = sum(a["board_kwh"] for a in x)
+            print(
+                phase,
+                x[0]["first"],
+                x[0]["last"],
+                round(sec / 3600, 4),
+                "sampled GPU-h",
+                round(kwh, 5),
+                "board kWh",
+            )
+
+
+def report():
+    raw = runs()
+    extra = auxiliary(OUT / "auxiliary.csv")
+    usage = []
+    for file in sorted((OUT / "samples").glob("*.csv")):
+        name, phase = file.stem.rsplit("-", 1)
+        check(
+            phase in ("fit", "replay") and any(r["study"] == name for r in raw),
+            "Unknown phase",
+        )
+        usage.extend(dict(study=name, phase=phase, **r) for r in samples(file))
+    write("studies.csv", raw)
+    if usage:
+        write("hardware.csv", usage)
+    groups = []
+    for label, x in [
+        ("Original experiments", [r for r in raw if r["source"] == "original"]),
+        ("Original replays", [r for r in raw if r["source"] == "verification"]),
+        ("Integration checks", [r for r in raw if r["source"] == "integration"]),
+        (
+            "Earlier sweeps",
+            [r for r in raw if r["source"] == "sweep" and r["first"] < SESSION],
+        ),
+        (
+            "Current sweeps",
+            [r for r in raw if r["source"] == "sweep" and r["first"] >= SESSION],
+        ),
+        ("Total", raw),
+    ]:
+
+        def hours(field):
+            return math.fsum(r[field] for r in x) / 3600
+
+        groups.append(
+            dict(
+                scope=label,
+                attempts=sum(r["attempts"] for r in x),
+                failed=sum(r["failed"] for r in x),
+                train_h=hours("train_s"),
+                explicit_eval_h=hours("eval_s"),
+                other_trial_h=hours("trial_s") - hours("train_s") - hours("eval_s"),
+                replay_h=hours("replay_s"),
+                worker_h=hours("trial_s") + hours("replay_s"),
+                span_with_replays_h=hours("worker_span_s") + hours("replay_s"),
+            )
+        )
+    write("totals.csv", groups)
+    aux = sum(r["seconds"] for r in extra) / 3600
+    last = max(raw, key=lambda r: r["last"])
+    total = groups[-1]
+    lines = [
+        "# ML2 GPU usage",
+        "",
+        f"**{total['worker_h']:.3f} GPU-hours** recorded across {total['attempts']:,} attempts and their verification jobs. The most recent complete study is `{last['study']}`. Its last trial ended {utc(last['last']).strftime('%Y-%m-%d %H:%M:%S UTC')}. Replay time is included.",
+        "",
+        f"Another {aux:.3f} GPU-hours are estimated from {len(extra)} separate benchmark and preflight logs. The combined estimate is **{total['worker_h'] + aux:.3f} GPU-hours**. Active studies enter this table after their exports are checked.",
+        "",
+        "| Scope | Attempts | Failed | Training h | Explicit eval h | Other trial h | Replay h | GPU-hours |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in groups:
+        lines.append(
+            "| {scope} | {attempts:,} | {failed:,} | {train_h:.3f} | {explicit_eval_h:.3f} | {other_trial_h:.3f} | {replay_h:.3f} | {worker_h:.3f} |".format(
+                **r
+            )
+        )
+    lines.extend(
+        [
+            "",
+            f"Counting each worker from first attempt start to last attempt end, including gaps within a shard, gives {total['span_with_replays_h']:.3f} GPU-hours with replay. This alternative excludes the separate benchmark logs. Never add it to the totals above.",
+            "",
+        ]
+    )
+    if usage:
+        covered = math.fsum(r["covered_s"] for r in usage)
+        power = math.fsum(r["board_kwh"] for r in usage)
+        busy = math.fsum(
+            r["covered_s"] * r["mean_gpu_pct"] for r in usage if r["covered_s"]
+        )
+        check(covered > 0, "No valid counter intervals")
+        lines.extend(
+            [
+                "## Hardware samples",
+                "",
+                f"From {min(r['first'] for r in usage)[:19]} UTC, the checked samples cover **{covered / 3600:.3f} GPU-hours** with **{power:.3f} kWh** of board energy. Mean GPU utilization was {busy / covered:.1f}% and mean board power was {power * 3.6e6 / covered:.1f} W over those intervals. These windows overlap the jobs above.",
+                "",
+                "| Study | Phase | Covered GPU-h | Board kWh | Mean GPU % | Mean W | Peak MiB | Max °C |",
+                "|---|---|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for study, phase in sorted({(r["study"], r["phase"]) for r in usage}):
+            rows = [
+                r
+                for r in usage
+                if r["study"] == study and r["phase"] == phase and r["covered_s"] > 0
+            ]
+            if rows:
+                sec = sum(r["covered_s"] for r in rows)
+                kwh = sum(r["board_kwh"] for r in rows)
+                util = sum(r["covered_s"] * r["mean_gpu_pct"] for r in rows) / sec
+                lines.append(
+                    f"| {study} | {phase} | {sec / 3600:.3f} | {kwh:.3f} | {util:.1f} | {kwh * 3.6e6 / sec:.1f} | {max(r['peak_mib'] for r in rows):.0f} | {max(r['max_temp_c'] for r in rows):.0f} |"
+                )
+        lines.extend(
+            ["", "[Per-card readings](hardware.csv) · [Raw samples](samples/)", ""]
+        )
+    lines.extend(
+        [
+            "[Accounting method and exclusions](../../notes/gpu_usage.md) · [Per study](studies.csv) · [Unrounded totals](totals.csv) · [Auxiliary log timestamps](auxiliary.csv)",
+            "",
+        ]
+    )
+    (OUT / "README.md").write_text("\n".join(lines))
+    print(lines[2], lines[4])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--live", type=Path)
+    args = parser.parse_args()
+    if args.live:
+        live(args.live.resolve())
+        return
+    report()
+
+
+if __name__ == "__main__":
+    main()
