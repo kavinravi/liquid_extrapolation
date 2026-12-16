@@ -680,6 +680,26 @@ Use the sign of the difference at the early deadline. Reverse the choice later i
 With 127 references the smallest gap after uncertainty was *4.11 percentage points* on the new delays. Each reference costs two extra measurements. All devices came from one population with balanced orders in expectation. Changing the reference population to 25% or 75% reversals broke the result. The evidence concerns a synthetic decision and a specified instrument model.
 
 #pagebreak()
+#panel[One calibration, two decision rules][Ranking the same model’s early predictions]
+
+We returned to 512 frozen networks trained on early responses. Can their learned outputs support this reversal test? Each device supplies the common and differential reading at 0.40. Its 127 reference devices share the population and the unknown gain. Match each channel’s median absolute reading on the references to its training median. This removes the common multiplier. Apply the same transformation to targets and references. Every network processes one device at a time.
+
+== Two uses of the reference devices
+
+One rule extends the predicted trend of the ratio of differential to common response from 0.30 and 0.40 to 0.80. Another takes the sign of the predicted difference at 0.30, multiplies it by the predicted ratio at 0.40 and ranks this score against the references. A score below the median signals a reversal. We supplied both rules. Neither received any late observations.
+
+#graph("peer_models", "Ranking avoided 8.52 mistakes per hundred when both rates and delays changed. The mean errors using ordinary attention and the measured ratio were also below 21 percent.")
+#caption[Each of 32 training draws receives 256 fresh reference groups per population. Each group serves 32 matched target quartets. Pairing by training draw keeps these shared measurements together.]
+
+== The choice of output mattered
+
+With new rates and new delays, ranking reduced mean late error from 29.02% to 20.49% for the same liquid Transformer. It won on 32 of 32 draws. Ranking the predicted level in place of the ratio gave 50.94% errors. In each population, the chance of at least one wrong decision averaged below 28% on both switching and stable devices when ranking the ratio.
+
+For success, we required improvements of at least two points with statistical support against all four thresholds. Late error had to beat 25%, the limit for adding separate scores for the two channels. Early error and the risk of either error on each type of device had to beat 50%.
+
+Seven architectures with signed training targets passed every population, including an MLP. Models trained on magnitudes with the measured sign restored all missed at least one population. On new rates, directly comparing the observations beat the liquid Transformer by 2.35 points. This capability depends on the reference population and comparison rule. It offers no evidence that recurrence is essential. See notes/cohorts.md and the 5,635 paired tests in cohort_contrasts.csv.
+
+#pagebreak()
 #panel[Interpretation and sources][What the evidence can support]
 
 == Distinguishing related claims

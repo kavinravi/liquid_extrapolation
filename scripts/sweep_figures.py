@@ -12287,6 +12287,113 @@ def frozen_clock():
     )
 
 
+def peer_models():
+    from cohorts import GROUP
+
+    base = "signed_equal_liquid"
+    means = {r["model"]: r for r in read(OUT / "cohort_means.csv")}
+    pairs = {
+        r["metric"]: r
+        for r in read(OUT / "cohort_contrasts.csv")
+        if r["model"] == r["control"] == base
+        and r["reference_metric"].endswith("_project_late")
+    }
+    assert len(pairs) == 5 and len(means) == 16
+    fig = page(
+        "Two uses for the same 127 reference devices",
+        "In five simulations we used peers to calibrate two readings. We could then rank the frozen model’s predictions against the same peers.",
+        h=6.6,
+    )
+    ax = fig.add_axes([0.131, 0.223, 0.343, 0.425])
+    bx = fig.add_axes([0.617, 0.223, 0.338, 0.425])
+    y = np.arange(len(GROUP))
+    for a, title, labels in [
+        (
+            ax,
+            "How much did ranking help?",
+            ["Usual", "New rates", "New delays", "Both", "New law"],
+        ),
+        (
+            bx,
+            "Did it need the liquid layer?",
+            ["Liquid", "SwiGLU", "GRU", "MLP", "Direct ratio"],
+        ),
+    ]:
+        a.set_title(title, loc="left", fontsize=14, pad=37)
+        a.set_ylim(4.48, -0.48)
+        a.set_yticks(y, labels)
+        a.set_axisbelow(True)
+        a.grid(axis="x", color=RULE)
+    r = [pairs[g + "_ratio_late"] for g in GROUP]
+    m, lo, hi = np.array(
+        [[100 * float(t[k]) for t in r] for k in ("benefit", "low", "high")]
+    )
+    assert [int(t["direction"]) for t in r] == [0, 1, 1, 1, 0]
+    ax.text(
+        0,
+        1.061,
+        "Liquid Transformer with signed training targets",
+        transform=ax.transAxes,
+        fontsize=10.5,
+        color=MUTED,
+    )
+    ax.axvline(0, color=INK, lw=1)
+    for i, t in enumerate(r):
+        c = ACCENT if t["direction"] == "1" else MUTED
+        ax.errorbar(
+            m[i],
+            i,
+            xerr=[[m[i] - lo[i]], [hi[i] - m[i]]],
+            color=c,
+            fmt="o",
+            ms=7,
+            capsize=4,
+            lw=2,
+        )
+        ax.text(hi[i] + 0.3, i, f"{m[i]:.2f}", va="center", color=c, weight="bold")
+    ax.set_xlim(-0.44, 12)
+    ax.set_xticks([0, 2, 4, 6, 8, 10])
+    ax.set_xlabel("Late errors avoided per 100 decisions", labelpad=9)
+    for g, label, c, j in [
+        ("shift", "New rates", INK, -0.155),
+        ("compound", "Both changes", WARM, 0.155),
+    ]:
+        vals = [
+            100 * float(means["signed_equal_" + k][g + "_ratio_late"])
+            for k in ("liquid", "swiglu", "gru", "mlp")
+        ]
+        vals.append(100 * float(means[base][g + "_angle_late"]))
+        bx.scatter(vals, y + j, s=54, color=c, label=label)
+        for x, i in zip(vals, y, strict=True):
+            bx.text(
+                x + 0.57,
+                i + j,
+                f"{x:.1f}",
+                va="center",
+                weight="bold",
+                color=c,
+                fontsize=10,
+            )
+    bx.set_xlim(10, 25.5)
+    bx.set_xticks([10, 15, 20, 25], ["10%", "15%", "20%", "25%"])
+    bx.axvline(25, lw=1.5, color=INK, ls="--")
+    bx.set_xlabel("Wrong late decisions with ranking", labelpad=9)
+    bx.legend(
+        loc="lower left",
+        bbox_to_anchor=(-0.028, 1),
+        ncol=2,
+        frameon=False,
+        borderaxespad=0,
+        handletextpad=0.3,
+        columnspacing=1.1,
+    )
+    finish(
+        fig,
+        "peer_models.png",
+        "Left shows paired gains over extending the trend, with 95% intervals across 32 training draws. Green meets all criteria. Right shows mean errors.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -12296,6 +12403,7 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    peer_models()
     frozen_clock()
     moved_readings()
     peer_cost()

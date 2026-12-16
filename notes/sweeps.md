@@ -1870,6 +1870,34 @@ The gain condition and prevalence matter. With a 16-fold range of possible gains
 
 [Fixed protocol](peer_scale.md) · [155 estimates and simultaneous limits](../results/sweeps/peer_scale.csv) · [Raw draw digests](../results/sweeps/peers_references.json)
 
+### Can a frozen model use the same references twice?
+
+[Predictions made before evaluation](cohorts.md) · [Frozen weights](../results/sweeps/cohort_weights.json) · [All means](../results/sweeps/cohort_means.csv) · [5,635 paired comparisons](../results/sweeps/cohort_contrasts.csv)
+
+**Yes, if we use the right early output.** Take the same forecasters trained only on observations up to .40. Each predicts a difference $D$ and a ratio $D/C$ at three early times. Test all 512 trained models in a new simulation. As above, one of the two measurement channels can change scale by an unknown multiplier common to every device in the batch. Use 127 independent reference devices to match the median absolute reading of each channel to the corresponding training median. That costs 254 early readings. Neither the models nor the user making the decision sees any outcomes on those references.
+
+There are two ways to use these calibrated forecasts. **Project** extends the predicted ratio's trend from .30 and .40 to decide the sign at .80. **Rank** uses the sign of the predicted difference at .30 for the first answer. Multiply that sign by the predicted ratio at .40. Reverse the answer at .80 if the resulting score falls below the median reference score. These rules are supplied by us. The Transformer passes over each pair of readings separately. The comparison across devices happens outside it.
+
+![Paired reductions in late errors and results with ordinary attention, GRU, MLP and analytical comparisons.](../results/sweeps/peer_models.png)
+
+| Wrong late decisions, % | Usual | New rates | New delays | Both | New law |
+|---|---:|---:|---:|---:|---:|
+| Signed feedback, Project | 15.23 | 18.87 | 26.30 | 29.02 | 12.78 |
+| **Same weights, Rank** | **13.30** | **13.83** | **21.91** | **20.49** | **11.77** |
+| Same weights, rank the level instead | 52.79 | 50.27 | 53.07 | 50.94 | 54.58 |
+| Folded feedback, Rank | 12.98 | 23.54 | 22.28 | 25.09 | 9.70 |
+| Signed SwiGLU, Rank | 13.23 | 13.82 | 21.45 | 19.77 | 11.68 |
+| Signed GRU, Rank | 13.32 | 14.06 | 21.89 | 20.69 | 11.76 |
+| Signed MLP, Rank | 13.47 | 13.68 | 21.36 | 19.38 | 15.67 |
+| Observed ratio, no model | 12.98 | 11.48 | 21.50 | 20.23 | 13.03 |
+| Observed common reading alone | 24.13 | 31.83 | 32.71 | 36.93 | 5.52 |
+
+On new rates, Rank avoided **5.04 errors per 100** relative to Project on the same liquid Transformer (paired 95% interval 3.63–6.45, 29/32 wins, Holm $p=.00446$). With new delays as well, the gain was **8.52** (6.93–10.12, 32/32, adjusted $p=.00000262$). The new-delay comparison alone also passed. Neither Usual nor the rational law reached the minimum two-point gain. The primary Rank rule cleared the four planned tests in every population. Even in its worst population, early error averaged 15.06%, and the chance of at least one wrong answer averaged 27.41% for switching devices and 26.93% for stable ones. All 512 models passed the ordinary performance check.
+
+**What mattered?** Ranking the raw level failed the late test everywhere. All seven Signed architectures that can combine the readings passed all five populations by ranking the ratio. No Folded version did. Signed training imposes reflection symmetry, while Folded fits magnitudes and restores the measured sign. For feedback, Signed won by 9.71 points on new rates and 4.59 on both changes. Folded won by 2.07 on the new law. The local SwiGLU model cannot combine the readings and made exactly 50% late errors. Local feedback could combine them without attention. The liquid Transformer had no qualifying late advantage over ordinary SwiGLU. Using the observed ratio directly even beat it by 2.35 points on new rates. The comparison supports a use for early predictions calibrated against peers and gives no reason to prefer this graft.
+
+Each of 32 independent training draws has a new bank of 256 reference groups per population. Each group serves 32 matched target quartets. We pair by training draw to retain the dependence within each group and across methods. Neither the four alternatives nor the shared references count as independent replications. No peer IDs or other targets are supplied to the predictor. The balanced population and shared gain remain assumptions. The analytical observer also passed on every population.
+
 ## Should the slower training run continue?
 
 Suppose two configurations have completed 20 epochs each. Their gap in validation accuracy was larger ten epochs ago and has now narrowed to at most two percentage points. The same configuration still leads. If there is room for only one to reach epoch 40, should it be the one catching up? A forecasting model trained solely on two physical response curves suggested a hypothesis about these **close races**. We froze the hypothesis after inspecting only metadata and prefixes of [LCBench](https://doi.org/10.6084/m9.figshare.11662422.v1). All results here use actual validation histories on a fixed 50-epoch schedule.

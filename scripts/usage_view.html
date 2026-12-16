@@ -29,7 +29,7 @@ button:hover,select:hover{background:var(--pale)}
 .scope button:first-child{border-radius:4px 0 0 4px}
 .scope button+button{border-left:0;border-radius:0 4px 4px 0}
 .scope [aria-pressed=true]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
-.totals{align-items:stretch;display:grid;grid-template-columns:1.28fr .9fr 1.15fr 1fr;padding:18px 0;border-block:1px solid var(--rule)}
+.totals{align-items:stretch;display:grid;grid-template-columns:1.2fr 1.13fr 1.05fr 1fr;padding:18px 0;border-block:1px solid var(--rule)}
 .totals>div{padding-left:24px;border-left:1px solid var(--rule)}
 .totals>div:first-child{padding-left:0;border:0}
 .big{display:block;font:normal clamp(30px,3.1vw,45px)/1.32 var(--serif);letter-spacing:-.052em}
@@ -89,7 +89,7 @@ footer nav{display:flex;gap:5px 16px;flex-wrap:wrap}
 <section aria-label="Accounting summary" aria-live="polite">
 <div class="totals">
 <div><span class="tag">Estimated GPU hours</span><b class="big" id="hours"></b><p class="muted" id="recorded"></p></div>
-<div><span class="tag">Fit attempts</span><b class="big" id="attempts"></b><p class="muted" id="failures"></p></div>
+<div><span class="tag">Trial attempts</span><b class="big" id="attempts"></b><p class="muted" id="failures"></p></div>
 <div><span class="tag">Board energy</span><b class="big" id="energy"></b><p class="muted" id="coverage"></p></div>
 <div><span class="tag">GPU utilization</span><b class="big" id="busy"></b><p class="muted" id="powerMean"></p></div>
 </div>
@@ -133,13 +133,16 @@ function bar(value,max){
  const outer=el("span",null,"track"),meter=el("i");
  meter.style.width=(max?100*value/max:0)+"%";outer.append(meter);outer.setAttribute("aria-hidden","true");return outer;
 }
+function counts(r){
+ return fmt(r.trained)+"\u00a0trained · "+fmt(r.eval_only)+"\u00a0eval\u00a0only · "+fmt(r.failed)+"\u00a0failed";
+}
 function detail(r){
  const box=$("right");box.replaceChildren();
  if(!r){box.append(el("p","No matching studies. Try a shorter name."));return}
  const head=el("div",null,"selection"),stats=el("div",null,"values");
  head.append(el("h3",r.study),el("strong",small(r.worker_h)+" GPU h"));
  for(const [name,h] of [["Training",r.train_s],["Explicit eval",r.eval_s],["Other",r.trial_s-r.train_s-r.eval_s],["Replay",r.replay_s]])stats.append(el("span",name+" "+small(h/3600)+" h"));
- box.append(head,el("p",fmt(r.attempts)+" attempts · "+fmt(r.failed)+" failed · "+fmt(r.replayed)+" replayed","muted"),stats);
+ box.append(head,el("p",fmt(r.attempts)+" attempts · "+counts(r)+" · "+fmt(r.replayed)+" replayed","muted"),stats);
  const m=readMeter(data.hardware.filter(x=>x.study===r.study));
  const meter=el("p",m?m.energy+" over "+m.coverage+" of sampled time · "+m.util+" utilization · "+m.watts+" per card":"No board energy readings for this study.");
  meter.id="power";box.append(meter);
@@ -187,7 +190,7 @@ function render(recent){
  $("hours").textContent=fmt(g.estimate_h,2);
  $("recorded").textContent=fmt(g.worker_h,3)+" recorded + "+fmt(g.auxiliary_h,3)+" estimated";
  $("attempts").textContent=fmt(g.attempts);
- $("failures").textContent=fmt(g.failed)+" failed · "+fmt(sum(studies,r=>r.replayed))+" replays";
+ $("failures").textContent=counts(g);
  $("energy").textContent=m?m.energy:"—";$("coverage").textContent=m?"Measured across "+m.coverage:"No measured intervals";
  $("busy").textContent=m?m.util:"—";$("powerMean").textContent=m?m.watts+" per card while sampled":"No measured intervals";
  $("split").replaceChildren();$("phases").replaceChildren();
@@ -196,7 +199,7 @@ function render(recent){
   const item=el("span"),dot=el("i");dot.style.background=color;item.append(dot,label+" ",el("b",small(g[key])+" h"));
   $("split").append(segment);$("phases").append(item)
  }
- $("period").textContent=(recent?"From "+date(data.start)+". ":"")+"Last completed fit "+date(data.studies.map(r=>r.last).sort().at(-1))+". "+(m?"Power readings start "+date(data.hardware.filter(r=>names.has(r.study)).map(r=>r.first).sort()[0])+".":"");
+ $("period").textContent=(recent?"From "+date(data.start)+". ":"")+fmt(sum(studies,r=>r.replayed))+" replays. Last trial "+date(studies.map(r=>r.last).sort().at(-1))+". "+(m?"Power readings start "+date(data.hardware.filter(r=>names.has(r.study)).map(r=>r.first).sort()[0])+".":"");
  $("devices").hidden=!data.hardware.length;list()
 }
 $("all").onclick=()=>render(false);

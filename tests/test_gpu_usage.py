@@ -65,6 +65,24 @@ def test_totals_include_auxiliary_once_and_leave_unmetered_energy_blank(
     assert data["hardware"][0]["trial_utc_s"] == 10
     assert data["hardware"][0]["overlap_utc_s"] == 7
     assert data["models"][0]["model"] == "feed"
+    for key in ("totals", "studies", "models"):
+        assert data[key][-1]["trained"] == 1 and data[key][-1]["eval_only"] == 0
+
+
+def test_inference_and_failures_are_separate_from_successful_fits():
+    row = dict(model="m", start=g.SESSION, end="2026-12-16T02:47:03+00:00", total_s=10)
+    fit = dict(row, updates=2, train_s=8)
+    result = g.study_times(
+        "sweep",
+        "mixed",
+        [fit, dict(fit, status="failed", shard=1), dict(row, updates="0", shard=2)],
+        [],
+    )
+    for item in (result, result["models"][0]):
+        assert item["attempts"] == 3 and item["train_s"] == 16
+        assert item["trained"] == item["eval_only"] == item["failed"] == 1
+    with pytest.raises(ValueError, match="Inconsistent training time"):
+        g.times([dict(fit, updates=0)])
 
 
 def test_meter_overlap_handles_boundaries_gaps_and_wrong_jobs():

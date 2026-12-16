@@ -58,7 +58,7 @@ def times(records, shard="shard"):
     intervals = defaultdict(list)
     start, end = None, None
     total = train = evaluation = by_clock = 0.0
-    missing = failures = tokens = peak = 0
+    missing = failures = trained = tokens = peak = 0
     for r in records:
         a, b = utc(r["start"]), utc(r["end"])
         interval = number((b - a).total_seconds())
@@ -77,7 +77,12 @@ def times(records, shard="shard"):
         total += duration
         train += t
         evaluation += e
-        failures += int(r.get("status", "ok") != "ok" or "error" in r)
+        if r.get("status", "ok") != "ok" or "error" in r:
+            failures += 1
+        else:
+            if r.get("updates") not in ("", None):
+                check((int(r["updates"]) > 0) == (t > 0), "Inconsistent training time")
+            trained += int(t > 0)
         tokens += int(r.get("tokens") or 0)
         peak = max(
             peak, int(r.get("peak_bytes") or 0), int(r.get("train_peak_bytes") or 0)
@@ -96,6 +101,8 @@ def times(records, shard="shard"):
         last=end.isoformat(),
         attempts=len(records),
         failed=failures,
+        trained=trained,
+        eval_only=len(records) - failures - trained,
         train_s=train,
         eval_s=evaluation,
         trial_s=total,
@@ -148,6 +155,8 @@ def study_times(source, study, trials, proofs, devices=None):
                 model=label,
                 attempts=m["attempts"],
                 failed=m["failed"],
+                trained=m["trained"],
+                eval_only=m["eval_only"],
                 train_s=m["train_s"],
                 eval_s=m["eval_s"],
                 trial_s=m["trial_s"],
@@ -210,6 +219,8 @@ def old_records(folder):
             last="",
             attempts=0,
             failed=0,
+            trained=0,
+            eval_only=0,
             train_s=0,
             eval_s=0,
             trial_s=0,
@@ -507,6 +518,11 @@ def report():
     reconcile(raw, usage)
     check(usage or not (OUT / "hardware.csv").exists(), "Missing telemetry history")
     models = [m for r in raw for m in r.pop("models", [])]
+    for field in ("attempts", "failed", "trained", "eval_only"):
+        check(
+            sum(m[field] for m in models) == sum(r[field] for r in raw),
+            f"Model and study counts differ for {field}",
+        )
     check(
         math.isclose(
             math.fsum(m["trial_s"] for m in models),
@@ -557,6 +573,8 @@ def report():
                 scope=label,
                 attempts=sum(r["attempts"] for r in x),
                 failed=sum(r["failed"] for r in x),
+                trained=sum(r["trained"] for r in x),
+                eval_only=sum(r["eval_only"] for r in x),
                 train_h=hours("train_s"),
                 explicit_eval_h=hours("eval_s"),
                 other_trial_h=hours("trial_s") - hours("train_s") - hours("eval_s"),
@@ -592,17 +610,19 @@ def report():
         "",
         f"Since {utc(SESSION).strftime('%Y-%m-%d %H:%M:%S UTC')}, the current sweeps account for **{recent['estimate_h']:.3f} GPU-hours** including {recent_aux:.3f} auxiliary hours. All trial intervals were checked for overlaps on each GPU.",
         "",
-        "| Scope | Attempts | Failed | Training h | Explicit eval h | Other trial h | Replay h | GPU-hours |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Scope | Attempts | Trained | Eval only | Failed | Training h | Explicit eval h | Other trial h | Replay h | GPU-hours |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in groups:
         lines.append(
-            "| {scope} | {attempts:,} | {failed:,} | {train_h:.3f} | {explicit_eval_h:.3f} | {other_trial_h:.3f} | {replay_h:.3f} | {worker_h:.3f} |".format(
+            "| {scope} | {attempts:,} | {trained:,} | {eval_only:,} | {failed:,} | {train_h:.3f} | {explicit_eval_h:.3f} | {other_trial_h:.3f} | {replay_h:.3f} | {worker_h:.3f} |".format(
                 **r
             )
         )
     lines.extend(
         [
+            "",
+            "Trained and Eval only count successful trials with and without training, respectively. A failed attempt counts once even if it finished training. Phase hours include all attempts. Replays have their own timers.",
             "",
             "[Explore the ledger offline](usage.html) to compare costs or [find matching source versions](revisions.csv). The [version guide](../../notes/gpu_usage.md#which-version-produced-each-result) distinguishes earlier and later checkpoints from archive-only matches.",
             "",

@@ -23,6 +23,8 @@ Rebuilding also checks for overlaps in the trial timestamps on each ML2 card acr
 
 ## Comparing the cost of two architectures
 
+The three counts in each row add to `attempts`. The `trained` field counts successful trials with positive training time, including brief integration checks and adaptations. The `eval_only` field counts successful trials with no training, including repeated uses of a checkpoint. Where update counts exist we verify the classification against them. The `failed` field includes runs that finished training but failed later. Their costs remain in the corresponding phase totals. Several trials can use the same weights, and replay is counted separately.
+
 Open the [interactive ledger](../results/telemetry/usage.html) locally in a browser. The single file embeds the checked tables and makes no network requests. Choose the full project or the period since the restart. Search for a study and select it to see costs by model. The study bars show relative worker hours within the filtered list, including replay. The model bars use the largest trial total in the chosen study as the reference. A search filters the list without changing the time range of the summary. Replays count each verification of a fit, including multiple checks of the original studies. The summary labels when power sampling began.
 
 Use the [model table](../results/telemetry/models.csv) to compare rows **within the same study**. Match task mix, steps, token counts and failures before interpreting speed. Each row groups the original arm or later model label. The same label can refer to a different width, cell or placement in another study. Training tokens are simulator or sensor steps as recorded by the corresponding task. Repeating a trial repeats its workload.

@@ -1,0 +1,229 @@
+{
+  "identity": "7ca18332349ab1331cacb1712a45cf49ba4d389a865b742b6c827541a6bf2be2",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 1024,
+    "case_seed": null,
+    "baseline": "signed_equal_swiglu",
+    "extra_sources": [
+      "shares/__init__.py",
+      "joint/__init__.py",
+      "contexts/__init__.py",
+      "plants/__init__.py",
+      "notes/shares.md",
+      "notes/peer_scale.md",
+      "notes/cohorts.md",
+      "scripts/crossover.py",
+      "scripts/peer_scale.py",
+      "scripts/cohort_weights.py",
+      "scripts/cohort_contrasts.py",
+      "tests/test_cohorts.py"
+    ],
+    "tasks": [
+      "cohort_sensor"
+    ],
+    "models": {
+      "signed_equal_swiglu": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "swiglu",
+          "folded": false
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_signed/{seed}/equal_swiglu/attempt-001/weights.pt"
+      },
+      "signed_equal_liquid": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "liquid",
+          "folded": false
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_signed/{seed}/equal_liquid/attempt-001/weights.pt"
+      },
+      "signed_equal_gru": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "gru",
+          "folded": false
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_signed/{seed}/equal_gru/attempt-001/weights.pt"
+      },
+      "signed_equal_affine": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "affine",
+          "folded": false
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_signed/{seed}/equal_affine/attempt-001/weights.pt"
+      },
+      "signed_equal_cfc": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "cfc",
+          "folded": false
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_signed/{seed}/equal_cfc/attempt-001/weights.pt"
+      },
+      "signed_equal_mlp": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "mlp",
+          "folded": false
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_signed/{seed}/equal_mlp/attempt-001/weights.pt"
+      },
+      "signed_local_liquid": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "local",
+          "arm": "liquid",
+          "folded": false
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_signed/{seed}/local_liquid/attempt-001/weights.pt"
+      },
+      "signed_local_swiglu": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "local",
+          "arm": "swiglu",
+          "folded": false
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_signed/{seed}/local_swiglu/attempt-001/weights.pt"
+      },
+      "folded_equal_swiglu": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "swiglu",
+          "folded": true
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_folded/{seed}/equal_swiglu/attempt-001/weights.pt"
+      },
+      "folded_equal_liquid": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "liquid",
+          "folded": true
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_folded/{seed}/equal_liquid/attempt-001/weights.pt"
+      },
+      "folded_equal_gru": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "gru",
+          "folded": true
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_folded/{seed}/equal_gru/attempt-001/weights.pt"
+      },
+      "folded_equal_affine": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "affine",
+          "folded": true
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_folded/{seed}/equal_affine/attempt-001/weights.pt"
+      },
+      "folded_equal_cfc": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "cfc",
+          "folded": true
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_folded/{seed}/equal_cfc/attempt-001/weights.pt"
+      },
+      "folded_equal_mlp": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "mlp",
+          "folded": true
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_folded/{seed}/equal_mlp/attempt-001/weights.pt"
+      },
+      "folded_local_liquid": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "local",
+          "arm": "liquid",
+          "folded": true
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_folded/{seed}/local_liquid/attempt-001/weights.pt"
+      },
+      "folded_local_swiglu": {
+        "factory": "cohorts:Frozen",
+        "kwargs": {
+          "geometry": "local",
+          "arm": "swiglu",
+          "folded": true
+        },
+        "checkpoint": "../sweeps/share_a/trials/share_folded/{seed}/local_swiglu/attempt-001/weights.pt"
+      }
+    },
+    "seeds": [
+      132197,
+      132198,
+      132199,
+      132200,
+      132201,
+      132202,
+      132203,
+      132204,
+      132205,
+      132206,
+      132207,
+      132208,
+      132209,
+      132210,
+      132211,
+      132212
+    ],
+    "training": {
+      "width": 32,
+      "steps": 1024,
+      "warmup": 64,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 256,
+      "sha256": "7af4002be48ba74b0c4cd2682a2e3f10c5c6a054d52276a55fb18b5a9c302369"
+    },
+    "attempts.csv": {
+      "rows": 256,
+      "sha256": "7af4002be48ba74b0c4cd2682a2e3f10c5c6a054d52276a55fb18b5a9c302369"
+    },
+    "metrics.csv": {
+      "rows": 44288,
+      "sha256": "bf07bba8dfd395c3253a5c43261bd1a68d47a705d3b0606883cf108b9ce47ff9"
+    },
+    "summary.csv": {
+      "rows": 16,
+      "sha256": "95c5bd5311cc5590156bde811a93bd7d12ff3ac7840462f484d8c9b0cf0deed4"
+    },
+    "paired.csv": {
+      "rows": 15,
+      "sha256": "eefba55d59c398a3ef5713593d8b749eed9455d14baa9e6dbe9d9646ca3ed90a"
+    },
+    "pairs.csv": {
+      "rows": 240,
+      "sha256": "0dd5bf6d6b55304e73f99154e8091fbbc7d4608921927ec52994e231ad745d29"
+    },
+    "curves.csv": {
+      "rows": 96,
+      "sha256": "940faa0d291d33f667e6aacac3facfc557e89973030e291efcddbf315ab5703b"
+    }
+  }
+}
