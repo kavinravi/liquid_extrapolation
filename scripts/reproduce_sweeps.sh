@@ -132,10 +132,16 @@ python -m scripts.probe_curve
 python -m scripts.check_curve
 python -m scripts.probe_physical
 python -m scripts.curve_panel physical
+python -m scripts.return_witness
+python -m scripts.return_basis
 python -m scripts.flux_summary --compact
 python -m scripts.field_summary --compact
 python -m scripts.field_effects --compact
 python -m scripts.flux_anchor --compact
+python -m scripts.flux_contrasts --compact
+python -m scripts.flux_history --compact
+python -m scripts.flux_tables
+python -m scripts.magnetic_view
 python -m scripts.wiring_tolerance
 python -m scripts.wiring_view
 python -m scripts.device_view

@@ -6,6 +6,7 @@ The [released evaluator](harness.md) is ready. This page covers the new studies 
 
 | Question | Jump to the evidence |
 | --- | --- |
+| When does a magnetic forecast improve? | [Four reserved materials](#can-a-transformer-predict-magnetic-hysteresis-at-longer-intervals) · [Matching the training frequencies](#matching-the-frequency-band-mattered-more-than-adding-feedback) · [Compare histories](../results/sweeps/magnetic.html) |
 | Which systems benefit from the graft? | [32-draw forecast test](#which-delayed-readings-benefit-on-new-systems) · [Order selection](#better-forecasts-and-better-orders-can-come-apart) · [Try the six choices](../results/sweeps/requests.html) |
 | Does the decision require memory and time? | [Identical final readings](#can-history-tell-us-which-way-to-move) · [Replaying the last wait](#when-the-last-wait-is-unusually-long) · [State intervention](#how-does-the-midpoint-reach-the-prediction) · [Changing the deadline](#does-the-choice-actually-need-the-deadline) |
 | What causes the model to get the sign wrong? | [Short wait after long holds](#when-a-short-wait-follows-a-long-history) · [Changing only the clock at rest](#can-the-clock-alone-reverse-a-prediction-at-rest) · [Matching the internal state](#can-different-histories-reach-the-same-state) |
@@ -1665,6 +1666,18 @@ Instead, on each individual channel fit a direct response and a two-stage respon
 
 With the true population bounds on rates, **eight of eight** fitted rules passed the .05 criterion at every time from zero to 2.4. With a wider prior, .05 to 20, **three of eight** passed. Five had a provable error at least .05 on some device at the final time. The tighter [continuous check](../scripts/curve_panel.py) settled the one borderline result in the original check. The guarantee for each rule covers every allowed test device and every permitted measurement error on it. The count of eight concerns only these training draws.
 
+### How many switches teach a longer mode pattern?
+
+[Construction and proof](return_basis.md) · [Exact pair](../results/sweeps/return_witness.json) · [Rank checks](../results/sweeps/return_basis.csv)
+
+Consider a linear filter with one speed in each of two operating modes, followed by a second filter with a speed independent of the mode. The output can average arbitrarily many of these paths, including direct paths that skip the second stage. We ask how many different mode sequences are needed to determine every future response at a fixed time horizon.
+
+Some devices differ only in which rate is associated with which mode. For our [eight-component pair](return_basis.md#a-pair-that-hides-a-return), any experiment with **at most one mode change** gives identical readings. This holds for all durations, command levels, and continuous observations from rest. Switching back to the starting mode makes a difference. With a unit command and modes 010 for .325 each, the final outputs are .557397 and .541485. The simple threshold .55 separates the devices with up to .005 absolute error. The [integer check](../scripts/return_witness.py) and [time-stepping tests](../tests/test_return_witness.py) agree.
+
+For this class the complete fixed-grid experiment takes all binary patterns whose ones form a single interval, including no ones. Drive from rest with a unit step. Observe every prefix. For instance, the response to 101 equals the response to 011 plus that to 100 minus that to 010. Every sequence has such a construction. At length 32 this takes only **529 traces for all 4,294,967,296 patterns** and works for arbitrary command levels by superposition. For exact noiseless reconstruction no smaller number of grid traces can work for the full class. Allow the second rate to change with mode too and the number rises to 5,489.
+
+The general calculation uses classical identities for triangular matrices. We prove matching lower bounds for the scalar outputs of positive mixtures, even for adaptive calibration. The result concerns extrapolating the structure of mode changes at the same total horizon. It gives no accuracy guarantee for a trained Transformer or a noisy table.
+
 ### How far can the wiring change?
 
 [Protocol and proof](wiring.md) · [Per-draw bounds](../results/sweeps/wiring_fits.csv) · [1,872 adjusted tests](../results/sweeps/wiring_contrasts.csv) · [Calculated tolerances](wiring_tolerance.md)
@@ -2314,6 +2327,83 @@ Positive means a reduction in error. **All four improved over zero, by just 2.52
 On 3C92, a [screen of seventeen predictors](flux_anchor.md) suggested that starting at a larger absolute flux density would flag the cases helped by feedback. We fixed the threshold at .1 T. On the four other materials under Fast training, the reduction in error was **2.4 percentage points smaller** above that threshold. The fraction of waveforms helped was 11.3 points lower. Two materials went each way on both outcomes. Neither dropping related waveforms nor splitting at each material's median supported this rule.
 
 [Development grid](../results/sweeps/flux_field/means.csv) · [Numerical variants](../results/sweeps/flux_profiles.csv) · [150 comparisons](../results/sweeps/flux_profile_effects.csv) · [Starting measurement](../results/sweeps/flux_anchor_effects.csv)
+
+## Can a Transformer predict magnetic hysteresis at longer intervals?
+
+A known excitation drives a magnetic core around a loop. When the flux density returns to its initial value with a similar slope, the field strength can be different. Predicting the full path and getting the sign of that final difference right are two ways to test what the model remembers. Getting the sign right need not mean the model learned a particular physical mechanism.
+
+We used five materials from [Princeton’s MagNet transient recordings](flux_pilot.md#data-and-prior-work). On 3C92 we selected architectural variants and numerical comparisons. We then [fixed predictions](flux_confirmation.md) for 3C95, FEC007, FEC014 and T37. Each model is fitted separately per material. The question is whether the choice of architecture generalizes. All methods see the excitation in the future up to the current prediction. None sees a field reading after the forecast starts.
+
+* **Dense training** uses 50 and 80 kHz records. At test the prediction interval is four times as long.
+* **Fast training** uses 200 to 800 kHz records. It changes frequency, amplitude and potentially other aspects of the measurement. Use the same test paths as Dense, at 50 and 80 kHz and a held-out temperature of 50 °C.
+* **At test**, predict 16 changes from the same anchor after nine observed samples. We evaluated 381 trajectories and 288 returns. The [separate analysis](flux_groups.md) retains 296 trajectories and 231 returns after excluding excitation groups connected to training or development anywhere in the five materials. It checks sensitivity to related inputs. It reuses observations from the main test.
+
+The main comparison has 24 learned models, 12 numerical controls and 24 paired training draws. That gives **4,608 fits** at width 32 with 1,024 updates of 64 windows. The numerical references use fixed banks. We average log RMSE ratios equally across materials and training draws, and average sign errors directly. The [decision rule](flux_decisions.md) requires all our validation checks, a consistent advantage on each material and a large enough benefit after dropping any one of them. We use a paired interval and Holm correction across all 15,228 comparisons. For trajectories and endpoints, both panels must pass. Direction must also hold after balancing the two signs relative to the motion at the anchor. Uncertainty refers to training variation on these recordings.
+
+[All paired results](../results/sweeps/flux_contrasts.csv) · [Joint decisions](../results/sweeps/flux_outcomes.csv) · [Performance and costs](../results/sweeps/flux_performance.csv) · [Individual materials](../results/sweeps/flux_means.csv) · [Architecture](fieldpath.md)
+
+### Matching the frequency band mattered more than adding feedback
+
+The strongest trajectory result came from **path attention with ordinary SwiGLU and a locally fitted readout**. In each of two blocks the query sees the current endpoint. Future keys and values depend on the local velocity and the anchor. Give each interval its share of exponentially decaying attention mass. The last step fits a small ridge regression on the model’s eight earlier errors relative to the current anchor. Apply that correction to the forecast. The model trains with the fit in place. It learns how to represent both the observations and the future query for that fit.
+
+![Forecast reduction against numerical and learned alternatives with separate training sets](../results/sweeps/flux_transfer.png)
+
+On Dense, this model reduced trajectory RMSE by **50.8%** against ordinary SwiGLU, with a paired 95% interval of 47.2–54.1%. The reduction was **29.5%** against the operator bank and **23.7%** against boosted trees. All 24 draws favored the model in each comparison after averaging the materials. All three also passed on the separate input groups, with reductions of 50.8%, 29.3% and 23.0%. The table shows each material in A/m. For learned methods this is the geometric mean across the 24 draws. The observations are the same within each pair of training bands.
+
+| Training | Material | Ordinary | Path | Path + calibration | Feedback + calibration | Operator bank | Boosted trees |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Dense | 3C95 | 6.648 | 3.194 | 2.147 | 2.304 | 3.680 | 3.549 |
+| Dense | FEC007 | 1.597 | 1.140 | 0.911 | 0.973 | 1.189 | 0.989 |
+| Dense | FEC014 | 6.392 | 5.120 | 4.851 | 5.170 | 6.494 | 5.597 |
+| Dense | T37 | 1.303 | 0.676 | 0.546 | 0.626 | 0.737 | 0.778 |
+| Fast | 3C95 | 4.632 | 3.895 | 4.221 | 4.540 | 3.078 | 4.435 |
+| Fast | FEC007 | 1.588 | 1.369 | 1.457 | 1.561 | 1.347 | 1.313 |
+| Fast | FEC014 | 5.740 | 6.513 | 6.267 | 6.362 | 8.658 | 6.118 |
+| Fast | T37 | 0.925 | 0.668 | 0.708 | 0.783 | 0.873 | 0.950 |
+
+The same architecture won the joint trajectory comparison against 27 of 35 alternatives on Dense and 4 on Fast. It was one of four methods to pass the preselected set of eight practical comparisons on Dense. The other three used calibrated path models with linear, opposed or static state updates. **None passed that set on Fast.** The 8.6% Fast reduction versus ordinary SwiGLU included a 9.2% increase in error on FEC014. The Dense advantage over ordinary SwiGLU was larger on both panels under the paired interaction test. The two training sets vary in more than frequency.
+
+### Which predictions held up?
+
+1. **The path model.** On Dense, without calibration, replacing the original Transformer by Path SwiGLU gave 38.6% lower RMSE, 37.8% on separate groups. The new model changes the representation, features and attention together. Its estimated advantage over token-index weighting was 6.3% and over contextual keys and values 3.1%. Removing earlier field changes while retaining the anchor lowered the average error. None of these three contrasts established a specific benefit for the proposed component.
+2. **Two stages.** Replacing both path feedforwards with a cascade gave a further 7.2% on Dense and 6.1% on separate groups relative to Path SwiGLU. The last slot alone gave 5.9% on all windows. Neither passed. The last stage did slightly worse than both single-stage dynamics controls. Neither the placement test nor the proposed interaction passed.
+3. **Calibration.** Our strongest prediction about the location of this effect was backwards. With positive feedback, adding the local fit reduced Dense trajectory RMSE by 20.4% but raised Fast RMSE by 10.6%. The latter comparison alone missed the strict decision rule. The difference between bands passed. The same held for linear, opposed and ordinary SwiGLU. All four differences favored Dense on every paired draw. With ordinary SwiGLU the Dense gain was 19.9% (17.8–22.0%), while the Fast change was a 4.2% increase. This compares two training procedures. It does not measure the effect of turning off the fit in an already trained network.
+4. **Feedback.** The particular positive state feedback did not establish superiority over zero or negative feedback in either band, with or without calibration. Its comparison to the static update also failed. Against calibrated positive feedback, calibrated SwiGLU had 8.1% lower Dense RMSE, below the 10% requirement. The results establish the usefulness of a particular Transformer in this regime. They do not isolate a liquid benefit.
+5. **Direction at return.** Among Dense path models with ordinary SwiGLU, calibration cut return endpoint RMSE by 20.6% and reduced direction errors from 50.55% to 40.00%. The separate change was 10.4 percentage points and the balanced change 6.6 points. All passed. The operator bank had 33.82% errors overall but 36.54% after balancing versus 33.69% for calibrated SwiGLU. The bank did not pass all three comparisons against any of the three methods named in our prediction. No model passed the practical set of comparisons for either the sign or the endpoint in either band.
+
+Of 4,608 neural fits, **4,604 qualified**. On Dense there was one failure apiece on FEC007 for the GRU, original liquid and linear ramp grafts and one for the ramp on T37. We retain the errors and charge the compute. In particular we cannot make an affirmative comparison to the original liquid graft on Dense under our rule. The 15,228 two-sided tests gave 3,435 decisions considering individual metrics. Requiring all versions of each outcome yields 464 trajectory, 220 return and 115 direction decisions across pairs and bands including the differences. These counts describe overlapping checks.
+
+### Could nine recent readings tell us when to use the graft?
+
+For a [separate screen](flux_history.md) we searched histories on 3C92, fixed four rules from flux density alone, and locked their assignments and comparisons before examining any of the four materials’ neural forecasts. The [interactive report](../results/sweeps/magnetic.html) switches between all 381 windows and the 296 in separate groups. It reports each material in A/m.
+
+| History at forecast time | Chosen comparison | Selected windows | Error reduction inside | Elsewhere | Inside on separate groups |
+|---|---|---:|---:|---:|---:|
+| Magnitude rose by at least 15 mT | Two stages in both blocks vs Path SwiGLU, Dense | 109 | 6.11% | 7.98% | 3.90% |
+| Speed in lower half | Same graft vs Path without earlier H changes, Dense | 191 | 2.53% | −3.36% | 2.98% |
+| Travel in lowest quarter | Same graft vs Path without earlier H changes, Fast | 96 | 4.74% | 3.96% | 6.00% |
+| Range in lowest quarter | Positive vs linear state, both calibrated, Fast | 96 | −0.72% | −0.64% | 0.00% |
+
+The most promising development case was the first row. Its effect fell from 30.93% to 6.11%. The difference in the ratio relative to the remaining windows changed direction. Choosing the recurrent model in those windows and ordinary Path SwiGLU elsewhere gave 5.15% higher overall RMSE than always using that recurrent model. Across **872** corrected comparisons no rule established a larger advantage where predicted. No switch beat both of its components. Some variants won inside a region against weaker alternatives, but none established a larger gain inside than outside along with an inside win on both panels.
+
+[Individual scores](../results/sweeps/flux_history_scores.csv) · [Paired effects](../results/sweeps/flux_history_effects.csv) · [Four decisions](../results/sweeps/flux_history_decisions.csv)
+
+### How stable and costly was the forecast?
+
+On Dense, inserting three points by straight interpolation on each future segment changed ordinary SwiGLU by a median 2.37 A/m RMS and calibrated Path SwiGLU by 0.0000052 A/m. Inserting actual intermediate measurements gave 45.4% lower RMSE for the calibrated model than ordinary SwiGLU on that richer input. Keeping the same displacement and speed features but shortening the supplied clock in the path model increased normalized RMSE from .07145 to .08956. The same intervention on Fast moved it from .16599 to .16862. These last two changes are descriptive. Preserving a linear subdivision need not imply correct behavior between measurements.
+
+| Model, Dense | Parameters | Counted forward operations | Median training s | Median prediction ms | Training peak MiB | Validation RMSE | Longer RMSE |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary SwiGLU | 21,761 | 1,201,600 | 2.56 | 0.510 | 73.8 | .03254 | .14524 |
+| Original liquid | 21,713 | 1,201,600 | 8.30 | 1.956 | 73.8 | .03302 | .14712 |
+| Path SwiGLU | 21,856 | 1,051,400 | 3.20 | 0.752 | 76.0 | .03001 | .08924 |
+| Two stages in both blocks | 21,856 | 1,051,400 | 10.10 | 2.648 | 87.6 | .02878 | .08286 |
+| Calibrated feedback | 21,856 | 1,057,032 | 6.83 | 1.790 | 79.2 | .02608 | .07772 |
+| Calibrated Path SwiGLU | 21,856 | 1,057,032 | 4.05 | 1.075 | 76.0 | .02611 | .07145 |
+
+Normalize by the training field scale within material, then take geometric means. Timings and memory give medians over 96 fits per row. Latency uses a single validation example with 25 repetitions after five warmups. The [counter](../harness/cost.py) covers supported operations only. It misses elementwise work, among other costs. The four confirmation studies consumed **8.419 GPU-hours** including .9965 for exact replay on ML2. Each of 135,115,776 forecast values was reproduced exactly.
+
+[First block](../results/sweeps/flux_confirm_a/fits.csv) · [Second](../results/sweeps/flux_confirm_b/fits.csv) · [Third](../results/sweeps/flux_confirm_c/fits.csv) · [Fourth](../results/sweeps/flux_confirm_d/fits.csv) · [Compute ledger](../results/telemetry/studies.csv)
 
 ## Where to place the recurrence
 

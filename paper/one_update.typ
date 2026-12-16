@@ -700,6 +700,26 @@ On unfamiliar PsRP 2 schedules, liquid feedback lowered Ridge error from 68.77 t
 Accuracy depends on the measurement. We also evaluated every fixed signed combination of the 24 devices under independent selection of matching traces. On PsRP 2 the worst RMSE relative to predicting zero averaged 1.278 with Ridge and liquid feedback. Each fitted model had a losing combination. See notes/mixtures.md.
 
 #pagebreak()
+#panel[External check  /  Magnetic cores][A local fit helps in the same frequency band]
+
+Given nine recent readings and a known path of magnetic flux density, predict the next 16 changes of field strength relative to the anchor. We developed models on one material in Princeton’s #link("https://huggingface.co/datasets/minjiechen/MagNet/blob/b07e355860adaa8ed7ac91c39a5179817836e9e9/releases/magnet-transient-training-ready/README.md")[MagNet transient data]. We then trained each method separately on four other materials at 25 and 70 °C and tested at 50 °C. In Dense, forecast steps last four times as long as in training. Fast changes the excitation frequencies and other waveform properties.
+
+The path Transformer gives each interval its share of an exponential attention weight. Keys and values depend on local velocity and the anchor. A ridge regression estimates a correction from eight earlier errors on this path. We train with the correction in place.
+
+#graph("flux_transfer","Left, calibrated path SwiGLU reduces error by 50.8% against ordinary SwiGLU on Dense. Right, adding calibration consistently helps more in Dense than in Fast.")
+#caption[Each point summarizes 24 paired draws on 381 trajectories. We average log RMSE ratios with equal weight per material. The separate panel retains 296 trajectories in groups disconnected from training and development by an input similarity screen. We corrected 15,228 comparisons.]
+
+#note[On Dense, calibrated path SwiGLU reduced RMSE by *50.8%* against the original Transformer, *29.5%* against a bank of physical operators and *23.7%* against boosted trees. All three comparisons passed on separate waveform groups as well.]
+
+== Where the comparison changes
+
+We predicted that calibration would help more on Fast. All four comparisons of the two training conditions passed in the opposite direction. The best average Dense forecast used *ordinary SwiGLU* in both blocks. It took 1.07 ms per example versus 0.51 ms for the original Transformer. Positive feedback added no verified advantage.
+
+When the flux returned to its starting value, the calibrated model missed the direction of the change in field strength on 40% of returns, versus 34% for the operator bank. Balancing the directions reversed the ranking. Neither established superiority for that decision.
+
+#caption[Four rules for choosing the recurrence from the past waveform also failed. See notes/flux_confirmation.md and notes/flux_history.md for predictions, development screens, controls and decision criteria.]
+
+#pagebreak()
 #panel[Information in independent tests][Calibrating a decision with other devices]
 
 A simulator produces two readings at 0.40 in separate trials from rest. One measures the common response, the other the difference. Choose an input for 0.30 and again for 0.80. The differential sign gives the early choice up to noise. Half the devices reverse later. In matched examples either order can give exactly the same differential reading. A Transformer trained to predict early ratios made 21.80% late errors with new delays. With changed response rates that rose to 34.16%.

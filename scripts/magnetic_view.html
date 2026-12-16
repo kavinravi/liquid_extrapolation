@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Where does memory help? · Magnetic cores</title>
+<style>
+:root{--paper:#fbfaf5;--ink:#162c2f;--dim:#495f5c;--rule:#c4d0cb;--pale:#e2eee8;--green:#006b62;--rust:#a0461d;--mono:"Cascadia Mono","DejaVu Sans Mono",monospace;--serif:Georgia,"DejaVu Serif",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.47 "Ubuntu Sans","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1160px,94%);margin:auto;padding:22px 0}
+header,.controls,.heading,.tabs,footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid var(--ink);padding-bottom:12px}
+header,.label,label,th{font:600 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.055em}
+header strong{display:flex;align-items:center;gap:10px}
+header strong:before{content:"";width:20px;height:15px;background:repeating-linear-gradient(90deg,var(--green) 0 3px,transparent 3px 5px)}
+header span,.label,label,th,small,footer{color:var(--dim)}
+h1,h2,p{margin:0}
+h1,h2{font:normal 43px/1.15 var(--serif);letter-spacing:-.035em}
+h1{margin:24px 0 8px}h2{font-size:25px}
+p{max-width:86ch}
+.controls{margin:25px 0 14px;align-items:end}
+.tabs{gap:0}
+button,select{background:transparent;color:var(--ink);border:1px solid #7f9491;padding:9px 15px;min-height:42px;font:600 15px "Segoe UI",sans-serif;cursor:pointer}
+button:hover,select:hover{background:var(--pale)}
+button[aria-pressed=true]{background:var(--ink);color:white}
+button+button{border-left:0}
+select{display:block;max-width:100%;margin-top:5px}
+:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+.context{padding:15px 20px;background:var(--pale);border-left:4px solid var(--green)}
+.context p{max-width:none}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin:22px 0}
+.metrics>div{border-top:1px solid var(--ink);padding-top:8px}
+.big{font:36px/1.25 var(--serif);margin:5px 0}
+.good{color:var(--green)}.bad{color:var(--rust)}
+small{font-size:13px;display:block}
+.heading{margin:26px 0 9px}
+.key{font-size:13px;color:var(--dim)}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:10px 10px 10px 0;border-bottom:1px solid var(--rule)}
+td:first-child{font-weight:bold}
+tr:first-child th{border-top:1px solid var(--rule)}
+th:nth-child(n+3){width:30%}
+@media(min-width:621px){th:nth-child(3),td:nth-child(3){padding-right:28px}}
+.track{display:block;width:100%;height:12px;background:linear-gradient(90deg,transparent 49.85%,#899c99 49.85% 50.15%,transparent 50.15%);position:relative;margin:4px 0}
+.track i{position:absolute;height:8px;top:2px;background:currentColor}
+.mag{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.route{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin:24px 0 14px;padding:16px 0;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:18px}
+.route p{margin-top:6px}
+.route b{display:block;font-size:21px}
+details{color:var(--dim);max-width:98ch}
+summary{font-weight:600;cursor:pointer;color:var(--green);padding:6px 0}
+details p{margin-top:9px}
+a{color:var(--green)}
+footer{font-size:13px;border-top:1px solid var(--rule);padding:14px 0;margin-top:18px}
+@media(max-width:800px){
+ h1{font-size:34px}.metrics{gap:12px}.big{font-size:29px}.route{grid-template-columns:1fr 1fr}.route>div:first-child{grid-column:1/-1}.controls{justify-content:start}
+}
+@media(max-width:620px){
+ main{width:92%;padding-top:16px}header{gap:4px}h2{font-size:23px}
+ .tabs{width:100%}button{flex:1;padding:7px 3px;font-size:14px}
+ label,select{width:100%}.controls{gap:9px}.context{padding:12px}
+ .metrics{display:block}.metrics>div{margin-top:10px;display:grid;grid-template-columns:40% 60%;align-items:center}
+ .metrics .label{grid-row:1}.big{grid-column:1;margin:0}.metrics section{grid-column:2;grid-row:1/3}
+ .mag{gap:1px}th{font-size:10px}td{font-size:14px}td,th{padding-right:4px}.mag small{font-size:11px}
+ .route{gap:12px}
+}
+</style>
+</head><body><main>
+<header><strong>Liquid extrapolation</strong><span>MagNet · Transient measurements</span></header>
+<h1>Where does memory help?</h1>
+<p>Predict how field strength changes in a magnetic core over 16 steps, given the path of the flux density. Can nine readings taken before the forecast identify when to use a recurrent layer in a Transformer?</p>
+<div class="controls">
+<div class="tabs" role="group" aria-label="History rule" id="tabs"></div>
+<label>Waveforms<select id="scope"><option value="0">All windows</option><option value="1">Separate groups</option></select></label>
+<label>Compare with<select id="control"></select></label>
+</div>
+<div id="content" aria-live="polite"></div>
+<details><summary>How to read the evidence</summary>
+<p>3C92 was used to develop these four rules. Models were then trained separately on each of four other materials. Dense uses 50 and 80 kHz traces sampled four times as finely as the forecast. Fast uses 200 to 800 kHz traces. Both predict the same 50 and 80 kHz recordings at 50 °C. The separate panel drops waveform groups connected to development or training inputs and weights the remaining groups equally.</p>
+<p>Positive percentages mean lower root mean squared error (RMSE) for the recurrent model. Each material counts equally. We average log error ratios over 24 paired training draws and convert to percentages. The third number compares the error ratios inside and outside by division. It can be positive even if the recurrent layer loses in both groups. Seed intervals describe variation across fits on these recordings. Small groups give limited evidence about new waveforms.</p>
+<p>A pass requires validation, a paired 95% interval excluding zero, a majority of draws and an exact sign test corrected for 872 comparisons. The effect must favor the same side on every material and clear a 10% threshold in that direction even after removing each material in turn. For a location claim, both the selected effect and its change must pass in both panels. A successful switch must beat both fixed models on both panels.</p>
+<p>Slow and Short compare against a model that lacks earlier changes in field strength by default. Select Path SwiGLU to match the available history. Only Outward uses a common physical cutoff. The other thresholds use each material’s unlabeled input distribution. The model switch uses the original pair throughout.</p>
+</details>
+<footer><span>Princeton Power Electronics Research Lab &amp; Minjie Chen · MagNet · CC BY 4.0 · Modified windows</span>
+<span><a href="../../notes/flux_history.md">Rules</a> · <a href="flux_history_effects.csv">Paired tests</a> · <a href="flux_history_scores.csv">All scores</a></span></footer>
+<script id="dataset" type="application/json">{{data}}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($("dataset").textContent);
+const descriptions={
+ outward:"Flux magnitude grew by at least 15 mT over the eight most recent intervals.",
+ slow:"Average speed of the flux path was at or below the material median.",
+ short:"Total distance traveled by the flux was in the lowest quarter for the material.",
+ narrow:"The difference between maximum and minimum flux was in the lowest quarter for the material."
+};
+const names={path_lag_both:"Two stages in both blocks",path_swiglu:"Path SwiGLU",path_blind_swiglu:"Path SwiGLU without past changes in H",path_ridge_positive:"Positive feedback with ridge",path_ridge_linear:"Linear state with ridge",path_ridge_swiglu:"Path SwiGLU with ridge",basis_positive:"Fixed feedback basis",standalone:"Standalone GRU",cal_tied:"Tied state",swiglu:"Ordinary SwiGLU",timed:"Timed GRU",gru:"GRU"};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const nameOf=k=>names[k]||cap(k.replace("control_","").replaceAll("_"," ").replace("swiglu","SwiGLU"));
+const pct=x=>(x>0?"+":x<0?"−":"")+Math.abs(100*x).toFixed(1)+"%";
+const score=x=>pct(-Math.expm1(-x));
+const tone=x=>x>0?"good":x<0?"bad":"";
+const verdict=r=>r.direction>0?"Pass":r.direction<0?"Opposite result":"Inconclusive";
+let rule="outward";
+function choose(key){
+ rule=key;
+ for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.value===key);
+ const p=data[rule][0], select=$("control");
+ select.replaceChildren();
+ for(const k of Object.keys(p.results))if(k!==p.first)select.add(new Option(nameOf(k),k));
+ select.value=p.other;
+ render();
+}
+function render(){
+ const pair=data[rule], p=pair[+$("scope").value], c=$("control").value, e=p.results[c];
+ const ok=(arm,k)=>pair.every(g=>g.results[arm][k].direction===1);
+ const local=ok(c,"inside")&&ok(c,"difference"), route=ok(p.first,"policy")&&ok(p.other,"policy");
+ const counts=Object.values(p.count), inside=counts.reduce((s,v)=>s+v[0],0), total=inside+counts.reduce((s,v)=>s+v[1],0);
+ const size=Math.max(...["inside","outside"].flatMap(k=>Object.values(e[k].fields).map(([a,b])=>Math.abs(1-a/b))),0.001);
+ const card=(title,r)=>'<div><div class="label">'+title+'</div><div class="big '+tone(r.benefit)+'">'+score(r.benefit)+'</div><section><b>'+verdict(r)+'</b> · '+r.wins+'/24 favorable<small>95% interval '+score(r.low)+' to '+score(r.high)+'</small><small>Adjusted p = '+r.p_holm.toPrecision(3)+' · '+r.qualified+'/24 qualified</small></section></div>';
+ function field([a,b]){
+  const x=1-a/b,w=49*Math.abs(x)/size;
+  return '<td><div class="mag"><b class="'+tone(x)+'">'+pct(x)+'</b><small>'+a.toFixed(2)+' vs '+b.toFixed(2)+'</small></div><span class="track" aria-hidden="true"><i class="'+tone(x)+'" style="left:'+(x<0?50-w:50)+'%;width:'+w+'%"></i></span></td>';
+ }
+ const row=m=>'<tr><td>'+m+'</td><td>'+p.count[m].join(' / ')+'</td>'+field(e.inside.fields[m])+field(e.outside.fields[m])+'</tr>';
+ const fixed=arm=>{const t=p.results[arm].policy;return '<div>vs always using '+nameOf(arm)+'<b class="'+tone(t.benefit)+'">'+score(t.benefit)+'</b><small>'+verdict(t)+' · '+t.wins+'/24 favorable</small></div>'};
+ $("content").innerHTML=
+ '<div class="context"><p><b>'+cap(rule)+' · '+inside+' of '+total+' windows.</b> '+descriptions[rule]+'</p><p>'+cap(p.band)+' training · '+nameOf(p.first)+' vs '+nameOf(c)+'</p></div>'+
+ '<div class="metrics">'+card("Selected",e.inside)+card("Other",e.outside)+card("Change in ratio",e.difference)+'</div>'+
+ '<p><b>'+(local?'Larger gain in the selected group on both panels.':'The two panels together do not establish a larger gain in the selected group.')+'</b></p>'+
+ '<div class="heading"><h2>What happened on each core?</h2><div class="key">RMSE in A/m · Geometric means · ← Higher error &nbsp;|&nbsp; Lower error →</div></div>'+
+ '<table aria-label="RMSE of recurrent model compared with reference"><thead><tr><th>Material</th><th>Selected / other</th><th>Selected</th><th>Other</th></tr></thead><tbody>'+Object.keys(p.count).map(row).join("")+'</tbody></table>'+
+ '<div class="route"><div><h2>Would switching help?</h2><p>Use '+nameOf(p.first)+' on selected windows and '+nameOf(p.other)+' elsewhere.</p><p><b>'+(route?'Beats both on both panels.':'No verified gain over both.')+'</b></p></div>'+fixed(p.first)+fixed(p.other)+'</div>';
+}
+for(const key of Object.keys(data)){
+ const b=document.createElement("button"); b.textContent=cap(key); b.value=key; b.onclick=()=>choose(key); $("tabs").appendChild(b);
+}
+$("scope").onchange=$("control").onchange=render;
+choose(rule);
+</script></main></body></html>

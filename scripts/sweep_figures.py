@@ -12725,6 +12725,122 @@ def probe_curve():
     )
 
 
+def flux_transfer():
+    values = read(OUT / "flux_contrasts.csv")
+    ix = {(r["band"], r["model"], r["control"], r["metric"]): r for r in values}
+    assert len(ix) == 15228
+
+    def score(band, a, b, k="coarse_rmse"):
+        if (band, a, b, k) in ix:
+            r, sign = ix[band, a, b, k], 1
+        else:
+            r, sign = ix[band, b, a, k], -1
+        avg, lo, hi = -100 * np.expm1(
+            -sign * np.array([float(r[j]) for j in ("benefit", "low", "high")])
+        )
+        return avg, min(lo, hi), max(lo, hi), sign * int(r["direction"])
+
+    fig = page(
+        "Calibration helped within the same frequency band",
+        "Reduction in 16-step forecast RMSE on four materials. Both training sets face the same slow test paths at 50 °C.",
+        h=6.75,
+    )
+    fig.text(
+        0.04,
+        0.725,
+        "DENSE    50 and 80 kHz  ·  steps lengthen 4×",
+        color=ACCENT,
+        fontsize=11,
+        weight="bold",
+    )
+    fig.text(
+        0.53,
+        0.725,
+        "FAST    200 to 800 kHz  ·  frequency decreases",
+        color=WARM,
+        fontsize=11,
+        weight="bold",
+    )
+    a = "path_ridge_swiglu"
+    left = [
+        ("Ordinary SwiGLU", a, "swiglu"),
+        ("Operator bank", a, "control_bank"),
+        ("Boosted trees", a, "control_boost"),
+        ("Uncalibrated path", a, "path_swiglu"),
+        ("Both blocks, two stages", a, "path_lag_both"),
+        ("Calibrated feedback", a, "path_ridge_positive"),
+    ]
+    right = [
+        (label, "path_ridge_" + arm, "path_" + arm)
+        for arm, label in (
+            ("swiglu", "SwiGLU"),
+            ("positive", "Positive"),
+            ("linear", "Linear"),
+            ("opposed", "Opposed"),
+        )
+    ]
+    for i, series in enumerate([left, right]):
+        ax = fig.add_axes(
+            [0.163 if not i else 0.632, 0.198, 0.306 if not i else 0.322, 0.406]
+        )
+        ax.set_title(
+            (
+                "Calibrated path SwiGLU vs alternatives",
+                "Adding calibration within each model",
+            )[i],
+            loc="center",
+            pad=14,
+            fontsize=13,
+        )
+        ax.set_xticks(
+            (
+                [-20, -10, 0, 10, 20, 30, 40, 50, 60]
+                if not i
+                else [-20, -10, 0, 10, 20, 30]
+            )
+        )
+        ax.set_xlim((-21, 68) if not i else (-22, 34))
+        ax.set_yticks(np.arange(len(series)), [v[0] for v in series])
+        ax.set_ylim(len(series) - 0.48, -0.52)
+        ax.set_xlabel("Lower error to the right  (%)", labelpad=9)
+        ax.grid(axis="x", color=RULE, alpha=0.72)
+        ax.axvline(0, lw=1.15, color=MUTED)
+        for j, (label, one, two) in enumerate(series):
+            for band, color, y in [
+                ("dense", ACCENT, j - 0.145),
+                ("fast", WARM, j + 0.145),
+            ]:
+                gain, lo, hi, d = score(band, one, two)
+                full = d == 1 and score(band, one, two, "separate_rmse")[-1] == 1
+                assert full == (band == "dense" and two != "path_ridge_positive")
+                ax.plot([lo, hi], [y, y], color=color, lw=2)
+                ax.scatter(
+                    gain,
+                    y,
+                    edgecolors=color,
+                    facecolors=color if full else "white",
+                    s=48,
+                    lw=1.6,
+                    zorder=4,
+                )
+                ax.annotate(
+                    f"{gain:+.1f}".replace("-", "−"),
+                    (hi if gain > 0 else lo, y),
+                    xytext=(7 if gain > 0 else -7, 0),
+                    textcoords="offset points",
+                    ha="left" if gain > 0 else "right",
+                    va="center",
+                    color=color,
+                    fontsize=10.5,
+                    weight="bold" if full else "normal",
+                )
+    finish(
+        fig,
+        "flux_transfer.png",
+        "Filled points pass on all windows and on separate waveform groups. Lines give paired 95% intervals across 24 fits per material.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -12734,6 +12850,7 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    flux_transfer()
     probe_curve()
     long_clocks()
     teaching()

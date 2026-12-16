@@ -186,6 +186,14 @@ What if we have readings from other devices? In a [new simulation with unknown g
 
 We [tried the same sensor predictors on recorded validation curves](sweeps.md#should-the-slower-training-run-continue). Use epochs 10 and 20 to decide which run will lead at 40. On 4,698 cases with a small, shrinking lead, projected fixed-clock feedback missed only 1.81% of true reversals. It also got 98.22% of stable cases wrong. Keeping the current leader beat it on both average error and accuracy lost in 34 of 35 datasets. This failure motivates a [second test](ranking.md) with models trained directly on early validation histories.
 
+## Where did calibration help on measured trajectories?
+
+Suppose a magnetic core is driven through a known flux path. The forecast is the field strength relative to the last measurement. We can use the observed history to fit a correction for this particular excursion. On [four reserved materials](sweeps.md#can-a-transformer-predict-magnetic-hysteresis-at-longer-intervals), this fit cut 16-step forecast error by 19–20% for each of four Transformer designs when training used the same excitation frequencies at a finer sampling interval. We had predicted it would help more after training at higher frequencies. All 24 paired draws for every design favored the same-band training setting instead.
+
+![Dense and high-frequency training on four measured materials](../results/sweeps/flux_transfer.png)
+
+The best mean trajectory result used interval attention, a calibrated readout and ordinary SwiGLU. It still got the direction of the final change wrong in 40% of returns to the starting flux. Four [attempts to identify a special use for recurrence from the past waveform](../results/sweeps/magnetic.html) did not transfer. Training and testing are separate within each material. These results leave the question of a single model for a new material open.
+
 ## Does a simulation-trained model transfer to measured levels?
 
 On a [pair of tanks](sweeps.md#from-simulated-commands-to-a-measured-pair-of-tanks), a two-stage Transformer ensemble used twelve measurements to forecast the next three level changes. All neural training happened in simulation. The model received the planned pump settings. Its joint error was 15.5% lower than ordinary SwiGLU and 14.1% lower than the best of seven numerical alternatives. It won both comparisons in all four pilot draws. Giving it the wrong sensor history more than doubled error. Holding the next pump settings at their previous value also erased the benefit.
