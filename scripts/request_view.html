@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Which order gets closest? · Liquid extrapolation</title>
+<style>
+:root{--paper:#fbfaf5;--ink:#182b2c;--dim:#516463;--rule:#ced4cb;--blue:#1e5f99;--orange:#ae4314;--green:#007269;--faint:#e8f0eb;--mono:"Cascadia Mono","SFMono-Regular","DejaVu Sans Mono",monospace;--serif:"Palatino Linotype","Book Antiqua",Georgia,"DejaVu Serif",serif}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.45 "Ubuntu Sans","Segoe UI",sans-serif}
+main{width:min(1160px,92%);margin:0 auto;padding:25px 0 32px}
+.mast,header,.keys,.stepper,.legend,.stats,.result,.heading,.series{display:flex;align-items:center}
+.mast{justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:11px}
+.caps,label,legend,.mast{font:600 11px/1.35 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.mast b{display:flex;align-items:center;gap:11px}
+.mast span,.hint,.caps,label,legend{color:var(--dim)}
+header{margin:24px 0;justify-content:space-between;gap:34px}
+h1,h2,p,fieldset{margin:0;padding:0;border:0}
+h1,h2{font:normal clamp(30px,3.45vw,47px)/1.1 var(--serif);letter-spacing:-.046em}
+h2{font-size:25px;letter-spacing:-.028em}
+header p{max-width:465px;color:var(--dim);font-size:15px}
+form{display:grid;grid-template-columns:1.1fr 1fr 1.1fr .8fr;gap:22px;padding:17px 0 20px;border-block:1px solid var(--rule)}
+select,button{appearance:auto;border:1px solid #b2bfb8;color:inherit;font:500 15px/1.2 "Ubuntu Sans","Segoe UI",sans-serif;background:transparent;cursor:pointer;min-height:39px;border-radius:4px}
+select{padding:0 9px;width:100%;min-width:0}
+button:hover,select:hover{background:var(--faint)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+label,legend{display:block;margin-bottom:7px;padding:0}
+.stepper{gap:4px}
+.stepper button{min-width:38px;font-size:19px}
+.keys button{flex:1;padding:0 8px;margin:0;border-radius:0 4px 4px 0}
+.keys button:first-child{border-radius:4px 0 0 4px;border-right:0}
+.keys [aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.work{display:grid;grid-template-columns:1.85fr 1fr;gap:36px;margin:26px auto 28px}
+.heading{justify-content:space-between;gap:10px;flex-wrap:wrap}
+.legend{font-size:13px;gap:13px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{position:relative;display:inline-block;width:10px;height:10px;border:2px solid;background:var(--paper);border-radius:50%;color:var(--blue)}
+.dot.b{border-radius:0;background:var(--orange);color:var(--orange);transform:rotate(45deg);width:8px;height:8px}
+.dot.y{background:var(--ink);color:var(--ink);width:8px;height:8px}
+.hint{font-size:13px;line-height:1.45}
+#levels{margin-top:9px}
+#board{margin:19px 0 9px;position:relative;--left:120px;--right:67px}
+#axis,.candidate{margin:0;padding:0;width:100%;display:grid;grid-template-columns:var(--left) 1fr var(--right);align-items:center}
+#axis{height:26px;padding-bottom:5px}
+#axis div:last-child, .number{text-align:right}
+.candidate{height:46px;border:none;border-top:1px solid var(--rule);border-radius:0;text-align:left}
+.candidate:last-child{border-bottom:1px solid var(--rule)}
+.candidate.nearest{background:var(--faint)}
+.field{height:100%;position:relative;background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+.field::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#8d9b9038 0 1px,transparent 1px) left/25% 100%;border-right:1px solid #8d9b9038}
+.field .dot{position:absolute;margin-left:-5px;top:7px;box-shadow:0 0 0 1px var(--paper)}
+.field .b{top:30px;margin-left:-4px}
+.field .y{top:19px;margin-left:-4px}
+.number,#scale,output,.v,.order{font:13px var(--mono);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.number{padding-right:4px}
+.order{display:flex;align-items:center;gap:9px;white-space:nowrap;font-weight:600}
+.order svg{display:block;flex:none;stroke:var(--dim)}
+#scale{display:flex;justify-content:space-between;font-size:11px;font-weight:400}
+.indicator{position:absolute;top:26px;bottom:0;left:var(--left);right:var(--right);pointer-events:none}
+#mark{height:100%;width:0;border-left:2px dashed var(--green);position:absolute;filter:drop-shadow(1px 0 0 var(--paper))}
+#mark:before{content:"";position:absolute;left:-6px;top:0;border:5px solid transparent;border-top-color:var(--green)}
+#mark:after{content:"";position:absolute;left:-6px;bottom:0;border:5px solid transparent;border-bottom-color:var(--green)}
+.target{padding:15px 18px 14px;background:var(--faint);border-top:3px solid var(--green)}
+.target label{margin:0;color:var(--green)}
+output{color:var(--green);font-size:23px}
+input[type=range]{width:100%;accent-color:var(--green);height:28px;margin:4px 0;cursor:ew-resize}
+.ends{display:flex;justify-content:space-between;color:var(--dim);font:12px var(--mono)}
+.result{display:grid;grid-template-columns:1fr 65px 66px;gap:4px;padding:12px 0;align-items:center;border-bottom:1px solid var(--rule);font-size:15px}
+.result:first-child{padding:20px 0 8px;font-size:10px}
+.result>*:nth-child(n+2){text-align:right}
+.result strong{font-weight:600}
+.result small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.blue{color:var(--blue)}
+.orange{color:var(--orange)}
+#details{margin-top:12px}
+.summary{border-top:1px solid var(--ink);display:grid;grid-template-columns:1fr 1.2fr;gap:35px;padding:20px 0 18px}
+.summary h2{margin:4px 0 7px}
+.series{gap:10px;line-height:1.5;margin:7px 0}
+.series>span:first-child{width:135px;font-size:14px;font-weight:600}
+.series .track{flex:1;background:#e4e6de;height:11px}
+.series .track b{display:block;background:currentColor;height:100%}
+.series .v{width:63px;text-align:right}
+footer{color:var(--dim);padding-top:13px;border-top:1px solid var(--rule);font-size:12px}
+@media(max-width:1020px){.work{gap:23px;grid-template-columns:1.6fr 1fr}form{gap:11px}header{display:block}header p{max-width:100%;margin-top:12px}.legend{gap:10px}#board{--left:100px;--right:60px}}
+@media(max-width:800px){form,.summary{grid-template-columns:1fr 1fr}.work{grid-template-columns:1fr}.summary{gap:20px}.mast span{letter-spacing:.01em}.work{margin-top:22px}.candidate{height:48px}.series>span:first-child{width:108px}}
+@media(max-width:600px){main{padding:15px 0}.mast{font-size:10px}.mast span{max-width:112px;text-align:right}.work,.summary{display:block}header{margin:19px 0}header p{font-size:14px}form{column-gap:13px;row-gap:14px}form>*,fieldset{min-width:0}select,button{font-size:14px}select{padding:0 3px}.stepper button{min-width:32px}.stepper{gap:2px}.keys button{padding:0 4px}.work{margin-bottom:21px}#board{--left:57px;--right:54px}.number,.order{font-size:12px}.order svg{display:none}.legend{font-size:12px}.target{margin-top:17px}#scale{font-size:10px}.summary .stats{margin-top:12px}.result{grid-template-columns:1fr 70px 72px}.series>span:first-child{width:126px}}
+@media print{body{print-color-adjust:exact}main{width:100%}select,button{appearance:none}button:focus{outline:0}}
+</style>
+</head>
+<body>
+<main>
+<div class="mast"><b><svg width="39" height="17" viewBox="0 0 39 17" aria-hidden="true"><path fill="none" stroke="#007269" stroke-width="3" d="M0 15H12V2H26V9H39"/></svg>Liquid extrapolation</b><span>Simulated control · Order selection</span></div>
+<header><h1>Which order gets closest?</h1><p>Three commands can run in six orders. Set a target reading and see how each forecaster chooses an order after the same eight earlier commands.</p></header>
+<form onsubmit="return false">
+<div><label for="task">System · observation</label><select id="task"></select></div>
+<fieldset><legend>Final three holds</legend><div class="keys"><button type="button" id="short" aria-pressed="false">Ordinary</button><button type="button" id="long" aria-pressed="true">Longer</button></div></fieldset>
+<div><label for="method">Compare to SwiGLU</label><select id="method"></select></div>
+<div><label for="seed">Training seed</label><div class="stepper"><button id="back" type="button" aria-label="Previous seed">‹</button><select id="seed"></select><button type="button" id="next" aria-label="Next seed">›</button></div></div>
+</form>
+<div class="work">
+<section>
+<div class="heading"><h2>Six possible readings</h2><div class="legend"><span class="blue"><i class="dot"></i>SwiGLU</span><span class="orange"><i class="dot b"></i><b id="other"></b></span><span><i class="dot y"></i>Actual</span></div></div>
+<p class="hint" id="levels"></p>
+<div id="board">
+<div id="axis" class="caps"><div>Order</div><div id="scale"></div><div>Actual</div></div>
+<div id="rows"></div><div class="indicator"><div id="mark"></div></div>
+</div>
+<p class="hint">Select a row to set its actual reading as the target. The shaded row gives the closest attainable reading.</p>
+</section>
+<aside>
+<div class="target">
+<div class="heading"><label for="target">Requested reading</label><output for="target" id="value"></output></div>
+<input id="target" type="range" min="0" max="10000" step="1" value="5000">
+<div class="ends"><span id="low"></span><span id="high"></span></div>
+</div>
+<div id="result" aria-live="polite"></div>
+<p class="hint" id="details">Each method picks the forecast nearest the target. Extra error is how much farther its actual reading lands from the target than the best order, as a percent of the attainable span.</p>
+</aside>
+</div>
+<section class="summary">
+<div><div class="caps">All 32 draws · 128 cases per draw</div><h2>Mean extra error across targets</h2>
+<p class="hint">Each case covers every target between its lowest and highest actual readings, weighted uniformly. Lower is better. The two bars share a scale.</p></div>
+<div id="aggregate"></div>
+</section>
+<footer id="foot"></footer>
+</main>
+<script>
+"use strict";
+const data=__PAYLOAD__;
+const get=id=>document.getElementById(id);
+const add=(id,values,start=0)=>values.forEach((text,i)=>get(id).add(new Option(text,i+start)));
+add("task",data.tasks);add("seed",data.seeds);add("method",data.models.slice(1),1);
+get("method").value="7";
+const names=["L M H","L H M","M L H","M H L","H L M","H M L"];
+const num=(v,d=3)=>(Math.abs(v)<.5*10**(-d)?0:v).toFixed(d).replace("-","−");
+const pct=x=>num(100*x,2)+"%";
+const winners=(x,t)=>x.reduce((best,v,i)=>Math.abs(v-t)<Math.abs(x[best]-t)?i:best,0);
+let longer=1, read, lo, hi, pos, other, selected=null;
+function steps(order){
+ const h=order.split(" ").map(c=>({L:17,M:10,H:3})[c]);
+ return '<svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><path d="M0 '+h[0]+'H11V'+h[1]+'H22V'+h[2]+'H34" fill="none" stroke-width="2"/></svg>';
+}
+function choose(target){
+ get("value").textContent=num(target,4);
+ get("target").setAttribute("aria-valuetext",num(target,4));
+ get("mark").style.left=pos(target);
+ const truth=read[0], oracle=winners(truth,target);
+ [...get("rows").children].forEach((el,i)=>el.classList.toggle("nearest",i===oracle));
+ let body='<div class="result caps"><span>Forecast</span><span>Order</span><span>Extra</span></div>';
+ read.forEach((a,i)=>{
+  const k=winners(a,target), miss=Math.abs(truth[k]-target);
+  const name=["Best possible","SwiGLU",other][i], cls=["","blue","orange"][i];
+  const regret=(miss-Math.abs(truth[oracle]-target))/(hi-lo);
+  body+='<div class="result"><div><strong class="'+cls+'">'+name+'</strong><small>'+(i?'Predicts '+num(a[k])+' · ':'')+'Lands at '+num(truth[k])+'</small></div><span class="v">'+names[k]+'</span><span class="v">'+pct(regret)+'</span></div>';
+ });
+ get("result").innerHTML=body;
+}
+function render(){
+ const t=+get("task").value, m=+get("method").value, s=+get("seed").value;
+ const panel=data.series[2*t+longer], [levels,...cases]=panel.cases[s];
+ other=data.models[m];get("other").textContent=other;
+ get("short").setAttribute("aria-pressed",!longer);
+ get("long").setAttribute("aria-pressed",!!longer);
+ get("levels").textContent=["Low","Middle","High"].map((a,i)=>a+" "+num(levels[i])).join("   ·   ");
+ read=[0,1,1+m].map(index=>cases.map(row=>row[index]));
+ lo=Math.min(...read[0]);hi=Math.max(...read[0]);
+ const all=read.flat(),min=Math.min(...all),max=Math.max(...all);
+ const pad=(max-min)/20,L=min-pad,W=max-min+2*pad;
+ pos=v=>(100*(v-L)/W)+"%";
+ get("scale").innerHTML=[0,.5,1].map(x=>'<span>'+num(L+W*x)+'</span>').join("");
+ get("rows").replaceChildren();
+ names.forEach((order,i)=>{
+  const button=document.createElement("button");
+  button.type="button";button.className="candidate";
+  button.title=order+" · Actual "+num(read[0][i],5)+" · SwiGLU "+num(read[1][i],5)+" · "+other+" "+num(read[2][i],5);
+  button.setAttribute("aria-label","Set target for "+button.title);
+  button.innerHTML='<span class="order">'+steps(order)+order+'</span><span class="field">'+
+    ["y","","b"].map((cls,k)=>'<i class="dot '+cls+'" style="left:'+pos(read[k][i])+'"></i>').join("")+
+    '</span><span class="number">'+num(read[0][i])+'</span>';
+  button.onclick=()=>{selected=i;slide()};
+  get("rows").append(button);
+ });
+ get("low").textContent=num(lo,4);get("high").textContent=num(hi,4);
+ const maxBar=Math.max(.001,...panel.means.map(a=>a[0]));
+ get("aggregate").innerHTML=[0,m].map((index,k)=>{
+  const v=panel.means[index][0];
+  return '<div class="series '+(k?"orange":"blue")+'"><span>'+data.models[index]+'</span><span class="track"><b style="width:'+100*v/maxBar+'%"></b></span><span class="v">'+pct(v)+'</span></div>';
+ }).join("")+'<p class="hint">Ordinary accuracy check passed by '+panel.means[0][1]+'/32 SwiGLU fits and '+panel.means[m][1]+'/32 '+other+' fits. Means include all draws.</p>';
+ const info={Hidden:"Training exposes only the sensor.",Visible:"Training exposes both state coordinates.",Direct:"Training exposes the actuator alone."};
+ get("foot").textContent="The plot shows the first case of each seed. "+info[data.tasks[t].split(" · ")[1]]+" Forecasts start at rest and receive no further measurements. "+(longer?"Final holds last 0.56–0.64 units.":"Final holds last 0.22–0.28 units.")+" Training holds last 0.175–0.325 units. Predictions use one update per hold. Each seed changes the system and the training draw. The chart describes the runs and gives no significance test.";
+ slide();
+}
+function slide(){
+ if(selected!==null){
+  get("target").value=Math.round(10000*(read[0][selected]-lo)/(hi-lo));
+  choose(read[0][selected]);
+ }else choose(lo+(hi-lo)*get("target").value/10000);
+}
+get("target").oninput=()=>{selected=null;slide()};
+["task","method","seed"].forEach(id=>get(id).onchange=render);
+get("short").onclick=()=>{longer=0;render()};
+get("long").onclick=()=>{longer=1;render()};
+function shift(step){get("seed").selectedIndex=(get("seed").selectedIndex+step+data.seeds.length)%data.seeds.length;render()}
+get("back").onclick=()=>shift(-1);get("next").onclick=()=>shift(1);
+render();
+</script>
+</body>
+</html>

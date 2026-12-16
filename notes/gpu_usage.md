@@ -13,6 +13,12 @@ One GPU-hour means one worker on one GPU for one hour of elapsed time. Four conc
 
 The early studies use the archived JSON in results/study, including diagnostic runs, held-out inference and the four distinct replay jobs. The inventory table summarizes a subset of those fits. Each integration catalogue contributes its own trials and four replay records. For later ML2 sweeps, read attempts.csv **once** and verify the study identity, table hash, replay file hashes and successful replay count. trials.csv and the study index are derived from the same trials. Count only CUDA workers. Historical files provide the elapsed time of the replays, with no timestamp in some cases. The session boundary in the summary is 16 December at 02:46:53 UTC. Both the earlier and current sweep rows include replay corresponding to their own trials. All totals use unrounded seconds before conversion.
 
+## Comparing the cost of two architectures
+
+Use the [model table](../results/telemetry/models.csv) to compare rows **within the same study**. Match task mix, steps, token counts and failures before interpreting speed. Each row groups the original arm or later model label. The same label can refer to a different width, cell or placement in another study. Training tokens are simulator or sensor steps as recorded by the corresponding task. Repeating a trial repeats its workload.
+
+`trial_h` covers every attempt, including failed ones. These rows sum to the total before replay. Throughput divides summed reported tokens by summed training seconds. A blank means the denominator is absent or zero. Peak MiB is the largest reported allocation across the attempts. The replay timers cover a whole worker, and a ten-second hardware interval can span several short trials. Neither time nor energy from those sources is assigned to individual models.
+
 ## How much power was actually measured?
 
 Per-board sampling began at **07:36:22 UTC on 16 December**, partway through schedule_confirm_b. Previous GPU status snapshots do not support reconstructing energy over past runs. The collector observes the lifetime of a single worker launcher, with a limit tied to that invocation. It samples every ten seconds while the process is alive and exits afterward. It checks process ancestry and the launcher's identity locally. The record stores GPU indices and occupancy flags. It omits GPU UUIDs, PIDs and details of other users' work.
@@ -36,4 +42,4 @@ python scripts/ml2_telemetry.py "$leader" "logs/$study-fit.gpu.csv"
 python scripts/gpu_usage.py --live "sweeps/$study"
 ~~~
 
-The live view counts finished trial records with their signed-off digests. It omits a partially written fit and an unfinished replay. A live count must be kept separate from the checked ledger once that study is exported. A record of the initial inspection and timing is in the [research log](sweep_log.md).
+The live view counts finished trial records and completed replay workers. It checks trial digests and matches every replay input to a distinct record. It omits an unfinished fit or replay worker. Read `worker_h` for the live trial and replay total. Keep this number separate from the checked ledger once that study is exported. In the ledger, both fit and replay sample files are verified against their transfer hashes. A record of the initial inspection and timing is in the [research log](sweep_log.md).

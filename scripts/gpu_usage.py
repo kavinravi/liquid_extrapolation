@@ -124,10 +124,36 @@ def replays(records):
 def study_times(source, study, trials, proofs):
     t = times(trials)
     n, seconds = replays(proofs)
+    groups = defaultdict(list)
+    for trial in trials:
+        label = trial["arm" if source == "original" else "model"]
+        check(label, "Missing model label")
+        groups[label].append(trial)
+    models = []
+    for label, jobs in sorted(groups.items()):
+        m = times(jobs)
+        models.append(
+            dict(
+                source=source,
+                study=study,
+                model=label,
+                attempts=m["attempts"],
+                failed=m["failed"],
+                train_s=m["train_s"],
+                eval_s=m["eval_s"],
+                trial_s=m["trial_s"],
+                trial_h=m["trial_s"] / 3600,
+                timestamp_trials=m["timestamp_trials"],
+                tokens=m["tokens"],
+                tokens_per_train_s=m["tokens"] / m["train_s"] if m["train_s"] else "",
+                peak_mib=m["peak_mib"] or "",
+            )
+        )
     return dict(
         source=source,
         study=study,
         **t,
+        models=models,
         replayed=n,
         replay_s=seconds,
         worker_h=(t["trial_s"] + seconds) / 3600,
@@ -322,8 +348,10 @@ def samples(path):
 def live(path):
     manifest = read(path / "manifest.json")
     records = []
+    trials = set()
     for p in sorted((path / "trials").glob("*/*/*/attempt-*/record.json")):
-        r = read(p)
+        content = p.read_bytes()
+        r = json.loads(content)
         sha = r.pop("sha256")
         actual = hashlib.sha256(
             json.dumps(
@@ -337,8 +365,25 @@ def live(path):
             "Invalid live record",
         )
         records.append(r | {"shard": r["hardware"]["shard"]})
+        trials.add(hashlib.sha256(content).hexdigest())
     if records:
-        print(json.dumps(times(records), indent=2))
+        summary = times(records)
+        proofs = [read(p) for p in sorted(path.glob("replay-*.json"))]
+        seen = set()
+        for proof in proofs:
+            check(proof["device"] == "cuda", "Non-GPU replay")
+            for entry in proof["records"]:
+                key = entry["record"]
+                check(key in trials and key not in seen, "Mismatched replay input")
+                seen.add(key)
+        replayed, elapsed = replays(proofs)
+        summary.update(
+            trial_h=summary["trial_s"] / 3600,
+            replayed=replayed,
+            replay_s=elapsed,
+            worker_h=(summary["trial_s"] + elapsed) / 3600,
+        )
+        print(json.dumps(summary, indent=2))
     for phase in ("fit", "replay"):
         file = path.parents[1] / "logs" / f"{path.name}-{phase}.gpu.csv"
         if file.exists():
@@ -356,18 +401,41 @@ def live(path):
             )
 
 
+def hardware(studies):
+    remaining = set((OUT / "samples").glob("*.csv"))
+    for receipt in sorted((RESULTS / "sweeps").glob("*_telemetry_references.json")):
+        name = receipt.name.removesuffix("_telemetry_references.json")
+        check(name in studies, "Unknown hardware study")
+        hashes = read(receipt)["public"]
+        for phase in ("fit", "replay"):
+            file = OUT / "samples" / f"{name}-{phase}.csv"
+            check(
+                file in remaining
+                and hashlib.sha256(file.read_bytes()).hexdigest()
+                == hashes.get(str(file.relative_to(ROOT))),
+                "Missing or changed hardware data",
+            )
+            remaining.remove(file)
+            for r in samples(file):
+                yield dict(study=name, phase=phase, **r)
+    check(not remaining, "Unverified hardware samples")
+
+
 def report():
     raw = runs()
     extra = auxiliary(OUT / "auxiliary.csv")
-    usage = []
-    for file in sorted((OUT / "samples").glob("*.csv")):
-        name, phase = file.stem.rsplit("-", 1)
-        check(
-            phase in ("fit", "replay") and any(r["study"] == name for r in raw),
-            "Unknown phase",
-        )
-        usage.extend(dict(study=name, phase=phase, **r) for r in samples(file))
+    usage = list(hardware({r["study"] for r in raw}))
+    check(usage or not (OUT / "hardware.csv").exists(), "Missing telemetry history")
+    models = [m for r in raw for m in r.pop("models", [])]
+    check(
+        math.isclose(
+            math.fsum(m["trial_s"] for m in models),
+            math.fsum(r["trial_s"] for r in raw),
+        ),
+        "Model times do not match study times",
+    )
     write("studies.csv", raw)
+    write("models.csv", models)
     if usage:
         write("hardware.csv", usage)
     groups = []
@@ -427,6 +495,8 @@ def report():
             "",
             f"Counting each worker from first attempt start to last attempt end, including gaps within a shard, gives {total['span_with_replays_h']:.3f} GPU-hours with replay. This alternative excludes the separate benchmark logs. Never add it to the totals above.",
             "",
+            f"[Model costs within each study](models.csv) cover {sum(r['tokens'] for r in models):,} reported training tokens. Replay and auxiliary time are separate. The model rows include failures and give training throughput and peak allocated memory where recorded.",
+            "",
         ]
     )
     if usage:
@@ -441,6 +511,8 @@ def report():
                 "## Hardware samples",
                 "",
                 f"From {min(r['first'] for r in usage)[:19]} UTC, the checked samples cover **{covered / 3600:.3f} GPU-hours** with **{power:.3f} kWh** of board energy. Mean GPU utilization was {busy / covered:.1f}% and mean board power was {power * 3.6e6 / covered:.1f} W over those intervals. These windows overlap the jobs above.",
+                "",
+                f"The last sample was at {max(r['last'] for r in usage)[:19]} UTC. Across {sum(r['samples'] for r in usage):,} card readings, {sum(r['shared'] for r in usage):,} had another compute process present. There were {sum(r['gaps'] for r in usage):,} per-card gaps over 25 seconds. Shared intervals, intervals without our process and interrupted intervals are excluded from energy and utilization.",
                 "",
                 "| Study | Phase | Covered GPU-h | Board kWh | Mean GPU % | Mean W | Peak MiB | Max °C |",
                 "|---|---|---:|---:|---:|---:|---:|---:|",

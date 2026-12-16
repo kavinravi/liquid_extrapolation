@@ -11,6 +11,7 @@ from scripts import ml2_telemetry as meter
 
 def test_rendered_worker_time_does_not_double_count_eval_or_repeated_wall_times():
     row = dict(
+        model="feedback",
         start="2026-12-16T03:00:00+00:00",
         end="2026-12-16T03:00:10+00:00",
         total_s="9",
@@ -23,6 +24,7 @@ def test_rendered_worker_time_does_not_double_count_eval_or_repeated_wall_times(
     )
     second = row | dict(shard=1)
     failed = dict(
+        model="base",
         start="2026-12-16T03:00:15+00:00",
         end="2026-12-16T03:00:18+00:00",
         shard=1,
@@ -38,6 +40,14 @@ def test_rendered_worker_time_does_not_double_count_eval_or_repeated_wall_times(
     assert d["worker_span_s"] == 28
     assert d["tokens"] == 1240 and d["peak_mib"] == 20
     assert d["train_s"] == 14 and d["eval_s"] == 2 and d["timestamp_s"] == 3
+    base, feedback = d["models"]
+    assert base["failed"] == base["timestamp_trials"] == 1
+    assert base["tokens_per_train_s"] == "" and base["peak_mib"] == ""
+    assert feedback["trial_s"] == 18 and feedback["tokens_per_train_s"] == 1200 / 14
+    assert feedback["model"] == "feedback" and feedback["peak_mib"] == 20
+    assert sum(m["trial_s"] for m in d["models"]) == d["trial_s"]
+    orig = g.study_times("original", "orig", [row | {"arm": "original-name"}], [])
+    assert orig["models"][0]["model"] == "original-name"
     with pytest.raises(ValueError, match="overlap"):
         g.times([row, row])
     with pytest.raises(ValueError, match="Overlapping trial"):
@@ -130,15 +140,51 @@ def test_live_validates_trial_without_exporting_model_results(tmp_path, capsys):
     g.live(tmp_path)
     value = capsys.readouterr().out
     assert "secret" not in value and json.loads(value)["trial_s"] == 2
+    entry = dict(record=g.hashlib.sha256(source.read_bytes()).hexdigest())
+    proof = dict(device="cuda", shards=4, shard=1, elapsed=3, records=[entry])
+    proof_file = tmp_path / "replay-1.json"
+    proof_file.write_text(json.dumps(proof))
+    g.live(tmp_path)
+    v = json.loads(capsys.readouterr().out)
+    assert v["replayed"] == 1 and v["replay_s"] == 3 and v["worker_h"] == 5 / 3600
+    proof_file.write_text(json.dumps(proof | dict(records=[entry, entry])))
+    with pytest.raises(ValueError, match="Mismatched replay"):
+        g.live(tmp_path)
     source.write_text(json.dumps(data | dict(sha256=sha, total_s=3)))
     with pytest.raises(ValueError, match="Invalid live"):
         g.live(tmp_path)
 
 
+def test_ledger_checks_both_phase_hashes_and_rejects_orphans(monkeypatch, tmp_path):
+    root = tmp_path / "results"
+    out = root / "telemetry"
+    (out / "samples").mkdir(parents=True)
+    (root / "sweeps").mkdir()
+    monkeypatch.setattr(g, "ROOT", tmp_path)
+    monkeypatch.setattr(g, "RESULTS", root)
+    monkeypatch.setattr(g, "OUT", out)
+    monkeypatch.setattr(g, "samples", lambda f: [dict(gpu=0)])
+    hashes = {}
+    for phase in ("fit", "replay"):
+        p = out / "samples" / f"trial-{phase}.csv"
+        p.write_text(phase)
+        hashes[str(p.relative_to(tmp_path))] = g.hashlib.sha256(
+            p.read_bytes()
+        ).hexdigest()
+    with pytest.raises(ValueError, match="Unverified"):
+        list(g.hardware({"trial"}))
+    path = root / "sweeps/trial_telemetry_references.json"
+    path.write_text(json.dumps(dict(public=hashes)))
+    assert [r["phase"] for r in g.hardware({"trial"})] == ["fit", "replay"]
+    p.write_text("changed")
+    with pytest.raises(ValueError, match="changed hardware"):
+        list(g.hardware({"trial"}))
+
+
 def test_primary_time_and_replay_are_verified_separately(tmp_path):
     report = tmp_path / "report"
     report.mkdir()
-    csv_input = b"study_id,device,status,start,end,total_s,train_s,eval_s,shard\nx,cuda,ok,2026-12-16T01:00:00+00:00,2026-12-16T01:00:04+00:00,4,3,1,0\n"
+    csv_input = b"study_id,device,status,start,end,total_s,train_s,eval_s,shard,model\nx,cuda,ok,2026-12-16T01:00:00+00:00,2026-12-16T01:00:04+00:00,4,3,1,0,base\n"
     (report / "attempts.csv").write_bytes(csv_input)
     (report / "study.json").write_text(
         json.dumps(

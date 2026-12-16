@@ -15,4 +15,6 @@ Another 0.386 GPU-hours are estimated from 25 separate benchmark and preflight l
 
 Counting each worker from first attempt start to last attempt end, including gaps within a shard, gives 49.599 GPU-hours with replay. This alternative excludes the separate benchmark logs. Never add it to the totals above.
 
+[Model costs within each study](models.csv) cover 26,045,624,320 reported training tokens. Replay and auxiliary time are separate. The model rows include failures and give training throughput and peak allocated memory where recorded.
+
 [Accounting method and exclusions](../../notes/gpu_usage.md) · [Per study](studies.csv) · [Unrounded totals](totals.csv) · [Auxiliary log timestamps](auxiliary.csv)

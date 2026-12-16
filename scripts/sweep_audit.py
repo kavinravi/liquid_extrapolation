@@ -85,6 +85,8 @@ def tasks(first):
             "schedule": "scheduling",
             "array": "transients",
             "response": "responses",
+            "retrain": "budgets",
+            "extend": "budgets",
             "commission": "commission",
             "held": "dwell",
             "responsecurve": "chains",
