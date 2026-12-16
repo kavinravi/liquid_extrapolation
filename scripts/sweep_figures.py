@@ -11607,6 +11607,110 @@ def mixed_sensors():
     )
 
 
+def ranking_choices():
+    entries = [r for r in read(OUT / "ranking_means.csv") if r["panel"] == "pool"]
+    scores = {r["model"]: r for r in entries}
+    neural = entries[10:]
+    x, y = [np.array([float(r[k]) for r in neural]) for k in ("rmse", "loss")]
+    x0, y0 = [float(scores["hold"][k]) for k in ("rmse", "loss")]
+    assert len(neural) == 40 and (y > y0).all() and (x < x0).sum() == 24
+    fig = page(
+        "Better forecasts can still pick worse runs",
+        "Choose one of ten runs at epoch 20 to finish at 50. Each of 35 held-out datasets contributes 100 pools. Lower is better throughout.",
+        h=6.6,
+    )
+    ax = fig.add_axes([0.079, 0.24, 0.364, 0.45])
+    ax.set(
+        xlim=(3.09, 5.18),
+        ylim=(0.19, 0.63),
+        xticks=[3.25, 3.75, 4.25, 4.75, 5],
+        yticks=[0.2, 0.3, 0.4, 0.5, 0.6],
+        xlabel="Forecast RMSE (percentage points)",
+        ylabel="Accuracy lost (percentage points)",
+    )
+    ax.set_title("40 neural rules and the current leader", fontsize=13, pad=12)
+    ax.axvspan(3.09, x0, color=ACCENT, alpha=0.057)
+    ax.grid(color=RULE, axis="y")
+    ax.axvline(x0, c=MUTED, ls="--", lw=1)
+    ax.axhline(y0, c=MUTED, ls="--", lw=1)
+    ax.scatter(
+        x,
+        y,
+        s=44,
+        color=np.where(x < x0, ACCENT, INK),
+        alpha=0.8,
+        edgecolors="white",
+        lw=0.65,
+        zorder=3,
+    )
+    ax.scatter(x0, y0, color=WARM, marker="D", s=65, zorder=4)
+    ax.text(
+        x0 + 0.047, y0 + 0.018, "Keep leader", fontsize=11, weight="bold", color=WARM
+    )
+    ax.text(
+        3.16,
+        0.306,
+        "24 lower forecast errors",
+        fontsize=11,
+        weight="bold",
+        color=ACCENT,
+    )
+    labels = [
+        ("hold", "Keep leader"),
+        ("last_two", "Last two"),
+        ("mlp_scaled", "MLP"),
+        ("swiglu_scaled", "SwiGLU"),
+        ("gru_scaled", "GRU"),
+        ("liquid_scaled", "Feedback"),
+        ("affine_scaled", "Affine"),
+        ("histogram", "Boosted trees"),
+    ]
+    for i, (k, title, xmax) in enumerate(
+        [("error", "Wrong choice (%)", 45), ("loss", "Accuracy lost (pp)", 0.92)]
+    ):
+        ax = fig.add_axes([0.59 + i * 0.207, 0.24, 0.159, 0.45])
+        offset = np.arange(len(labels))[::-1]
+        ax.set(
+            xlim=(0, xmax),
+            ylim=(-0.6, len(labels) - 0.4),
+            yticks=offset,
+            yticklabels=[v for _, v in labels] if not i else [],
+            xticks=[0, 10, 20, 30, 40] if not i else [0, 0.2, 0.4, 0.6, 0.8],
+        )
+        ax.set_title(title, fontsize=12, pad=12)
+        ax.grid(color=RULE, axis="x")
+        for pos, (m, _) in zip(offset, labels, strict=True):
+            val = float(scores[m][k]) * (1 if i else 100)
+            c = (
+                WARM
+                if m == "hold"
+                else ACCENT
+                if float(scores[m]["rmse"]) < x0
+                else INK
+            )
+            ax.barh(pos, val, 0.52, color=c)
+            ax.text(
+                val + 0.019 * xmax,
+                pos,
+                f"{val:.2f}" if i else f"{val:.1f}",
+                color=c,
+                va="center",
+                fontsize=10.4,
+            )
+    fig.text(
+        0.59,
+        0.124,
+        "Neural models at right use a scaled forecast residual.",
+        color=MUTED,
+        fontsize=10.2,
+    )
+    finish(
+        fig,
+        "ranking_choices.png",
+        "LCBench. The leader has the highest current validation accuracy. Accuracy lost is the gap to the best final run. Ties are resolved uniformly.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -11616,6 +11720,7 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    ranking_choices()
     mixed_sensors()
     rotating_schedule()
     learning_choices()

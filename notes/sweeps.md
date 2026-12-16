@@ -1793,6 +1793,22 @@ The 32 paired training draws quantify variability on the **same** recorded histo
 
 [Data and protocol](learning_transfer.md) · [47 methods](../results/sweeps/learning_means.csv) · [Per dataset](../results/sweeps/learning_tasks.csv) · [6,510 tests](../results/sweeps/learning_contrasts.csv)
 
+## Picking one training run out of ten
+
+**24 of 40 neural rules improved forecast RMSE. None picked better runs on average.** Split the 35 LCBench datasets in two. Learn how early trajectories grow on one group and predict the other, switching roles to cover both. Keep all 1,000 evaluation configurations out of fitting on either side. The models learn to forecast 2.5 times as far out as their last reading, using labels only through epoch 20. At test they see epochs 5, 10, 15 and 20. Compare the chosen run with the best at epoch 50 in each of 3,500 pools. The paired pool test was [fixed](ranking.md) before the preceding results and uses some of the same data.
+
+![Forecast and decision quality for 40 rules and the current leader](../results/sweeps/ranking_choices.png)
+
+The current leader had 24.09% errors, losing .235 points of validation accuracy. It beat all 49 other rules in both overall means. Scaled timed feedback reduced forecast RMSE from 4.077 to 3.790 points but missed the best run 30.60% of the time and lost .516 points. Its excess error was **6.51 percentage points** (95% paired interval 6.15 to 6.86) and excess loss **.280 points** (.263 to .298). Both losses held in all 32 draws, with Holm probabilities below .000005. Scaled SwiGLU beat feedback by 2.19 percentage points of errors and .107 points of loss. All 40 neural rules passed the validation requirement.
+
+Where did the apparent forecasting gain go? Looking within the 35 datasets, feedback improved forecast RMSE on 24. On **19 of those 24**, it made more mistakes and sacrificed more accuracy. On the four where both decisions improved, Fashion-MNIST, christine, kr-vs-kp and sylvine, ordinary SwiGLU also improved both. These four were identified after scoring. The changed decisions include recoveries on 792 pools whose leaders all fell behind, but a user at epoch 20 cannot identify this subset from the outcome.
+
+For the prespecified 2,324 close pairs, keeping the leader made 24.87% mistakes and lost .371 points. Feedback made 27.76% mistakes and lost .333 points. The small gain in loss did not meet the threshold. Even the scaled MLP at 23.42% and .290 failed the joint criteria. Other pairs and the interaction test did not establish specialization.
+
+The two forecasts per seed for the disjoint dataset groups constitute one paired draw. They do not add 35 independent replicates. Each candidate set would use 230 epochs under this policy, regardless of the ranking method. The retrospective comparison measures no compute saving. Training and checking the 1,280 forecasters themselves took **1.099 ML2 GPU-hours**, including replay. All 197,120,000 forecast values replayed exactly. These results leave methods trained directly on late rankings untested.
+
+[Protocol](ranking.md) · [50 rules](../results/sweeps/ranking_means.csv) · [Per dataset](../results/sweeps/ranking_tasks.csv) · [9,520 tests](../results/sweeps/ranking_contrasts.csv)
+
 ## Where to place the recurrence
 
 The [independent CPU bank](core_replication.md) used its own 12 seeds. The 432 fits all passed ID and matched 59,867,136 predictions on replay. Training survived a computer update intact. The full replay was restarted from the beginning. The partial log is preserved.

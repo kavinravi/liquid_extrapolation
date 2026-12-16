@@ -548,6 +548,18 @@ The #link("https://doi.org/10.6084/m9.figshare.11662422.v1")[LCBench records] co
 No transferred predictor passed both tests against the leader. Training seeds quantify repeatability on fixed curves. This experiment does not test forecasting methods trained on real histories or simulators built specifically for that purpose, such as #link("https://arxiv.org/abs/2310.20447")[LC-PFN].
 
 #pagebreak()
+#panel[External check  /  Trained on actual curves][Which of ten runs should continue?]
+
+Consider ten runs that have each finished 20 epochs. One can continue for 30 more. Every selection rule gets the same budget. Split the LCBench datasets into two folds and forecast each from the other. Keep the 1,000 configurations under test out of both training folds. Learn on four snapshots ending at epoch 4 or 8, with the last label at 10 or 20. Now take snapshots every five epochs through 20 and forecast 50. No subsequent measurements enter selection.
+
+#graph("ranking_choices","Of 40 neural forecast rules, 24 reduced forecast errors on average. None beat the current leader in accuracy lost or frequency of choosing the wrong configuration.")
+#caption[The current leader maximizes validation accuracy at epoch 20. Last two uses the mean at 15 and 20. For the scaled models the latest absolute change plus one point sets the scale of the forecast. The 1,280 fits and their exact replays cost 1.10 ML2 GPU-hours. No compute saving was measured. Protocol in notes/ranking.md, frozen before scoring either LCBench test. Both use the same archive.]
+
+*The best mean decision came from the leader.* With 3,500 pools, scaled feedback missed 30.60% of winners, compared with 24.09% for the leader. The gap was 6.51 points (95% paired interval 6.15 to 6.86). The additional accuracy lost was 0.280 points (0.263 to 0.298). Both penalties held across all 32 draws and passed correction over 9,520 tests. Scaled SwiGLU beat feedback on both decisions too.
+
+On 24 of 35 datasets, feedback improved forecast RMSE. In 19 of those 24 it made more mistakes *and* lost more accuracy. In all four cases where both decisions improved, SwiGLU also improved both. The results leave open methods trained directly to rank using late outcomes.
+
+#pagebreak()
 #panel[Interpretation and sources][What the evidence can support]
 
 == Distinguishing related claims

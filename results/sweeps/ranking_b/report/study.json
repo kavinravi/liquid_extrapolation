@@ -1,0 +1,226 @@
+{
+  "identity": "7fe6b6d065f87bfb3e1375bf3347d4ff031846c1943ce77029d85cc060a3bc70",
+  "config": {
+    "eval_size": 1000,
+    "eval_batch": 512,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "ranking/__init__.py",
+      "ranking/__main__.py",
+      "notes/ranking.md",
+      "notes/learning_transfer.md",
+      "scripts/learning_data.py",
+      "scripts/ranking_prefix.py",
+      "scripts/ranking_controls.py",
+      "scripts/ranking_export.py",
+      "scripts/ranking_contrasts.py",
+      "scripts/learning_contrasts.py",
+      "scripts/orbit_contrasts.py",
+      "tests/test_ranking.py"
+    ],
+    "tasks": [
+      "ranking_left",
+      "ranking_right"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "swiglu",
+          "scaled": false
+        }
+      },
+      "liquid": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "liquid",
+          "scaled": false
+        }
+      },
+      "liquid_const": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "liquid_const",
+          "scaled": false
+        }
+      },
+      "affine": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "affine",
+          "scaled": false
+        }
+      },
+      "gru": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "gru",
+          "scaled": false
+        }
+      },
+      "cfc": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "cfc",
+          "scaled": false
+        }
+      },
+      "delta": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "delta",
+          "scaled": false
+        }
+      },
+      "liquid_both": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "liquid_both",
+          "scaled": false
+        }
+      },
+      "standalone_gru": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "standalone_gru",
+          "scaled": false
+        }
+      },
+      "mlp": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "mlp",
+          "scaled": false
+        }
+      },
+      "swiglu_scaled": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "swiglu",
+          "scaled": true
+        }
+      },
+      "liquid_scaled": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "liquid",
+          "scaled": true
+        }
+      },
+      "liquid_const_scaled": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "liquid_const",
+          "scaled": true
+        }
+      },
+      "affine_scaled": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "affine",
+          "scaled": true
+        }
+      },
+      "gru_scaled": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "gru",
+          "scaled": true
+        }
+      },
+      "cfc_scaled": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "cfc",
+          "scaled": true
+        }
+      },
+      "delta_scaled": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "delta",
+          "scaled": true
+        }
+      },
+      "liquid_both_scaled": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "liquid_both",
+          "scaled": true
+        }
+      },
+      "standalone_gru_scaled": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "standalone_gru",
+          "scaled": true
+        }
+      },
+      "mlp_scaled": {
+        "factory": "ranking:Predictor",
+        "kwargs": {
+          "arm": "mlp",
+          "scaled": true
+        }
+      }
+    },
+    "seeds": [
+      130228,
+      130229,
+      130230,
+      130231,
+      130232,
+      130233,
+      130234,
+      130235,
+      130236,
+      130237,
+      130238,
+      130239,
+      130240,
+      130241,
+      130242,
+      130243
+    ],
+    "training": {
+      "width": 32,
+      "steps": 1024,
+      "warmup": 64,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 640,
+      "sha256": "84fa56588586bb76159d8f43e5b0f043d7d1c030f2387622a2f88290df54f4a2"
+    },
+    "attempts.csv": {
+      "rows": 640,
+      "sha256": "84fa56588586bb76159d8f43e5b0f043d7d1c030f2387622a2f88290df54f4a2"
+    },
+    "metrics.csv": {
+      "rows": 3840,
+      "sha256": "0db7176bd090454cbc94923728aba2394bb7bfb52e29d5901eecde08c67b89f7"
+    },
+    "summary.csv": {
+      "rows": 40,
+      "sha256": "9ef9738c3f8b05e21036d2fd5aadcfbfd3b10c06e4d08a8bbff7b700f6652327"
+    },
+    "paired.csv": {
+      "rows": 38,
+      "sha256": "0c41339a5c407af5507cc1375ed7ca9a80f819094bd84383dc1422505e6bb10c"
+    },
+    "pairs.csv": {
+      "rows": 608,
+      "sha256": "9e46ef35a02ef919214c7e738565c514ade2e7e86b947fd2bfff73833875e993"
+    },
+    "curves.csv": {
+      "rows": 40,
+      "sha256": "8776e5c7fd89e3daeffdba29b27c443c3b51cd26a73ac802ea459770f3055205"
+    }
+  }
+}
