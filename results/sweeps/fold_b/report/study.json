@@ -1,0 +1,223 @@
+{
+  "identity": "706bb2a290d4bd2ff93505962f419ed7258faea695393db01757db18a4f8139f",
+  "config": {
+    "eval_size": 1024,
+    "eval_batch": 256,
+    "case_seed": 148001,
+    "baseline": "ridge_swiglu",
+    "extra_sources": [
+      "plants/__init__.py",
+      "retime/__init__.py",
+      "grafts/__init__.py",
+      "hybrids/cells.py",
+      "dynamics/clock.py",
+      "notes/context_pilot.md",
+      "notes/plant_pilot.md",
+      "notes/context_basis.md",
+      "notes/blend_forecasts.md",
+      "blends/__init__.py",
+      "blends/__main__.py",
+      "dwell/__init__.py",
+      "cascade/integral.py",
+      "contexts/__init__.py",
+      "scripts/fold_weights.py",
+      "tests/test_folding.py",
+      "notes/folding.md"
+    ],
+    "tasks": [
+      "blend_exchange",
+      "blend_valve",
+      "blend_lag",
+      "blend_direct"
+    ],
+    "models": {
+      "ridge_swiglu": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "swiglu",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "ridge_gru": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "gru",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_gru/attempt-001/weights.pt"
+      },
+      "ridge_power": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          },
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_power/attempt-001/weights.pt"
+      },
+      "ridge_affine": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "affine",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_affine/attempt-001/weights.pt"
+      },
+      "ridge_liquid": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "liquid",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_liquid/attempt-001/weights.pt"
+      },
+      "ridge_two_stage_both": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_two_stage_both/attempt-001/weights.pt"
+      },
+      "ridge_standalone_liquid": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "standalone_liquid",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_standalone_liquid/attempt-001/weights.pt"
+      },
+      "duration": {
+        "factory": "folding:Folded",
+        "kwargs": {
+          "method": "duration"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "span": {
+        "factory": "folding:Folded",
+        "kwargs": {
+          "method": "span"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "mass": {
+        "factory": "folding:Folded",
+        "kwargs": {
+          "method": "mass"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "first": {
+        "factory": "folding:Folded",
+        "kwargs": {
+          "method": "first"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "last": {
+        "factory": "folding:Folded",
+        "kwargs": {
+          "method": "last"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "end": {
+        "factory": "folding:Folded",
+        "kwargs": {
+          "method": "end"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "partial": {
+        "factory": "folding:Folded",
+        "kwargs": {
+          "method": "partial"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "pool": {
+        "factory": "folding:Folded",
+        "kwargs": {
+          "method": "pool"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "exact": {
+        "factory": "folding:Folded",
+        "kwargs": {
+          "method": "exact"
+        },
+        "checkpoint": "../sweeps/blend_b/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      }
+    },
+    "seeds": [
+      84220,
+      84221,
+      84222,
+      84223,
+      84224,
+      84225,
+      84226,
+      84227,
+      84228,
+      84229,
+      84230,
+      84231,
+      84232,
+      84233,
+      84234,
+      84235
+    ],
+    "training": {
+      "width": 48,
+      "steps": 2048,
+      "warmup": 128,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 1024,
+      "sha256": "562ad54c323c9117e21cab97c2edd1d763989245b7f13ab3c65d543e92fdb900"
+    },
+    "attempts.csv": {
+      "rows": 1024,
+      "sha256": "562ad54c323c9117e21cab97c2edd1d763989245b7f13ab3c65d543e92fdb900"
+    },
+    "metrics.csv": {
+      "rows": 77824,
+      "sha256": "93b924e26c373af98d2cfd687918642404636b2ce27078ed68893e93c7a9de39"
+    },
+    "summary.csv": {
+      "rows": 64,
+      "sha256": "3197a2dec89cc74af2bee82d362ee3f2efa62a761342c041b3ab89c9b0f2b2ed"
+    },
+    "paired.csv": {
+      "rows": 60,
+      "sha256": "d4bd8bbc997a0bc300d0e54445a5f47ad441c5ef3b88ee40ad6645a0eae4dbb6"
+    },
+    "pairs.csv": {
+      "rows": 960,
+      "sha256": "6b1212d47c6e52bb506178522fd1dcce4a6e3f55c66eebb91fa65fce88f95ae4"
+    },
+    "curves.csv": {
+      "rows": 640,
+      "sha256": "483a84b33fdae5682bd66d439460ba7ac7946477d1657ffab43f2364642dc338"
+    }
+  }
+}

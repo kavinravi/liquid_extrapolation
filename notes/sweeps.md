@@ -1448,6 +1448,34 @@ The key comparison holds the calibration method fixed. A Transformer computes si
 * **Limits of the calibration claim.** In the delayed families, every prompt and soft matching control passed the short-interval validation in at most one draw. This precludes the specified inference against those controls. On Direct, all seven nonblind prompting methods passed validation on every draw. For all seven, Ridge beat the same prompted encoder on both differential measures. Choosing one physical template by matching the past also failed badly on a difference. Its errors were .196, .202, .203 and .226. A candidate set that only represents individual systems has to extrapolate outside the set.
 * **Cost.** On Exchange, two stages had 48,400 parameters and trained in 10.29 seconds per fit, versus 48,496 and 6.23 seconds for the calibrated SwiGLU Transformer and 48,544 and 11.84 seconds for the calibrated timed GRU. Mean forward timings were 1.31, .64 and 1.48 ms. Parameter and sample matching leave a compute difference. The two-stage model also changes both feedforward layers, whereas the timed GRU changes one. The [attention controls](#does-attention-alone-need-a-different-clock) used different draws and single devices.
 
+### Can a frozen Transformer use a longer clock?
+
+[Derivation and predictions before testing](folding.md) · [Nine changes to inference](../folding/__init__.py) · [All 2,048 evaluations](../results/sweeps/fold_fits.csv) · [Paired comparisons](../results/sweeps/fold_contrasts.csv) · [Checks on the original weights](../results/sweeps/fold_weights.json)
+
+An ordinary Transformer already trained with the Ridge readout failed to beat the bound for models that ignore calibration when the commands got longer. Repeating every long command as two equal subintervals helped. Can we keep one update per command in both blocks? We froze the previous [32 fits per family and model](blend_forecasts.md), retained their calibration solver, and tested on a new bank of 512 pairs per system. The two members have the same commands and different mappings from settings to rates. Only the twelve calibration measurements distinguish them. As before, we can compute a lower bound on error without measurements from the difference between their true futures.
+
+**Change the clock in two places.** Give each step longer than .325 a count of two. Embed the original command with duration divided by the count. Change each attention block's distance penalty to count both copies of the step, including their combined weight. On the main test every count equals two, so the attention change reduces to doubling the ALiBi slopes. Keep the full duration for scoring. Use only the end representation in each block. Call this rule End. Only the first attention block is exactly equivalent to repetition. The second would see two different representations of a command if it were repeated.
+
+![The same frozen model beats a calibration bound on longer commands. With new rates it remains above the bound on all three delayed systems.](../results/sweeps/frozen_clock.png)
+
+| RMSE on long commands | Exchange | Valve | Lag | Direct |
+|---|---:|---:|---:|---:|
+| Lower bound without measurements | .1355 | .1485 | .1494 | .1858 |
+| Ordinary Transformer | .1584 | .1921 | .1989 | .1354 |
+| Duration input only | .1547 | .1835 | .1869 | .1449 |
+| Attention only | .1388 | .1669 | .1738 | .1654 |
+| Duration and first block | .1338 | .1568 | .1597 | .1102 |
+| Duration and last block | .1128 | .1417 | .1448 | .1208 |
+| **End** | **.0930** | **.1156** | **.1177** | **.0863** |
+| Exact equivalent of repetition | .0925 | .1166 | .1192 | .0853 |
+| Trained two-stage Transformer | .0374 | .0445 | .0437 | .0294 |
+
+Relative to the very same weights, End reduced long-step error by **41.3%, 39.8% and 40.8%** on Exchange, Valve and Lag. The absolute paired 95% intervals were .0619–.0689, .0714–.0817 and .0767–.0857. Each test had 32 wins and Holm $p=.0000037$ across 7,936 comparisons. End also improved growth from ordinary durations, beat each of the four partial clock changes and passed both lower-bound tests on all three delayed laws. On the combined difference reading the original model was already below its bound. On Direct it was below both. The new crossing is specific to individual delayed readings on the long schedule. Failure to cross would be inconclusive about use of calibration.
+
+**Is an extra internal state necessary?** We reconstructed both first-block hidden states from one attention row per command and ran the first feedforward layer on each. Using those two states as separate keys and values in block two, the maximum discrepancy from literal repetition was $7.16\times 10^{-7}$ or less. Retaining that extra state, pooling the two or approximating the missing state gave no qualifying advantage over End on the long test. Exact agreement with repetition is a different goal. All nine changes left ID and Equal forecasts within $1.74\times10^{-6}$ of the original. The [44,040,192 numerical checks](../results/sweeps/fold_weights.json) preceded the comparisons.
+
+**Limits.** End lowered error with shifted rates in every family but failed to beat the calibration-free bound there on the three delayed systems. With unequal subdivision (one eighth and seven eighths) it lost to the original on Exchange and gave no qualifying difference elsewhere. Every tested recurrent alternative trained from scratch beat End on long steps in the delayed systems. Two-stage recurrence still beat it by 60–63% and crossed the bound with new rates. The inference change adds no learned parameters. The mean single-example timing rose from about .64 to 1.06 ms on ordinary inputs. This test establishes no speedup. Exact replay covered all 301,989,888 outputs. We varied the original fits on new shared simulations, so the comparisons are conditional on those inputs.
+
 ### How far can the wiring change?
 
 [Protocol and proof](wiring.md) · [Per-draw bounds](../results/sweeps/wiring_fits.csv) · [1,872 adjusted tests](../results/sweeps/wiring_contrasts.csv) · [Calculated tolerances](wiring_tolerance.md)
@@ -1818,6 +1846,30 @@ Changing the rates broke the prediction. **None of 48 methods** cleared the full
 
 [All seven populations](../results/sweeps/share_means.csv) · [59,808 comparisons](../results/sweeps/share_contrasts.csv) · [Neighbor methods](../results/sweeps/share_controls.csv)
 
+## When can unlabeled devices change the answer?
+
+Two different ambiguities affect the early forecasts. A change in the range of responses can break a threshold learned from one simulator. A change in instrument gain can make the late decision impossible from the observations of one device alone. We introduced the second problem deliberately to test what independent references can buy. This is a separate experiment with **more information**.
+
+Suppose the common reading has an unknown positive multiplier after measurement noise. Take the same multiplier across a batch. Even an oracle given the two candidate common levels, differential wiring, response parameters and actual measurement noise must decide between the two possible orders. Both give the same differential reading. Choose the logarithm of the gain uniformly from $[-\log 16,\log 16]$. When the candidate levels have the same sign, their two possible log magnitudes occupy overlapping intervals. [Half the fractional overlap](peer_scale.md) lower-bounds the optimal error conditional on those parameters. This argument also lower-bounds worst-case error over fixed gains. It does not give a lower bound at any particular gain.
+
+A reference device supplies only the same two readings at .40, taken in separate runs from rest. For the early choice use the sign of the differential reading. Switch at .80 if the target common reading divided by the absolute differential reading exceeds the median of that ratio over the reference devices. This rule uses knowledge of the family. The common multiplier cancels for any positive value. Each reference is independent of the target, with a fresh law, parameters, orientation, switching status and noise. It shares the population and instrument gain. Nothing is observed after .40.
+
+![Errors with 127 peers and lower bounds for a single device. With 63 or more references the worst upper bound cleared 23 percent.](../results/sweeps/peer_cost.png)
+
+| Simulation | One-device lower bound | 127 references | Gap after uncertainty | 127 common readings only | 25% switches among peers | 75% switches among peers |
+|---|---:|---:|---:|---:|---:|---:|
+| Usual | 28.22 | 12.99 | 13.96 | 24.19 | 22.23 | 21.74 |
+| Shifted rates | 36.35 | 11.37 | 23.72 | 31.70 | 22.04 | 19.91 |
+| New delays | 26.71 | 21.33 | 4.11 | 32.74 | 29.65 | 24.36 |
+| Both changes | 35.48 | 20.19 | 14.01 | 36.79 | 29.46 | 21.93 |
+| Rational response | 33.49 | 13.05 | 19.17 | 5.53 | 18.53 | 18.64 |
+
+Each entry gives a percentage of wrong late decisions, or a difference in percentage points. The gap subtracts the upper limit for the reference rule from the lower limit for the bound. Each population has 131,072 independent trials. One trial averages four matched alternatives. All limits use a common 99% simultaneous confidence statement over the five populations and sensitivity checks. For the primary method, the largest upper limit for a miss at either deadline in any subgroup was 26.29%. Using 63 references also passed all criteria, at the cost of 126 extra early readings per independent decision. With 31 references the upper limit for late error on new delays was 23.53%, beyond the fixed 23% target. A shared reference batch could amortize measurements, but its decisions would then be correlated.
+
+The gain condition and prevalence matter. With a 16-fold range of possible gains instead of 256-fold, the bound fell to 10.61% on new delays. Changing the peer switching prevalence in either direction broke the result. Also the common reading alone worked especially well for the rational law. These synthetic experiments establish a use for matched reference populations. They give no evidence of a need for a trained model, or of transfer to outside data.
+
+[Fixed protocol](peer_scale.md) · [155 estimates and simultaneous limits](../results/sweeps/peer_scale.csv) · [Raw draw digests](../results/sweeps/peers_references.json)
+
 ## Should the slower training run continue?
 
 Suppose two configurations have completed 20 epochs each. Their gap in validation accuracy was larger ten epochs ago and has now narrowed to at most two percentage points. The same configuration still leads. If there is room for only one to reach epoch 40, should it be the one catching up? A forecasting model trained solely on two physical response curves suggested a hypothesis about these **close races**. We froze the hypothesis after inspecting only metadata and prefixes of [LCBench](https://doi.org/10.6084/m9.figshare.11662422.v1). All results here use actual validation histories on a fixed 50-epoch schedule.
@@ -1894,6 +1946,37 @@ With Fixed SwiGLU the advantage over Fixed MLP went from 2.77 mV to **23.01 mV**
 **What can we credit to recurrence?** On the same familiar path with fewer calls, direct liquid averaged 0.067 mV worse than direct SwiGLU. Across all 666 pairs no difference in degradation from this change passed. On the unfamiliar path direct liquid improved by just 0.95 mV. The two-stage graft reduced the rise in error by 2.46 mV, but cut absolute error by only 6.4%, short of the required 10%. Fixed SwiGLU beat the validation-selected Refit by 8.12 mV on these schedules, yet Refit had a smaller rise. Thirteen methods beat Refit, none passed against direct SwiGLU here.
 
 All 720 models given full histories passed the ordinary validation gate. Only three of 144 fits hiding earlier voltages passed. The all-seeds requirement excludes these comparisons from positive claims. Of 4,662 decisions, 319 passed across metrics and directions. The 24 paired seeds quantify fitting variation on these recordings. They cannot establish accuracy on a population of future devices. We have evidence for a difference between encoders under unfamiliar commands, with no specific liquid advantage or demonstrated health or control application.
+
+## Moving a current change by one position
+
+[Fixed test](regrid.md) · [Recorded voltages](https://doi.org/10.5281/zenodo.14597394) · [480 fits](../results/sweeps/regrid_pulse/fits.csv) · [2,792 comparisons](../results/sweeps/regrid_contrasts.csv)
+
+The earlier new schedule changed several things at once. Here we tested a more precise prediction. Training histories put input changes only after the fourth or eighth reading. If an MLP relies on this alignment, moving the reading times around a step should hurt its forecasts even if the underlying commands stay the same. A shared rule across positions could help.
+
+The new file has 1,293 Static PsRP 1 recordings on the same 24 test devices and measurement sessions. We formed 18,102 windows. In every window we kept the starting voltage, underlying commands, four measurement deadlines and all six response features fixed. Beginning with 12 readings one second apart, we removed the second or penultimate reading and inserted one from the file at 2.5 or 8.5 seconds. **Same** uses both changes early or both late. **Moved** uses one early and one late, so the input steps occur one position earlier or later in the sequence. The two comparisons share the same deletions, insertions and interval lengths in aggregate. Which voltages coexist in the history can still matter.
+
+![Example sampling times for the four changes to the history. Errors increase for the two flattened encoders.](../results/sweeps/moved_readings.png)
+
+| History encoder | Parameters | Same | Moved | Increase | Drift from uniform on Moved | Previous PsRP 2 |
+|---|---:|---:|---:|---:|---:|---:|
+| Flat MLP | 47,622 | 42.13 | 51.66 | 9.54 | 21.85 | 71.07 |
+| Larger MLP | 96,566 | 42.34 | 51.62 | 9.28 | 20.98 | 70.36 |
+| Flat MLP on first differences | 47,622 | 48.54 | 79.10 | 30.56 | 47.71 | 70.25 |
+| Flat MLP after interpolation | 47,622 | 42.09 | 42.09 | 0.00 | 0.12 | 71.07 |
+| Transformer | 48,006 | 40.14 | 40.35 | 0.21 | 3.20 | 50.22 |
+| Transformer with liquid feedback | 47,934 | 40.55 | 40.71 | 0.16 | 2.93 | 50.67 |
+| Transformer with two stages | 47,910 | 40.09 | 40.26 | 0.16 | 2.91 | 51.44 |
+| GRU | 47,586 | 38.22 | 39.58 | 1.36 | 8.42 | 61.54 |
+| Pooled observations | 47,898 | 50.11 | 50.58 | 0.47 | 6.15 | 63.71 |
+| Pooled observations with changes | 48,198 | 37.85 | 38.22 | 0.37 | 4.45 | 54.88 |
+
+All errors in mV, averaged over devices and 24 new training draws. Drift compares forecasts on two versions of the same window. The last column uses the **previously tested** PsRP 2 file. These encoders all predict coefficients of the same response equation. The 480 learned models, including other controls, passed the validation gate. All 211,196,160 saved outputs replayed exactly.
+
+**The prediction held.** On Moved the ordinary Transformer beat the matched MLP by 11.32 mV (paired 95% interval 10.12–12.51). Its advantage grew by 9.33 mV from Same (8.45–10.22). Moved itself cost the MLP 9.54 mV (8.66–10.42). These three effects and each direction of movement passed on all 24 draws and all 24 seed-averaged devices (Holm .00033). The larger MLP gave the same decisions. On the previous unfamiliar schedules the capacity-matched Transformer advantage was 20.84 mV (19.74–21.95).
+
+**Repair and limits.** Linear interpolation back to the original grid reduced the matched MLP's Moved error by 9.58 mV (8.69–10.46). The missing integer reading is inside a constant hold, and the new half-integer sample is unnecessary for its interpolation. This makes the average interaction zero by construction. The aligned forecasts differed from those using the actual missing voltage by 0.12 mV RMSE on average. The remaining Transformer lead of 1.74 mV missed the threshold. That repair alone cannot help on the previous PsRP 2 schedule, which already has regular history times.
+
+The ordinary Transformer beat both numerical baselines on Moved, including Refit by 4.64 mV. It could not establish an advantage over the standalone GRU or the shared MLP that pools observations with their successive changes. The latter reduced Moved error by 12.36 mV against pooling without changes, whereas flattening just the differences was particularly brittle. Liquid feedback and two-stage recurrence both missed the criteria against ordinary attention. We can locate a specific vulnerability to sampling position. Neither recurrence nor attention appears necessary for this particular repair.
 
 ## Can a model trained on individual devices use just their difference?
 

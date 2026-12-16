@@ -385,6 +385,26 @@ Two stages beat the filters for every common mixture in every draw, on pooled sq
 #caption[Even with freely varying directions and gains between one and two, two stages beat SwiGLU and held pooled RMSE below half the RMS signal in every draw. These calculations use the linear extension of stored predictions. The reference given the true family and prior still had much lower error on the difference.]
 
 #pagebreak()
+#panel[Inference  /  Frozen Transformer weights][A longer clock without retraining]
+
+Can a model trained only on steps from 0.175 to 0.325 use the same calibration when each command lasts 0.56 to 0.64? Use the ordinary Ridge Transformer from the preceding experiment. Keep its weights, calibration path and solver fixed. Evaluate 32 sets of weights per family on the same fresh bank of 512 matched pairs.
+
+== Representing two copies in one position
+
+Halve each long command’s duration in the input embedding. Also double the distance penalty in attention. This reproduces the end of the first block exactly in real arithmetic when each command would have had two equal copies. In the second block the two copies would have different contexts. Approximate both by the endpoint. We still have one token and one feedforward update per block per command.
+
+#graph("frozen_clock", "On long commands the frozen Transformer moves below the error floor for ignoring calibration. With new rates the same adjustment helps but the mean remains above that floor.")
+#caption[In each matched pair, only the calibration readings distinguish the two futures. The RMS half difference lower-bounds the error of any rule that ignores those readings. The last row uses separately trained recurrent grafts. See notes/folding.md.]
+
+On the three delayed laws, the frozen change cut long-step error by *41%, 40% and 41%*. Each improvement held on 32 of 32 draws. On each law it beat changing either the input or the attention distances alone. Its error crossed below the limit for ignoring calibration. On Direct the original model was already below that limit.
+
+== Where the approximation falls short
+
+We also recovered both first-block states algebraically. Using both as keys and values made the last endpoints agree with actual repetition within one millionth. This more costly version had no qualifying advantage. On a deliberately unequal split of the same interval, the simpler change lost to the original on Exchange.
+
+When base rates also changed, the frozen correction still lowered error. It no longer cleared the bound on the three delayed simulations. Training both feedforward layers with two stages cleared it on all three. The original weights were reused across tests. These results are conditional on the new panel of simulated devices.
+
+#pagebreak()
 #panel[Calibration  /  32 paired training draws][Can a forecaster pick a command order?]
 
 Train a single model on four kinds of simulated device. It learns from 65,536 episodes of ordinary commands, with no action labels, rewards, goals or device names. After twelve noisy observations of a device, forecast six orders of three commands from rest. Choose the order with the final prediction closest to a goal. The goals range from −.25 to .25. All three commands last .56 to .64 each, above the training maximum of .325.
@@ -604,6 +624,26 @@ Ordinary SwiGLU worked well. Direct liquid reduced the mean from 53.98 to 53.02 
 Refitting the coefficients by regularized least squares gave 57.58 mV on unfamiliar pulses. The Transformer beat this reference by 8.12 mV but had a larger increase from familiar pulses. These rankings concern forecasting error alone. The study tested neither a diagnosis nor a control decision.
 
 #pagebreak()
+#panel[External check  /  Recorded battery voltages][Moving a step by one position]
+
+The previous comparison changed the schedule, input levels and timing together. The models differed in size. Training histories placed a current change only after the fourth or eighth reading. If separate weights for each position exploit this pattern, moving a step along the sequence should affect the flat MLP more.
+
+== Change the readings and keep the forecast fixed
+
+We used 1,293 further Static PsRP 1 traces from the same 24 devices and sessions. Starting with twelve readings one second apart, remove the second or penultimate reading. Insert a recorded sample at 2.5 or 8.5 seconds. Make both changes on the same side of the step or on opposite sides. The two conditions contain the same deletions and insertions overall. The command history, voltage at the start of the forecast, six response features and four future targets stay fixed.
+
+#graph("moved_readings", "Moving a step by one position increases forecast errors in the two flat MLPs. Interpolation repairs most of the loss.")
+#caption[Numbers on the left mark where the changed level first appears. A and B identify which reading we removed. All models on the right predict coefficients of the same response equation. See notes/regrid.md.]
+
+== What survived the controls
+
+With the step moved, the Transformer beat a size-matched MLP by *11.32 mV*. Its lead grew by *9.33 mV* (paired 95% interval 8.45–10.22). Both differences held for every training draw and every device averaged over draws. Both directions of movement and an MLP with twice the parameters gave the same decisions, with correction over 2,792 tests.
+
+Linear interpolation back to the training grid cut the matched MLP’s error by *9.58 mV*. Its remaining deficit missed the threshold. This repair is easy here because each missing reading lies inside a constant hold. It cannot help with the previous unfamiliar schedules where the sampling was already regular.
+
+The standalone GRU and a shared MLP pooling readings with their successive changes also tolerated these shifts. We found no specific liquid advantage. Other interactions between readings in the history could still contribute to the effect.
+
+#pagebreak()
 #panel[External check  /  Changes of measurement][Which voltage will change more?]
 
 Train on individual devices as before, removing the absolute voltage. Pair held-out recordings within each type under matching nominal commands. Forecast changes in the difference from the difference history alone. Test both orders. The pairings are digital. Only the 1,297 Rapid pulse traces are new here.
@@ -620,6 +660,24 @@ On Rapid the direct model’s errors in direction rose from 49.6% to 77.4% when 
 On unfamiliar PsRP 2 schedules, liquid feedback lowered Ridge error from 68.77 to *60.17 mV* (paired 95% improvement interval 7.22–9.98) and mistakes from 21.24% to *17.99%* (2.44–4.06 percentage points). Both passed correction over 9,312 comparisons. Removing the three module pairs left a gain of 2.13 mV. Power GRU and affine grafts also passed. No neural model cleared both thresholds against the selected linear control on any schedule.
 
 Accuracy depends on the measurement. We also evaluated every fixed signed combination of the 24 devices under independent selection of matching traces. On PsRP 2 the worst RMSE relative to predicting zero averaged 1.278 with Ridge and liquid feedback. Each fitted model had a losing combination. See notes/mixtures.md.
+
+#pagebreak()
+#panel[Information in independent tests][Calibrating a decision with other devices]
+
+A simulator produces two readings at 0.40 in separate trials from rest. One measures the common response, the other the difference. Choose an input for 0.30 and again for 0.80. The differential sign gives the early choice up to noise. Half the devices reverse later. In matched examples either order can give exactly the same differential reading. A Transformer trained to predict early ratios made 21.80% late errors with new delays. With changed response rates that rose to 34.16%.
+
+== A limit with an unknown gain
+
+Now let an unknown gain multiply the common reading, including its noise. Even knowing the parameters, wiring and noise leaves a choice between two common levels. For equal signs and log-uniform gain from 1/16 to 16, their log magnitudes are uniforms on two intervals of equal length. Half their fractional overlap is the optimal error given this extra information. Averaging gives a lower bound for any rule using the target alone under that prior. It also bounds the worst case over gains.
+
+#graph("peer_cost", "With 63 or 127 additional devices all upper limits were below 23 percent. The single-device lower bounds were above 26 percent.")
+#caption[Each trial uses fresh independent peers. We average four matched targets within a trial. Error bars and upper limits use a common 99% confidence statement over all settings. See notes/peer_scale.md.]
+
+== An extra measurement budget
+
+Use the sign of the difference at the early deadline. Reverse the choice later if the common reading divided by the absolute difference is above the median of that ratio on the other devices. The multiplier cancels as long as every device in the batch shares it. None of the devices contributes any outcomes. The rule uses knowledge of the response family. This experiment isolates the value of additional information.
+
+With 127 references the smallest gap after uncertainty was *4.11 percentage points* on the new delays. Each reference costs two extra measurements. All devices came from one population with balanced orders in expectation. Changing the reference population to 25% or 75% reversals broke the result. The evidence concerns a synthetic decision and a specified instrument model.
 
 #pagebreak()
 #panel[Interpretation and sources][What the evidence can support]

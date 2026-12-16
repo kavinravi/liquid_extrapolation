@@ -114,6 +114,12 @@ In a [32-draw study](sweeps.md#forecasting-a-difference-after-training-on-one-se
 
 **Where that lead holds.** Choose [any fixed weights](../results/sweeps/wiring.html) on the two sensors. Two stages beat the filters on pooled squared error in every evaluated panel. Let the weights vary arbitrarily from one pair to another and the guarantee breaks. A [secondary calculation](wiring_tolerance.md) found that the lead on the delayed panels survived up to 16° variation around equal subtraction at constant gain. One panel fails at 16.63°. This is a property of the saved simulations.
 
+### What if we already have a trained Transformer?
+
+We [changed the clock of the original Ridge Transformer](sweeps.md#can-a-frozen-transformer-use-a-longer-clock) with all 48,496 parameters frozen. On a full sequence of long commands, halve each duration in the input and double the attention distance penalties. This approximates two ordinary updates in a single step. On Exchange, Valve and Lag it cut error by **41%, 40% and 41%**. All three crossed below the error limit for ignoring calibration. With new response rates the change still helped but those three stayed above that limit. Training with the two-stage graft cleared it on all three.
+
+![The effects of changing duration and attention together with the Transformer weights frozen](../results/sweeps/frozen_clock.png)
+
 ### Can attention do this alone?
 
 Yes, with the fitted readout. Changing its distance penalty to use elapsed time restored 12 of 12 on the delayed sensors. In this [32-configuration pilot](sweeps.md#does-attention-alone-need-a-different-clock), the best attention-only design reached .0444 long-interval error, close to the original two-stage model's .0434. A new graft integrating a two-stage delay exactly reached .0336. It beat the fixed simulation bank in each draw of Exchange and Valve. The simulations won every draw on Lag. A reference that knew the correct family and noise distribution reached .0067 overall.
@@ -158,6 +164,14 @@ We [trained on the early part of a pair of responses](sweeps.md#can-a-model-anti
 
 The stronger capability remains open. Timed feedback missed at least one of two decisions on 54.30% of devices that changed order. Even its average gain over the line vanished under a change of rates. On the slowest family the two readings were identical across opposite late answers, making a reliable decision impossible.
 
+### A separate source of information
+
+With [two different inputs from rest](sweeps.md#learning-a-joint-decision-before-any-reversal), an additive decision must miss at least one in four late choices. Ordinary attention and recurrent grafts both beat that limit. Even [extra training labels for the ratios](sweeps.md#can-a-learner-recover-the-ratio-from-the-last-noisy-pair) failed to make this reliable across a change in response rates.
+
+What if we have readings from other devices? In a [new simulation with unknown gain](sweeps.md#when-can-unlabeled-devices-change-the-answer), every method observing just one device must make at least 26% late errors in expectation under the chosen gain distribution. Ranking the target against 127 independently sampled devices kept errors below 22% across five populations, with simultaneous 99% limits. This uses two additional early readings from each reference and a known relationship between the two channels. Changing the proportion of switching devices in the reference set broke the guarantee.
+
+![Cost of the two-reading test as the number of available references varies](../results/sweeps/peer_cost.png)
+
 ### Can the model tell when a training run will overtake a rival?
 
 We [tried the same sensor predictors on recorded validation curves](sweeps.md#should-the-slower-training-run-continue). Use epochs 10 and 20 to decide which run will lead at 40. On 4,698 cases with a small, shrinking lead, projected fixed-clock feedback missed only 1.81% of true reversals. It also got 98.22% of stable cases wrong. Keeping the current leader beat it on both average error and accuracy lost in 34 of 35 datasets. This failure motivates a [second test](ranking.md) with models trained directly on early validation histories.
@@ -181,6 +195,10 @@ The [battery experiment](sweeps.md#which-part-of-the-model-transfers-to-new-batt
 ![Test-device improvements for familiar and unfamiliar schedules](../results/sweeps/pulse_encoders.png)
 
 All ten Transformer encoders passed both the test for lower error on the new schedules and the test for a smaller rise against their respective MLP. Ordinary SwiGLU shared this result. None had the required margin against the direct Transformer. The liquid graft failed its primary test. The two encoder families differ in parameter count and how they share weights across observations.
+
+We [matched the parameter counts and moved a step by one position](sweeps.md#moving-a-current-change-by-one-position) in newly sampled histories. The Transformer’s lead grew by 9.33 mV, even with the command path and future voltages unchanged. Doubling the MLP’s capacity gave the same pattern. Linear interpolation repaired most of its error on these histories. A shared network taking the mean of features of the readings and their changes also worked. The useful property here is tolerance to changes of position. The architecture can be simple.
+
+![The input step shifts by one position when a sample is replaced. The Transformer and several simpler methods handle the shift.](../results/sweeps/moved_readings.png)
 
 ## What would make the case stronger?
 

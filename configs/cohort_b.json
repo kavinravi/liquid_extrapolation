@@ -1,0 +1,193 @@
+{
+  "tasks": [
+    "cohort_sensor"
+  ],
+  "models": {
+    "signed_equal_swiglu": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "swiglu",
+        "folded": false
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_signed/{seed}/equal_swiglu/attempt-001/weights.pt"
+    },
+    "signed_equal_liquid": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "liquid",
+        "folded": false
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_signed/{seed}/equal_liquid/attempt-001/weights.pt"
+    },
+    "signed_equal_gru": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "gru",
+        "folded": false
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_signed/{seed}/equal_gru/attempt-001/weights.pt"
+    },
+    "signed_equal_affine": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "affine",
+        "folded": false
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_signed/{seed}/equal_affine/attempt-001/weights.pt"
+    },
+    "signed_equal_cfc": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "cfc",
+        "folded": false
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_signed/{seed}/equal_cfc/attempt-001/weights.pt"
+    },
+    "signed_equal_mlp": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "mlp",
+        "folded": false
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_signed/{seed}/equal_mlp/attempt-001/weights.pt"
+    },
+    "signed_local_liquid": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "local",
+        "arm": "liquid",
+        "folded": false
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_signed/{seed}/local_liquid/attempt-001/weights.pt"
+    },
+    "signed_local_swiglu": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "local",
+        "arm": "swiglu",
+        "folded": false
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_signed/{seed}/local_swiglu/attempt-001/weights.pt"
+    },
+    "folded_equal_swiglu": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "swiglu",
+        "folded": true
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_folded/{seed}/equal_swiglu/attempt-001/weights.pt"
+    },
+    "folded_equal_liquid": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "liquid",
+        "folded": true
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_folded/{seed}/equal_liquid/attempt-001/weights.pt"
+    },
+    "folded_equal_gru": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "gru",
+        "folded": true
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_folded/{seed}/equal_gru/attempt-001/weights.pt"
+    },
+    "folded_equal_affine": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "affine",
+        "folded": true
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_folded/{seed}/equal_affine/attempt-001/weights.pt"
+    },
+    "folded_equal_cfc": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "cfc",
+        "folded": true
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_folded/{seed}/equal_cfc/attempt-001/weights.pt"
+    },
+    "folded_equal_mlp": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "mlp",
+        "folded": true
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_folded/{seed}/equal_mlp/attempt-001/weights.pt"
+    },
+    "folded_local_liquid": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "local",
+        "arm": "liquid",
+        "folded": true
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_folded/{seed}/local_liquid/attempt-001/weights.pt"
+    },
+    "folded_local_swiglu": {
+      "factory": "cohorts:Frozen",
+      "kwargs": {
+        "geometry": "local",
+        "arm": "swiglu",
+        "folded": true
+      },
+      "checkpoint": "../sweeps/share_b/trials/share_folded/{seed}/local_swiglu/attempt-001/weights.pt"
+    }
+  },
+  "baseline": "signed_equal_swiglu",
+  "seeds": [
+    132366,
+    132367,
+    132368,
+    132369,
+    132370,
+    132371,
+    132372,
+    132373,
+    132374,
+    132375,
+    132376,
+    132377,
+    132378,
+    132379,
+    132380,
+    132381
+  ],
+  "eval_size": 256,
+  "eval_batch": 1024,
+  "training": {
+    "width": 32,
+    "steps": 1024,
+    "batch_size": 64,
+    "warmup": 64,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "shares/__init__.py",
+    "joint/__init__.py",
+    "contexts/__init__.py",
+    "plants/__init__.py",
+    "notes/shares.md",
+    "notes/peer_scale.md",
+    "notes/cohorts.md",
+    "scripts/crossover.py",
+    "scripts/peer_scale.py",
+    "scripts/cohort_weights.py",
+    "scripts/cohort_contrasts.py",
+    "tests/test_cohorts.py"
+  ]
+}

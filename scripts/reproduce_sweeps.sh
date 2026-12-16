@@ -91,6 +91,7 @@ python -m scripts.detour_contrasts
 python -m scripts.rest_contrasts
 python -m scripts.array_contrasts
 python -m scripts.voltage_contrasts
+python -m scripts.regrid_contrasts
 python -m scripts.gap_contrasts
 python -m scripts.commission_contrasts
 python -m scripts.erlang_contrasts
@@ -113,6 +114,7 @@ python -m scripts.arrival_contrasts
 python -m scripts.bits_contrasts --compact
 python -m scripts.sensing_contrasts
 python -m scripts.blend_contrasts
+python -m scripts.fold_contrasts
 python -m scripts.wiring_contrasts --compact
 python -m scripts.mixture_contrasts --compact
 python -m scripts.flux_summary --compact

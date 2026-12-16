@@ -11767,10 +11767,11 @@ def joint_choices():
     ax.set_title("Feedback with attention", fontsize=13, pad=19)
     ax.grid(axis="x", color=RULE)
     ax.axvline(25, lw=1, color=MUTED, ls=(0, (3, 3)))
-    for i, l in enumerate(("direct", "cascade", "deep", "transport", "pooled")):
+    for i, law in enumerate(("direct", "cascade", "deep", "transport", "pooled")):
         for j, (g, c) in enumerate([("usual", ACCENT), ("shift", WARM)]):
-            v = float(data[picked][g + "_" + ("error" if l == "pooled" else l)]) * 100
-            best = float(info[g, l]["upper"]) * 100
+            metric = "error" if law == "pooled" else law
+            v = float(data[picked][g + "_" + metric]) * 100
+            best = float(info[g, law]["upper"]) * 100
             y = 4 - i + 0.15 - 0.30 * j
             ax.plot([best, v], [y, y], color=c, lw=1.65, zorder=2)
             ax.scatter(
@@ -12010,7 +12011,7 @@ def difference_forecasts():
         v = float(means[m][k])
         ax.barh(j, v, height=0.45, color=c)
         ax.text(v + 6, j, f"{v:.1f}", va="center", color=c, weight="bold")
-    ax.set_yticks(range(len(bars)), [l for l, *_ in bars])
+    ax.set_yticks(range(len(bars)), [label for label, *_ in bars])
     ax.set(ylim=(4.55, -0.55), xlim=(0, 265), xticks=[0, 50, 100, 150, 200, 250])
     ax.set_axisbelow(True)
     ax.grid(axis="x", color=RULE)
@@ -12046,6 +12047,246 @@ def difference_forecasts():
     )
 
 
+def peer_cost():
+    rows = read(OUT / "peer_scale.csv")
+    key = {
+        (r["group"], r["metric"]): np.array(
+            [float(r[k]) for k in ("mean", "low", "high")]
+        )
+        * 100
+        for r in rows
+    }
+    groups = ["usual", "shift", "delay", "compound", "novel"]
+
+    def column(k):
+        return np.array([key[g, k] for g in groups]).T
+
+    fig = page(
+        "Other devices can reveal a hidden change in sensor scale",
+        "Wrong decisions at 0.80 in five simulations. Each device supplies two noisy readings at 0.40 and shares one unknown gain.",
+        h=6.5,
+    )
+    ax = fig.add_axes([0.13, 0.23, 0.372, 0.408])
+    bx = fig.add_axes([0.586, 0.23, 0.359, 0.408])
+    for a, title in [
+        (ax, "What do 127 reference devices buy?"),
+        (bx, "How many references did it take?"),
+    ]:
+        a.set_title(title, loc="left", fontsize=14, pad=36)
+        a.set_axisbelow(True)
+    y = np.arange(5)
+    ax.set_yticks(y, ["Usual", "New rates", "New delays", "Both", "New law"])
+    ax.set_ylim(4.48, -0.48)
+    ax.grid(axis="x", color=RULE)
+    ax.set_xticks([10, 20, 30, 40], ["10%", "20%", "30%", "40%"])
+    ax.set_xlim(5, 41.5)
+    left, right = column("rank127_late"), column("bound256")
+    assert (left[2] + 2 < right[1]).all()
+    ax.hlines(y, left[0], right[0], color=RULE, lw=3)
+    for values, c, off, ha, label in [
+        (left, ACCENT, -1.25, "right", "Peer rule"),
+        (right, INK, 1.25, "left", "Single-device floor"),
+    ]:
+        m, lo, hi = values
+        ax.errorbar(
+            m, y, xerr=[m - lo, hi - m], color=c, fmt="o", capsize=4, lw=2, label=label
+        )
+        for pos, x in enumerate(m):
+            ax.text(
+                x + off, pos, f"{x:.1f}", va="center", ha=ha, color=c, weight="bold"
+            )
+    ax.legend(
+        loc="lower left",
+        bbox_to_anchor=(-0.026, 1),
+        ncol=2,
+        frameon=False,
+        borderaxespad=0,
+    )
+    count = [1, 7, 31, 63, 127]
+    u = [max(column(f"rank{n}_late")[2]) for n in count]
+    assert min(u[:3]) > 23 > max(u[3:])
+    bx.grid(axis="y", color=RULE)
+    bx.set_xticks(y, count)
+    bx.set_ylim(18, 39)
+    bx.set_yticks([20, 25, 30, 35], ["20%", "25%", "30%", "35%"])
+    bx.axhline(23, color=WARM, lw=1.5, ls="--")
+    bx.text(-0.05, 22.4, "23% target", color=WARM, va="top", weight="bold")
+    bx.plot(
+        y,
+        u,
+        lw=2.25,
+        color=INK,
+        marker="o",
+        ms=8,
+        label="Worst upper limit over all five",
+    )
+    bx.legend(
+        loc="lower left", bbox_to_anchor=(-0.023, 1), frameon=False, borderaxespad=0
+    )
+    for j, z in enumerate(u):
+        c = ACCENT if z < 23 else INK
+        bx.plot(j, z, "o", color=c, ms=9)
+        bx.text(
+            j + (0.15 if j == 1 else 0),
+            z + 1.24,
+            f"{z:.2f}%",
+            va="bottom",
+            ha="center",
+            color=c,
+            weight="bold",
+        )
+    ax.set_xlabel("Mean late error or lower bound", labelpad=8)
+    bx.set_xlabel("Unlabeled devices per decision", labelpad=8)
+    finish(
+        fig,
+        "peer_cost.png",
+        "99% simultaneous intervals across 131,072 trials per panel. The single-device floor assumes log-uniform gain from 1/16 to 16. Peers share the target population.",
+    )
+
+
+def moved_readings():
+    from regrid import GRIDS
+
+    rows = {r["model"]: r for r in read(OUT / "regrid_pulse/means.csv")}
+    fig = page(
+        "When the same current step moves by one position",
+        "On 18,102 recorded battery histories we moved one of twelve readings. The commands and all four future voltages stayed fixed.",
+        h=6.55,
+    )
+    ax = fig.add_axes([0.123, 0.212, 0.309, 0.46])
+    bx = fig.add_axes([0.631, 0.212, 0.311, 0.46])
+    ax.set_title("Same step, different position", loc="left", pad=29, fontsize=14)
+    ax.text(
+        0,
+        1.046,
+        "Example with one change in the history",
+        transform=ax.transAxes,
+        color=MUTED,
+    )
+    for i, (name, t) in enumerate(GRIDS.items()):
+        level = (t > 30).astype(int)
+        ax.hlines(i, 0, 11, color=RULE, lw=2, zorder=0)
+        ax.scatter(t / 10, np.full(len(t), i), s=66, color=np.where(level, ACCENT, INK))
+        ax.text(
+            11.65,
+            i,
+            f"#{1 + np.argmax(level)}",
+            va="center",
+            weight="bold",
+            color=ACCENT,
+        )
+    ax.axvline(3, zorder=0, color=MUTED, lw=1, ls="--")
+    ax.set(xlim=(-0.35, 12.88), ylim=(4.45, -0.45))
+    ax.set_yticks(range(5), ["Uniform", "Same  A", "Moved  A", "Moved  B", "Same  B"])
+    ax.set_xticks(range(12))
+    ax.set_xlabel("Seconds from first reading", labelpad=8)
+    bx.set_title("Voltage error after the move", loc="left", pad=29, fontsize=14)
+    labels = {
+        "history_flat": "Matched MLP",
+        "history_wide": "Larger MLP",
+        "aligned_flat": "Aligned MLP",
+        "fixed_swiglu": "Transformer",
+        "fixed_liquid": "Liquid graft",
+        "history_gru": "GRU",
+        "history_increment": "Pooled changes",
+    }
+    bx.set_yticks(range(len(labels)), list(labels.values()))
+    bx.set_xlim(36, 56)
+    bx.set_ylim(len(labels) - 0.5, -0.5)
+    bx.set_xticks([36, 40, 44, 48, 52])
+    bx.grid(axis="x", color=RULE)
+    bx.set_axisbelow(True)
+    for i, m in enumerate(labels):
+        r = rows[m]
+        assert int(r["passed"]) == 24
+        s, p = float(r["same"]), float(r["moved"])
+        bx.plot([s, p], [i, i], color=RULE, lw=4)
+        bx.plot(s, i, "o", color=INK, ms=10, label=None if i else "Same")
+        bx.plot(p, i, "o", color=WARM, ms=6, label=None if i else "Moved")
+        bx.text(p + 0.55, i, f"{p:.1f}", color=WARM, va="center", weight="bold")
+    bx.legend(
+        frameon=False,
+        loc="lower left",
+        bbox_to_anchor=(-0.04, 0.988),
+        ncol=2,
+        borderaxespad=0,
+    )
+    bx.set_xlabel("Mean RMSE in mV", labelpad=8)
+    finish(
+        fig,
+        "moved_readings.png",
+        "Teal marks readings at the second current level. Numbers at left give the first such position. The right panel averages 24 training draws on 24 test devices.",
+    )
+
+
+def frozen_clock():
+    from matplotlib.colors import LinearSegmentedColormap
+
+    arms = {
+        "ridge_swiglu": "Original Transformer",
+        "duration": "Duration only",
+        "mass": "Attention only",
+        "first": "Duration + first block",
+        "last": "Duration + last block",
+        "end": "Duration + both blocks",
+        "exact": "Exact repetition",
+        "ridge_two_stage_both": "Trained two stages",
+    }
+    groups = ["exchange", "valve", "lag", "direct"]
+    d = {(r["task"][6:], r["model"]): r for r in read(OUT / "fold_means.csv")}
+
+    def ratio(t, m, g):
+        r = d[t, m]
+        assert r["passed"] == r["n"] == "32"
+        return float(r[g + "_rmse"]) / float(r[g + "_floor"])
+
+    fig = page(
+        "The same weights can use calibration over longer steps",
+        "Mean error divided by a lower bound for models denied the new device’s measurements. Values below 1 show that calibration helped.",
+        h=6.6,
+    )
+    cmap = LinearSegmentedColormap.from_list(
+        "loss", ["#08615d", "#8dd8cd", "#f7f8f7", "#fae3cf", "#da7948"]
+    )
+    for j, (metric, title) in enumerate(
+        [("longer", "Longer commands"), ("rates", "Longer with new rates")]
+    ):
+        ax = fig.add_axes([0.232 + 0.395 * j, 0.162, 0.344, 0.494])
+        arr = np.array([[ratio(t, m, metric) for t in groups] for m in arms])
+        ax.imshow(arr, aspect="auto", vmin=0.15, vmax=1.85, cmap=cmap)
+        ax.set_yticks(
+            range(len(arms)), list(arms.values()) if not j else [""] * len(arms)
+        )
+        ax.tick_params(pad=6)
+        ax.set_xticks(range(4), [t.title() for t in groups])
+        ax.xaxis.tick_top()
+        ax.set_title(title, loc="left", pad=13, fontsize=14)
+        for (i, k), v in np.ndenumerate(arr):
+            ax.text(
+                k,
+                i,
+                f"{v:.2f}",
+                ha="center",
+                va="center",
+                color="white" if v < 0.44 else INK,
+                weight="bold" if i in (0, 5) else "normal",
+            )
+        ax.axhline(6.5, color="white", lw=4)
+        ax.add_patch(
+            plt.Rectangle(
+                (-0.5, 4.5), 4, 1, fill=False, lw=1.8, edgecolor=INK, clip_on=False
+            )
+        )
+        if not j:
+            ax.get_yticklabels()[5].set_weight("bold")
+        ax.spines["bottom"].set_visible(False)
+    finish(
+        fig,
+        "frozen_clock.png",
+        "32 draws per system on shared simulated inputs. Rows 1–7 use the same frozen Transformer. The last row changes both feedforward layers during training.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -12055,6 +12296,9 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    frozen_clock()
+    moved_readings()
+    peer_cost()
     difference_forecasts()
     pulse_encoders()
     ratio_winner()
