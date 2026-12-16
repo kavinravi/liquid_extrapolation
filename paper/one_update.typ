@@ -367,6 +367,24 @@ Changing only index distance to relative time let SwiGLU beat the blind error li
 #caption[The first factor in the interval weight is a product of forget gates as in #link("https://proceedings.iclr.cc/paper_files/paper/2025/file/add3d389197ad2267f660ad060ef61f4-Paper-Conference.pdf#page=3")[FoX, Eq. 11]. The second gives mass to the interval. See also #link("https://arxiv.org/pdf/2210.09461#page=3")[proportional attention, Eq. 1].]
 
 #pagebreak()
+#panel[Unseen mixtures  /  32 paired training draws][Forecasting the difference of two sensors]
+
+Train one model per family on individual simulated instruments. Now the only reading is half the difference between two unfamiliar instruments driven by the same commands. Their rates, switch meanings and calibration noise are independent. After twelve readings the instruments restart. Each query command lasts .56 to .64 time units, beyond the .325 training maximum.
+
+#graph("mixed_sensors","Two stages reach 22 to 24 percent of the RMS difference on three delayed sensors. The fixed filter bank reaches 31 to 35 percent. Knowing the true family and prior helps still more.")
+#caption[The Ridge solver is shared by the learned encoders and filters. For fixed commands, all are linear in the readings. The two-stage Transformer uses a timed cascade in both feedforward positions. The other recurrent Transformers here change the last one. See notes/blend_forecasts.md.]
+
+*The benefit depends on what the instrument reports.* On Exchange, Valve and Lag, two stages reduced differential error by 69–71% against ordinary SwiGLU, 25–30% against timed GRU and 24–32% against the 180 filters. Each comparison held in all 32 draws, with Holm $p<0.000011$ across 22,896 tests. The increase in normalized error from individual readings also fell. On the direct signal, affine had the smallest learned mean. A standalone liquid network also beat the filters on all three delayed signals. Prompting controls failed ordinary validation too often to support the proposed comparison.
+
+*How far does this generalize?* Let $D_j$ be the matrix of mean error products for the filters minus the corresponding matrix for two stages on pair $j$. For unit weights $w$ the difference of squared errors is $w^top D_j w$. The minimum over common directions and the average of the separate minima can have opposite signs.
+
+$ min_(norm(w)=1) w^top (1/n sum_j D_j) w = lambda_min (1/n sum_j D_j) >= 1/n sum_j lambda_min (D_j). $
+
+Two stages beat the filters for every common mixture in every draw, on pooled squared error. The guarantee failed with separate weights per pair, as did the primary test against the calibration-blind bound. In a secondary calculation, allowing each pair to deviate up to 16° from equal subtraction preserved the lead over filters on every delayed panel at fixed gain. One Lag draw admits a loss at 16.63°. See notes/wiring.md and notes/wiring_tolerance.md.
+
+#caption[Even with freely varying directions and gains between one and two, two stages beat SwiGLU and held pooled RMSE below half the RMS signal in every draw. These calculations use the linear extension of stored predictions. The reference given the true family and prior still had much lower error on the difference.]
+
+#pagebreak()
 #panel[Calibration  /  32 paired training draws][Can a forecaster pick a command order?]
 
 Train a single model on four kinds of simulated device. It learns from 65,536 episodes of ordinary commands, with no action labels, rewards, goals or device names. After twelve noisy observations of a device, forecast six orders of three commands from rest. Choose the order with the final prediction closest to a goal. The goals range from −.25 to .25. All three commands last .56 to .64 each, above the training maximum of .325.

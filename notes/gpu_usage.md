@@ -39,6 +39,12 @@ Read energy deltas from the [NVIDIA NVML total energy counter](https://docs.nvid
 
 Include an interval only when both ends show our process active and no other compute process on that board. Reject backward counters, exclude gaps over 25 seconds and use the monotonic clock for interval lengths. Average the two endpoint utilization readings with interval length as the weight. Brief events between observations can be missed. These data count board energy over the covered windows, including board overhead. Whole-server energy, cooling, CPU, network and facility overhead are outside the measurement. Never extrapolate the covered energy to the unmeasured history. Use raw per-card files to check coverage, shared windows and maximum temperature.
 
+### How much trial time overlapped the meter?
+
+Each fit row of [hardware.csv](../results/telemetry/hardware.csv) includes two durations computed on that board using UTC timestamps. The field `trial_utc_s` sums the intervals from trial start to trial end, including failed attempts. The field `overlap_utc_s` measures the intersection of those intervals with valid meter windows on the same card. Divide the sum of the latter by the sum of the former to measure coverage **within studies that have fit readings**. The denominator includes the early part of the first metered study, before the collector started. Older studies without a meter file do not enter this fraction. Replay rows leave both fields empty.
+
+The checker verifies that adjacent UTC timestamps match the monotonic interval to within ten milliseconds and that no two covered intervals overlap on one GPU. It rejects a meter interval that crosses into a different job. Trials often last less than one sample interval, and some samples straddle several models or a break between trials. We report the energy on the entire accepted interval and do not apportion it to individual models. Use the worker timers for cost comparisons by model.
+
 The first early-response validation run finished the optimizer but failed while serializing NumPy single-precision scores in all 64 jobs. The [failed attempt](../results/sweeps/early_serialization/report/attempts.csv) is included as its own study. Its training and evaluation ran on ML2. It has fit samples only, no completed scores and zero replay time. The retry uses a separate identity and is counted separately. The original score writer is [archived](../results/sweeps/early.py.txt).
 
 ## Reproduce the ledger

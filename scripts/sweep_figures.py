@@ -11531,6 +11531,82 @@ def rotating_schedule():
     )
 
 
+def mixed_sensors():
+    """Put the new differential target next to the ordinary calibration gate."""
+    means = read(OUT / "blend_means.csv")
+    table = {(r["task"], r["model"]): r for r in means}
+    tasks = ("blend_exchange", "blend_valve", "blend_lag", "blend_direct")
+    arms = (
+        "ridge_swiglu",
+        "ridge_gru",
+        "ridge_power",
+        "ridge_affine",
+        "ridge_liquid",
+        "filters",
+        "ridge_two_stage_both",
+        "moments",
+    )
+    names = (
+        "SwiGLU",
+        "GRU",
+        "Timed GRU",
+        "Affine",
+        "Liquid feedback",
+        "180 filters",
+        "Two stages in both blocks",
+        "Known family and prior",
+    )
+    fig = page(
+        "Forecasting a difference after training on single sensors",
+        "Mean forecast error as a share of the RMS difference. Each model gets twelve mixed readings and the new commands.",
+        6.1,
+    )
+    for i, t in enumerate(tasks):
+        ax = fig.add_axes([0.21 + 0.195 * i, 0.197, 0.174, 0.463])
+        color = [MUTED] * 5 + [WARM, ACCENT, INK]
+        vals = np.array([float(table[t, m]["difference_relative"]) for m in arms])
+        assert all(int(table[t, m]["passed"]) == 32 for m in arms)
+        y = np.arange(8)[::-1]
+        ax.axvline(0.5, c=RULE, ls=(0, (2, 2)), zorder=0)
+        ax.barh(y, vals, height=0.46, color=color)
+        for j, (x, v, c) in enumerate(zip(vals, y, color, strict=True)):
+            ax.text(
+                x + 0.021,
+                v,
+                f"{x:.0%}",
+                color=c,
+                weight="bold" if j == 6 else "regular",
+                va="center",
+                fontsize=10,
+            )
+            if i == 0:
+                ax.text(
+                    -0.042,
+                    v,
+                    names[j],
+                    color=c,
+                    fontsize=10.5,
+                    weight="bold" if j == 6 else "regular",
+                    ha="right",
+                    va="center",
+                )
+        ax.set(
+            yticks=[],
+            xticks=[0, 0.5, 1],
+            xticklabels=["0", "50%", "100%"],
+            ylim=(-0.55, 7.55),
+            xlim=(0, 1),
+        )
+        ax.set_title(
+            ("Exchange", "Valve", "Lag", "Direct")[i], loc="left", fontsize=13, pad=13
+        )
+    finish(
+        fig,
+        "mixed_sensors.png",
+        "32 draws per system. Short-interval validation passed on every draw shown. The last row receives extra system information. Lower is better.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -11540,6 +11616,7 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    mixed_sensors()
     rotating_schedule()
     learning_choices()
     matched_attention()

@@ -23,7 +23,6 @@ def test_totals_include_auxiliary_once_and_leave_unmetered_energy_blank(
     )
     proofs = [dict(device="cuda", shard=0, shards=1, elapsed=2, records=[{}])]
     row = g.study_times("sweep", "test", [trial], proofs)
-    row.pop("intervals")
     logs = [
         dict(created_utc="2026-12-15T00:01:02+00:00", seconds=3),
         dict(created_utc=g.SESSION, seconds=5),
@@ -32,6 +31,8 @@ def test_totals_include_auxiliary_once_and_leave_unmetered_energy_blank(
         dict(
             study="test",
             phase="fit",
+            gpu=0,
+            windows=[(g.utc(trial["start"]), g.utc("2026-12-16T02:47:00+00:00"))],
             covered_s=7,
             board_kwh=0.0002,
             mean_gpu_pct=25,
@@ -61,7 +62,38 @@ def test_totals_include_auxiliary_once_and_leave_unmetered_energy_blank(
     data = json.loads(payload)
     assert data["totals"][-1]["estimate_h"] == float(t["Total"]["estimate_h"])
     assert data["studies"][0]["study"] == data["hardware"][0]["study"] == "test"
+    assert data["hardware"][0]["trial_utc_s"] == 10
+    assert data["hardware"][0]["overlap_utc_s"] == 7
     assert data["models"][0]["model"] == "feed"
+
+
+def test_meter_overlap_handles_boundaries_gaps_and_wrong_jobs():
+    def jobs():
+        return [
+            dict(
+                study="one",
+                intervals=[(0, t(2), t(12)), (0, t(16), t(19)), (1, t(1), t(2))],
+            )
+        ]
+
+    def t(s):
+        return g.utc(f"2026-12-16T01:00:{s:02d}+00:00")
+
+    def part(phase="fit", name="one", gpu=0):
+        return dict(
+            phase=phase, study=name, gpu=gpu, windows=[(t(4), t(8)), (t(8), t(18))]
+        )
+
+    rows = [part(), part("replay", gpu=1)]
+    g.reconcile(jobs(), rows)
+    assert rows[0]["trial_utc_s"] == 13 and rows[0]["overlap_utc_s"] == 10
+    assert rows[1]["overlap_utc_s"] == ""
+    assert all("windows" not in r for r in rows)
+    for other in [part("replay"), part(name="other")]:
+        with pytest.raises(ValueError, match="different job"):
+            g.reconcile(jobs(), [other])
+    with pytest.raises(ValueError, match="Overlapping"):
+        g.reconcile(jobs(), [part(), part()])
 
 
 def test_rendered_worker_time_does_not_double_count_eval_or_repeated_wall_times():
@@ -185,7 +217,7 @@ def test_only_exclusive_contiguous_samples_count_and_energy_is_not_filled(tmp_pa
             for i in range(4):
                 writer.writerow(
                     [
-                        f"2026-12-16T03:0{j}:00+00:00",
+                        f"2026-12-16T03:0{t // 60}:{t % 60:02d}+00:00",
                         t,
                         i,
                         int(j != 2),
@@ -203,7 +235,11 @@ def test_only_exclusive_contiguous_samples_count_and_energy_is_not_filled(tmp_pa
     assert a["covered_s"] == 10 and a["mean_gpu_pct"] == 35
     assert a["mean_w"] == 120 and a["board_kwh"] == pytest.approx(1.2e6 / 3.6e9)
     assert a["gaps"] == 1 and b["covered_s"] == 0 and b["mean_gpu_pct"] == ""
-    path.write_text(path.read_text().replace("1200000", "40000000"))
+    original = path.read_text()
+    path.write_text(original.replace("03:00:10", "03:00:11"))
+    with pytest.raises(ValueError, match="monotonic"):
+        g.samples(path)
+    path.write_text(original.replace("1200000", "40000000"))
     with pytest.raises(ValueError, match="reset"):
         g.samples(path)
 

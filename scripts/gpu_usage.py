@@ -298,7 +298,7 @@ def runs():
                     f"Missing ML2 receipt for {p}",
                 )
     check(len({r["study"] for r in rows}) == len(rows), "Duplicate study")
-    check_assignments(x for r in rows for x in r.pop("intervals", []))
+    check_assignments(x for r in rows for x in r.get("intervals", []))
     return sorted(rows, key=lambda r: (r["first"], r["study"]))
 
 
@@ -348,13 +348,20 @@ def samples(path):
         )
         seconds = busy = energy = 0
         gaps = 0
+        windows = []
         for a, b in zip(x, x[1:]):
             dt = b["elapsed_s"] - a["elapsed_s"]
             de = b["energy_mj"] - a["energy_mj"]
             check(dt > 0 and de >= 0, "Timer or energy counter reset")
+            left, right = utc(a["utc"]), utc(b["utc"])
+            check(
+                right > left and abs((right - left).total_seconds() - dt) < 0.01,
+                "Board timestamps disagree with monotonic clock",
+            )
             if dt > 25:
                 gaps += 1
             elif a["mine"] and b["mine"]:
+                windows.append((left, right))
                 seconds += dt
                 busy += dt * (a["gpu_pct"] + b["gpu_pct"]) / 2
                 energy += de
@@ -368,6 +375,7 @@ def samples(path):
                 active=len(active),
                 shared=sum(r["shared"] == "1" for r in x),
                 gaps=gaps,
+                windows=windows,
                 covered_s=round(seconds, 3),
                 board_kwh=energy / 3.6e9,
                 mean_w=energy / 1000 / seconds if seconds else "",
@@ -442,7 +450,7 @@ def hardware(studies):
         check(name in studies, "Unknown hardware study")
         hashes = read(receipt)["public"]
         # No replay worker was launched for the all-failed validation attempt.
-        for phase in (("fit",) if name == "early_serialization" else ("fit", "replay")):
+        for phase in ("fit",) if name == "early_serialization" else ("fit", "replay"):
             file = OUT / "samples" / f"{name}-{phase}.csv"
             check(
                 file in remaining
@@ -456,10 +464,47 @@ def hardware(studies):
     check(not remaining, "Unverified hardware samples")
 
 
+def reconcile(studies, usage):
+    """Intersect exclusive board samples with attempts, without prorating energy."""
+    trials = defaultdict(list)
+    for study in studies:
+        for gpu, a, b in study.pop("intervals", []):
+            trials[gpu].append((a, b, study["study"]))
+    check_assignments((r["gpu"], a, b) for r in usage for a, b in r["windows"])
+    windows = defaultdict(list)
+    for r in usage:
+        r["trial_utc_s"] = r["overlap_utc_s"] = ""
+        if r["phase"] == "fit":
+            r["trial_utc_s"] = sum(
+                (b - a).total_seconds()
+                for a, b, name in trials[r["gpu"]]
+                if name == r["study"]
+            )
+            r["overlap_utc_s"] = 0.0
+        for a, b in r.pop("windows"):
+            windows[r["gpu"]].append((a, b, r))
+    for gpu, spans in windows.items():
+        jobs = sorted(trials[gpu])
+        i = 0
+        for a, b, r in sorted(spans):
+            while i < len(jobs) and jobs[i][1] <= a:
+                i += 1
+            j = i
+            while j < len(jobs) and jobs[j][0] < b:
+                start, end, study = jobs[j]
+                check(
+                    study == r["study"] and r["phase"] == "fit",
+                    "Board window overlaps a different job",
+                )
+                r["overlap_utc_s"] += (min(end, b) - max(start, a)).total_seconds()
+                j += 1
+
+
 def report():
     raw = runs()
     extra = auxiliary(OUT / "auxiliary.csv")
     usage = list(hardware({r["study"] for r in raw}))
+    reconcile(raw, usage)
     check(usage or not (OUT / "hardware.csv").exists(), "Missing telemetry history")
     models = [m for r in raw for m in r.pop("models", [])]
     check(
@@ -569,6 +614,10 @@ def report():
     )
     if usage:
         covered = total["covered_h"] * 3600
+        fitting = [r for r in usage if r["phase"] == "fit"]
+        overlap = math.fsum(r["overlap_utc_s"] for r in fitting)
+        elapsed = math.fsum(r["trial_utc_s"] for r in fitting)
+        check(0 <= overlap <= elapsed + 1e-6 and elapsed > 0, "Missing fit intervals")
         power = total["board_kwh"]
         busy = math.fsum(
             r["covered_s"] * r["mean_gpu_pct"] for r in usage if r["covered_s"]
@@ -581,6 +630,8 @@ def report():
                 f"From {min(r['first'] for r in usage)[:19]} UTC, the checked samples cover **{covered / 3600:.3f} GPU-hours** with **{power:.3f} kWh** of board energy. Mean GPU utilization was {busy / covered:.1f}% and mean board power was {power * 3.6e6 / covered:.1f} W over those intervals. These windows overlap the jobs above.",
                 "",
                 f"The last sample was at {max(r['last'] for r in usage)[:19]} UTC. Across {sum(r['samples'] for r in usage):,} card readings, {sum(r['shared'] for r in usage):,} had another compute process present. There were {sum(r['gaps'] for r in usage):,} per-card gaps over 25 seconds. Shared intervals, intervals without our process and interrupted intervals are excluded from energy and utilization.",
+                "",
+                f"In studies with a board log, **{overlap / 3600:.3f} of {elapsed / 3600:.3f} GPU-hours** inside trial timestamps ({overlap / elapsed:.1%}) overlapped valid meter intervals on the same card. This includes evaluation within each trial. Meter windows also cover gaps between attempts and separate replays.",
                 "",
                 "| Study | Phase | Covered GPU-h | Board kWh | Mean GPU % | Mean W | Peak MiB | Max °C |",
                 "|---|---|---:|---:|---:|---:|---:|---:|",

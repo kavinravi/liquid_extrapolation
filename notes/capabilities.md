@@ -92,9 +92,19 @@ In a [four-draw pilot](sweeps.md#can-one-trained-transformer-use-twelve-observat
 
 ![Paired example and all 224 unblinded fits](../results/sweeps/calibration_pairs.png)
 
-**There is a way through this failure.** Train the same Transformer to produce sixteen possible responses to commands. At test time, fit a linear combination to the twelve readings. With ordinary feedforward layers this [calibrated Transformer](sweeps.md#the-calibration-method-and-the-clock-solve-different-problems) beat the blind floor on all twelve delayed fits at ordinary durations, none at longer durations and all twelve again with two substeps. Several recurrent grafts kept twelve of twelve at one long update. The two-stage version reduced mean error from .1751 to .0434. The numerical model bank still reached .0407. The question for the next test is what happens when the instrument reports only the difference between two signals.
+**There is a way through this failure.** Train the same Transformer to produce sixteen possible responses to commands. At test time, fit a linear combination to the twelve readings. With ordinary feedforward layers this [calibrated Transformer](sweeps.md#the-calibration-method-and-the-clock-solve-different-problems) beat the blind floor on all twelve delayed fits at ordinary durations, none at longer durations and all twelve again with two substeps. Several recurrent grafts kept twelve of twelve at one long update. The two-stage version reduced mean error from .1751 to .0434. The numerical model bank still reached .0407.
 
 ![Effect of calibration on the blind error threshold](../results/sweeps/calibration_basis.png)
+
+### When the instrument reports a difference
+
+What if a new instrument only reports the difference between two sensors? Twelve noisy differences are all the model gets. It has never trained on any mixture. The new commands still last about twice as long as the longest training commands.
+
+In a [32-draw study](sweeps.md#forecasting-a-difference-after-training-on-one-sensor-at-a-time), the Transformer with two-stage recurrence in both feedforward layers beat ordinary SwiGLU, timed GRU and a bank of 180 filters in every draw of each delayed system. All used the same calibration solver. Relative to the filters the gain was **32%, 30% and 24%**. On the direct signal a simpler affine model had the lowest learned mean. A reference that knew the true physical family was much better on all four.
+
+![Forecasts of a new type of signal on four simulations](../results/sweeps/mixed_sensors.png)
+
+**Where that lead holds.** Choose [any fixed weights](../results/sweeps/wiring.html) on the two sensors. Two stages beat the filters on pooled squared error in every evaluated panel. Let the weights vary arbitrarily from one pair to another and the guarantee breaks. A [secondary calculation](wiring_tolerance.md) found that the lead on the delayed panels survived up to 16° variation around equal subtraction at constant gain. One panel fails at 16.63°. This is a property of the saved simulations.
 
 ### Can attention do this alone?
 

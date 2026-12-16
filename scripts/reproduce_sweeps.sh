@@ -106,6 +106,10 @@ python -m scripts.spin_contrasts
 python -m scripts.slot_contrasts
 python -m scripts.arrival_contrasts
 python -m scripts.sensing_contrasts
+python -m scripts.blend_contrasts
+python -m scripts.wiring_contrasts --compact
+python -m scripts.wiring_tolerance
+python -m scripts.wiring_view
 python -m scripts.device_view
 python -m scripts.curves_identification_summary
 python -m scripts.curves_active_summary
