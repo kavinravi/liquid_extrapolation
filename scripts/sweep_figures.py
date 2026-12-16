@@ -11711,6 +11711,182 @@ def ranking_choices():
     )
 
 
+def joint_choices():
+    data = {r["model"]: r for r in read(OUT / "joint_means.csv")}
+    info = {(r["population"], r["law"]): r for r in read(OUT / "joint_information.csv")}
+    picked = "levels_odd_liquid"
+    fig = page(
+        "Two readings together beat an additive limit",
+        "Predict a late choice from two early trials. Either reading by itself leaves the choice at chance. Lower error is better.",
+        h=6.6,
+    )
+    a = fig.add_axes([0.197, 0.219, 0.31, 0.468])
+    rows = [
+        ("levels_local_swiglu", "Pointwise only"),
+        ("levels_local_liquid", "Feedback only"),
+        ("levels_odd_swiglu", "Attention + SwiGLU"),
+        (picked, "Attention + feedback"),
+        ("levels_odd_gru", "Attention + GRU"),
+        ("neighbors", "64 neighbors"),
+        ("product", "Product features"),
+    ]
+    y = np.arange(len(rows))[::-1]
+    a.set(
+        xlabel="Late decision error (%)",
+        xlim=(0, 58),
+        ylim=(-0.7, len(rows) - 0.34),
+        xticks=[0, 10, 20, 30, 40, 50],
+        yticks=y,
+        yticklabels=[label for _, label in rows],
+    )
+    a.set_title("Original response rates", fontsize=13, pad=14)
+    a.grid(axis="x", color=RULE)
+    a.axvline(25, lw=1.6, color=WARM, ls=(0, (3, 3)))
+    a.text(
+        26.6,
+        3.95,
+        "25% minimum for\nadditive decisions",
+        color=WARM,
+        va="center",
+        fontsize=10.5,
+    )
+    for i, (m, _) in zip(y, rows, strict=True):
+        value = float(data[m]["usual_error"]) * 100
+        c = ACCENT if "liquid" in m else INK
+        a.barh(i, value, 0.54, color=c)
+        a.text(value + 0.9, i, f"{value:.1f}", va="center", fontsize=10.5, color=c)
+    ax = fig.add_axes([0.667, 0.219, 0.293, 0.468])
+    ax.set(
+        xlabel="Late decision error (%)",
+        xlim=(-2, 55),
+        xticks=range(0, 51, 10),
+        ylim=(-0.45, 4.85),
+        yticks=[4, 3, 2, 1, 0],
+        yticklabels=["One stage", "Two stages", "Three stages", "Delay", "All laws"],
+    )
+    ax.set_title("Feedback with attention", fontsize=13, pad=19)
+    ax.grid(axis="x", color=RULE)
+    ax.axvline(25, lw=1, color=MUTED, ls=(0, (3, 3)))
+    for i, l in enumerate(("direct", "cascade", "deep", "transport", "pooled")):
+        for j, (g, c) in enumerate([("usual", ACCENT), ("shift", WARM)]):
+            v = float(data[picked][g + "_" + ("error" if l == "pooled" else l)]) * 100
+            best = float(info[g, l]["upper"]) * 100
+            y = 4 - i + 0.15 - 0.30 * j
+            ax.plot([best, v], [y, y], color=c, lw=1.65, zorder=2)
+            ax.scatter(
+                best,
+                y,
+                s=31,
+                marker="s",
+                edgecolor=c,
+                facecolor="white",
+                lw=1.3,
+                zorder=3,
+            )
+            ax.scatter(v, y, color=c, s=46, zorder=4)
+    ax.text(
+        0.0,
+        1.013,
+        "Original",
+        transform=ax.transAxes,
+        fontsize=10.6,
+        color=ACCENT,
+        weight="bold",
+    )
+    ax.text(
+        0.29,
+        1.013,
+        "Shifted rates",
+        transform=ax.transAxes,
+        fontsize=10.6,
+        color=WARM,
+        weight="bold",
+    )
+    finish(
+        fig,
+        "joint_choices.png",
+        "Dots show model errors. Squares show the upper end of the noise-averaged optimum for an observer who knows the test distribution.",
+    )
+
+
+def ratio_winner():
+    from scipy.special import gammainc
+
+    cert = read(OUT / "ratio_bound.csv")
+    assert (
+        len(cert) == 3
+        and min(
+            min(float(r[k]) for k in ("stable_bound", "switch_bound")) for r in cert
+        )
+        > 0.02
+    )
+    fig = page(
+        "A growing lead can hide a shrinking share",
+        "Two inputs drive a three-stage response. Both readouts favor the same input at any given time. Only their short slopes disagree.",
+        h=6.5,
+    )
+    t = np.linspace(0.2, 0.8, 601)
+    a = gammainc(3, 5 * t) * gammainc(3, 0.95 * 0.62) / gammainc(3, 5 * 0.62)
+    b = gammainc(3, 0.95 * t)
+    for j, (z, title, scale, ylab) in enumerate(
+        (
+            (a - b, "Difference", 1000, "Difference (thousandths)"),
+            (
+                (a - b) / (a + b),
+                "Difference divided by sum",
+                1,
+                "Normalized difference",
+            ),
+        )
+    ):
+        ax = fig.add_axes([0.099 + 0.476 * j, 0.223, 0.359, 0.475])
+        early = z[[100, 200]] * scale
+        forecast = 5 * early[1] - 4 * early[0]
+        correct = forecast * z[-1] > 0
+        assert correct == bool(j)
+        c = ACCENT if correct else WARM
+        ax.set(
+            xlim=(0.19, 0.852),
+            ylim=(-0.265, 0.57) if j else (-16, 13),
+            xticks=[0.2, 0.3, 0.4, 0.5, 0.62, 0.7, 0.8],
+            xticklabels=[".20", ".30", ".40", ".50", ".62", ".70", ".80"],
+            xlabel="Time from command",
+            ylabel=ylab,
+        )
+        ax.set_title(title, fontsize=13, pad=11)
+        ax.axvspan(0.19, 0.4, color=RULE, alpha=0.46)
+        ax.axhline(0, c=MUTED, lw=1)
+        ax.plot(t, z * scale, c=INK, lw=2.7)
+        ax.plot([0.3, 0.4, 0.8], [*early, forecast], ls=(0, (3, 2)), lw=1.9, c=c)
+        ax.scatter([0.3, 0.4], early, s=50, c=INK, edgecolor="white", lw=0.8, zorder=3)
+        ax.scatter([0.8], [z[-1] * scale], s=48, c=INK, zorder=3)
+        ax.scatter([0.8], [forecast], s=49, c=c, marker="D", zorder=3)
+        ax.text(
+            0.309 if j else 0.211,
+            0.50 if j else 10.1,
+            "Early",
+            weight="bold",
+            color=INK,
+            fontsize=10,
+        )
+        ax.text(
+            0.517,
+            0.264 if j else 10.3,
+            "Correct winner" if j else "Wrong winner",
+            weight="bold",
+            color=c,
+            fontsize=11.5,
+        )
+        ax.text(
+            0.476, -0.212 if j else -11.8, "Actual response", color=INK, fontsize=10.2
+        )
+    finish(
+        fig,
+        "ratio_winner.png",
+        "Circles mark early values and the true endpoint. Diamonds extend the line through the early values. Rates 0.95 and 5. Crossover at 0.62.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -11720,6 +11896,8 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    ratio_winner()
+    joint_choices()
     ranking_choices()
     mixed_sensors()
     rotating_schedule()

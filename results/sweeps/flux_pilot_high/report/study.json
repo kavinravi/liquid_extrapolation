@@ -1,0 +1,269 @@
+{
+  "identity": "781b855f9068581c1da85a4e925e3e868ca698d3f8d712d147d6ccf5d8278ca8",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "retime/__init__.py",
+      "notes/flux_pilot.md",
+      "scripts/flux_split.py"
+    ],
+    "tasks": [
+      "flux_dense_3c92",
+      "flux_fast_3c92"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "gru"
+        }
+      },
+      "timed": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "timed"
+        }
+      },
+      "standalone": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "standalone"
+        }
+      },
+      "mlp": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "mlp"
+        }
+      },
+      "cfc": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "cfc"
+        }
+      },
+      "delta": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "delta"
+        }
+      },
+      "affine": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "affine"
+        }
+      },
+      "liquid": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "liquid"
+        }
+      },
+      "linear": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "linear"
+        }
+      },
+      "play": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "play"
+        }
+      },
+      "hold": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "hold"
+        }
+      },
+      "ramp": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "ramp"
+        }
+      },
+      "feedback": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "feedback"
+        }
+      },
+      "affine_unit": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "affine",
+          "clock": "unit"
+        }
+      },
+      "affine_path": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "affine",
+          "clock": "path"
+        }
+      },
+      "liquid_unit": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "liquid",
+          "clock": "unit"
+        }
+      },
+      "liquid_path": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "liquid",
+          "clock": "path"
+        }
+      },
+      "feedback_unit": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "feedback",
+          "clock": "unit"
+        }
+      },
+      "feedback_path": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "feedback",
+          "clock": "path"
+        }
+      },
+      "ramp_unit": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "ramp",
+          "clock": "unit"
+        }
+      },
+      "ramp_path": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "ramp",
+          "clock": "path"
+        }
+      },
+      "swiglu_blind": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "swiglu",
+          "blind": true
+        }
+      },
+      "liquid_blind": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "liquid",
+          "blind": true
+        }
+      },
+      "feedback_blind": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "feedback",
+          "blind": true
+        }
+      },
+      "ramp_blind": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "ramp",
+          "blind": true
+        }
+      },
+      "cal_contact": {
+        "factory": "flux.sensor:Calibration",
+        "kwargs": {
+          "mode": "contact"
+        }
+      },
+      "cal_tied": {
+        "factory": "flux.sensor:Calibration",
+        "kwargs": {
+          "mode": "tied"
+        }
+      },
+      "cal_hold": {
+        "factory": "flux.sensor:Calibration",
+        "kwargs": {
+          "mode": "hold"
+        }
+      },
+      "cal_unit": {
+        "factory": "flux.sensor:Calibration",
+        "kwargs": {
+          "mode": "unit"
+        }
+      },
+      "cal_flat": {
+        "factory": "flux.sensor:Calibration",
+        "kwargs": {
+          "flat": true
+        }
+      },
+      "cal_blind": {
+        "factory": "flux.sensor:Calibration",
+        "kwargs": {
+          "blind": true
+        }
+      }
+    },
+    "seeds": [
+      131167,
+      131168,
+      131169,
+      131170
+    ],
+    "training": {
+      "width": 32,
+      "steps": 1024,
+      "warmup": 64,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 256,
+      "sha256": "e3c2d1e73e1c445c4e93f2e56fedcbd7c18362bf5b545989556d9878fb80f0e8"
+    },
+    "attempts.csv": {
+      "rows": 256,
+      "sha256": "e3c2d1e73e1c445c4e93f2e56fedcbd7c18362bf5b545989556d9878fb80f0e8"
+    },
+    "metrics.csv": {
+      "rows": 13824,
+      "sha256": "9a2cfdc6cbd069ee6f00de8ad5281fec7eb42d8565bca70f9cbc433a2bc831cf"
+    },
+    "summary.csv": {
+      "rows": 64,
+      "sha256": "0fb6bfbcc8c1bdaef77a06ddfbb2503ef3c818a95d5fff31106e8a4b60852c48"
+    },
+    "paired.csv": {
+      "rows": 62,
+      "sha256": "36f75d8a3ff0d45ebb7a63f2a7572cdaf94335180af95c2274cd69b74f660fe1"
+    },
+    "pairs.csv": {
+      "rows": 248,
+      "sha256": "7d6684ab5579d140f7401d51b547c6263cf3b07cd5ae083caa775e669383a802"
+    },
+    "curves.csv": {
+      "rows": 576,
+      "sha256": "b67f5084b85a4e1ddb02d994cbcc04cc3c023bf90eb787f05adbd163dbbce5ff"
+    }
+  }
+}

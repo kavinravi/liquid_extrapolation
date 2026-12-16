@@ -76,6 +76,14 @@ For a sensor averaging the first and third lags, timed feedback missed 2.05% of 
 
 **What breaks the result?** We can drive the device to exactly the same physical state by changing the preceding commands. On [new examples](sweeps.md#can-different-histories-reach-the-same-state), reducing the size of the difference alone moved feedback errors on Average from 2.27% to 2.70%. Changing the history while retaining that smaller difference and every hidden coordinate raised errors to 41.64% when the two items ended with the same setting. A fitted linear filter still made only 1.67% mistakes. The network is sensitive to how the state was reached.
 
+### When both early readings are necessary
+
+Run two simulated trials from rest. Measure how the channels respond when driven together and when driven in opposite directions. At the longer deadline each reading alone is exactly uninformative about the winner. Even after learning arbitrary functions of each one, adding the two scores and applying a threshold costs at least 25% errors. The [two-input test](sweeps.md#learning-a-joint-decision-before-any-reversal) used no training example in which the winning channel had already changed.
+
+Last-layer feedback with a supplied slope projection had 14.94% late errors across 32 training draws. Without attention it had 15.68%. With neither attention nor recurrence, the pointwise control missed exactly half. Ordinary attention, GRU and nearest neighbors also cleared the additive limit. The evidence supports learning an interaction. It gives no reason to require a particular recurrent cell.
+
+Changing the rates broke every method's full test. Even projecting perfect early levels would make 37.28% errors overall. A [separate calculation](joint_information.md) shows an informed rule could reach 6.49–6.70% expected error from the same two noisy observations on that population.
+
 ## Earlier evidence
 
 * **A fixed problem, new training.** On 24 new draws of a familiar switching problem, feedback reduced long-interval forecast error by 65% compared with the ordinary Transformer. GRU, timed GRU and the input-conditioned affine update had larger mean errors. Low-rank feedback tied full feedback under the decision rule. Even with unchanged SwiGLU parameter count, adding feedback to timed carry helped in all 24 draws. [Every comparison](../results/sweeps/graft_contrasts.csv).

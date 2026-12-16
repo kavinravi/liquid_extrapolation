@@ -100,6 +100,9 @@ python -m scripts.rig_contrasts
 python -m scripts.crossover_contrasts
 python -m scripts.crossover_limit
 python -m scripts.stair_contrasts
+python -m scripts.joint_contrasts
+python -m scripts.joint_information
+python -m scripts.ratio_bound
 python -m scripts.ranking_contrasts --compact
 python -m scripts.learning_contrasts
 python -m scripts.sector_contrasts
@@ -109,6 +112,7 @@ python -m scripts.arrival_contrasts
 python -m scripts.sensing_contrasts
 python -m scripts.blend_contrasts
 python -m scripts.wiring_contrasts --compact
+python -m scripts.flux_summary --compact
 python -m scripts.wiring_tolerance
 python -m scripts.wiring_view
 python -m scripts.device_view

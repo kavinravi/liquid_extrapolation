@@ -504,6 +504,32 @@ Every training example ends by .40, before any reversal is possible. The forecas
 *The harder criterion failed.* Timed feedback dropped from 33.19% direct errors to 25.10% with projection. Its gain over the line missed the one-point margin. It made at least one wrong choice on 5.39% of stable devices and 54.30% of those that switched. The primary hypothesis needed both under half. None of the twenty methods succeeded.
 
 #pagebreak()
+#panel[Reversals  /  Complementary readings][Two trials reveal a future change of winner]
+
+Reset between two experiments. Drive the channels together, then in opposite directions. Take one noisy reading at .40 in each trial. For the late choice, each reading by itself leaves two opposite answers equally likely. In each matched quartet the correct signs alternate around a rectangle of possible inputs. A score $f(C)+g(D)$ has equal sums along both diagonals, so it must make at least 25% errors. This holds even with arbitrary functions chosen using the late answers.
+
+#graph("joint_choices","A feedback layer without attention makes 15.68 percent errors. Attention alone also beats the additive limit. On shifted rates the learned forecasts make more errors than an informed observer would.")
+#caption[Train on levels at .30, .375 and .40, then continue the latest predicted slope to .80. The plotted models impose sign symmetry by combining two calls. Left, the pointwise control cannot carry information between readings. Right, observing one case at a time, the informed observer knows the finite population and noise distribution. In the last row it must also infer the response law. See notes/joint.md and notes/joint_information.md.]
+
+*The model can combine two clues before seeing a reversal.* Last-layer feedback beat the additive limit on all 32 draws, by 10.06 points on average (paired 95% interval 9.79 to 10.34). At least one deadline was missed on 28.30% of switching cases and 7.59% of stable cases. In all, 32 of 34 methods passed the four criteria with correction over 17,510 tests. Ordinary attention also succeeded and neighbors had the fewest late errors.
+
+*The change in rates broke the projection.* No method passed all four criteria. Feedback made 40.63% errors at .80. Even projecting the true early levels gave 37.28% errors. An observer given the distribution could achieve 6.49–6.70% in expectation from just the two noisy readings. This diagnostic uses fresh noise on the same population. It shows why more accurate early forecasts alone may leave large late errors.
+
+#pagebreak()
+#panel[Reversals  /  Noiseless responses][A change of coordinates fixes the sign]
+
+Write $A(t),B(t)$ for the two channel responses. Both can grow rapidly while one loses its advantage. Which quantity should a model learn? The normalized difference $R(t)=(A(t)-B(t))/(A(t)+B(t))$ has the same sign as the difference. When one positive gain multiplies both responses at a given time, it cancels from $R$. Even a gain that varies arbitrarily with time has no effect on the early ratios.
+
+#graph("ratio_winner","The ordinary difference rises slightly from 0.30 to 0.40. Extending that trend misses the reversal. The difference divided by the sum falls and predicts the correct winner.")
+#caption[An example chosen after the preceding test. Both lines use the same observations at .30 and .40. The two vertical scales differ. The result concerns the winner at .80. It does not guarantee the size of the lead.]
+
+*Guarantee for a continuous range.* For the one-, two- and three-stage step responses with a common delay from 0 to .20, the sign of $5 R(.40)-4 R(.30)$ is correct with more than .02 margin. This covers slow rates .8 to 2, fast rates 2.8 to 5.4, and a crossing from .43 to .67 or equal gains with no crossing. Rates may vary independently. The result survives an error of up to $1/450$ in each ratio.
+
+Let $q$ and $p$ be $A/B$ at .30 and .40 in the wiring with A initially ahead. After multiplying by a positive factor, the sign depends on $q - 1/p - 9(q/p - 1)$. For fixed delay all three ratios increase with the fast rate and decrease with the slow rate. Monotonicity bounds them at opposite corners of each rate rectangle. Exact rational interval calculations on 14,428 boxes give the strict margin. See notes/ratio_bound.md for the proof and the response shape that breaks it.
+
+*This changes the learning target.* The earlier calibration gave just one pair of noisy readings at .40. It did not supply the common response at .30. A useful learner must estimate both ratios with the information available. Near a small denominator, even a good absolute forecast can give a poor ratio.
+
+#pagebreak()
 #panel[Recorded instruments  /  Fixed weights][Do these gains transfer to measurements?]
 
 We took each of the 27 compatible Ridge encoders from each training draw. To forecast changes from an unknown starting point we ran the model continuously over the known commands, fit an intercept and coefficients on the last twelve readings, then differenced predictions against the end of calibration. Each channel was fit independently. The encoders received no updates on real data. Their clocks and comparisons were fixed in advance.

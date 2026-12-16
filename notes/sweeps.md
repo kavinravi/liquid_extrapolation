@@ -1764,6 +1764,40 @@ The main analysis covers 3,832 tests. The separate affine extension was specifie
 
 [Training information and design pilot](early_transfer.md) · [All means](../results/sweeps/early_means.csv) · [Primary tests](../results/sweeps/early_contrasts.csv) · [Free-intercept tests](../results/sweeps/early_affine_contrasts.csv)
 
+## Learning a joint decision before any reversal
+
+**A different experiment made a reversal predictable.** Use two separate trials from rest, each lasting .40. The common trial drives both channels together. The differential trial drives them in opposite directions. Measure one final reading from each, with independent noise. For every pair of signs and orders, seeing just one reading leaves a 50% error rate at the late deadline. Even scoring the readings separately with any two functions and adding their scores before thresholding cannot get below **25% errors**. The four inputs form a rectangle with opposite required labels on adjacent corners. The two diagonal sums of scores coincide. [The proof includes ties](joint.md). This setup costs a reset and a second trial.
+
+Train the models to estimate three early levels or an early slope and two levels. Project the latest slope to .80. Training supplies no changes of winner. In the primary comparison impose the correct sign symmetry under exchanging channels by combining two evaluations. Last-layer feedback chose incorrectly at .80 in **14.94%** of cases. The mean gain over the additive bound was **10.06 points** (paired 95% interval 9.79 to 10.34, all 32 draws, Holm probability .0000082). Early error was 7.25%. It missed at least one deadline on 28.30% of switching and 7.59% of stable cases, passing all four criteria.
+
+![The decision limit and errors by type of response](../results/sweeps/joint_choices.png)
+
+Feedback still passed without attention at 15.68% late error. Removing both attention and cross-token recurrence left the pointwise control at exactly 50%. The interaction is real but many implementations can express it. With attention, SwiGLU achieved 15.25%, GRU 15.17% and affine relaxation 15.27%. None of the three comparisons credited feedback. The 64-neighbor estimator reached 13.58% and sacrificed less output. The ordinary late error gap to neighbors fell short of two percentage points even though neighbors won every draw.
+
+| Test | Feedback late error | At least one error on switches | At least one error on stable devices | Methods passing all four criteria |
+|---|---:|---:|---:|---:|
+| Original | 14.94% | 28.30% | 7.59% | 32 of 34 |
+| Half amplitude and noise | 18.04% | 35.35% | 7.31% | 26 of 34 |
+| Double amplitude and noise | 16.73% | 23.89% | 13.74% | 32 of 34 |
+| New rates and crossover range | 40.63% | 73.58% | 11.78% | 0 of 34 |
+| New response law | 13.83% | 18.42% | 9.24% | 32 of 34 |
+
+The aggregate hides a specific exception. On the original laws from one to three stages, feedback's late errors were .81%, 7.49% and **49.11%**. With a transport delay the error was 2.33%. Every method missed at least 46% on three stages. In a [subsequent analysis](joint_information.md), integrating fresh Gaussian noise on the finite three-stage population put the lowest possible expected error between 25.12% and 25.33%, even when the law is known. Feedback was substantially worse.
+
+**The shifted population retained information.** Pooling all laws and hiding the particular law and nuisance triple, an observer given the exact test distribution could reach 6.49–6.70% expected late error on shifted rates. Even with perfect early levels our fixed linear projection made **37.28%** errors overall, all on switches. This diagnostic isolates a limitation in extending the early slope. A better estimate of that slope alone would still fail the decision test.
+
+The 1,024 neural fits and replay used .794 ML2 GPU-hours. All 301,989,888 outputs replayed exactly. [Protocol](joint.md) · [Means](../results/sweeps/joint_means.csv) · [17,510 tests](../results/sweeps/joint_contrasts.csv) · [Noise-averaged bounds](../results/sweeps/joint_information.csv)
+
+## Which quantity should be extrapolated?
+
+![The ordinary lead rises while the normalized lead falls](../results/sweeps/ratio_winner.png)
+
+After the shifted-rate failure we tried a change of coordinates. Let $A,B$ be two competing responses. The difference $A-B$ can grow even as the leading channel loses its share. When the sum is positive define $R=(A-B)/(A+B)$. Its sign gives the same winner. Imagine estimating $R$ at .30 and .40. Extend this short slope to .80 by predicting the sign of $5R(.40)-4R(.30)$.
+
+**With exact ratios that sign is correct on a continuous family**, with more than .02 margin. The [proof and executable certificate](ratio_bound.md) cover one to three equal stages per channel, any delay between zero and .20, slow rates .8 to 2, fast rates 2.8 to 5.4 and switch times .43 to .67 or no switch at equal gains. This includes the entire rate shift plus intermediate delays and cross-combinations of rates. Multiplying both channels by the same arbitrary positive gain at each time leaves every choice unchanged. The [rational calculation](../results/sweeps/ratio_bound.csv) checks 14,428 boxes of continuous inputs. It does not rely on counting successes in a random sample.
+
+The previous forecasters were trained on differences. They never had to predict the earlier sum, and the calibration contains only the last noisy pair. A guarantee for clean ratios **does not establish that a neural model can estimate them**. Even with perfect ratios the result can fail on a different shape. At rates 2 and 4.6, replacing the three-stage response by $x^3/(1+x^3)$ makes the forecast negative on a stable case with positive true response.
+
 ## Should the slower training run continue?
 
 Suppose two configurations have completed 20 epochs each. Their gap in validation accuracy was larger ten epochs ago and has now narrowed to at most two percentage points. The same configuration still leads. If there is room for only one to reach epoch 40, should it be the one catching up? A forecasting model trained solely on two physical response curves suggested a hypothesis about these **close races**. We froze the hypothesis after inspecting only metadata and prefixes of [LCBench](https://doi.org/10.6084/m9.figshare.11662422.v1). All results here use actual validation histories on a fixed 50-epoch schedule.
@@ -1808,6 +1842,29 @@ For the prespecified 2,324 close pairs, keeping the leader made 24.87% mistakes 
 The two forecasts per seed for the disjoint dataset groups constitute one paired draw. They do not add 35 independent replicates. Each candidate set would use 230 epochs under this policy, regardless of the ranking method. The retrospective comparison measures no compute saving. Training and checking the 1,280 forecasters themselves took **1.099 ML2 GPU-hours**, including replay. All 197,120,000 forecast values replayed exactly. These results leave methods trained directly on late rankings untested.
 
 [Protocol](ranking.md) · [50 rules](../results/sweeps/ranking_means.csv) · [Per dataset](../results/sweeps/ranking_tasks.csv) · [9,520 tests](../results/sweeps/ranking_contrasts.csv)
+
+## Does a forecast survive when the same path is split into smaller steps?
+
+In the [MagNet pilot](flux_pilot.md) we ask about a real magnetic core on a specified input. A trace gives nine past measurements of flux density $B$ and field strength $H$. We know the next 16 values of $B$. How well can the model forecast $H$ when readings are spaced four times farther apart than in training? A second test looks at 74 traces where $B$ returns to its starting value, moving the same way at nearly the same speed. We ask whether $H$ ends higher or lower. Repeating the last $H$ gives 9.08 A/m RMSE on the 120 ordinary traces and ties at every return.
+
+This is **development on 3C92**, with four training draws per setting on the same evaluation traces. All 512 fits replayed exactly. Only the pointwise MLP trained on fast traces failed the ordinary validation screen, on all four draws at each learning rate. The table shows the .003 run. The first three error columns use Dense training. Linear inserts three interpolated points per interval, without adding measurements. Fast trains on different, higher frequencies and tests on exactly the same slow traces. This changes more than the elapsed time. All path errors are in A/m. Each numerical fit used the first draw.
+
+| Method | Validation | Long steps | Linear | Return mistakes | Fast, long steps | Fast, return mistakes |
+|---|---:|---:|---:|---:|---:|---:|
+| Transformer with SwiGLU | .65 | 4.06 | 3.33 | 51.0% | 3.95 | 42.6% |
+| Last FFN with liquid feedback | .66 | 3.96 | 3.04 | 64.2% | 4.06 | 38.9% |
+| Last FFN with contact feedback | .64 | 3.83 | 3.08 | 64.9% | 3.94 | 41.2% |
+| Last FFN with a linear ramp | .64 | 3.97 | 3.34 | 58.1% | 3.87 | 36.5% |
+| Transformer calibration, two rates | .62 | 2.62 | 2.62 | 45.6% | 5.93 | 44.3% |
+| Transformer calibration, tied rates | .62 | 2.57 | 2.57 | 44.3% | 5.23 | 52.0% |
+| Fixed operator bank with regression | .95 | 2.27 | 2.27 | 23.0% | 5.56 | 27.0% |
+| Bank updated on the nine readings | 1.71 | 3.46 | 3.46 | 21.6% | 5.14 | 29.7% |
+
+The [calibration controls](flux_contact.md) use a Transformer once to initialize a physical model. For both rates of training and both frequency panels, splitting the input changed any forecast by less than .000006 training RMS units on the two exact controls above. This property alone did not secure a win. On the Dense panel the [numerical bank](flux_controls.md) had worse validation than those controls but better long forecasts. It got 57 of 74 return signs right. Predicting the opposite of the approach direction alone got 53, including **none** of the 21 cases where the change agreed with the approach. The bank got 19 of those 21 and 38 of the other 53. Its equally weighted error across the two classes was 18.9%. The neural contact graft missed 87.3% of the latter 53.
+
+The ordering changed on Fast. The linear ramp's path RMSE was 30% below the bank's, yet its return decisions were worse. We cannot infer a general neural advantage on this small development set. We have separately reserved [four other materials](flux_groups.md) for testing whether the trajectory and decision gains travel together.
+
+[Lower rate](../results/sweeps/flux_pilot_low/means.csv) · [Higher rate](../results/sweeps/flux_pilot_high/means.csv) · [Numerical forecasts](../results/sweeps/flux_pilot_controls.csv) · [Direction controls](../results/sweeps/flux_pilot_rules.csv)
 
 ## Where to place the recurrence
 
