@@ -124,10 +124,13 @@ python -m scripts.hold_filters pilot
 python -m scripts.hold_filters confirm
 python -m scripts.retro_contrasts
 python -m scripts.hold_contrasts
+python -m scripts.settle_summary
+python -m scripts.span_summary
 python -m scripts.gain_probe
 python -m scripts.transient_bound
 python -m scripts.affine_obstruction
 python -m scripts.four_bounds originals
+python -m scripts.four_bounds limits
 python -m scripts.probe_curve
 python -m scripts.check_curve
 python -m scripts.probe_physical

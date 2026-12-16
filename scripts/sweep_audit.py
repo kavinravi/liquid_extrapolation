@@ -93,6 +93,7 @@ def tasks(first):
             "span": "spans",
             "probe": "probes",
             "modes": "switchpaths",
+            "stick": "stiction",
             "cohort": "cohorts",
             "regrid": "regrid",
             "share": "shares",

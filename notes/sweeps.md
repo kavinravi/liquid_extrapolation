@@ -1583,6 +1583,27 @@ At eight pieces Decay beat a uniform average on both the forecast and discrepanc
 
 The [first](../results/sweeps/hold_a_check.json) and [second](../results/sweeps/hold_b_check.json) checks covered all 672 source models and 247,726,080 unchanged short outputs. Maximum drift was below .00000413. Previously reported control scores had zero drift. All 3,360 evaluations replayed with zero difference across 536,739,840 values. Two rebuilds agreed on 31,640 paired tests, 24,688 directional decisions, 48 equivalence intervals and 3,360 descriptive filter comparisons.
 
+### Can a small timing change avoid a jump in the forecast?
+
+[Design](span_pilot.md) · [1,248 evaluations](../results/sweeps/span_pilot/fits.csv) · [Means](../results/sweeps/span_pilot/means.csv) · [Frozen-weight and timing check](../results/sweeps/span_pilot_check.json)
+
+The earlier edit doubles the effective number of updates as a hold crosses each of .325, .65 and 1.30. Change all twelve intervals from .0001 below a threshold to .0001 above it. With a two-stage Transformer and the decay rule, the RMS forecast changes were .01025, .01506 and .01840, averaged over eight training draws and three delayed laws. The actual changes were only .00012, .00008 and .00004.
+
+A continuous replacement sets the count to the larger of 1 and duration divided by .325. Keep full time in the recurrence. Evaluate the mass, position and decay formulas at this fractional count. The ratios have finite continuous limits. The three model changes now match the true changes at the precision shown. These are averages over six particular paths per pair of simulated devices.
+
+| Across the three delayed laws | Spread | Growth from ID | Uniform | Alternate | Eight | Forward ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Original two stages | .11404 | .09064 | .15024 | .19000 | .23604 | 1.28 |
+| Integer doubling, decay | .05703 | .03363 | .06592 | .06944 | .07831 | 3.03 |
+| Continuous clipping, decay | .05598 | .03258 | .06479 | .06959 | .07842 | 3.00 |
+| Continuous slow count, decay | .05605 | .03266 | .06484 | .06945 | .07830 | 3.05 |
+| Explicit repetition, two stages | .05527 | .03187 | .06405 | .07104 | .07932 | 4.91 |
+| Explicit repetition, liquid | .05597 | .03366 | .06534 | .07284 | .08066 | 7.26 |
+
+Spread draws the interval logarithmically and Uniform linearly from the same range. Alternate interleaves short and eight-piece holds. The continuous clipped rule beat the calibration-free limit on Spread and Eight in all 32 comparisons including Direct. Explicit repetition helped the liquid Transformer on Spread, taking it from .16499 to .05597 on the three delayed laws. Keeping one liquid update with the continuous slow clock instead gave .16956. On Direct, literal repetition with liquid reached .0295 against .0305 with two stages, a small difference with five wins out of eight.
+
+Forward timings include calibration and 12 requests of duration 2.4. The variable repeat implementation includes expansion, padding and gathering. Feeding the 96 short tokens directly took 4.70 ms with two stages and 7.04 with feedback. Every variant passed ID. ML2 checked 192 original weights, 36,000 timing samples and 3,244,032 ordinary predictions within .000001. All 49,840,128 replayed values matched exactly. These are checkpoint evaluations on a new case bank, with no training or formal significance claim.
+
 ### Does knowing the final reading help?
 
 [Untrained references](hold_filters.md) · [Per-law scores](../results/sweeps/hold_filters_pilot.csv) · [Both restrictions in a Transformer](settle_pilot.md)
@@ -1606,6 +1627,30 @@ We fitted 180 fixed response functions to each set of twelve measurements. Every
 The constraint helped all four at either penalty. Lowering the penalty to the noise variance itself **hurt** Valve and Direct. The last two controls know the system family and the training ranges. Even that prior can hurt when conditions change. At the new rates and two pieces, mean delayed error was .1077 for the likelihood average compared with .0654 for the single filter chosen from the generic bank. The [same two-piece test within the rate range](../results/sweeps/hold_filters_pilot.csv) gave .0070 versus .0402.
 
 We checked all 48 corresponding reference levels and zero-predictor errors against the neural pilot. They matched exactly. There is only one deterministic fit per record. Repeating its score for each neural training draw would not provide additional evidence about the device population.
+
+### What happens when a Transformer knows the limiting response?
+
+[Protocol](settle_pilot.md) · [688 fits](../results/sweeps/settle_pilot/fits.csv) · [Means](../results/sweeps/settle_pilot/means.csv) · [Four-reading stress test](../results/sweeps/four_limits/paired.csv)
+
+Impose the physical restriction twice. Shift each learned feature to approach the command after a long wait. At calibration force its combination weights to sum to one. Either modification alone leaves the limit undetermined. Training still uses only durations .175 through .325. All 688 fits passed the ordinary test and replay reproduced 65,519,616 scalar predictions exactly. Each cell below is the mean over four training draws.
+
+| Eight-piece RMSE | Exchange | Valve | Lag | Direct |
+|---|---:|---:|---:|---:|
+| Original two-stage Transformer | .2071 | .2253 | .2361 | .1864 |
+| Interval attention, two stages | .0658 | .0770 | .0676 | .0393 |
+| Same, only feature limit fixed | .0927 | .0924 | .0804 | .0406 |
+| Same, only sum of weights fixed | .0466 | .0567 | .0478 | .0292 |
+| Both restrictions | .0421 | .0463 | .0393 | .0213 |
+| Both, penalty set to noise variance | .0401 | .0481 | .0366 | .0197 |
+| Same conditions, ordinary SwiGLU | .0618 | .0738 | .0617 | .0449 |
+| Same conditions, affine recurrence | .0597 | .0737 | .0724 | .0213 |
+| Same conditions, state-dependent rate | .0606 | .0710 | .0731 | .0216 |
+
+Two stages with the smaller penalty beat the corresponding SwiGLU and the update using the first stage's endpoint throughout the interval on all 16 paired fits. On the three delayed systems their mean RMSE of .04162 also improved on the fixed unit-gain filters at that penalty (.05144). The informed numerical controls above still won. The benefit comes from representing both stages. Letting the relaxation rate vary with the hidden state gave **.06824 versus .06861** for the affine control. This is little evidence for a liquid-specific benefit. A single familiar forward call took 2.64 ms with the two-stage model, 1.12 with SwiGLU, 2.91 with the state-dependent rate and 1.77 with affine recurrence.
+
+**The wrong limiting value can be expensive.** Multiply all readings by three. The constrained two-stage model averaged .8073 RMSE across the delayed systems at eight pieces. Removing both constraints gave .1975. Supplying the true gain and correcting the fitted intercept reduced the constrained result to .1249. For a half difference the corresponding constrained scores were .0316 without and .0263 with the gain. The limit should be treated as physical information.
+
+With just four calibration readings, [every one of the 688 networks](four_forecasts.md) failed the .05 worst-error target described below, even with the gain bit. The best worst error was between .07928 and .08012 with one update, and between .07698 and .07779 with eight. The bounds refer to separately chosen fits. The four-draw averages and post-training checks are exploratory.
 
 ### How many commands reveal the sensor wiring?
 
