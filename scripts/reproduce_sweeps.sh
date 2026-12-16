@@ -76,8 +76,10 @@ python -m scripts.held_summary
 python -m scripts.schedule_contrasts
 python -m scripts.request_contrasts
 python -m scripts.request_view
+python -m scripts.history_contrasts
 python -m scripts.training_budget
 python -m scripts.response_contrasts
+python -m scripts.response_identity
 python -m scripts.array_contrasts
 python -m scripts.voltage_contrasts
 python -m scripts.gap_contrasts

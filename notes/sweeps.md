@@ -6,6 +6,7 @@ The [released evaluator](harness.md) is ready. This page covers the new studies 
 
 | Question | Jump to the evidence |
 | --- | --- |
+| Which systems benefit from the graft? | [32-draw forecast test](#which-delayed-readings-benefit-on-new-systems) · [Order selection](#better-forecasts-and-better-orders-can-come-apart) · [Try the six choices](../results/sweeps/requests.html) |
 | Did the four-GPU sweep reproduce the original results? | [Eight-task screen](#the-first-240-fits-on-four-gpus) · [14 replacements](#fourteen-replacements-in-the-same-transformer) · [Block placement](#where-to-place-the-recurrence) |
 | Which part of the recurrent layer helps? | [Changing a GRU gate](#changing-one-gru-gate-closes-much-of-the-coarse-time-gap) · [Refinement and spacing](#more-steps-and-different-spacing-answer-different-questions) · [Two cascaded states](#hidden-states-within-a-time-step) |
 | Is the answer determined by training data? | [Discrete machines](boundary.md) · [Timing aliases](#when-training-cannot-identify-the-clock) · [Rounding and active measurements](#when-precision-of-the-data-sets-the-limit) |
@@ -994,7 +995,116 @@ Several details argue against a simple memory slogan. At the 75% mixture the gai
 
 The [next rule](response_rule.md) makes a concrete prediction from ordinary training histories alone. Fit a linear filter on the command sequence. Choose feedback only if the previous command has at least a 25% stronger effect than the current command and there is little reversal in the remaining tail. The precise test uses a strict inequality. On the 768 [prospective choices](../results/sweeps/response_predictions.csv), this selects feedback for all 64 Keep 95 cases but only one of 64 Keep 85 cases. These predictions were fixed before training. They can be wrong even if feedback has a lower overall mean.
 
-[All seed results](../results/sweeps/memory_pilot/fits.csv) · [All means](../results/sweeps/memory_pilot/means.csv) · [Pilot filter coefficients](../results/sweeps/response_pilots.csv)
+**A separate check of what the rule measures.** On the 512 linear cases we can [integrate the response over the training intervals](response_identity.md) and calculate the sixteen command coefficients from the underlying equations. This independent calculation gives the same architecture choice as the training records in all 512. The largest absolute coefficient error was .00414. The nonlinear Valve cases remain outside the calculation. Agreement checks the measurement. Only later performance comparisons can show whether to act on it.
+
+[All seed results](../results/sweeps/memory_pilot/fits.csv) · [All means](../results/sweeps/memory_pilot/means.csv) · [Pilot filter coefficients](../results/sweeps/response_pilots.csv) · [Calculated responses](../results/sweeps/response_identity.csv)
+
+## Which delayed readings benefit on new systems?
+
+**Before training, we predicted a benefit on three types of hidden sensor. Timed feedback beat the ordinary Transformer on every new draw of each type.** When training also exposed the actuator, the mean advantage went away in all three. The difference between those two observation schemes passed both predeclared forecast tests on each law. What the model observes changes the answer even on the same system.
+
+[Prediction](held_duration.md) · [Systems](plant_pilot.md) · [Confirmation design](schedule_confirmation.md) · [First 16 draws](../results/sweeps/schedule_confirm_a/fits.csv) · [Last 16 draws](../results/sweeps/schedule_confirm_b/fits.csv) · [Means](../results/sweeps/schedule_means.csv) · [All tests](../results/sweeps/schedule_contrasts.csv)
+
+![Forecasting and choosing an order on all ten designs](../results/sweeps/schedule_map.png)
+
+Across 32 new draws and ten observation designs, all 5,760 fits passed both ordinary accuracy checks. All 966,131,712 saved prediction values reproduced exactly. Each Transformer learned to predict one system for 768 updates at width 48. All 18 variants got the command, duration, past readings and any relevant mode. For each test path we provided just the initial measurement and the future commands. Each long command of .56–.64 time units calls the model once. Training holds lasted .175–.325.
+
+| System and channel | Ordinary SwiGLU | Ordinary feedback | Longer SwiGLU | Longer feedback | Longer power GRU | Longer two-stage both |
+|---|---:|---:|---:|---:|---:|---:|
+| Lag, hidden | .0139 | .0046 | .1005 | .0419 | .0482 | .0354 |
+| Valve, hidden | .0135 | .0047 | .1264 | .0434 | .0482 | .0380 |
+| Exchange, hidden | .0151 | .0059 | .0723 | .0362 | .0410 | .0364 |
+| Lag, visible | .0042 | .0045 | .0384 | .0409 | .0533 | .0442 |
+| Valve, visible | .0046 | .0050 | .0389 | .0438 | .0536 | .0462 |
+| Exchange, visible | .0050 | .0061 | .0373 | .0412 | .0510 | .0533 |
+| Lag, direct | .0029 | .0043 | .0223 | .0300 | .0386 | .0419 |
+| Valve, direct | .0040 | .0050 | .0311 | .0372 | .0424 | .0455 |
+| Spring, hidden | .0208 | .0100 | .2119 | .2785 | .2101 | .0845 |
+| Spring, visible | .0069 | .0088 | .1326 | .2161 | .2154 | .1711 |
+
+Mean first-channel rollout RMSE, lower is better. Hidden gives the sensor. Visible supplies both channels during training and requires both to be predicted in rollout. Direct measures the actuator alone, changing the target. Only the hidden versus direct interactions divide errors by signal RMS. Spring can overshoot and reverse. One draw includes fresh system parameters, initialization, training and evaluation examples. Conditions within a draw are dependent. The test has 32 independent draws per law.
+
+### What the confirmation establishes
+
+* **Forecasting.** Compared with SwiGLU, timed feedback reduced mean long-interval error by **58.3%, 65.7% and 50.0%** on hidden Lag, Valve and Exchange. The paired mean reductions and ordinary 95% Student intervals were .05863 [.05067, .06659], .08307 [.02342, .14272] and .03617 [.03285, .03950]. After subtracting the corresponding advantages on ordinary durations, the reductions were .04934, .07426 and .02696. Each of the six tests had 32/32 wins and Holm-adjusted two-sided sign probability .00000184. The same six wins held against ordinary GRU and fixed-clock feedback. The latter still received elapsed time in its input.
+* **Sensitivity.** Draw 71331 had SwiGLU error 1.01853 on hidden Valve. This inflates the reduction in the mean. Removing each draw in turn gave a range of 55.3–66.7% for Valve, 57.5–59.2% for Lag and 49.6–51.1% for Exchange. The median reduction relative to each seed's own SwiGLU error was 56.8%, 55.7% and 53.8% respectively. These are descriptive checks added after seeing the results. We retained every draw in every test.
+* **Localization.** The drop in benefit from hidden to visible was .06104, .08805 and .04012 RMSE. After subtracting the ordinary gap it was .05142, .07883 and .02976. All six passed, as did both measures against the direct reading for Lag and Valve. The visible means favored SwiGLU, but the visible comparisons alone did not establish a reversal. The direct Lag reversal did pass. The joint training target changes, so this does not isolate how much history a predictor needs.
+* **Mechanism.** Feedback beat the timed affine cell by .02099 on Exchange with 31 wins, adjusted probability .000051. The advantage after subtracting the ordinary gap also passed. Neither Lag nor Valve cleared this comparison. Against a GRU whose retention is raised to elapsed time, feedback won 22, 21 and 19 draws. None qualified. The same-weight feedback intervention in SwiGLU failed to separate from timed carry on these three laws. A clock in the recurrence is better supported than a unique benefit from nonlinear state feedback.
+* **When subdivision is affordable.** Two equal updates of plain SwiGLU reached .0296, .0315 and .0352. Each is below the corresponding mean for a single feedback update. At two updates each, feedback reached .0100, .0102 and .0123. Its absolute advantage over SwiGLU passed on Equal, while its change from Equal to Uneven did not. The clock and the number of model calls matter separately. Actual training costs differ at equal update counts. See the [extra training comparison](training_budget.md).
+
+Of 3,960 comparisons, 667 passed in the stated direction and 437 in reverse. This count includes correlated tests of severity, controls and interactions. For a within-task forecast difference we required successful ordinary checks, adjusted probability at most .05, a strict majority, a paired mean interval excluding zero in the same direction, .001 absolute change and 10% of the worse mean. The plotted filled points also require success on the change from ordinary duration. Bars show unadjusted intervals.
+
+### Better forecasts and better orders can come apart
+
+After eight ordinary commands, the model had to put three predetermined command levels in the order that came closest to a target. It evaluated all six orders without further observations. Each of the six attainable readings served once as the target. No long-hold targets coincided. We measured absolute error divided by the attainable span, averaged first over 128 problems and all six requests. A tolerance hit was within 5% of that span. The [ordering rule](scheduling.md) uses no reward training.
+
+| Hidden sensor | SwiGLU regret | Feedback regret | Two-stage regret | SwiGLU hit | Feedback hit | Two-stage hit |
+|---|---:|---:|---:|---:|---:|---:|
+| Lag | .1616 | .1112 | .0794 | 44.3% | 48.5% | 62.6% |
+| Valve | .1546 | .1111 | .0854 | 46.2% | 49.1% | 62.2% |
+| Exchange | .1987 | .1406 | .1481 | 43.6% | 49.8% | 53.6% |
+| Spring | .1020 | .1902 | .0592 | 57.6% | 39.0% | 67.8% |
+
+**The primary decision hypothesis failed.** Feedback won 22, 23 and 27 draws on longer regret versus SwiGLU on the three predicted systems. None passed after correction. Two-stage in both blocks did reduce longer regret, tolerance misses and exact-order misses on each. For example on Valve, it cut regret by .06918 [.05041, .08796], 31/32 wins. After subtracting its ordinary advantage, the reduction fell to .04325 [.02522, .06129], with 28 wins and adjusted probability .05391. The corresponding adjusted probabilities for Lag and Exchange were both 1. On Exchange the mean lead shrank at longer durations. On Spring feedback significantly worsened regret, including after the ordinary adjustment.
+
+There are strong alternatives on these simulators. On hidden Lag and Valve a quadratic regression on filtered commands reached about .0008 and .0070 forecast error and less than .0012 regret. It failed on Exchange, with .2567 regret. A [second-order model](second_order.md) that allows mode-dependent coefficients recovered Lag, Exchange and Spring to below $1.3\times10^{-8}$ mean RMSE and picked every correct order on each. It reached .0270 RMSE and .0248 regret on hidden Valve. These controls use the same training histories and know useful structure about the systems. None of the evidence requires a Transformer to solve these simulators.
+
+[Filters A](../results/sweeps/schedule_confirm_a/filters.csv) · [Filters B](../results/sweeps/schedule_confirm_b/filters.csv) · [Physical controls A](../results/sweeps/schedule_confirm_a/second_order.csv) · [Physical controls B](../results/sweeps/schedule_confirm_b/second_order.csv)
+
+### Which requests benefit from better ordering?
+
+[Try individual examples](../results/sweeps/requests.html) · [Protocol](requests.md) · [Per draw](../results/sweeps/request_scores.csv) · [Means](../results/sweeps/request_means.csv) · [1,220 comparisons](../results/sweeps/request_contrasts.csv)
+
+Now issue an arbitrary request. Charge only the extra error beyond what the best order could have achieved. For one distribution choose uniformly between the minimum and maximum true reading of each case. For another choose uniformly on the same interval [−.3,.3] for every case. The true bounds never go to the model. We integrated over every target between the stated limits on the same cases, before rounding any displayed results.
+
+| Hidden sensor | Request | SwiGLU | Feedback | Two-stage | Two-stage wins on longer | Wins on increase |
+|---|---|---:|---:|---:|---:|---:|
+| Lag | Within span | .1401 | .1013 | .0715 | 30/32 | 25/32 |
+| Valve | Within span | .1352 | .0988 | .0771 | 31/32 | 25/32 |
+| Lag | Fixed | .1137 | .0527 | .0350 | 29/32 | 29/32 |
+| Valve | Fixed | .1061 | .0545 | .0381 | 30/32 | 30/32 |
+
+At fixed requests the two-stage reduction versus SwiGLU passed both tests on Lag and Valve, with adjusted probabilities .00197 and .000202 respectively. The within-span result passed for longer regret alone. No positive claim independent of the request distribution follows. On the 15 possible action pairs the fraction ranked incorrectly fell from 16.8% to 6.1% on Lag and from 16.2% to 6.2% on Valve. Supplying the true mean of the six readings still left a substantial within-span advantage on both. That last check uses information unavailable to a planner. It suggests better forecasts of *differences* between orders matter.
+
+**Where does the fixed-request advantage come from?** After observing this distinction, we [split the integral](../scripts/request_regions.py) at each true extreme. Only 33.3% and 33.0% of fixed requests fall inside the span for long Lag and Valve. Outside the span the best action simply produces the largest or smallest reading. Those requests account for 72.6% of the reduction on each system, close to their large share of all requests. Inside the span the two-stage advantage contributes another .0216 and .0186 to the whole-distribution reduction. Thus the total can change substantially just by changing how often users ask for extreme readings.
+
+[Contributions for every method and draw](../results/sweeps/request_regions.csv). Each row's inside and outside contributions sum to its fixed regret. Rebuild these diagnostics with the private endpoints and verified filter predictions using `python -m scripts.request_regions`. The [example viewer](../results/sweeps/requests.html) shows the first problem on each draw, with the full span available for selecting a target. Its aggregate bars use all cases within span.
+
+## Can history tell us which way to move?
+
+**One corrective move is a different problem from planning three moves.** On Spring the feedback Transformer made worse open-loop ordering decisions than SwiGLU. When it had eight actual readings and needed a single correction, its error rate was 2.25% against 10.07% for SwiGLU. Here even the latest command was identical across the paired histories. A rule that could not tell those histories apart would have made at least 7.98% errors. Timed GRU reached 2.67% and a fitted equation chose correctly in every case.
+
+[Design and derivation](history_transfer.md) · [Individual scores A](../results/sweeps/history_a_scores.csv) · [Individual scores B](../results/sweeps/history_b_scores.csv) · [Controls](../results/sweeps/history_controls.csv) · [Means](../results/sweeps/history_means.csv) · [4,944 contrasts](../results/sweeps/history_contrasts.csv)
+
+![Two physical spring histories meeting at one reading, with opposite optimal actions and error rates across 32 draws](../results/sweeps/history_choice.png)
+
+The first example requiring different actions on draw 71327 illustrates why. Both histories end at .29725, after a command of .2049 for .2110 time units. Their hidden velocities have opposite signs. The available commands are .04725 and .54725 for .6391 units of time. With negative velocity, raising the setting reaches .37158 and lowering it reaches .11810. With positive velocity, lowering it reaches .22345 and raising it reaches .47694. The objective is to finish close to .29725.
+
+### A matched pair and its limits
+
+For each of the four hidden systems and 32 draws, reuse the 18 trained Transformers. Give them **new** inputs. In each of 128 problems, construct two possible histories ending at one observation. Keep every clock, mode, candidate setting and goal identical. These are paired counterfactuals. Evaluate a corrective move with measured history and no new learning. Changing the observation schedule, the horizon and the decision together precludes attributing their effect to any one of those changes. This is a follow-up on existing networks.
+
+In the primary design, the two most recent commands may differ. In the harder test they differ earlier, and the last command is identical. For each pair and each candidate, even the best forecaster forced to give the same answer to both histories incurs an error. Its optimal answer is the weighted mean of the two true outcomes. Divide each model's RMSE by the corresponding minimum RMSE on that draw. Similarly, choose the better common decision for the pair to get a lower bound on regret or on wrong directions. The bounds can use information unavailable to the model. A model above a bound might still use history.
+
+| Sensor | Last command | Blind minimum | SwiGLU | GRU | Timed GRU | Feedback | Two-stage | Equation | RMSE ratio | After swap |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Lag | Varies | 27.43% | 12.73% | 8.02% | 3.66% | 4.82% | 5.65% | 0.00% | 0.481 | 1.985 |
+| Valve | Varies | 25.64% | 13.90% | 8.96% | 4.01% | 4.91% | 6.14% | 1.41% | 0.486 | 1.980 |
+| Exchange | Varies | 21.25% | 17.07% | 9.18% | 6.68% | 6.41% | 8.53% | 0.00% | 0.476 | 1.933 |
+| Spring | Varies | 20.18% | 9.56% | 6.07% | 2.56% | 2.28% | 3.04% | 0.00% | 0.372 | 1.953 |
+| Lag | Same | 5.54% | 12.12% | 7.86% | 3.55% | 4.43% | 6.20% | 0.00% | 1.622 | 2.096 |
+| Valve | Same | 5.42% | 13.85% | 8.95% | 3.74% | 4.74% | 6.13% | 1.25% | 1.634 | 2.101 |
+| Exchange | Same | 5.14% | 16.96% | 8.96% | 6.52% | 6.45% | 8.57% | 0.00% | 1.979 | 2.335 |
+| Spring | Same | 7.98% | 10.07% | 6.04% | 2.67% | 2.25% | 3.00% | 0.00% | 0.766 | 1.836 |
+
+Mean long-hold results. Percentages count strictly worse choices. The final two columns are forecast error ratios for the feedback Transformer before and after replacing its incoming feedforward state with that of the partner. Two-stage uses both blocks. An entry of 1 in a ratio column would equal the best common prediction.
+
+* **Primary test.** With the last command allowed to differ, feedback beat the blind forecast and regret bounds on all 32 draws each for Lag, Valve and Exchange. Each of these six required tests had an adjusted sign probability below .000003. Against SwiGLU the long-hold reductions in raw RMSE and in regret passed on all three. The corresponding changes from ordinary duration passed on just Exchange for RMSE and on all three for regret. Comparing both decision measures and their changes, only Lag and Exchange passed among the three. SwiGLU also used history, beating the blind RMSE bound on Lag and Valve and the regret bound on all three.
+* **Sharing the last command.** The difference between possible outcomes shrinks, improving the bound. On all three primary systems, feedback now failed to beat the blind RMSE and regret bounds. On Spring it still passed both. Its advantage over SwiGLU in wrong directions was 7.82 percentage points [5.66, 9.99], 32/32 wins, adjusted probability below .000003. Subtracting the ordinary advantage left 7.04 points [4.85, 9.24], 28 wins, adjusted probability .000230. Against timed GRU, the difference was .43 points [−.05, .90] with 17 wins. The intervals are unadjusted. Linear filters achieved 1.17% error on this case.
+* **Where is the history kept?** Swap only the recurrent state at the final prediction, keeping the original attention history. On the three primary systems with varying last command, feedback lost to its unmodified version 32/32 times on normalized RMSE. Project the difference of the two regular forecasts and the difference after swapping onto the true outcome difference. Half the change gives a signed coefficient for incoming recurrence. Half the sum gives a coefficient for the other history paths. The coefficients were 1.144 versus .191, 1.135 versus .195 and 1.063 versus .175. On Spring with a shared last command they were .873 versus .216. Every one of these comparisons passed. Earlier attention can read previous recurrent outputs. The intervention identifies dependence at the query and can create unusual internal states.
+* **What improved?** Error can be split into an error common to the two histories and an error in how far apart their outcomes are. On the three primary systems the common term decreased against SwiGLU, but the error in the difference was numerically larger in all three for feedback. None of the latter changes passed. Two-stage reduced the difference error on Exchange and Spring. Thus the swap reveals a reliance on recurrent memory even where separating the two histories more accurately does not explain the forecast advantage.
+
+On both cohorts the full predictions, swaps and scores replayed exactly in CPU double precision. All 32 draws qualified. The 4,944 tests include every model against the bounds and selected paired contrasts. There were 2,364 positive decisions and 736 in reverse. They share examples and trained weights.
 
 ## Can the simulator result predict a recorded response?
 

@@ -56,6 +56,17 @@ def test_hidden_reset_and_exact_lag_formula():
         assert w[2] == pytest.approx(expected, abs=2e-7)
 
 
+def test_equal_interval_impulse_coefficients():
+    p = np.array([0.3, np.sqrt(2) - 1, 0.5, 0.65, 0.8])
+    dt = np.repeat((-np.log(p) / rates(32)[1])[:, None], 2, axis=1)
+    commands = np.tile([1.0, 0.0], (len(p), 1))
+    for view, q in (("keep100", 1), ("half", 0.5), ("reset100", 0)):
+        _, y = simulate("lag", view, 32, commands, None, dt)
+        a, b = y.numpy()[:, :, 0].T
+        np.testing.assert_allclose(a, (1 - p) ** 2, rtol=2e-7)
+        np.testing.assert_allclose(b / a, 2 * p - p**2 + 2 * q * p**2, rtol=2e-7)
+
+
 def test_training_rule_has_fixed_cutoffs_and_lag_index():
     rng = np.random.default_rng(1)
     u = rng.normal(size=(SIZE, 24))
@@ -82,3 +93,77 @@ def test_confirmatory_tasks_are_balanced(first):
         assignment(t, s, 4) for t in TASK_NAMES for s in range(first, first + 16)
     )
     assert c == {i: 72 for i in range(4)}
+
+
+def test_irregular_population_lag_ratio_from_independent_moments():
+    from scripts.response_identity import impulse
+
+    for seed in (32, 96985, 106193):
+        b = rates(seed)[1]
+
+        def moment(k):
+            return (np.exp(-0.175 * k * b) - np.exp(-0.325 * k * b)) / (0.15 * k * b)
+
+        p = moment(1)
+        gap = p - moment(2)
+        for view, d, q in (
+            ("keep100", 1, 1),
+            ("half", 1, 0.5),
+            ("reset100", 1, 0),
+            ("keep75", 0.75, 1),
+            ("keep95", 0.95, 1),
+        ):
+            c = 2 * d - 1
+            h0 = 1 - p - c * gap
+            h1 = h0 * (1 - h0) + q * c * (1 + c) * gap**2
+            h = impulse("responsecurve_lag_" + view, seed)
+            np.testing.assert_allclose(h[:2], [h0, h1], atol=2e-14, rtol=0)
+
+
+@pytest.mark.parametrize("law", ["spring", "exchange", "lag"])
+def test_averaged_schedule_matches_quadrature_over_random_holds(law):
+    from scripts.response_identity import impulse
+    from plants import advance, coefficients
+
+    nodes, weight = np.polynomial.legendre.leggauss(12)
+    dt = 0.25 + 0.075 * np.tile(nodes, 2)
+    prob = np.tile(weight / 4, 2)
+    mode = np.repeat([0, 1], 12)
+    y = z = 0.0
+    step = []
+    for _ in range(LAGS):
+        y, z = (
+            prob @ v
+            for v in advance(law, y, z, 1.0, mode, dt, *coefficients(law, 71327))
+        )
+        step.append(y)
+    h = impulse(f"schedule_{law}_hidden", 71327)
+    np.testing.assert_allclose(h.cumsum(), step, atol=2e-14, rtol=0)
+
+
+def test_average_chain_step_matches_integrated_three_stage_cascade():
+    from scripts.response_identity import impulse
+
+    seed = 96985
+    k = np.random.default_rng([89502, seed]).uniform(2, 4)
+    nodes, weight = np.polynomial.legendre.leggauss(12)
+    dt = 0.25 + 0.075 * nodes
+    state = np.zeros((3, 1))
+    stages = []
+    for _ in range(LAGS):
+        state = hold(state, np.ones_like(dt), dt, k) @ (weight / 2)[:, None]
+        stages.append(state[:, 0])
+    x, y, z = np.array(stages).T
+    reset = impulse("responsecurve_chain_reset", seed)
+    np.testing.assert_allclose(
+        reset, y[0] * (1 - y[0]) ** np.arange(LAGS), rtol=0, atol=2e-14
+    )
+    for view, target in (
+        ("first", x),
+        ("second", y),
+        ("third", z),
+        ("average", (x + z) / 2),
+        ("difference", y - z),
+    ):
+        h = impulse("responsecurve_chain_" + view, seed)
+        np.testing.assert_allclose(h.cumsum(), target, atol=2e-14, rtol=0)

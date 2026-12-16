@@ -21,6 +21,7 @@ from study.run import configure, file_hash
 
 LOCAL = ROOT / "results/local"
 ARCHIVES = {
+    "notes/response_rule.md": "response_rule.md.txt",
     "passive/__init__.py": "rearrangement/passive.py.txt",
     "scripts/action_shortest.py": "action_shortest/action_shortest.py.txt",
     "scripts/projective_search.py": "action_shortest/projective_search.py.txt",

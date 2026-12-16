@@ -121,7 +121,7 @@ def replays(records):
     return count, seconds
 
 
-def study_times(source, study, trials, proofs):
+def study_times(source, study, trials, proofs, devices=None):
     t = times(trials)
     n, seconds = replays(proofs)
     groups = defaultdict(list)
@@ -149,11 +149,19 @@ def study_times(source, study, trials, proofs):
                 peak_mib=m["peak_mib"] or "",
             )
         )
+    # Early studies could launch shard 0 on a different GPU or resume a shard.
+    # Later launchers bind the CUDA index directly to the worker number.
+    intervals = []
+    for r in trials:
+        shard = str(r.get("shard", 0))
+        gpu = devices[shard]["gpu_index"] if devices else shard
+        intervals.append((int(gpu), utc(r["start"]), utc(r["end"])))
     return dict(
         source=source,
         study=study,
         **t,
         models=models,
+        intervals=intervals,
         replayed=n,
         replay_s=seconds,
         worker_h=(t["trial_s"] + seconds) / 3600,
@@ -175,7 +183,7 @@ def old_records(folder):
                 "Wrong host",
             )
         name = p.name.removesuffix(".json.xz")
-        yield study_times("original", name, d["runs"], [])
+        yield study_times("original", name, d["runs"], [], devices)
     for name, r in replay.items():
         n, secs = replays(r)
         yield dict(
@@ -247,6 +255,14 @@ def harness_times(folder, catalog=False):
     return result
 
 
+def check_assignments(intervals):
+    previous = {}
+    for gpu, start, end in sorted(intervals):
+        check(gpu in range(4), "Unexpected ML2 card")
+        check(previous.get(gpu, start) <= start <= end, "Overlapping ML2 trials")
+        previous[gpu] = end
+
+
 def runs():
     folder = RESULTS / "study"
     rows = list(old_records(folder))
@@ -265,6 +281,7 @@ def runs():
                     f"Missing ML2 receipt for {p}",
                 )
     check(len({r["study"] for r in rows}) == len(rows), "Duplicate study")
+    check_assignments(x for r in rows for x in r.pop("intervals", []))
     return sorted(rows, key=lambda r: (r["first"], r["study"]))
 
 
@@ -438,6 +455,16 @@ def report():
     write("models.csv", models)
     if usage:
         write("hardware.csv", usage)
+    aux = math.fsum(r["seconds"] for r in extra) / 3600
+    recent_aux = (
+        math.fsum(r["seconds"] for r in extra if utc(r["created_utc"]) >= utc(SESSION))
+        / 3600
+    )
+    other_logs = {
+        "Earlier sweeps": aux - recent_aux,
+        "Current sweeps": recent_aux,
+        "Total": aux,
+    }
     groups = []
     for label, x in [
         ("Original experiments", [r for r in raw if r["source"] == "original"]),
@@ -457,6 +484,11 @@ def report():
         def hours(field):
             return math.fsum(r[field] for r in x) / 3600
 
+        names = {r["study"] for r in x}
+        samples_in_group = [r for r in usage if r["study"] in names]
+        covered = math.fsum(r["covered_s"] for r in samples_in_group)
+        worker = hours("trial_s") + hours("replay_s")
+        logs = other_logs.get(label, 0.0)
         groups.append(
             dict(
                 scope=label,
@@ -466,20 +498,36 @@ def report():
                 explicit_eval_h=hours("eval_s"),
                 other_trial_h=hours("trial_s") - hours("train_s") - hours("eval_s"),
                 replay_h=hours("replay_s"),
-                worker_h=hours("trial_s") + hours("replay_s"),
+                worker_h=worker,
                 span_with_replays_h=hours("worker_span_s") + hours("replay_s"),
+                auxiliary_h=logs,
+                estimate_h=worker + logs,
+                covered_h=covered / 3600,
+                board_kwh=(
+                    math.fsum(r["board_kwh"] for r in samples_in_group)
+                    if covered
+                    else ""
+                ),
             )
         )
-    write("totals.csv", groups)
-    aux = sum(r["seconds"] for r in extra) / 3600
+    recent = groups[-2]
     last = max(raw, key=lambda r: r["last"])
     total = groups[-1]
+    for field, value in total.items():
+        if field != "scope":
+            check(
+                math.isclose(math.fsum(r[field] or 0 for r in groups[:-1]), value or 0),
+                f"Unreconciled total for {field}",
+            )
+    write("totals.csv", groups)
     lines = [
         "# ML2 GPU usage",
         "",
         f"**{total['worker_h']:.3f} GPU-hours** recorded across {total['attempts']:,} attempts and their verification jobs. The most recent complete study is `{last['study']}`. Its last trial ended {utc(last['last']).strftime('%Y-%m-%d %H:%M:%S UTC')}. Replay time is included.",
         "",
-        f"Another {aux:.3f} GPU-hours are estimated from {len(extra)} separate benchmark and preflight logs. The combined estimate is **{total['worker_h'] + aux:.3f} GPU-hours**. Active studies enter this table after their exports are checked.",
+        f"Another {aux:.3f} GPU-hours are estimated from {len(extra)} separate benchmark and preflight logs. The combined estimate is **{total['estimate_h']:.3f} GPU-hours**. Active studies enter this table after their exports are checked.",
+        "",
+        f"Since {utc(SESSION).strftime('%Y-%m-%d %H:%M:%S UTC')}, the current sweeps account for **{recent['estimate_h']:.3f} GPU-hours** including {recent_aux:.3f} auxiliary hours. All trial intervals were checked for overlaps on each GPU.",
         "",
         "| Scope | Attempts | Failed | Training h | Explicit eval h | Other trial h | Replay h | GPU-hours |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
@@ -500,8 +548,8 @@ def report():
         ]
     )
     if usage:
-        covered = math.fsum(r["covered_s"] for r in usage)
-        power = math.fsum(r["board_kwh"] for r in usage)
+        covered = total["covered_h"] * 3600
+        power = total["board_kwh"]
         busy = math.fsum(
             r["covered_s"] * r["mean_gpu_pct"] for r in usage if r["covered_s"]
         )

@@ -8,7 +8,15 @@ The [ML2 compute ledger](results/telemetry/README.md) tracks GPU-hours by experi
 
 ## New architecture experiments
 
-Start with the [research brief](notes/capabilities.md). We are testing **when a Transformer can use a longer time interval in a single update**. On a known switching simulator, replacing the final feedforward sublayer with a state-dependent relaxation reduced rollout RMSE from .0806 to .0279 across 24 fresh training draws. The same Transformer with a GRU in that slot reached .0657. The gap shrank with two updates per interval. [Architecture comparisons](notes/sweeps.md#a-clock-and-state-feedback-in-the-transformer) · [Timing and numerical checks](notes/sweeps.md#two-updates-can-beat-three)
+Start with the [research brief](notes/capabilities.md). We are testing **when a Transformer can use a longer time interval in a single update**. On three simulated systems with an unobserved actuator and a delayed sensor, timed feedback beat ordinary SwiGLU in **32 of 32 new draws per system**. Mean forecast error fell 58%, 66% and 50%. The advantage shrank in every system when training included the actuator reading. A time-aware GRU was competitive. For two of the systems, using a simple fitted response curve still gave better results.
+
+[Working paper (PDF)](paper/one_update.pdf) · [Which readings benefit?](notes/sweeps.md#which-delayed-readings-benefit-on-new-systems) · [How much did better forecasts help decisions?](notes/sweeps.md#better-forecasts-and-better-orders-can-come-apart) · [Try the six orders offline](results/sweeps/requests.html)
+
+![Comparison of forecasting and decision results across all ten measurement designs](results/sweeps/schedule_map.png)
+
+**The kind of decision matters.** On a simulated spring the feedback Transformer made worse plans for three commands. When given eight measurements and one correction to make, it chose the wrong direction in 2.25% of cases versus 10.07% for SwiGLU. The latest reading and command were identical across two possible histories. A time-aware GRU reached 2.67% and a fitted equation made no errors. [Matching histories and exchanging memory between them](notes/sweeps.md#can-history-tell-us-which-way-to-move)
+
+On a known switching simulator, replacing the final feedforward sublayer with a state-dependent relaxation reduced rollout RMSE from .0806 to .0279 across 24 fresh training draws. The same Transformer with a GRU in that slot reached .0657. The gap shrank with two updates per interval. [Architecture comparisons](notes/sweeps.md#a-clock-and-state-feedback-in-the-transformer) · [Timing and numerical checks](notes/sweeps.md#two-updates-can-beat-three)
 
 ![Rollout latency and error with different numbers of updates](results/sweeps/graft_cost.png)
 

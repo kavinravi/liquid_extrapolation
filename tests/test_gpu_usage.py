@@ -9,6 +9,55 @@ from scripts import gpu_usage as g
 from scripts import ml2_telemetry as meter
 
 
+def test_totals_include_auxiliary_once_and_leave_unmetered_energy_blank(
+    monkeypatch, tmp_path
+):
+    trial = dict(
+        model="feed",
+        start=g.SESSION,
+        end="2026-12-16T02:47:03+00:00",
+        total_s=10,
+        train_s=6,
+        eval_s=3,
+        shard=0,
+    )
+    proofs = [dict(device="cuda", shard=0, shards=1, elapsed=2, records=[{}])]
+    row = g.study_times("sweep", "test", [trial], proofs)
+    row.pop("intervals")
+    logs = [
+        dict(created_utc="2026-12-15T00:01:02+00:00", seconds=3),
+        dict(created_utc=g.SESSION, seconds=5),
+    ]
+    samples = [
+        dict(
+            study="test",
+            phase="fit",
+            covered_s=7,
+            board_kwh=0.0002,
+            mean_gpu_pct=25,
+            first=trial["start"],
+            last=trial["end"],
+            samples=2,
+            shared=0,
+            gaps=0,
+            peak_mib=2,
+            max_temp_c=41,
+        )
+    ]
+    monkeypatch.setattr(g, "OUT", tmp_path)
+    monkeypatch.setattr(g, "runs", lambda: [row])
+    monkeypatch.setattr(g, "auxiliary", lambda path: logs)
+    monkeypatch.setattr(g, "hardware", lambda studies: samples)
+    g.report()
+    with (tmp_path / "totals.csv").open() as f:
+        t = {r["scope"]: r for r in csv.DictReader(f)}
+    assert t["Earlier sweeps"]["board_kwh"] == ""
+    assert float(t["Current sweeps"]["estimate_h"]) == pytest.approx(17 / 3600)
+    assert float(t["Total"]["estimate_h"]) == pytest.approx(20 / 3600)
+    assert float(t["Total"]["covered_h"]) == pytest.approx(7 / 3600)
+    assert float(t["Total"]["board_kwh"]) == 0.0002
+
+
 def test_rendered_worker_time_does_not_double_count_eval_or_repeated_wall_times():
     row = dict(
         model="feedback",
@@ -54,6 +103,24 @@ def test_rendered_worker_time_does_not_double_count_eval_or_repeated_wall_times(
         g.times([row | {"train_s": 9}])
     with pytest.raises(ValueError, match="Repeated replay"):
         g.replays([replay, replay])
+
+
+def test_different_shard_names_can_refer_to_the_same_board():
+    row = dict(
+        arm="base",
+        shard="0-resumed",
+        start="2026-12-14T03:00:00+00:00",
+        end="2026-12-14T03:00:10+00:00",
+        total_s=9,
+    )
+    a = g.study_times("original", "a", [row], [], {"0-resumed": {"gpu_index": "3"}})
+    b = g.study_times("sweep", "b", [dict(row, model="base", shard=3)], [])
+    with pytest.raises(ValueError, match="Overlapping ML2"):
+        g.check_assignments(a["intervals"] + b["intervals"])
+    _, start, end = a["intervals"][0]
+    g.check_assignments([(2, start, end), (3, end, end), (3, start, end)])
+    with pytest.raises(ValueError, match="Unexpected ML2"):
+        g.check_assignments([(4, start, end)])
 
 
 def test_meter_tracks_descendants_without_logging_identifiers(monkeypatch):

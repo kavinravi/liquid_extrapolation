@@ -9850,6 +9850,238 @@ def tank_pilot():
     )
 
 
+def schedule_map():
+    table = {
+        (r["task"], r["model"], r["metric"]): r
+        for r in read(OUT / "schedule_contrasts.csv")
+        if r["control"] == "swiglu" and not r["other"]
+    }
+    tasks = [
+        "lag_hidden",
+        "lag_visible",
+        "lag_direct",
+        "valve_hidden",
+        "valve_visible",
+        "valve_direct",
+        "exchange_hidden",
+        "exchange_visible",
+        "spring_hidden",
+        "spring_visible",
+    ]
+    labels = [name.replace("_", "   /   ").title() for name in tasks]
+    fig = page(
+        "Where does a recurrent sublayer improve a Transformer?",
+        "Same training examples and updates    /    one prediction per hold    /    32 paired draws    /    positive values favor the graft over SwiGLU",
+        7.8,
+    )
+    styles = [
+        ("liquid", "Feedback", ACCENT, "o", -0.16),
+        ("two_stage_both", "Two-stage in both blocks", WARM, "D", 0.16),
+    ]
+    for i, (metric, adjusted, title, unit, factor) in enumerate(
+        (
+            (
+                "longer",
+                "margin",
+                "Forecasting a reading",
+                "Decrease in long-interval RMSE",
+                1,
+            ),
+            (
+                "regret_longer",
+                "regret_margin",
+                "Choosing an order",
+                "Decrease in extra error (% of attainable span)",
+                100,
+            ),
+        )
+    ):
+        ax = fig.add_axes([0.187 + 0.417 * i, 0.201, 0.356, 0.427])
+        ax.set_ylim(9.7, -0.7)
+        ax.set_yticks(np.arange(10), labels if not i else [])
+        ax.tick_params(axis="y", pad=11)
+        ax.set_title(title, loc="left", fontsize=14, pad=13)
+        ax.set_xlabel(unit, labelpad=10)
+        ax.grid(axis="x", color=RULE, lw=0.7, zorder=0)
+        for j in (2.5, 5.5, 7.5):
+            ax.axhline(j, color=RULE, lw=1)
+        ax.axvline(0, color=INK, lw=1.1)
+        for model, name, color, style, offset in styles:
+            for j, key in enumerate(tasks):
+                r, change = (
+                    table["schedule_" + key, model, k] for k in (metric, adjusted)
+                )
+                good = int(r["qualified"]) == int(change["qualified"]) == 32
+                assert int(r["n"]) == int(change["n"]) == 32
+                firm = good and int(r["direction"]) * int(change["direction"]) == 1
+                x, low, high = [
+                    factor * float(r[k]) for k in ("benefit", "low", "high")
+                ]
+                y = j + offset
+                ax.plot([low, high], [y, y], color=color, lw=1.5, zorder=2)
+                ax.plot(
+                    x,
+                    y,
+                    ls="none",
+                    marker=style if good else "x",
+                    ms=6.5,
+                    color=color,
+                    mew=1.5,
+                    mfc=color if firm else "white",
+                    zorder=3,
+                )
+            if not i:
+                ax.plot([], [], color=color, marker=style, ms=7, lw=1.5, label=name)
+        if not i:
+            ax.legend(
+                loc="lower left",
+                bbox_to_anchor=(-0.41, 1.166),
+                ncol=2,
+                frameon=False,
+                handletextpad=0.5,
+            )
+        ax.margins(x=0.07)
+    fig.text(
+        0.589,
+        0.716,
+        "Filled when both tests pass in the same direction",
+        color=MUTED,
+        fontsize=11,
+    )
+    finish(
+        fig,
+        "schedule_map.png",
+        "Bars give paired 95% intervals. The two tests compare long holds and the change from ordinary holds. × marks a failed ordinary accuracy check.",
+    )
+
+
+def history_choice():
+    from plants import advance, coefficients
+    from scripts.history_probe import pairs
+
+    case = pairs("spring", 71327, 1)
+    x, y = case["x"][1], case["truth"][1]
+    goals = x[:, 0, 0, -1, 0]
+    best = np.argmin(abs(y - goals[:, None, None]), axis=1)
+    j = np.flatnonzero(best[:, 0] != best[:, 1])[0]
+    assert j == 2 and np.array_equal(best[j], [1, 0])
+    time = np.r_[0, np.cumsum(x[j, 0, 0, :8, 2])]
+    time -= time[-1]
+    goal = goals[j]
+    fig = page(
+        "The same reading can call for opposite corrections",
+        "Simulated spring    /    eight measured commands    /    identical last command and reading    /    one long step to hold the current level",
+        6.9,
+    )
+    ax = fig.add_axes([0.081, 0.208, 0.347, 0.458])
+    ax.set_title(
+        "Two histories and their best actions", loc="left", pad=15, fontsize=14
+    )
+    ax.axvline(0, color=RULE, lw=1.3)
+    ax.axhline(goal, color=MUTED, lw=1.0, ls=":")
+    ax.set(
+        xlim=(-0.694, 1.138),
+        ylim=(0.081, 0.521),
+        xlabel="Time relative to the decision",
+        ylabel="Spring position",
+    )
+    ax.set_xticks([-0.6, -0.3, 0, 0.3, 0.6], ["−0.6", "−0.3", "Now", "+0.3", "+0.6"])
+    ax.set_yticks([0.1, 0.2, 0.3, 0.4, 0.5])
+    ax.text(-0.665, goal + 0.014, f"Goal  {goal:.3f}", fontsize=10, color=MUTED)
+    ax.tick_params(axis="x", pad=8)
+    for member, color, marker in [(0, ACCENT, "o"), (1, WARM, "D")]:
+        a = best[j, member]
+        seq = x[j, a, member]
+        v = z = 0
+        for idx, (reading, u, dt) in enumerate(seq):
+            np.testing.assert_allclose(v, reading, atol=1e-12, rtol=0)
+            t = np.linspace(0, dt, 40)
+            vs, zs = advance("spring", v, z, u, 0, t, *coefficients("spring", 71327))
+            if idx >= 5:
+                ax.plot(
+                    time[idx] + t, vs, color=color, lw=2.6, ls="--" if idx == 8 else "-"
+                )
+                ax.plot(time[idx], v, marker=marker, color=color, ms=6)
+            v, z = vs[-1], zs[-1]
+        assert abs(v - y[j, a, member]) < 1e-12
+        for option in (a, 1 - a):
+            target = y[j, option, member]
+            label = "Raise" if option else "Lower"
+            chosen = option == a
+            ax.plot(
+                dt,
+                target,
+                marker=marker,
+                ms=7,
+                mew=1.5,
+                color=color,
+                mfc=color if chosen else "white",
+            )
+            ax.text(
+                dt + 0.055,
+                target,
+                label + (" ✓" if chosen else ""),
+                va="center",
+                color=color,
+                weight="bold" if chosen else "normal",
+                fontsize=11,
+            )
+    rows = {
+        r["model"]: r
+        for r in read(OUT / "history_means.csv")
+        if r["task"] == "schedule_spring_hidden"
+        and r["tail"] == "1"
+        and r["grid"] == "longer"
+    }
+    assert len(rows) == 23 and all(int(r["passed"]) == 32 for r in rows.values())
+    b = fig.add_axes([0.64, 0.208, 0.301, 0.458])
+    b.set_title("Wrong correction across 32 draws", loc="left", fontsize=14, pad=15)
+    order = [
+        ("swiglu", "SwiGLU"),
+        ("gru", "GRU"),
+        ("affine", "Affine"),
+        ("two_stage_both", "Two-stage"),
+        ("power", "Timed GRU"),
+        ("liquid", "Feedback"),
+        ("filters", "Linear filters"),
+        ("equation", "Fitted equation"),
+    ]
+    b.set(xlim=(0, 11.65), ylim=(7.65, -0.8), xlabel="Wrong direction  (%)")
+    b.set_yticks(range(len(order)), [label for _, label in order])
+    b.tick_params(axis="x", pad=8)
+    b.tick_params(axis="y", pad=11)
+    b.set_xticks(range(0, 11, 2))
+    for i, (m, _) in enumerate(order):
+        val = 100 * float(rows[m]["wrong"])
+        col = ACCENT if m == "liquid" else MUTED if i >= 6 else INK
+        b.barh(i, val, color=col, height=0.47)
+        b.text(
+            val + 0.19,
+            i,
+            f"{val:.2f}",
+            va="center",
+            fontsize=10,
+            color=col,
+            weight="bold" if m == "liquid" else "normal",
+        )
+    blind = 100 * float(rows["liquid"]["blind_error"])
+    b.plot([blind, blind], [-0.56, 7.4], color=WARM, lw=1.6, ls="--")
+    b.text(
+        blind + 0.18,
+        4.5,
+        f"Without\nhistory\n≥ {blind:.2f}%",
+        ha="left",
+        va="center",
+        color=WARM,
+        fontsize=10,
+    )
+    finish(
+        fig,
+        "history_choice.png",
+        "Left shows the first pair needing opposite actions on the first draw. Open marks give the other outcomes. Right uses all 4,096 pairs.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -9859,6 +10091,8 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    history_choice()
+    schedule_map()
     tank_pilot()
     calibration_basis()
     command_memory()

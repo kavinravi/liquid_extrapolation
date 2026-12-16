@@ -2,7 +2,7 @@
 
 16 December 2026 · Working research brief · [Architecture and timing](sweeps.md#a-clock-and-state-feedback-in-the-transformer) · [Simulation](sweeps.md#when-an-actuator-is-hidden-behind-a-sensor) · [Study index](../results/sweeps/index.csv)
 
-**Try a timed recurrent sublayer when a model must forecast a delayed reading after a known input changes, with a strict limit on the number of predictions it can make in between.** Treat this as a testable design rule. A large gain on such a problem can coexist with a loss on the same device when we forecast the actuator directly.
+**Try a timed recurrent sublayer when a model must forecast a delayed reading after a known input changes, with a strict limit on the number of predictions it can make in between.** This rule predicted gains over an ordinary Transformer on three types of simulated device. A large gain on such a problem can coexist with a loss on the same device when we forecast the actuator directly.
 
 Consider a device given three commands in succession. We know the levels and timing. A sensor reacts to an internal state that responds before the sensor does. Starting with a single reading, can a model predict the result of each order and select an order that comes close to a requested final reading? Can it do that when each command lasts twice as long as anything in training?
 
@@ -10,7 +10,25 @@ Consider a device given three commands in succession. We know the levels and tim
 
 The models are two-block causal Transformers. Attention, residual paths, ALiBi and the task head are shared. Ordinary SwiGLU maps each token independently inside its feedforward slot. Its recurrent replacements maintain state there. In one, a small network sees the current representation and the previous state, then chooses a positive rate and a target for each hidden coordinate. The update moves toward the target by a fraction $1-\exp(-r\,\Delta t)$, where time is in units of an ordinary training interval. The physical clock can be disabled without hiding time from the rest of the network. In a second design, [the original SwiGLU projections](../grafts/__init__.py) acquire state and time dependence without adding a parameter. The GRUs in these new comparisons are also **inside the Transformer**.
 
-## Evidence so far
+## A prediction that held up and one that failed
+
+On three simulated sensors behind an unobserved actuator, the timed feedback Transformer made better forecasts than ordinary SwiGLU on [all 32 new training draws per system](sweeps.md#which-delayed-readings-benefit-on-new-systems). The question was set before examining these results. The reduction was 58% on a linear response, 66% on a nonlinear valve and 50% on a system where the actuator and sensor affect each other. The median across draws was 56%, 57% and 54%. One unusually bad SwiGLU forecast inflated the valve mean. The result survived subtracting the ordinary-duration advantage on all three. The advantage diminished on each system when we exposed the actuator in training. A time-aware GRU was competitive throughout. On an oscillating system the feedback model made worse decisions than the ordinary Transformer.
+
+![Forecast and ordering benefits, including the direct and oscillating controls](../results/sweeps/schedule_map.png)
+
+**The same rule failed for choosing the order of three commands.** With a different graft, two stages in both blocks, the share of requests within tolerance on the valve rose from 46% to 62% on longer holds. The improvement in regret after accounting for ordinary performance fell just short of the adjusted threshold. For a different, fixed range of requests, this two-stage comparison passed both tests on the linear and nonlinear systems. About two thirds of those requests lie outside the attainable range. The optimum there is to choose an extreme.
+
+[Try a request on any of the 32 draws](../results/sweeps/requests.html) in a browser. Move the target or select one of the six orders. The examples are the first problem in each draw. The bars use every problem and a uniform distribution over the span of its true readings. [Full comparison](sweeps.md#which-requests-benefit-from-better-ordering).
+
+## A single correction after measurements
+
+Two springs can reach the same position after the same last command, one moving up and the other moving down. To keep the spring near its current position, a model has to decide whether to raise or lower the setting. We gave the earlier Transformers eight readings from the simulator and asked them to predict each outcome after one long command. None had been trained on this decision.
+
+![Opposite corrective moves and how often each model picked the wrong one](../results/sweeps/history_choice.png)
+
+On this [matched test](sweeps.md#can-history-tell-us-which-way-to-move), feedback cut wrong choices from 10.07% to 2.25%. It won against ordinary SwiGLU on all 32 draws. Swapping only the recurrent state between paired histories at prediction time more than doubled the normalized forecast error. A timed GRU was competitive and the fitted equation solved every case. This use of history can coexist with poor planning across several commands. The two tests differ in how much the model observes, how long it has to predict and the choices available.
+
+## Earlier evidence
 
 * **A fixed problem, new training.** On 24 new draws of a familiar switching problem, feedback reduced long-interval forecast error by 65% compared with the ordinary Transformer. GRU, timed GRU and the input-conditioned affine update had larger mean errors. Low-rank feedback tied full feedback under the decision rule. Even with unchanged SwiGLU parameter count, adding feedback to timed carry helped in all 24 draws. [Every comparison](../results/sweeps/graft_contrasts.csv).
 * **The cost changes the recommendation.** Two ordinary Transformer updates reached .0274 RMSE. A single feedback update reached .0279 in 8.1 versus 13.8 ms per 128 full paths on the tested hardware. Given two updates, the GRU and feedback hybrids reached .0081 and .0073. A third update made every one of the 168 fits less accurate. [Times and errors](sweeps.md#two-updates-can-beat-three).
@@ -40,7 +58,7 @@ The result has a clear limit. One sensor accounts for 94% of the squared error o
 
 ## What would make the case stronger?
 
-The [confirmation study](schedule_confirmation.md) distinguishes forecasting from choosing a command. In the [memory experiment](sweeps.md#holding-one-response-fixed-while-erasing-the-memory-of-earlier-commands), removing memory across switches preserved the single-command response but removed the feedback advantage in the mean. On Valve the median gain went from 63% to −6%. The [forecasting rule](response_rule.md) uses ordinary training histories to choose an architecture before either network is trained.
+The [training-time test](training_budget.md) gives the ordinary models up to 3.5 times as many training steps. In the [memory experiment](sweeps.md#holding-one-response-fixed-while-erasing-the-memory-of-earlier-commands), removing memory across switches preserved the single-command response but removed the feedback advantage in the mean. On Valve the median gain went from 63% to −6%. The [forecasting rule](response_rule.md) uses ordinary training histories to choose an architecture before either network is trained.
 
 The [recorded voltage benchmark](voltage_confirmation.md) reserves 24 devices and four new nominal current schedules. A short least-squares fit reduced error from 164 to 58 mV there. The [difference test](gap_confirmation.md) constructs a new reading from pairs of recorded signals, including an unseen time grid and command waveform. On the familiar waveform the best of two regression controls for single signals lost their head-to-head comparison on differences. Canceling its constant term largely eliminated that loss. A claim about an architectural capability needs to survive these controls as well as [additional training](course_pilot.md) and new draws.
 

@@ -12,7 +12,18 @@ $$
  w^+ = u+p(w-u)+(2d-1)p(1-p)(z-u).
 $$
 
-The immediate coefficient of a new command is $(1-p)(1-(2d-1)p)$. At $d=1$ it is quadratic in short time. Below one it has a first-order component. At $d=.5$ the hidden actuator drops out. Under full reset at each switch the immediate command coefficient is unchanged but $z=w$ at the start of each hold. Consequently with constant intervals, independent continuously distributed commands and $d=1$, the ratio of lag-one to lag-zero response is $2p+p^2-1$ with continued dynamics and $2p-p^2$ under reset. The first exceeds one when $p>\sqrt3-1$ and the second never does. Irregular intervals, nonlinear cases and finite data motivate measuring the ratio directly. No knowledge of $a,b,d$ goes to the rule.
+The immediate coefficient of a new command is $(1-p)(1-(2d-1)p)$. At $d=1$ it is quadratic in short time. Below one it has a first-order component. At $d=.5$ the hidden actuator drops out. Under full reset at each switch the immediate command coefficient is unchanged but $z=w$ at the start of each hold.
+
+For the pure sensor $d=1$, issue a unit command from rest followed by zero for an equal time. The first reading is $h_0=(1-p)^2$ and the actuator reaches $1-p^2$. Let $q$ denote the fraction of the gap between actuator and sensor retained at the switch. Then the second reading is
+
+$$
+h_1 = p h_0 + p(1-p)\left[h_0 + q(1-p^2-h_0)\right],
+\qquad \frac{h_1}{h_0}=2p-p^2+2qp^2 .
+$$
+
+For independent continuously distributed commands, switches occur almost surely. At equal intervals these two impulse coefficients are also the first two command effects. The ratio is $2p+p^2$ under continued dynamics, $2p$ under half reset and $2p-p^2$ under full reset. The first exceeds one for $p>\sqrt{2}-1$, and exceeds 1.25 for $p>1/2$. The last never reaches one for $0<p<1$. For example, $p=.5$ gives 1.25, 1 and .75 respectively. Irregular intervals, nonlinear cases and finite data motivate measuring the ratio directly. No knowledge of $a,b,d$ goes to the rule.
+
+**Correction, 16 December at 08:36 UTC.** The [registered copy](../results/sweeps/response_rule.md.txt) subtracted an extra one in the continuous-state ratio and consequently gave the wrong crossing. A [two-command test](../tests/test_chains.py) checks the corrected identity against all three simulator settings. The code estimates the coefficients from training data directly. The selector, thresholds, predictions, analysis and both staged training studies are unchanged. The archived version remains the source used for the registered study hashes and exact replay.
 
 ## Fixed rule
 

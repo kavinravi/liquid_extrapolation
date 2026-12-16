@@ -115,7 +115,7 @@ footer{color:var(--dim);padding-top:13px;border-top:1px solid var(--rule);font-s
 <div class="ends"><span id="low"></span><span id="high"></span></div>
 </div>
 <div id="result" aria-live="polite"></div>
-<p class="hint" id="details">Each method picks the forecast nearest the target. Extra error is how much farther its actual reading lands from the target than the best order, as a percent of the attainable span.</p>
+<p class="hint" id="details">Each method picks the forecast nearest the target. Extra error is how much farther its actual reading lands from the target than the best order, as a percent of the attainable span. Readings are rounded for display. Exact ties go to the first order.</p>
 </aside>
 </div>
 <section class="summary">
@@ -134,7 +134,7 @@ add("task",data.tasks);add("seed",data.seeds);add("method",data.models.slice(1),
 get("method").value="7";
 const names=["L M H","L H M","M L H","M H L","H L M","H M L"];
 const num=(v,d=3)=>(Math.abs(v)<.5*10**(-d)?0:v).toFixed(d).replace("-","−");
-const pct=x=>num(100*x,2)+"%";
+const pct=x=>x>0 && x<.0001 ? "&lt;0.01%" : num(100*x,2)+"%";
 const winners=(x,t)=>x.reduce((best,v,i)=>Math.abs(v-t)<Math.abs(x[best]-t)?i:best,0);
 let longer=1, read, lo, hi, pos, other, selected=null;
 function steps(order){

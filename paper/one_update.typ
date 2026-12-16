@@ -1,0 +1,299 @@
+#set document(title: "One update per command", date: none)
+#let ink = rgb("#182d35")
+#let muted = rgb("#455c66")
+#let green = rgb("#00665e")
+#let pale = rgb("#e9f4f0")
+#let rule = rgb("#b5c9cb")
+#let sans = "DejaVu Sans"
+#let label(body) = text(font: sans, size: 9pt, weight: "bold", tracking: .55pt, fill: green, body)
+#let caption(body) = block(above: 4pt, below: 9pt)[
+  #set par(leading: 3pt)
+  #text(font: sans, size: 8.7pt, fill: muted, body)
+]
+#let note(body) = block(fill: pale, inset: (x: 12pt, y: 9pt), width: 100%)[
+  #set par(leading: 4pt)
+  #text(size: 11pt, body)
+]
+#let panel(kind, title) = [
+  #label(upper(kind))
+  #v(9pt)
+  #heading(level: 1, title)
+]
+#let graph(src, desc) = block(width: 100%, above: 9pt, below: 2pt)[
+  #image("../results/sweeps/" + src + ".png", width: 100%, alt: desc)
+]
+#set page(paper: "us-letter", margin: (top: 57pt, bottom: 51pt, x: 55pt),
+  header: [
+    #set text(font: sans, size: 9pt, fill: muted)
+    Temporal extrapolation #h(1fr) Working paper  /  December 2026
+    #v(4pt)
+    #line(length: 100%, stroke: .6pt + rule)
+  ],
+  footer: [
+    #line(length: 100%, stroke: .6pt + rule)
+    #v(3pt)
+    #set text(font: sans, size: 9pt, fill: muted)
+    One update per command #h(1fr) #context counter(page).display("1 / 1", both: true)
+  ])
+#set text(font: "Libertinus Serif", size: 12pt, lang: "en", fill: ink)
+#set par(leading: 5.3pt, spacing: 9pt)
+#show heading.where(level: 1): it => block(above: 0pt, below: 12pt)[
+  #text(size: 24pt, weight: "bold", tracking: -.3pt, it.body)
+]
+#show heading.where(level: 2): it => block(above: 12pt, below: 4pt)[
+  #text(font: sans, size: 13pt, fill: green, weight: "bold", it.body)
+]
+#show link: it => text(fill: green, it)
+
+#label[Controlled experiments  /  December 2026]
+#v(18pt)
+#text(size: 36pt,weight:"bold",tracking:-.5pt)[One update per command]
+#v(4pt)
+#text(size:19pt,fill:muted)[When a recurrent feedforward layer helps a Transformer extrapolate in time]
+#v(16pt)
+#note[*When is one update enough?* A sensor can keep changing after a command ends. We find a reproducible benefit from tracking this motion inside a Transformer when the model gets one update per command. The advantage shrinks when the model can observe the actuator itself.]
+
+== Abstract
+Many controlled systems respond to a known command only after an internal state changes. To test whether this delay creates a useful setting for recurrent feedforward layers, we vary which state the sensor reveals while keeping the command paths and physical laws fixed. Our main model updates recurrent state using an elapsed-time gate conditioned on both its input and its previous state. We hold self-attention and training examples fixed and compare 18 Transformer variants in 10 measurement designs. Each model trains separately for each simulated system. We distinguish one-step prediction, autonomous forecasting and choosing a command.
+
+Across 32 new training draws per system, the feedback model reduced mean long-interval forecast error by *58%, 66% and 50%* for three hidden sensors. It beat ordinary SwiGLU on every draw before and after subtracting the ordinary-duration advantage. The drop in benefit on exposing the actuator passed both comparisons on each system. Fixed-clock recurrence lost to timed feedback. A time-aware GRU was competitive. On all three systems, splitting a long command into two familiar durations gave ordinary SwiGLU a lower mean error than a single feedback update.
+
+Better forecasts did not reliably produce better command orders. A separate test on a simulated spring exposed a distinction between planning several steps and correcting one step after measurements. In the latter setting the feedback Transformer chose the wrong direction in 2.25% of cases versus 10.07% for SwiGLU, even on pairs ending at the same position under the same last command. A fitted equation made no errors.
+
+== Interpretation
+
+These experiments support an application boundary for timed recurrence. They do not establish that liquid state feedback is necessary, or that one architecture should win across arbitrary time series. In particular, access to more model calls, knowledge of the equations, or a change in the target can alter the preferred approach. Tests on physical measurements need independent evaluation.
+
+#v(1fr)
+#line(length:100%,stroke:.75pt+rule)
+#caption[Working draft. The main comparisons are specified in the repository's dated protocols. The text identifies follow-up analyses that reuse fitted models or simulated data. The full archive includes unsuccessful tests and controls.]
+#pagebreak()
+#panel[Architecture][What changes inside the Transformer?]
+
+Consider an actuator that moves when a command arrives. A second state follows the actuator, and a sensor reports only that second state. After the first reading, a forecaster has to propagate both the visible response and whatever information about the actuator the reading leaves out. The commands and their durations are known in advance.
+
+== Two clocks in the same network
+
+A position in the input sequence marks one command. A duration $Delta t$ tells us how long that command acts. In the main comparison all models receive the duration. We keep two causal attention blocks, four heads, ALiBi position biases, residual paths and the output head. The intervention replaces a feedforward sublayer inside one or both blocks. Even the ordinary Transformer can look back through attention.
+
+Initialize a vector $h$ to zero at the start of each path. At each normalized token $x$, use the following coordinatewise update with $t = (Delta t) slash 0.25$. A network predicts a rate logit $r$ and a target logit $v$.
+$ g = 1 - exp(-t dot "softplus"(r)), quad h^+ = h + g (tanh(v) - h). $
+With *timed feedback*, the network takes both $x$ and the previous $h$ as inputs. A fixed-clock control sets $t = 1$ only inside the update. The *affine* control predicts both logits from $x$ alone. The update is exact for fixed coefficients over the command. When the logits depend on $h$, it freezes them at the start of each step. Subdividing a command can change the answer.
+
+The *two-stage* variant first runs an affine recurrence to summarize the input. A second affine recurrence gets both the current input and this summary. Each stage permits a parallel prefix scan once its input sequence is available. The version called “both” puts this construction into each block. A GRU comparison installs a conventional gated recurrent unit in the same Transformer. A timed GRU raises its retention gate to the power $t$.
+
+== A control with the same trainable tensors
+
+The ordinary SwiGLU projection produces two vectors $a$ and $v$. Before its output projection it returns $sigma(a) a v$. Set $q = a v$ and replace that product with
+$ h^+ = h + (1 - exp(-t dot "softplus"(a + tanh(h)))) (q - h). $
+At the first nominal interval, $h=0$ and $t=1$, so the output and parameter derivatives agree with the original. Removing $tanh(h)$ preserves carry and removes feedback to the gate. This pair isolates a change in the computation while keeping the same weights at initialization.
+
+In the switching experiment on the next page, adding feedback in this control reduced mean long-interval error from 0.0770 to 0.0649. It helped on all 24 draws, even after subtracting the ordinary gap. Both versions used 84,097 parameters. Against plain SwiGLU, the improvement after adjusting for ordinary error fell short of the decision threshold. The fuller replacement reached 0.0279 with 84,001 parameters.
+
+#note[*Scope.* The main timed update is inspired by liquid networks. A separate published closed-form continuous-time cell (CfC) is included as a comparator. These cells implement different dynamics. The ordinary and recurrent networks all learn offline.]
+
+#caption[Implementation in study/models.py, hybrids/cells.py, retime/ and grafts/. The same-weight intervention is described in notes/graft_tuning.md. The cited architectures and related work are listed at the end.]
+
+#pagebreak()
+#panel[Switching system  /  24 paired draws][How much is a second update worth?]
+
+A hidden actuator relaxes toward a driver $u$ at a known mode-dependent rate, either $0.5$ or $4$. A sensor follows the actuator at rate $2$. Each Transformer trains on holds lasting 0.15 to 0.35 time units. When the test holds last 0.55 to 0.65, the model can either extrapolate in one update or split the time between a few familiar updates. No new measurements arrive between them.
+
+#let original = csv("../results/sweeps/graft_means.csv", row-type: dictionary)
+#let dec(x, k) = {
+  let n = calc.round(float(x) * calc.pow(10, k))
+  let places = str(calc.rem(n, calc.pow(10, k)))
+  str(calc.quo(n, calc.pow(10, k))) + "." + "0" * (k - places.len()) + places
+}
+#let row(m, tag) = {
+  let r = original.find(x => x.model == m)
+  assert(int(r.qualified) == 24)
+  (tag, str(int(float(r.params))), dec(r.train_s, 2), dec(r.id, 4), dec(r.dt2, 4))
+}
+#let tab(columns, tabular: true, ..args) = {
+  set text(font: sans, size: 9pt)
+  table(columns: columns, stroke: none, inset: (x: 6pt, y: 3.6pt),
+    fill: (x, y) => if y == 0 { pale } else if calc.even(y) { rgb("#f4f7f6") },
+    align: (x, y) => if x == 0 or not tabular { left } else { right },
+    ..args
+  )
+}
+#tab((1fr, auto, auto, auto, auto),
+  table.header([*Transformer sublayer*], [*Weights*], [*Train, s*], [*Ordinary*], [*Longer*]),
+  ..row("swiglu", [SwiGLU]), ..row("gru", [GRU]), ..row("power", [Timed GRU]),
+  ..row("affine", [Timed affine]), ..row("liquid", [Timed feedback]),
+  ..row("low_rank", [Low-rank feedback]), ..row("two_stage_both", [Two-stage in both blocks]),
+)
+#caption[Mean seconds for 1,536 training steps and mean rollout RMSE at one update per command. Each width-64 model had the same three learning rate options and four tuning draws. All chose .003 on ordinary validation. Seven of 24 variants shown. Their counted forward matrix work is 4.24 million FLOPs per 24-token example. This count omits elementwise operations and training.]
+
+Feedback beat SwiGLU on all 24 new draws. The mean reduction in long-hold RMSE was 0.0527 with a paired 95% interval of 0.0461 to 0.0592. The reduction survived subtracting the ordinary gap. Against timed GRU the reduction was 0.0059, with 22 wins and adjusted $p = 0.028$. Full feedback did not separate from its low-rank variant.
+
+#graph("graft_cost", "One feedback update has nearly the same mean error as two ordinary Transformer updates, with lower elapsed time. At two updates all seven models improve. A third makes each worse.")
+#caption[Cached GPU inference on 128 paths, each with 24 commands. Each point averages 24 medians of seven synchronized repetitions. The highest discrepancy from full-prefix recomputation was below one millionth. The two-update analysis was added after seeing the one- and three-update results.]
+
+*One feedback update took 8.08 ms.* Two ordinary updates took 13.83 ms with a mean error lower by just 0.00048. The interval for this difference spans −0.00101 to 0.00197. With two updates each, feedback and GRU reached 0.0073 and 0.0081. All 168 fits had worse error with a third update.
+
+#pagebreak()
+#panel[Experimental design  /  New physical systems][Where should the gain appear?]
+
+If the clock matters because a response continues out of sight, the largest gains should occur when the model has to reconstruct an unobserved state. Exposing it, or reading that state directly, should make the gain smaller. We wrote down this prediction before testing four new types of simulated systems.
+
+== Change the physics, then change the sensor
+
+Each command $u$ is held constant. Except in Spring, the sensor follows the actuator as $dot(y)=b(z-y)$. Positive rates $a$ and $b$ are sampled afresh for each training draw and then held fixed. The same command path is evaluated from rest across observation schemes.
+#tab((auto, 1fr, auto), tabular: false,
+  table.header([*Law*], [*Evolution*], [*Distinctive feature*]),
+  [Lag], [$dot(z) = a(u-z)$], [Two relaxing states],
+  [Valve], [$dot(z) = a(1+0.8z)(u-z)$], [Rate varies with position],
+  [Exchange], [$dot(z) = a(0.35+1.3m)(u-z)-dot(y) slash 2$], [Known mode $m$, coupled states],
+  [Spring], [$dot(y) = a z$, $dot(z) = a(u-y-2b z)$], [Oscillation and overshoot],
+)
+#caption[Commands are uniform on $[-1,1]$. The mode is a fair bit. For the first three laws $a$ is uniform on $[1.3,3.2]$ and $b$ on $[1.1,2.9]$. For Spring the corresponding ranges are $[1.6,2.8]$ and $[0.25,0.55]$.]
+
+In *Hidden*, observe and predict the sensor $y$ alone. In *Visible*, train to predict both $y$ and $z$, then score the same $y$. In *Direct*, available for Lag and Valve, remove the sensor and predict $z$ alone. Visible changes supervision. Direct changes the target, so we normalize forecast errors by the root mean square of the true signal when comparing that intervention. Both interventions have limits as tests of memory.
+
+== Hold physical time or model work fixed
+
+Train with true previous readings on 24 independent holds of length 0.175 to 0.325. Test autonomous forecasts on fresh paths with ordinary, mild (0.41 to 0.49) or longer (0.56 to 0.64) holds. Report the mean of per-draw root mean squared errors (RMSE). To isolate deterioration, also compare the increase from ordinary to long intervals on the same draw.
+
+Keep each long hold and its endpoints fixed. Compare one model update with two equal halves or two unequal segments of 1/8 and 7/8 in random order. Both halves are familiar durations. Both unequal pieces lie outside the training range. Comparing the two splits keeps the number of updates constant.
+
+#note[*Unit of evidence.* Each of 32 draws gives a new system, training set, initialization and evaluation bank. The 18 Transformer variants all see the same examples for that task and draw. Each learns that system separately. This test concerns transfer of an architectural preference. Transfer of learned weights needs a different experiment.]
+
+== When does a comparison count?
+
+Both models must clear ordinary accuracy checks on every draw. A difference requires a majority of all draws, a paired 95% mean interval on the same side of zero and a two-sided sign test passing Holm correction at 0.05 across 3,960 comparisons. For a single forecast task we also require a change of at least 0.001 and 10% of the worse mean. The intervals describe precision before adjustment. A missing decision does not establish equivalence.
+
+#caption[Two width-48 blocks, AdamW, 768 updates, batch size 32 and peak learning rate .003. Each evaluation has 128 paths per draw. The four-draw pilot is excluded. See notes/plant_pilot.md and notes/schedule_confirmation.md.]
+
+#pagebreak()
+#panel[Forecasts  /  32 paired draws per law][The gain shrinks when the actuator is visible]
+
+On each of Lag, Valve and Exchange, timed feedback beat SwiGLU on *all 32 draws* when only the sensor was measured. It also won all 32 comparisons of the increase from ordinary to long holds. Each adjusted sign probability was below 0.000002. The same six tests passed against both a GRU and feedback with the internal clock set to one.
+
+#let schedule = csv("../results/sweeps/schedule_means.csv", row-type: dictionary)
+#let scores(data, task, name, models, key) = {
+  (name,) + models.map(m => {
+    let r = data.find(x => x.task == "schedule_" + task and x.model == m)
+    assert(int(r.passed) == 32 and int(r.n) == 32)
+    dec(r.at(key), 4)
+  })
+}
+#let systems = (("lag", "Lag"), ("valve", "Valve"), ("exchange", "Exchange"), ("spring", "Spring"))
+#let variants = ("swiglu", "gru", "power", "affine", "liquid", "two_stage_both")
+#tab((1fr, auto, auto, auto, auto, auto, auto),
+  table.header([*Sensor*], [*SwiGLU*], [*GRU*], [*Timed GRU*], [*Affine*], [*Feedback*], [*Two-stage*]),
+  ..systems.map(p => scores(schedule, p.first() + "_hidden", p.last(), variants, "longer")).flatten()
+)
+#caption[Mean long-hold RMSE when the actuator is hidden. The two-stage model replaces both feedforward sublayers. All 5,760 fits passed ordinary accuracy checks. The independent replay matched all 966,131,712 stored prediction values exactly.]
+
+#graph("schedule_map", "The timed feedback advantage on Lag, Valve and Exchange vanishes when both states are visible. Two-stage also helps on the hidden oscillating system. Improvements in choosing an order are less reliable.")
+#caption[The same draws under different measurement schemes. The right column scores ordering decisions on the next page. Filled symbols require both a long-interval result and a result after subtracting the ordinary gap. Statistical intervals are unadjusted.]
+
+*Where the advantage ends.* With both states visible, SwiGLU had slightly lower mean error on all three. The drop in advantage from hidden to visible was 0.061, 0.088 and 0.040. Each drop passed both tests. A large SwiGLU error on one Valve draw increased the mean gain. Leaving out any one draw still gave a reduction of 55% to 67% on hidden Valve. All draws remain in the tests.
+
+*What part of the graft matters?* Compared with timed GRU, feedback won 22, 21 and 19 draws. None of the three comparisons passed. Against the timed affine model only Exchange separated. The experiments support an explicit clock in a recurrence. They leave the need for liquid feedback open. If a second call is affordable, two equal SwiGLU steps yielded 0.0296, 0.0315 and 0.0352. Two feedback steps yielded 0.0100, 0.0102 and 0.0123.
+
+#pagebreak()
+#panel[Decisions  /  Six possible orders][Which command should come first?]
+
+After eight commands, choose the order of three new levels. The model forecasts the final sensor value of all six orders, then takes the one closest to the target. It sees no future readings. In the primary test, try each attainable value once as the request. Divide the extra absolute error over the best choice by the span of the six true outcomes. A regret of 0.1 costs 10% of that span on average.
+
+#let choices = ("swiglu", "liquid", "two_stage_both")
+#let decision-head(a,b) = (
+  [], table.cell(colspan: 3, align: center)[*#a*], table.cell(colspan: 3, align: center)[*#b*],
+  [*Sensor*], [*SwiGLU*], [*Feedback*], [*Two-stage*], [*SwiGLU*], [*Feedback*], [*Two-stage*],
+)
+#tab((1fr, auto, auto, auto, auto, auto, auto),
+  table.header(..decision-head[Mean regret ↓][Within tolerance ↑]),
+  ..systems.map(p => {
+    let task = p.first() + "_hidden"
+    let cost = scores(schedule, task, p.last(), choices, "regret_longer")
+    let hits = choices.map(m => {
+      let r = schedule.find(x => x.task == "schedule_" + task and x.model == m)
+      dec((1-float(r.outside_longer)) * 100, 1) + "%"
+    })
+    cost + hits
+  }).flatten()
+)
+#caption[Long holds with hidden sensors. A hit means an error of at most 5% of the attainable span. Each draw contains 128 problems with six requests per problem.]
+
+#note[*The primary decision prediction failed.* Timed feedback won on 22, 23 and 27 of 32 draws on Lag, Valve and Exchange. None passed correction. On Spring the increase in regret was large enough to establish harm.]
+
+Two-stage reduced long-hold regret against SwiGLU on all three predicted systems. On Valve the reduction was 0.0692, with 31 wins. Subtracting its ordinary advantage left 0.0433 and 28 wins with adjusted $p=0.0539$. Neither Lag nor Exchange passed this second test either.
+
+== Changing who makes the requests
+
+The same six forecasts can answer any request. We integrated regret over two uniform distributions, one between the true extremes of each case and another on $[-0.3,0.3]$ for every case. The model never receives the true bounds. This follow-up reuses the fitted models and paths. It has its own 1,220 comparisons.
+
+#let requests = csv("../results/sweeps/request_means.csv", row-type: dictionary)
+#tab((1fr, auto, auto, auto, auto, auto, auto),
+  table.header(..decision-head[Within the attainable span][Fixed requests]),
+  ..systems.slice(0,2).map(p => {
+    let task = p.first() + "_hidden"
+    scores(requests, task, p.last(), choices, "within_longer") + scores(requests, task, "", choices, "fixed_longer").slice(1)
+  }).flatten()
+)
+#caption[Long-hold regret. This charges only avoidable error even when the requested value is impossible.]
+
+Two-stage passed both tests against SwiGLU on the fixed distribution. Within the span, it passed only on long holds. An exploratory split showed that about 67% of fixed requests fell beyond the attainable range and accounted for 73% of the reduction on each system. Choosing an extreme is often enough. On Valve, the fraction of incorrectly ranked pairs of orders fell from 16.2% to 6.2%.
+
+== When equations are an option
+
+A fitted second-order model with mode-dependent coefficients chose every order correctly on Lag, Exchange and Spring. On Valve it reached 0.0248 regret, and a quadratic regression on filtered commands achieved less than 0.0012. These systems reward knowledge of their physical structure. All methods have access to the same training histories.
+
+#caption[Protocols in notes/scheduling.md, notes/requests.md and notes/second_order.md. Explore the first case from every draw in results/sweeps/requests.html. The viewer runs offline.]
+
+#pagebreak()
+#panel[Measured histories  /  Frozen weights][What does recurrent memory contribute?]
+
+A spring can pass through the same position in either direction. Give each trained model eight measured readings. Offer two commands, 0.25 above and below the current reading after clipping the center to $[-0.75,0.75]$. Pick the one whose predicted endpoint is closer to the current position.
+
+#graph("history_choice", "In the illustrated case of a spring with a reading of 0.297, raising the command works better if moving downward. Holding the same last command, the wrong choice rate is 10.07 percent for SwiGLU, 2.25 percent for feedback and zero for the fitted equation.")
+#caption[The curves use the simulator. The last three commands are shown, with markers for observations. A dashed curve shows the result under the best action. Each of 32 draws contributes 128 pairs on the right.]
+
+== A test with an exact bound
+
+Change two commands while keeping the same current reading, modes, times and possible actions. If a pair with weights $w$ and $1-w$ needs opposite actions, a rule unable to tell the histories apart must be wrong with probability at least $min(w,1-w)$. Otherwise the bound is zero. Average over all pairs. For RMSE the bound is $B = sqrt(bb(E)[w(1-w)(Y_0-Y_1)^2])$, using the true outcomes for both histories and averaging over pairs and actions.
+
+In the primary design the final command can differ. Feedback beat both the forecast and regret bounds on each of Lag, Valve and Exchange in all 32 draws. SwiGLU also beat the regret bound on all three. Sharing the last command makes the pairs more alike and the bound harder to beat. Feedback now cleared both only on Spring. Its reduction in wrong directions versus SwiGLU there was 7.82 percentage points (95% interval 5.66 to 9.99). Subtracting the ordinary advantage left 7.04 points. Both comparisons passed. Timed GRU was competitive.
+
+== Give the model the other history's memory
+
+Keep each attention history in place and swap the incoming recurrent states across the two histories only at prediction time. On Spring with the last command fixed, mean feedback RMSE divided by $B$ rose from 0.77 to 1.84. The model relied on that state. On Lag, Valve and Exchange, the gain over SwiGLU with varying last commands came largely from errors common to the two histories. Feedback did not improve the accuracy of their difference.
+
+#caption[New histories on existing fits. See notes/history_transfer.md for matching weights, the state swap and 4,944 comparisons corrected together.]
+
+#pagebreak()
+#panel[Interpretation and sources][What the evidence can support]
+
+== Distinguishing related claims
+
+The published abstract of Paul, Jeevanayagam and Mathew describes replacing feedforward layers in an autoregressive language model with CfC. This placement already has precedent. We study the conditions under which including time in a recurrent sublayer changes performance at unfamiliar durations. The strict test pairs conditions on a shared physical system and includes an explicit clock in ordinary gated recurrence. We have no evidence here about language modeling.
+
+The family of liquid time-constant networks motivates letting the previous state affect the dynamics. The exponential update here holds learned coefficients constant within a step. Hasani and colleagues' CfC is a separate baseline. Linear recurrent units and selective state space models can carry information over many steps without nonlinear feedback from the prior recurrent state. The affine and two-stage controls test parts of this distinction inside the same attention blocks. They do not represent all possible alternatives.
+
+== Limits
+
+All comparisons concern small models, specific training budgets and the tested distribution shifts. New seeds on an old task validate repeatability. New response laws and held-out instruments answer different questions. Paired intervals describe variation over the stated experimental unit. Neither additional examples per fit nor repeated measurements from a single instrument give independent training draws. A failed comparison can reflect an accuracy threshold, low power, small effects or inconsistent signs. The full tables identify each failure.
+
+A longer duration per command changes how long the full sequence lasts. Splitting a command changes the input sequence and the number of evaluations. Making an internal state visible also changes supervision. The matched histories test what the models use at the point of correction. A one-step success does not certify stability of a controller or safety under repeated operation.
+
+== Selected sources
+
+#let source(url, name, topic) = block(above: 4pt,below: 4pt)[
+  #set text(size: 10.8pt)
+  #link(url)[#name] #h(4pt) #topic
+]
+#source("https://arxiv.org/abs/1706.03762")[Vaswani et al. (2017)][Attention Is All You Need.]
+#source("https://aclanthology.org/D14-1179/")[Cho et al. (2014)][Gated recurrent unit in an encoder–decoder.]
+#source("https://arxiv.org/abs/2002.05202")[Shazeer (2020)][Gated feedforward variants for Transformers.]
+#source("https://arxiv.org/abs/2108.12409")[Press, Smith and Lewis (2022)][Attention with linear biases.]
+#source("https://arxiv.org/abs/2006.04439")[Hasani et al. (2021)][Liquid time-constant networks.]
+#source("https://doi.org/10.1038/s42256-022-00556-7")[Hasani et al. (2022)][Closed-form continuous-time neural networks.]
+#source("https://proceedings.mlr.press/v202/orvieto23a.html")[Orvieto et al. (2023)][Linear recurrent units for long sequences.]
+#source("https://arxiv.org/abs/2312.00752")[Gu and Dao (2024)][Mamba and selective state spaces.]
+#source("https://doi.org/10.1177/18758967261494074")[Paul, Jeevanayagam and Mathew (2026)][CfC feedforward replacement. Abstract only.]
+
+#v(1fr)
+#caption[See notes/literature.md for the evidence available for each source. Results, task definitions and commands are indexed in notes/sweeps.md. The compact CSV files and dated protocols preserve the full panels. Training and verification costs are in results/telemetry/.]

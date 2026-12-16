@@ -3,6 +3,32 @@ import pytest
 
 from scripts import request_scores as r
 from scripts import request_contrasts as c
+from scripts.request_regions import regions
+
+
+def test_fixed_requests_can_miss_the_entire_attainable_interval():
+    for offset, width, fraction in [
+        (0, 0.5, 1),
+        (0, 0.15, 0.5),
+        (0.8, 0.1, 0),
+        (-0.8, 0.1, 0),
+        (0.3, 0.3, 0.5),
+    ]:
+        y = offset + np.linspace(-width, width, 6)[None, :]
+        p = -y
+        r = regions(y, p)
+        assert r["inside_mass"] == pytest.approx(fraction)
+        goals = np.linspace(-0.3, 0.3, 200001)
+        goals = (goals[:-1] + goals[1:]) / 2
+        err = abs(goals[:, None] - y)
+        chosen = abs(goals[:, None] - p).argmin(1)
+        regret = (err[np.arange(len(goals)), chosen] - err.min(1)) / (2 * width)
+        within = (y.min() <= goals) & (goals <= y.max())
+        for k, mask in (("inside", within), ("outside", ~within)):
+            assert r[k] == pytest.approx((regret * mask).mean(), abs=2e-5)
+        assert regions(y, y)["outside"] == 0
+    with pytest.raises(ValueError, match="Flat"):
+        regions(y * 0, p)
 
 
 def test_dense_quadrature_for_exact_risk_and_ties():
