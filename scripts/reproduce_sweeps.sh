@@ -126,6 +126,10 @@ python -m scripts.retro_contrasts
 python -m scripts.hold_contrasts
 python -m scripts.gain_probe
 python -m scripts.transient_bound
+python -m scripts.affine_obstruction
+python -m scripts.four_bounds originals
+python -m scripts.probe_curve
+python -m scripts.check_curve
 python -m scripts.flux_summary --compact
 python -m scripts.field_summary --compact
 python -m scripts.field_effects --compact

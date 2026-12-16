@@ -758,6 +758,57 @@ Each sensor follows one exponential filter or two in series. Its first rate lies
 #caption[See notes/gain_probe.md for the two mixtures, the continuous range proof, prior work in active diagnosis and the integer verification. The limit alone gives no guarantee for intermediate durations.]
 
 #pagebreak()
+#panel[Information in short commands  /  Calibration][Where a nonlinear decision is necessary]
+
+Predict the level at time 2.4 after a fresh unit step from rest in a known mode. The slowest devices are still changing. The command constraints and bounded reading errors are the same as before. We ask for worst-case absolute error below 0.05, over all allowed devices and measurement errors.
+
+== Four short holds are necessary and sufficient
+
+With three holds, two devices can give the same noisy readings and disagree by more than 0.23706 at 2.4. Even *given positive wiring*, a second pair forces error above 0.05168. Both results allow the experimenter to act on earlier readings. A further pair forces error above 0.03013 with four holds.
+
+Use the four commands on the preceding page in the query mode. Let $s$ be one if the last reading exceeds 0.09, and zero otherwise. Predict
+$ 0.22782 s + 0.64250 y_2 + 0.40846 y_3 + 1.45541 y_4. $
+At 37,092 rate combinations, the largest noiseless error is below 0.034474. A curvature bound covers rates in between. Adding the worst effects of measurement error gives at most *0.047952* over the entire family, including arbitrary half differences.
+
+== Why an encoder alone cannot get there
+
+Consider any four commands chosen in advance. Let $p,q$ be noiseless reading vectors from two particular averages, with $v=(q-p)/2$ from their half difference. We choose rates and mixture weights so that each entry of $p-0.31 q-0.69 v$ has magnitude below 0.00994 for every such program. Half this vector, called $e$, fits inside the allowed measurement errors.
+
+All three instruments can therefore supply readings satisfying the following identity.
+$ p-e = 0.31 (q+e) + 0.69 (v+e). $
+An affine function of the readings preserves the identity. Their future targets violate it by more than 0.11718. If the largest error is $r$, the discrepancy cannot exceed $r+0.31r+0.69r=2r$. At least one of the forecasts must miss by more than 0.05859.
+
+#note[In our ridge models the Transformer sees only the commands. It can make the coefficients arbitrarily complicated functions of the experiment. The forecast still multiplies those coefficients by the readings. The lower bound of *0.05859* holds regardless of model size or training time.]
+
+== What happened with actual trained weights?
+
+We shortened calibration from twelve readings to four and checked the resulting predictors for both modes. All 1,280 original fits missed the criterion. Even the best worst-case error exceeded 0.3334 with one update and 0.1340 with eight. A bank of 180 filters with a gain adjustment and noise penalty missed more narrowly with error above 0.05479.
+
+These figures concern the hardest allowed instrument, a different question from average performance on the training population. The lower bound constrains how a forecast uses its readings. It leaves open models that feed the readings into attention or choose a new command after each measurement.
+
+#caption[Bounds apply to the specified simulated family. Empirical readouts were rounded to five decimal places. See notes/transient_bound.md, notes/affine_obstruction.md and notes/four_forecasts.md for the mixtures, integer proofs and fixed evaluation protocol.]
+
+#pagebreak()
+#panel[Information in short commands  /  Extrapolation][Learning the entire response from short traces]
+
+Can we learn both the experiment and the forecast without any long training trajectories? Take three clean unit-step readings from each of 150 individual reference sensors. The last reading comes at 0.975. The learner knows that each reference has one or two stages and settles at one. It receives neither rates nor a label for the number of stages.
+
+#graph("probe_curve", "Clean measurements stop at 0.975. The fitted prediction on a new device meets the 0.05 error requirement throughout the interval from zero to 2.4.")
+#caption[The new instrument can combine any allowed sensors, including rates between those used in training. Tightening the time grid near the end reduces the cost of bounding every time between knots.]
+
+== What the learner does
+
+The distance $g$ from the limiting level satisfies $g_(k+2)=a g_(k+1)-b g_k$. Its value starts at one. The next three values give two equations for $a$ and $b$. A single exponential needs only one ratio. We use these recurrences to continue the reference traces.
+
+Choose four commands to separate averages from half differences. At 65 times, minimize the largest forecast error on the continued references plus the worst effect of measurement noise. Interpolate linearly between those times.
+
+On a new device apply 1, 1, −0.694 and 0.365 for 0.325 each. Use the last reading to classify the wiring with a threshold of 0.08790. A separate integer check certifies the rounded coefficients with measurement errors of up to 0.005.
+
+#note[After a restart, worst-case absolute error stays below *0.048725* for every time through 2.4. Superposition extends this guarantee to any number of holds in the same mode if the sum of absolute command changes, including the initial jump, is at most one.]
+
+#caption[This benchmark uses a physical model and clean references. The certificate covers the fitted rule, without assuming that the fitting procedure tolerates noisy references. See notes/probe_curve.md for the recurrence, prior work on Prony’s method and tests on signed paths.]
+
+#pagebreak()
 #panel[Interpretation and sources][What the evidence can support]
 
 == Distinguishing related claims

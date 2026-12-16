@@ -1625,6 +1625,36 @@ For the same mixture family, fix a mode, restart at rest and ask for the reading
 
 Use the four commands above in the query mode. Let $s$ be one for a positive average and zero for a half difference, as determined from the last noisy reading. Predict $.22782s+.64250y_2+.40846y_3+1.45541y_4$. A grid check with a curvature bound guarantees error below .047952 across **all** allowed mixtures, including the effect of .005 errors in the input readings. Another indistinguishable pair still forces error above .03013 for every strategy with four measurements, even with known positive gain. The exact four-command optimum remains open. This result concerns bounded errors and a specific question on a new path, with no feedback from its target.
 
+### Which part of the model must change?
+
+[Proof](affine_obstruction.md) · [Frozen test](four_forecasts.md) · [All 1,280 fits](../results/sweeps/four_originals/paired.csv) · [Per-mode witnesses](../results/sweeps/four_originals/forecasts.csv)
+
+For **any four commands fixed in advance**, a forecast that is affine in the measured readings risks error above .05859. A single decision about the gain, made from the last reading, suffices to escape that limit. These are worst-case absolute errors at duration 2.4 with bounded measurement errors. The lower bound leaves adaptive command selection open.
+
+This matters for the Transformers here. They transform the command sequence first. The ridge step then multiplies the readings by weights determined by these features. Even a perfect encoder cannot bring that whole class of readouts under .05. We constructed three devices for which the noisy readings of one equal a weighted average of the other two. Their future targets violate the same identity by more than .11718.
+
+| Forecast with the four specified commands | Lower bound on worst error | Upper bound |
+|---|---:|---:|
+| Best original network, single update | .33341 | .33463 |
+| Best original network, eight updates | .13408 | .13522 |
+| 180 filters, ordinary ridge | .12632 | .12746 |
+| Same filters, known gain and noise penalty | .05479 | .05575 |
+| Threshold on the last reading and three weighted readings | .04700 | .04796 |
+
+For each presentation, the first two rows take the minimum over fits after maximizing over the two possible modes. We also require a predictor to work on every allowed mixture. **All 1,280 original networks failed both presentations** after shortening calibration from twelve to four readings. In the last row, removing the gain adjustment gives a lower bound of .27482. All functions tested here use coefficients rounded to five decimal places. The constructive rule and lower bounds are statements about this sensor family. They do not certify real instruments.
+
+### The whole response from three samples per reference
+
+[Derivation](probe_curve.md) · [Fitting](../scripts/probe_curve.py) · [Integer verifier](../scripts/check_curve.py) · [All 65 bounds](../results/sweeps/probe_curve/bounds.csv) · [Signed path checks](../tests/test_probe_curve.py)
+
+![Short reference observations and uniform error after resetting a new sensor](../results/sweeps/probe_curve.png)
+
+Three clean samples from each of 150 elementary filters suffice to fit a four-command experiment and a readout for a new mixture or half difference. The last observation from a reference is at .975. The learner continues the residuals using a second-order recurrence, chooses commands to separate the wiring types and fits a robust readout at each desired time. It receives no individual rates or later labels.
+
+The new sensor sees four holds of length .325 with levels 1, 1, −.694 and .365 in the same mode. The final reading determines whether to include the fitted intercept. **Throughout the interval from 0 to 2.4 after a reset**, the fitted rule guarantees absolute error below .048725 in the noiseless response to a unit step. The guarantee covers all rates between grid points and errors up to .005 on each actual calibration reading. Superposition extends it to all fixed-mode paths with total variation at most one, counting the initial change from zero. The number of holds is unrestricted.
+
+The clean references, known order bound and steady-state gain are strong assumptions. This is a constructed example of extrapolation with a classical recurrence. The proof certifies the returned rule. It gives no estimate of how often a noisy training set or neural model would recover it.
+
 ### How far can the wiring change?
 
 [Protocol and proof](wiring.md) · [Per-draw bounds](../results/sweeps/wiring_fits.csv) · [1,872 adjusted tests](../results/sweeps/wiring_contrasts.csv) · [Calculated tolerances](wiring_tolerance.md)

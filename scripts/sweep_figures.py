@@ -12639,6 +12639,92 @@ def long_clocks():
     )
 
 
+def probe_curve():
+    folder = OUT / "probe_curve"
+    model = json.loads((folder / "model.json").read_text())
+    proof = json.loads((folder / "certificate.json").read_text())
+    rows = read(folder / "bounds.csv")
+    t = np.array([int(r["tick"]) for r in rows]) / 1000
+    interval = np.array([int(r["interval"]) for r in rows]) / proof["scale"]
+    vertices = np.array([int(r["upper"]) for r in rows]) / proof["scale"]
+    assert np.isclose(interval.max(), proof["worst"] / proof["scale"])
+    assert model["times"] == [int(r["tick"]) for r in rows]
+    fig = page(
+        "Forecasting the whole response from four readings",
+        "The learner sees clean examples only through 0.975. On a new mixture the four short holds end at 1.30. Restart before forecasting.",
+        h=6.5,
+    )
+    ax = fig.add_axes([0.080, 0.203, 0.373, 0.47])
+    ax.set_title("Three samples per reference", loc="left", fontsize=14, pad=16)
+    refs = np.loadtxt(folder / "references.csv", delimiter=",", skiprows=1)
+    assert refs.shape == (150, 3)
+    for n in range(3):
+        y = refs[:, n]
+        ax.scatter(
+            np.full(150, (n + 1) * 0.325), y, s=18, linewidths=0, color=INK, alpha=0.27
+        )
+    ax.axvspan(0.975, 2.4, color=RULE, alpha=0.33)
+    ax.text(
+        1.68,
+        0.52,
+        "No later targets\nsupplied",
+        ha="center",
+        va="center",
+        color=MUTED,
+        fontsize=11,
+    )
+    ax.set_xticks(
+        [0, 0.325, 0.65, 0.975, 1.6, 2.4], ["0", ".325", ".65", ".975", "1.6", "2.4"]
+    )
+    ax.set_ylim(-0.03, 1.03)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1], ["0", ".25", ".50", ".75", "1"])
+    right = fig.add_axes([0.567, 0.203, 0.392, 0.47])
+    right.set_title(
+        "Worst-case error bounds after restart", loc="left", fontsize=14, pad=16
+    )
+    right.axhline(0.05, color=WARM, linewidth=1.5, linestyle="--")
+    right.text(
+        0.045,
+        0.0518,
+        "Required error below .05",
+        fontsize=10.7,
+        color=WARM,
+        va="bottom",
+    )
+    right.stairs(
+        interval[1:], t, baseline=None, color=ACCENT, lw=2, label="Entire interval"
+    )
+    right.plot(t, vertices, color=INK, marker=".", ms=4, lw=0, label="At each knot")
+    right.set_ylim(-0.002, 0.061)
+    right.set_xticks(
+        np.linspace(0, 2.4, 7), ["0", ".4", ".8", "1.2", "1.6", "2.0", "2.4"]
+    )
+    right.set_yticks(
+        [0, 0.01, 0.02, 0.03, 0.04, 0.05], ["0", ".01", ".02", ".03", ".04", ".05"]
+    )
+    right.legend(
+        frameon=False,
+        fontsize=10.6,
+        loc="upper left",
+        bbox_to_anchor=(0.01, 0.82),
+        borderaxespad=0,
+    )
+    for item, label in [
+        (ax, "Time since the reference step"),
+        (right, "Time since the new step"),
+    ]:
+        item.set_xlim(-0.02, 2.43)
+        item.set_axisbelow(True)
+        item.grid(axis="y", color=RULE)
+        item.tick_params(pad=6)
+        item.set_xlabel(label, labelpad=9)
+    finish(
+        fig,
+        "probe_curve.png",
+        "All mixtures of the specified filters and their half differences. Each measurement can be off by .005. A finer time grid tightens the bound near 2.4.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -12648,6 +12734,7 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    probe_curve()
     long_clocks()
     teaching()
     gain_probe()
