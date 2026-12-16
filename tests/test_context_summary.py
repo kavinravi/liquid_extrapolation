@@ -16,9 +16,7 @@ def test_floor_and_qualification_verified_separately():
     measures(exact)
     measures(blind, True)
     assert exact["longer_beats_bound"] == 1 and exact["longer_ratio"] == 0
-    assert blind["longer_beats_bound"] == 0 and blind["longer_ratio"] == pytest.approx(
-        1.0
-    )
+    assert blind["longer_beats_bound"] == 0 and blind["longer_ratio"] == pytest.approx(1.0)
     assert blind["longer_swap_cost"] == pytest.approx(0.0)
     with pytest.raises(ValueError, match="Blind"):
         measures(exact, True)
@@ -32,9 +30,7 @@ def test_model_changes_are_allowed_but_inputs_must_match():
     from scripts.context_summary import same_inputs
 
     a = dict(
-        config=dict(
-            tasks=["example"], case_seed=None, seeds=[3], training={}, eval_size=128
-        ),
+        config=dict(tasks=["example"], case_seed=None, seeds=[3], training={}, eval_size=128),
         numpy="1",
         sources={"contexts/__init__.py": "a", "plants/__init__.py": "b"},
     )
@@ -43,3 +39,27 @@ def test_model_changes_are_allowed_but_inputs_must_match():
         same_inputs(a, a | dict(config=a["config"] | {"seeds": [6]}))
     with pytest.raises(ValueError, match="simulator"):
         same_inputs(a, a | dict(sources=a["sources"] | {"contexts/__init__.py": "bad"}))
+
+
+@pytest.mark.parametrize("name", ["course_pilot", "context_long"])
+def test_alternate_training_preserves_pilot_evaluation(name):
+    import json
+    from pathlib import Path
+    from scripts.context_summary import same_inputs
+
+    def get(n):
+        cfg = json.loads(Path(f"configs/{n}.json").read_text())
+        return dict(
+            config=cfg | {"case_seed": None},
+            numpy="1",
+            sources={"contexts/__init__.py": "a", "plants/__init__.py": "b"},
+        )
+
+    first, later = get("context_pilot"), get(name)
+    same_inputs(first, later, name)
+    later["config"]["training"]["steps"] += 1
+    with pytest.raises(ValueError, match="design"):
+        same_inputs(first, later, name)
+    later["config"]["models"]["swiglu"] = {}
+    with pytest.raises(ValueError, match="architecture"):
+        same_inputs(first, later, name)

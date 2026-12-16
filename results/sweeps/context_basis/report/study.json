@@ -1,0 +1,208 @@
+{
+  "identity": "fea0cb0f200e6ac83b73d30a1a2e481741bf9c8273a3800a9f6256885c5990c6",
+  "config": {
+    "eval_size": 512,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "ridge_swiglu",
+    "extra_sources": [
+      "plants/__init__.py",
+      "retime/__init__.py",
+      "grafts/__init__.py",
+      "hybrids/cells.py",
+      "dynamics/clock.py",
+      "notes/context_pilot.md",
+      "notes/plant_pilot.md",
+      "contexts/__init__.py",
+      "contexts/__main__.py",
+      "notes/context_basis.md"
+    ],
+    "tasks": [
+      "context_exchange",
+      "context_valve",
+      "context_lag",
+      "context_direct"
+    ],
+    "models": {
+      "ridge_swiglu": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "swiglu",
+          "rule": "ridge"
+        }
+      },
+      "ridge_gru": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "gru",
+          "rule": "ridge"
+        }
+      },
+      "ridge_liquid": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "liquid",
+          "rule": "ridge"
+        }
+      },
+      "ridge_affine": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "affine",
+          "rule": "ridge"
+        }
+      },
+      "ridge_two_stage_both": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "rule": "ridge"
+        }
+      },
+      "ridge_power": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          },
+          "rule": "ridge"
+        }
+      },
+      "ridge_liquid_const": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "liquid_const",
+          "rule": "ridge"
+        }
+      },
+      "ridge_cfc": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "cfc",
+          "rule": "ridge"
+        }
+      },
+      "ridge_low_rank": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "LowRank"
+            }
+          },
+          "rule": "ridge"
+        }
+      },
+      "ridge_standalone_gru": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "standalone_gru",
+          "rule": "ridge"
+        }
+      },
+      "ridge_standalone_liquid": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "standalone_liquid",
+          "rule": "ridge"
+        }
+      },
+      "match_swiglu": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "swiglu",
+          "rule": "match"
+        }
+      },
+      "match_gru": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "gru",
+          "rule": "match"
+        }
+      },
+      "match_liquid": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "liquid",
+          "rule": "match"
+        }
+      },
+      "match_affine": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "affine",
+          "rule": "match"
+        }
+      },
+      "match_two_stage_both": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "rule": "match"
+        }
+      }
+    },
+    "seeds": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "training": {
+      "width": 48,
+      "steps": 2048,
+      "warmup": 128,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 256,
+      "sha256": "03e48fd673eab2b370ae500e6eaca366192ccce858ba3e15c0cbb3fc5e43dae2"
+    },
+    "attempts.csv": {
+      "rows": 256,
+      "sha256": "03e48fd673eab2b370ae500e6eaca366192ccce858ba3e15c0cbb3fc5e43dae2"
+    },
+    "metrics.csv": {
+      "rows": 8960,
+      "sha256": "b7ff95865944b6d6c369a801b4b80f180c3d2b79896478eb0d185821b4dc4a6b"
+    },
+    "summary.csv": {
+      "rows": 64,
+      "sha256": "793bb20838c575dded114c7af9fe579e267deb70dc1e95d6ef944f44c7181a0e"
+    },
+    "paired.csv": {
+      "rows": 60,
+      "sha256": "1bab3260d9ab5c0653aa8b1afa4d4c70d9d3cc901c3b466ae1172677fdd61484"
+    },
+    "pairs.csv": {
+      "rows": 240,
+      "sha256": "851584b91ca5e1a6888cb749588cb02228cafdc544ee3741069c83c2b91bd434"
+    },
+    "curves.csv": {
+      "rows": 320,
+      "sha256": "f55727573143d48bebb5247a0ce676533850fca63fedfa5c007fd66b74c072b1"
+    }
+  }
+}

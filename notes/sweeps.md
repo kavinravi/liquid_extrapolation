@@ -973,6 +973,29 @@ These results motivate a narrow claim about how neural predictors use a known ti
 
 [All 480 fits](../results/sweeps/schedule_pilot/fits.csv) · [Means on all ten tasks](../results/sweeps/schedule_pilot/means.csv) · [Regression controls](../results/sweeps/schedule_pilot/filters.csv) · [Fitted dynamics](../results/sweeps/schedule_pilot/second_order.csv) · [Verified archive](../results/sweeps/schedule_pilot/ml2.json)
 
+### Holding one response fixed while erasing the memory of earlier commands
+
+The [command memory test](command_memory.md) changed the observed fraction of the delayed signal. On **Keep** the hidden actuator continued to evolve naturally. On **Reset** the hidden state at every switch was replaced by an equilibrium consistent with the same visible reading. The intervention preserves the response of the sensor from rest for every individual command and duration. It changes which histories can precede a switch, so the two trajectories need not have the same distribution. Models were trained separately in each condition.
+
+![All four draws for each sensor mixture, with and without a reset](../results/sweeps/command_memory.png)
+
+| Signal | State at switch | SwiGLU | Feedback | Two-stage in both | Feedback wins | Median reduction |
+|---|---|---:|---:|---:|---:|---:|
+| Lag, 100% delayed | Keep | .2557 | .0331 | .0306 | 4/4 | 58.3% |
+| Lag, 100% delayed | Reset | .0937 | .1005 | .0496 | 1/4 | −7.6% |
+| Valve, 100% delayed | Keep | .0908 | .0330 | .0303 | 4/4 | 63.0% |
+| Valve, 100% delayed | Reset | .0838 | .0863 | .0490 | 1/4 | −5.6% |
+| Lag, 75% delayed | Keep | .0351 | .0299 | .0323 | 3/4 | 13.9% |
+| Valve, 75% delayed | Keep | .0394 | .0428 | .0452 | 2/4 | −3.3% |
+
+Errors are means on Longer. A win in this pilot table counts only whether the feedback fit beat the ordinary Transformer on one draw. Percentages use each draw's own SwiGLU denominator. All 816 fits passed both ordinary checks, with exact replays. For fully delayed Lag the .7893 SwiGLU error on draw 74200 dominates the untrimmed mean. Removing that one pair for sensitivity gives .0778 versus .0350 on the other three. All four remain in the study. For the valve, the advantage on the fully delayed sensor fell from .0578 to −.0025 under reset. The same comparison after subtracting ordinary error went from .0510 to −.0021. On both laws the effect of the intervention had the predicted sign on all four draws for raw, scale-adjusted and excess error.
+
+Several details argue against a simple memory slogan. At the 75% mixture the gain after subtracting the ordinary gap was only .0005 on Lag and −.0071 on Valve. The actuator is still hidden. At the exact cancellation of the hidden term (50% on Lag), feedback gave .0242 against .0167. Two-stage remained useful at full delay even **after reset**. Time-dependent response inside a single hold and memory across switches can matter separately. Additional substeps on Reset can be hard because training almost never repeats the previous continuous command, while splitting one hold does so every time.
+
+The [next rule](response_rule.md) makes a concrete prediction from ordinary training histories alone. Fit a linear filter on the command sequence. Choose feedback only if the previous command has at least a 25% stronger effect than the current command and there is little reversal in the remaining tail. The precise test uses a strict inequality. On the 768 [prospective choices](../results/sweeps/response_predictions.csv), this selects feedback for all 64 Keep 95 cases but only one of 64 Keep 85 cases. These predictions were fixed before training. They can be wrong even if feedback has a lower overall mean.
+
+[All seed results](../results/sweeps/memory_pilot/fits.csv) · [All means](../results/sweeps/memory_pilot/means.csv) · [Pilot filter coefficients](../results/sweeps/response_pilots.csv)
+
 ## Can the simulator result predict a recorded response?
 
 [Split and timings](array_data.md) · [Methods locked before test](array_confirmation.md) · [Full table](../results/sweeps/array_contrasts.csv) · [Fixed regressions](../results/sweeps/array_response_test.csv)
@@ -1009,6 +1032,59 @@ Of 1,728 direct fits, 1,700 passed the ordinary validation check. Every forecast
 **Application check.** The radial regression chosen by validation achieved .3117 and .1185 on the later events. Every neural mean was worse. The gaps to the best direct configuration were .0265 and .0900. Only the latter met the prespecified effect size. The first gap persisted in 23 draws out of 24 and under every one-group omission. Neither neural method had a practical advantage over this fixed-schedule predictor. The recordings test a very particular forecast with known settings and a single change. They do not support a general recommendation to replace a Transformer's feedforward layer.
 
 [One-step fits](../results/sweeps/array_eval/fits.csv) · [Direct fits](../results/sweeps/response_eval/fits.csv) · [Direct means](../results/sweeps/response_eval/means.csv) · [First calibration](array_calibration.md) · [Second calibration](response_calibration.md) · [All hypotheses](array_confirmation.md)
+
+## Can one trained Transformer use twelve observations from a new device?
+
+In the [first calibration experiment](context_pilot.md), one model had to generalize across the devices of a given family. Every training episode used an independently drawn system, for 65,536 systems in all. Each test device had a twin. Both faced the same commands, timings, rates and noise. Only the meaning of a switch differed. The setting that made one actuate quickly made the other actuate slowly. Each returned twelve noisy readings. After restarting the device from rest, the predictor saw new commands, including their durations. It had to forecast twelve readings without seeing any of those outcomes.
+
+If it disregards the calibration, it must issue the same forecast for the twins. Even an oracle given both possible outcomes $a,b$ could then do no better than their midpoint. The RMS of $(a-b)/2$ is an exact lower bound on that model's RMSE over the paired test set. Crossing it establishes useful use of calibration. Missing it can mean poor simulation even if the model uses some information. **Substituting the opposite device's calibration** offers a second check. This swaps the two predictions exactly because every other input agrees.
+
+![First calibration pair and error for every trained model given readings](../results/sweeps/calibration_pairs.png)
+
+### The delay changed whether the models learned from the readings
+
+All **56 of 56** unblinded neural fits crossed the Longer bound on Direct and passed the ordinary error gate. On the three delayed measurements **0 of 168** crossed that bound and **0 of 168** passed the gate. The price of the wrong calibration was .223 to .347 RMSE at Direct. For every delayed fit the magnitude of the change was below .00048. Both explicitly blinded controls respected the lower bound in every condition. None qualified. These counts summarize 14 architectures on four shared training draws per family. They give four independent draws per architecture.
+
+| Longer, mean RMSE | Blind floor | SwiGLU | Feedback | Power GRU | Two stages in both | Nearest of 180 | Informed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Direct | .1858 | .1243 | .0540 | .0429 | .0574 | .0351 | .0070 |
+| Lag | .1494 | .1924 | .1667 | .1643 | .1638 | .0308 | .0072 |
+| Valve | .1484 | .1898 | .1649 | .1628 | .1627 | .0468 | .0071 |
+| Exchange | .1355 | .1706 | .1497 | .1474 | .1480 | .0443 | .0058 |
+
+The [numerical comparisons](context_controls.md) rule out an information deficit as a sufficient explanation. On these same episodes, a fixed menu of 180 systems using the measured calibration picked a good forecast without being told which family it was modeling. The informed estimator also knew the family, parameter distribution and noise scale. It approximated an average over the posterior. It serves as a reference for the cost of lacking that knowledge.
+
+On Lag, feedback reduced mean error from .1924 to .1667 without ever passing the capability test. That distinction matters when interpreting an aggregate win. The four pilot draws test a limited training budget. [Training changes](course_pilot.md) and [learning an explicit basis](context_basis.md) reuse these draws for diagnosis. The [prospective test on combined instruments](blend_forecasts.md) was fixed before reading neural pilot scores.
+
+[All fits](../results/sweeps/context_pilot/fits.csv) · [Means](../results/sweeps/context_pilot/means.csv) · [Calibration estimates](../results/sweeps/context_pilot_controls.csv) · [Related work](context_prior.md)
+
+### The calibration method and the clock solve different problems
+
+On the same four training draws and the same 256 test pairs per draw, make a Transformer predict **sixteen possible response features** from the history of commands alone. For each new device, use twelve earlier measurements to choose a combination. Start the physical system from rest on the new commands and use the same combination to forecast. In [Ridge](context_basis.md) the combination comes from least squares with a fixed ridge penalty. In Match it is a softmax on the calibration errors of sixteen learned trajectories. Both methods learn from errors on future responses of other devices during training. Neither takes a gradient step during the test.
+
+![Paired floor crossings and response errors for five different Transformer sublayers](../results/sweeps/calibration_basis.png)
+
+All **176 Ridge fits** passed the ordinary qualification gate, including the ordinary SwiGLU Transformer. All 132 Ridge fits on the three delayed families beat the blind floor at ordinary and mildly increased durations. At Longer, the ordinary Transformer dropped from 12 of 12 to **0 of 12**. Replacing its feedforward sublayer with a GRU, timed affine update or feedback restored **12 of 12**. CfC qualified in all twelve and beat the floor in eight. With two equal substeps, even ordinary SwiGLU beat the bound in all twelve. Uneven substeps also restored the crossings. This is a boundary on the update budget as well as on the response law. With Match just 7 of 80 fits qualified. Those seven were on Direct.
+
+| Ridge encoder | Ordinary | Longer | Increase | Equal halves | Uneven | Wrong history at Longer | ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| SwiGLU | .0484 | .1751 | .1267 | .1053 | .1034 | .3321 | .65 |
+| GRU | .0223 | .0893 | .0670 | .0392 | .0541 | .2502 | .76 |
+| Power GRU | .0215 | .0604 | .0389 | .0371 | .0484 | .2878 | 1.52 |
+| Feedback | .0212 | .0633 | .0421 | .0365 | .0498 | .2918 | 1.46 |
+| Fixed-clock feedback | .0230 | .0852 | .0622 | .0402 | .0554 | .2555 | 1.45 |
+| Affine | .0292 | .0606 | .0314 | .0520 | .0532 | .3013 | 1.15 |
+| Two stages in both blocks | .0211 | **.0434** | .0222 | .0368 | .0386 | .2807 | 1.36 |
+| Standalone GRU | .0298 | .1228 | .0930 | .0510 | .0618 | .2770 | .40 |
+| Standalone feedback | **.0170** | .0520 | .0350 | **.0294** | **.0379** | .2807 | 1.12 |
+
+Arithmetic means over Lag, Valve and Exchange and four shared draws. Latency averages the median of 25 synchronized measurements of a single ordinary 12-reading calibration and 12-command forecast per trained model on ML2. It includes the readout solve. No claim of equal speed or a direct measurement of the cost of subdivision follows. This table concerns the delayed forecasts. On the direct actuator, affine had .0239 and the two-stage model .0302 at Longer.
+
+The ordinary Transformer **did use the history** even on the failing Longer grid. Substituting the other device's readings took mean error from .1751 to .3321. The mean RMSE of the pair midpoint, .1425, already approached the entire blind bound. The RMSE of the half difference was another .1013. For the two-stage Transformer these components fell to .0338 and .0272. The earlier failures with direct prompting had a different signature, minimal sensitivity to swapping histories.
+
+**Why stop short of a claim specific to liquid dynamics?** The best mean on longer delayed forecasts came from a two-stage cell using two successive affine scans. Its second scan sees the first scan's state. Power GRU and an affine cell tied or edged the single feedback graft in mean error. A standalone feedback network also beat the feedback Transformer. Finally, the fixed bank of 180 simulations reached .0407 on the same twelve delayed comparisons. It lost slightly to the two-stage model on Exchange (.0443 vs .0392) and Valve (.0468 vs .0450), and won on Lag (.0308 vs .0459). The physics-informed estimator was stronger still. A useful property of the learned basis is that the weights of a combination can be negative. The [fresh test on new measurements](blend_forecasts.md) asks when this matters.
+
+[All 256 fits and repeated numerical comparisons](../results/sweeps/context_basis/fits.csv) · [All means](../results/sweeps/context_basis/means.csv) · [Models](../basisfit/__init__.py)
 
 ## Where to place the recurrence
 

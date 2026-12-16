@@ -74,8 +74,10 @@ python -m scripts.graft_replication
 python -m scripts.graft_cost_report
 python -m scripts.held_summary
 python -m scripts.schedule_contrasts
+python -m scripts.response_contrasts
 python -m scripts.array_contrasts
 python -m scripts.voltage_contrasts
+python -m scripts.gap_contrasts
 python -m scripts.context_summary
 python -m scripts.blend_contrasts
 python -m scripts.curves_identification_summary

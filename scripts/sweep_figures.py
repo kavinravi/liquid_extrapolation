@@ -9463,6 +9463,307 @@ def recordings():
     )
 
 
+def calibration_pairs():
+    from contexts import COUNT, META, episodes
+
+    x, y = episodes("lag", 75087, 512)["longer"]
+    cal = x[:2, 0, :META].reshape(2, COUNT, 4).numpy()
+    assert np.array_equal(cal[0, :, [0, 1, 3]], cal[1, :, [0, 1, 3]])
+    assert np.array_equal(x[0, :, META:], x[1, :, META:])
+    future = y[:2, :, 0].numpy()
+    fig = page(
+        "Can twelve readings tell two devices apart?",
+        "Paired simulations share every command and duration. The same switch setting speeds up one device and slows the other.",
+        h=6.5,
+    )
+    ax = fig.add_axes([0.07, 0.235, 0.402, 0.437])
+    ax.set_title("One pair with a delayed sensor", loc="left", pad=21, fontsize=14)
+    ax.axvspan(0, 12.45, fc="#EFF4F6")
+    ax.set_xlim(0.4, 26.45)
+    ax.set_ylim(-0.61, 0.695)
+    ax.set_yticks(np.arange(-0.6, 0.61, 0.3))
+    ax.set_xticks([1, 6, 12, 15, 20, 26], ["1", "6", "12", "1", "6", "12"])
+    ax.set_xlabel("Command number on each path", labelpad=9)
+    ax.axhline(0, color=RULE, lw=1.1)
+    ax.text(6.4, 0.568, "Observed", color=MUTED, ha="center", weight="bold")
+    ax.text(20.5, 0.568, "To predict", color=MUTED, ha="center", weight="bold")
+    for i, (col, mk) in enumerate(((INK, "o"), (WARM, "^"))):
+        ax.plot(
+            np.arange(1, 13),
+            cal[i, :, 2],
+            lw=1.9,
+            color=col,
+            marker=mk,
+            ms=4,
+            label=f"Device {i + 1}",
+        )
+        ax.plot(np.arange(15, 27), future[i], lw=1.9, color=col, marker=mk, ms=4)
+    ax.axvline(13.6, ls=":", lw=1.5, color=MUTED)
+    ax.text(
+        13.6,
+        -0.53,
+        "Reset",
+        ha="center",
+        color=MUTED,
+        fontsize=10,
+        bbox={"fc": "white", "ec": "none", "pad": 1},
+    )
+    ax.legend(loc="lower left", frameon=False, fontsize=10)
+    ax = fig.add_axes([0.587, 0.235, 0.367, 0.437])
+    ax.set_title("Error on longer commands", loc="left", pad=21, fontsize=14)
+    rows = read(OUT / "context_pilot" / "fits.csv")
+    ax.set_xlim(0, 1.56)
+    ax.set_xticks(
+        [0, 0.25, 0.5, 0.75, 1, 1.25], ["0%", "25%", "50%", "75%", "100%", "125%"]
+    )
+    ax.set_xlabel("RMSE relative to the best possible blind forecast", labelpad=9)
+    ax.axvspan(0, 1, color="#EFF7F6")
+    ax.axvline(1, color=WARM, lw=1.6, ls=(0, (3, 3)))
+    kinds = ["Direct", "Lag", "Valve", "Exchange"]
+    ax.set_yticks(range(4), kinds)
+    ax.set_ylim(3.6, -0.55)
+    for i, k in enumerate(kinds):
+        block = [r for r in rows if r["task"] == "context_" + k.lower()]
+        values = [
+            float(r["longer_ratio"])
+            for r in block
+            if not r["model"].startswith(("blind_", "dictionary", "informed"))
+        ]
+        ref = [float(r["longer_ratio"]) for r in block if r["model"] == "dictionary"]
+        assert len(values) == 56 and len(ref) == 4
+        hits = sum(v < 1 for v in values)
+        assert hits == (56 if not i else 0)
+        ax.plot([0.005, 1.3], [i, i], color=RULE, lw=1)
+        ax.scatter(
+            values,
+            i + np.random.default_rng(23).uniform(-0.215, 0.215, len(values)),
+            s=18,
+            alpha=0.55,
+            color=INK,
+            lw=0,
+            label=None if i else "Transformer fits",
+        )
+        ax.scatter(
+            ref,
+            i + np.linspace(-0.16, 0.16, 4),
+            s=24,
+            color=ACCENT,
+            marker="D",
+            lw=0,
+            label=None if i else "Closest of 180 systems",
+        )
+        ax.text(
+            1.55,
+            i,
+            f"{hits}/56",
+            ha="right",
+            va="center",
+            fontsize=11,
+            weight="bold",
+            color=ACCENT if hits else MUTED,
+        )
+    ax.legend(
+        loc="upper left",
+        bbox_to_anchor=(0, -0.225),
+        frameon=False,
+        ncol=2,
+        fontsize=10,
+        handlelength=1.1,
+        columnspacing=2.7,
+    )
+    finish(
+        fig,
+        "calibration_pairs.png",
+        "Left shows the first Lag pair. Right shows 14 prompt models × 4 training draws. Counts give fits below the blind error floor.",
+    )
+
+
+def command_memory():
+    rows = read(OUT / "memory_pilot" / "fits.csv")
+    pairs = {(r["task"], r["model"], int(r["seed"])): float(r["longer"]) for r in rows}
+    assert len(pairs) == len(rows) == 816 and all(r["passed"] == "1" for r in rows)
+    fig = page(
+        "A delayed reading alone did not predict the gain",
+        "Lower error with one feedback update versus SwiGLU    /    each small point is a training draw    /    bars show medians",
+        6.55,
+    )
+    for j, (law, title) in enumerate(
+        (("lag", "Linear actuator"), ("valve", "Nonlinear valve"))
+    ):
+        ax = fig.add_axes([0.086 + 0.467 * j, 0.236, 0.39, 0.446])
+        ax.set_title(title, loc="left", fontsize=14, pad=18)
+        ax.set_xlim(-10, 110)
+        ax.set_ylim(-151, 108)
+        ax.axhspan(0, 108, color="#EBF6F4")
+        ax.grid(axis="y", color=RULE, lw=0.9)
+        ax.axhline(0, lw=1.2, color=INK)
+        ax.set_xticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
+        ax.set_xlabel("Fraction of sensor in the measurement", labelpad=9)
+        ticks = [-150, -100, -50, 0, 50, 100]
+        ax.set_yticks(ticks, [f"{v:+d}%" if v else "Tied" for v in ticks])
+        for mode, color, offset, mark in (
+            ("keep", ACCENT, -3, "o"),
+            ("reset", WARM, 3, "D"),
+        ):
+            for d in (0, 25, 50, 75, 100):
+                same = d == 0 or law == "lag" and d == 50
+                if same and mode == "reset":
+                    continue
+                t = f"mixsensor_{law}_{mode}{d}"
+                gains = np.array(
+                    [
+                        100 * (1 - pairs[t, "liquid", s] / pairs[t, "swiglu", s])
+                        for s in range(74198, 74202)
+                    ]
+                )
+                assert min(gains) > -150
+                x = d + (0 if same else offset)
+                ax.scatter(
+                    x + np.linspace(-1.6, 1.6, 4),
+                    gains,
+                    marker=mark,
+                    color=color,
+                    alpha=0.69,
+                    lw=0,
+                    s=31,
+                    label=mode.title() if d == 25 else None,
+                    zorder=3,
+                )
+                ax.plot(
+                    [x - 2.5, x + 2.5],
+                    [np.median(gains)] * 2,
+                    color=color,
+                    lw=3.4,
+                    solid_capstyle="butt",
+                    zorder=4,
+                )
+        if j == 0:
+            ax.legend(
+                ncol=2, loc="upper left", frameon=False, fontsize=11, handlelength=1.2
+            )
+        else:
+            ax.text(
+                0.025,
+                0.92,
+                "Feedback helps",
+                transform=ax.transAxes,
+                va="top",
+                weight="bold",
+                color=ACCENT,
+            )
+            ax.text(
+                0.025,
+                0.062,
+                "SwiGLU helps",
+                transform=ax.transAxes,
+                va="bottom",
+                weight="bold",
+                color=MUTED,
+            )
+    finish(
+        fig,
+        "command_memory.png",
+        "Reset erases hidden state at each switch. Identical cases appear once at 0% in both plots and at 50% in the linear case.",
+    )
+
+
+def calibration_basis():
+    from statistics import fmean
+
+    tables = {}
+    for study in ("context_pilot", "context_basis"):
+        for r in read(OUT / study / "fits.csv"):
+            if r["task"] != "context_direct" and r["model"] not in (
+                "informed",
+                "dictionary",
+            ):
+                tables.setdefault(r["model"], []).append(r)
+    assert all(len(v) == 12 for v in tables.values())
+
+    def avg(m, key):
+        return fmean(float(r[key]) for r in tables[m])
+
+    fig = page(
+        "Which Transformers can use calibration on longer commands?",
+        "Three delayed systems    /    four training draws each    /    12 earlier measurements    /    12 new commands from rest",
+        6.8,
+    )
+    labels = [
+        ("swiglu", "SwiGLU", INK, "o"),
+        ("gru", "GRU", "#76609A", "^"),
+        ("affine", "Affine", MUTED, "v"),
+        ("liquid", "Feedback", WARM, "D"),
+        ("two_stage_both", "Two-stage ×2", ACCENT, "s"),
+    ]
+    ax = fig.add_axes([0.14, 0.239, 0.352, 0.434])
+    ax.set_title("Fits below the blind error floor", loc="left", pad=20, fontsize=14)
+    counts = []
+    for m, _, _, _ in labels:
+        counts.append(
+            [
+                sum(int(r[g + "_beats_bound"]) for r in tables[p + m])
+                for p, g in (
+                    ("", "longer"),
+                    ("match_", "longer"),
+                    ("ridge_", "longer"),
+                    ("ridge_", "equal"),
+                )
+            ]
+        )
+    assert counts == [[0, 0, 0, 12]] + [[0, 0, 12, 12]] * 4
+    for j, row in enumerate(counts):
+        for i, n in enumerate(row):
+            ax.add_patch(
+                plt.Rectangle(
+                    (i - 0.48, j - 0.47), 0.96, 0.94, fc=ACCENT if n else "#EEF2F5"
+                )
+            )
+            ax.text(
+                i,
+                j,
+                f"{n}/12",
+                ha="center",
+                va="center",
+                weight="bold",
+                color="white" if n else MUTED,
+                fontsize=12,
+            )
+    ax.set_ylim(4.5, -0.5)
+    ax.set_xlim(-0.5, 3.5)
+    ax.set_xticks(range(4), ["Prompt", "Match", "Ridge", "Ridge\n2 updates"])
+    ax.set_yticks(range(5), [l for _, l, _, _ in labels])
+    ax.tick_params(axis="both", pad=8)
+    ax.spines["bottom"].set_visible(False)
+    ax = fig.add_axes([0.566, 0.239, 0.385, 0.434])
+    ax.set_title("Ridge with one update per command", loc="left", pad=20, fontsize=14)
+    ax.set_xticks(range(3), ["Ordinary", "Mild", "Longer"])
+    ax.set_yticks([0, 0.05, 0.10, 0.15, 0.20], ["0", ".05", ".10", ".15", ".20"])
+    ax.set_xlim(-0.12, 2.92)
+    ax.set_ylim(0, 0.203)
+    ax.grid(axis="y", color=RULE)
+    ax.set_axisbelow(True)
+    ax.tick_params(pad=7)
+
+    def path(m, metric):
+        return [avg("ridge_" + m, k + "_" + metric) for k in ("id", "mild", "longer")]
+
+    blind = path("swiglu", "floor")
+    ax.plot(range(3), blind, color=MUTED, lw=1.7, ls=(0, (3, 3)))
+    ax.text(2.1, blind[-1], "Blind floor", color=MUTED, fontsize=10, va="center")
+    for m, l, c, mk in labels:
+        if m == "affine":
+            continue
+        p = path(m, "rmse")
+        ax.plot(range(3), p, color=c, marker=mk, lw=2.4, ms=6)
+        ax.text(2.1, p[-1], l, color=c, va="center", fontsize=10, weight="bold")
+    ax.text(0, 0.195, "Mean RMSE", fontsize=10, va="top", color=MUTED)
+    finish(
+        fig,
+        "calibration_basis.png",
+        "Left uses the same long commands throughout. Two updates split each one in half. Match averages learned responses. Ridge fits a combination.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -9472,6 +9773,9 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    calibration_basis()
+    command_memory()
+    calibration_pairs()
     recordings()
     graft_cost()
     graft()

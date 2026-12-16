@@ -1,0 +1,115 @@
+{
+  "tasks": [
+    "course912_exchange_lead",
+    "course912_exchange_inputs",
+    "course912_exchange_targets",
+    "course912_exchange_gain",
+    "course912_exchange_shuffle",
+    "course912_exchange_source",
+    "course912_exchange_abrupt",
+    "course912_exchange_random",
+    "course912_valve_lead",
+    "course912_valve_inputs",
+    "course912_valve_targets",
+    "course912_valve_gain",
+    "course912_valve_shuffle",
+    "course912_valve_source",
+    "course912_valve_abrupt",
+    "course912_valve_random",
+    "course912_lag_lead",
+    "course912_lag_inputs",
+    "course912_lag_targets",
+    "course912_lag_gain",
+    "course912_lag_shuffle",
+    "course912_lag_source",
+    "course912_lag_abrupt",
+    "course912_lag_random",
+    "course912_direct_lead",
+    "course912_direct_inputs",
+    "course912_direct_targets",
+    "course912_direct_gain",
+    "course912_direct_shuffle"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "gru"
+      }
+    },
+    "power": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": {
+          "factory": "retime:retime",
+          "kwargs": {
+            "rule": "power"
+          }
+        }
+      }
+    },
+    "affine": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "affine"
+      }
+    },
+    "liquid": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "liquid"
+      }
+    },
+    "liquid_const": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "liquid_const"
+      }
+    },
+    "two_stage_both": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": {
+          "factory": "hybrids.cells:hybrid",
+          "kwargs": {
+            "kind": "TwoStage",
+            "placement": "both"
+          }
+        }
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    75087,
+    75088,
+    75089,
+    75090
+  ],
+  "eval_size": 512,
+  "training": {
+    "width": 48,
+    "steps": 2048,
+    "batch_size": 32,
+    "warmup": 128,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "plants/__init__.py",
+    "retime/__init__.py",
+    "grafts/__init__.py",
+    "hybrids/cells.py",
+    "dynamics/clock.py",
+    "notes/context_pilot.md",
+    "notes/plant_pilot.md",
+    "curricula/__init__.py",
+    "curricula/__main__.py",
+    "notes/course_pilot.md"
+  ]
+}

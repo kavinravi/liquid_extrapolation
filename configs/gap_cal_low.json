@@ -1,0 +1,294 @@
+{
+  "tasks": [
+    "gap_cal"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "gru"
+      }
+    },
+    "power": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": {
+          "factory": "retime:retime",
+          "kwargs": {
+            "rule": "power"
+          }
+        }
+      }
+    },
+    "affine": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "affine"
+      }
+    },
+    "liquid": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "liquid"
+      }
+    },
+    "liquid_const": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "liquid_const"
+      }
+    },
+    "two_stage_both": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": {
+          "factory": "hybrids.cells:hybrid",
+          "kwargs": {
+            "kind": "TwoStage",
+            "placement": "both"
+          }
+        }
+      }
+    },
+    "blind_liquid": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "liquid",
+        "blind": true
+      }
+    },
+    "fixed_swiglu": {
+      "factory": "voltages.response:Response",
+      "kwargs": {
+        "spec": "swiglu",
+        "rule": "fixed"
+      }
+    },
+    "fixed_liquid": {
+      "factory": "voltages.response:Response",
+      "kwargs": {
+        "spec": "liquid",
+        "rule": "fixed"
+      }
+    },
+    "fixed_gru": {
+      "factory": "voltages.response:Response",
+      "kwargs": {
+        "spec": "gru",
+        "rule": "fixed"
+      }
+    },
+    "fixed_affine": {
+      "factory": "voltages.response:Response",
+      "kwargs": {
+        "spec": "affine",
+        "rule": "fixed"
+      }
+    },
+    "fixed_two_stage_both": {
+      "factory": "voltages.response:Response",
+      "kwargs": {
+        "spec": {
+          "factory": "hybrids.cells:hybrid",
+          "kwargs": {
+            "kind": "TwoStage",
+            "placement": "both"
+          }
+        },
+        "rule": "fixed"
+      }
+    },
+    "fixed_mlp": {
+      "factory": "voltages.response:Response",
+      "kwargs": {
+        "spec": "mlp",
+        "rule": "fixed"
+      }
+    },
+    "project_swiglu": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "swiglu",
+        "rule": "project"
+      }
+    },
+    "project_gru": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "gru",
+        "rule": "project"
+      }
+    },
+    "project_power": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": {
+          "factory": "retime:retime",
+          "kwargs": {
+            "rule": "power"
+          }
+        },
+        "rule": "project"
+      }
+    },
+    "project_affine": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "affine",
+        "rule": "project"
+      }
+    },
+    "project_liquid": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "liquid",
+        "rule": "project"
+      }
+    },
+    "project_liquid_const": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "liquid_const",
+        "rule": "project"
+      }
+    },
+    "project_two_stage_both": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": {
+          "factory": "hybrids.cells:hybrid",
+          "kwargs": {
+            "kind": "TwoStage",
+            "placement": "both"
+          }
+        },
+        "rule": "project"
+      }
+    },
+    "project_standalone_gru": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "standalone_gru",
+        "rule": "project"
+      }
+    },
+    "project_standalone_liquid": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "standalone_liquid",
+        "rule": "project"
+      }
+    },
+    "ridge_swiglu": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "swiglu",
+        "rule": "ridge"
+      }
+    },
+    "ridge_gru": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "gru",
+        "rule": "ridge"
+      }
+    },
+    "ridge_power": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": {
+          "factory": "retime:retime",
+          "kwargs": {
+            "rule": "power"
+          }
+        },
+        "rule": "ridge"
+      }
+    },
+    "ridge_affine": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "affine",
+        "rule": "ridge"
+      }
+    },
+    "ridge_liquid": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "liquid",
+        "rule": "ridge"
+      }
+    },
+    "ridge_liquid_const": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "liquid_const",
+        "rule": "ridge"
+      }
+    },
+    "ridge_two_stage_both": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": {
+          "factory": "hybrids.cells:hybrid",
+          "kwargs": {
+            "kind": "TwoStage",
+            "placement": "both"
+          }
+        },
+        "rule": "ridge"
+      }
+    },
+    "ridge_standalone_gru": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "standalone_gru",
+        "rule": "ridge"
+      }
+    },
+    "ridge_standalone_liquid": {
+      "factory": "differentials.models:Trace",
+      "kwargs": {
+        "spec": "standalone_liquid",
+        "rule": "ridge"
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    86043,
+    86044,
+    86045,
+    86046
+  ],
+  "eval_size": 4720,
+  "training": {
+    "width": 48,
+    "steps": 1536,
+    "batch_size": 32,
+    "warmup": 96,
+    "learning_rate": 0.001
+  },
+  "extra_sources": [
+    "plants/__init__.py",
+    "retime/__init__.py",
+    "grafts/__init__.py",
+    "hybrids/cells.py",
+    "dynamics/clock.py",
+    "notes/pulse_data.md",
+    "notes/pulse_calibration.md",
+    "contexts/__init__.py",
+    "contexts/__main__.py",
+    "basisfit/__init__.py",
+    "notes/context_basis.md",
+    "notes/gap_data.md",
+    "notes/gap_calibration.md"
+  ],
+  "eval_batch": 512
+}

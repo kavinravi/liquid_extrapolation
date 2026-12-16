@@ -1,0 +1,89 @@
+{
+  "tasks": [
+    "responsecurve_lag_keep75",
+    "responsecurve_lag_keep85",
+    "responsecurve_lag_keep95",
+    "responsecurve_lag_keep100",
+    "responsecurve_lag_half",
+    "responsecurve_lag_reset100",
+    "responsecurve_valve_keep75",
+    "responsecurve_valve_keep85",
+    "responsecurve_valve_keep95",
+    "responsecurve_valve_keep100",
+    "responsecurve_valve_half",
+    "responsecurve_valve_reset100",
+    "responsecurve_chain_first",
+    "responsecurve_chain_second",
+    "responsecurve_chain_third",
+    "responsecurve_chain_average",
+    "responsecurve_chain_difference",
+    "responsecurve_chain_reset"
+  ],
+  "models": {
+    "swiglu": "swiglu",
+    "gru": "gru",
+    "power": {
+      "factory": "retime:retime",
+      "kwargs": {
+        "rule": "power"
+      }
+    },
+    "affine": "affine",
+    "liquid": "liquid",
+    "liquid_const": "liquid_const",
+    "low_rank": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "LowRank"
+      }
+    },
+    "two_stage_both": {
+      "factory": "hybrids.cells:hybrid",
+      "kwargs": {
+        "kind": "TwoStage",
+        "placement": "both"
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    106189,
+    106190,
+    106191,
+    106192,
+    106193,
+    106194,
+    106195,
+    106196,
+    106197,
+    106198,
+    106199,
+    106200,
+    106201,
+    106202,
+    106203,
+    106204
+  ],
+  "eval_size": 128,
+  "training": {
+    "width": 48,
+    "steps": 768,
+    "batch_size": 32,
+    "warmup": 64,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "dynamics/clock.py",
+    "plants/__init__.py",
+    "plants/__main__.py",
+    "notes/plant_pilot.md",
+    "notes/held_duration.md",
+    "notes/schedule_pilot.md",
+    "observables/__init__.py",
+    "observables/__main__.py",
+    "notes/command_memory.md",
+    "chains/__init__.py",
+    "chains/__main__.py",
+    "notes/response_rule.md"
+  ]
+}

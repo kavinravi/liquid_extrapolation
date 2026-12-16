@@ -1,0 +1,88 @@
+{
+  "tasks": [
+    "context_exchange",
+    "context_valve",
+    "context_lag",
+    "context_direct"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "gru"
+      }
+    },
+    "power": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": {
+          "factory": "retime:retime",
+          "kwargs": {
+            "rule": "power"
+          }
+        }
+      }
+    },
+    "affine": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "affine"
+      }
+    },
+    "liquid": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "liquid"
+      }
+    },
+    "liquid_const": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "liquid_const"
+      }
+    },
+    "two_stage_both": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": {
+          "factory": "hybrids.cells:hybrid",
+          "kwargs": {
+            "kind": "TwoStage",
+            "placement": "both"
+          }
+        }
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    75087,
+    75088,
+    75089,
+    75090
+  ],
+  "eval_size": 512,
+  "training": {
+    "width": 48,
+    "steps": 8192,
+    "batch_size": 32,
+    "warmup": 128,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "plants/__init__.py",
+    "retime/__init__.py",
+    "grafts/__init__.py",
+    "hybrids/cells.py",
+    "dynamics/clock.py",
+    "notes/context_pilot.md",
+    "notes/plant_pilot.md",
+    "notes/course_pilot.md"
+  ]
+}

@@ -52,9 +52,23 @@ def measures(r, blind=False, grids=PLANT_GRIDS):
     r["grid"] = r["uneven_rmse"] - r["equal_rmse"]
 
 
-def same_inputs(first, second):
-    for k in ("tasks", "case_seed", "seeds", "eval_size", "training"):
-        require(first["config"][k] == second["config"][k], "Changed calibration design")
+def same_inputs(first, second, name="context_basis"):
+    a, b = first["config"], second["config"]
+    tasks, training = a["tasks"], a["training"]
+    if name == "course_pilot":
+        from curricula import NAMES
+
+        tasks = list(NAMES)
+    if name == "context_long":
+        training = training | {"steps": 4 * training["steps"]}
+    if name in ("context_long", "course_pilot"):
+        require(
+            all(a["models"][m] == v for m, v in b["models"].items()),
+            "Changed prompt architecture",
+        )
+    require(tasks == b["tasks"] and training == b["training"], "Changed design")
+    for k in ("case_seed", "seeds", "eval_size"):
+        require(a[k] == b[k], "Changed calibration design")
     for src in ("contexts/__init__.py", "plants/__init__.py"):
         require(first["sources"][src] == second["sources"][src], "Changed simulator")
     require(first["numpy"] == second["numpy"], "Different data generator environment")
@@ -63,25 +77,32 @@ def same_inputs(first, second):
 def panel(name):
     fields = {(s, m): s + "_" + m for s, m in product(PLANT_GRIDS, METRICS)}
     cfg, data = read(name, fields)
-    require(cfg["tasks"] == ["context_" + k for k in KINDS], "Changed tasks")
-    control_name = name
-    if name == "context_basis":
-        control_name = "context_pilot"
+    if name != "course_pilot":
+        require(cfg["tasks"] == ["context_" + k for k in KINDS], "Changed tasks")
+    control_name = "context_pilot"
+    if name != control_name:
         same_inputs(
             *(
                 json.loads((OUT / n / "plan.json").read_text())
                 for n in (control_name, name)
-            )
+            ),
+            name=name,
         )
-    pending = set(product(cfg["tasks"], CONTROLS, cfg["seeds"]))
-    for key, row in rows(OUT / f"{control_name}_controls.csv"):
-        pending.remove(key)
+    control_rows = list(rows(OUT / f"{control_name}_controls.csv"))
+    controls = dict(control_rows)
+    require(
+        len(control_rows)
+        == len(controls)
+        == len(KINDS) * len(CONTROLS) * len(cfg["seeds"]),
+        "Invalid controls",
+    )
+    for key in product(cfg["tasks"], CONTROLS, cfg["seeds"]):
         t, m, seed = key
+        row = controls["context_" + t.split("_")[1], m, seed]
         v = {k: float(row[k]) for k in fields.values()}
         data[key] = dict(
             task=t, model=m, seed=seed, passed=int(v["id_rmse"] < v["id_zero"] / 2), **v
         )
-    require(not pending, "Missing identification results")
     targets = {}
     for (t, m, s), r in data.items():
         for split, k in product(PLANT_GRIDS, ("zero", "floor")):
@@ -112,5 +133,10 @@ def summarize(name):
 
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["context_pilot", "context_basis"]:
+    for name in sys.argv[1:] or [
+        "context_pilot",
+        "context_basis",
+        "context_long",
+        "course_pilot",
+    ]:
         print(name, len(summarize(name)))
