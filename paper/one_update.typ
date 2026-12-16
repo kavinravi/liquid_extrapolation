@@ -502,6 +502,20 @@ On a #link("https://doi.org/10.5281/zenodo.23529910")[second tank apparatus] the
 #caption[The draws measure sensitivity to training on fixed recordings. They do not quantify uncertainty over new equipment. See notes/rig_transfer.md and notes/stair_transfer.md. No controller was deployed.]
 
 #pagebreak()
+#panel[External check  /  Recorded validation histories][When should a trailing run continue?]
+
+A fast start followed by a plateau can occur in both a sensor response and a training curve. Can the same predictor help decide which run to continue? Keep the weights fitted in simulation. Feed the model the difference in validation accuracy at epoch 10, then the change in that gap from epoch 10 to 20. Convert percentage points to fractions and apply the original scaling. Predict which configuration would lead at epoch 40. Compare with simply retaining the current leader.
+
+The #link("https://doi.org/10.6084/m9.figshare.11662422.v1")[LCBench records] contain the same 2,000 configurations on each of 35 datasets. Pair the configurations once at random and use both orientations. Focus on cases with the same leader at both observations, a shrinking margin and no more than two percentage points still separating the runs. We knew the size of that group and the simulation results when specifying the test. Each run originally followed a 50-epoch schedule. We do not change training or measure compute saved.
+
+#graph("learning_choices","The simulation-trained model predicted a switch in almost every close race. Simply keeping the leader gave substantially lower errors and lower accuracy lost.")
+#caption[Average over pairs within each dataset and weight each dataset equally. Charge half an error for a tie, multiplied by the absolute final gap for accuracy lost. Compare 47 methods in 6,510 tests. See notes/learning_transfer.md. Source data by Lucas Zimmer, #link("https://creativecommons.org/licenses/by/4.0/")[CC BY 4.0]. Pairings, choices and analyses are ours.]
+
+*The reversal criterion was informative.* In 4,698 close races the projected fixed-clock model made 72.75% errors, versus 26.62% keeping the leader. The difference was 46.13 points (95% interval 45.62 to 46.63) across paired training draws. Keeping the leader won in all 32 draws and on 34 datasets. Pooling the cases, the model missed only 1.81% of 977 strict switches but 98.22% of 3,626 stable races. The other 95 were tied at 40.
+
+No transferred predictor passed both tests against the leader. Training seeds quantify repeatability on fixed curves. This experiment does not test forecasting methods trained on real histories or simulators built specifically for that purpose, such as #link("https://arxiv.org/abs/2310.20447")[LC-PFN].
+
+#pagebreak()
 #panel[Interpretation and sources][What the evidence can support]
 
 == Distinguishing related claims

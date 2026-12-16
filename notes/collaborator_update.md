@@ -14,6 +14,8 @@ We also asked which single measurement to keep when we know the upcoming questio
 
 **Can we learn to choose before seeing any reversal?** In [a new simulated test](sweeps.md#can-a-model-anticipate-a-reversal-it-has-never-seen), we could choose the better channel at a late deadline using only early training labels and an explicit slope projection. Fixed-clock feedback beat every straight boundary fitted to the late answers on all 32 draws. Nearest neighbors had an even smaller mean error. No method met the stricter goal of reliably making both early and late decisions on devices that switch. In [a separate one-bit experiment](sampling_times.md), a geometric rule with three possible sampling times guaranteed a result that the neural models missed.
 
+The reversal experiment suggested a practical question. Should we keep the current leader or let a slower training run catch up? On [4,698 real comparisons](sweeps.md#should-the-slower-training-run-continue) with a shrinking lead, the projected sensor model switched away from the leader almost every time. Keeping the leader beat it on 34 of 35 datasets. The simulation result does not transfer to this decision.
+
 ## Earlier update · 14 December 2026
 
 **We found one strong interval-extrapolation result and a more general problem with how we test length.**

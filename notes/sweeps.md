@@ -1688,6 +1688,35 @@ The main analysis covers 3,832 tests. The separate affine extension was specifie
 
 [Training information and design pilot](early_transfer.md) · [All means](../results/sweeps/early_means.csv) · [Primary tests](../results/sweeps/early_contrasts.csv) · [Free-intercept tests](../results/sweeps/early_affine_contrasts.csv)
 
+## Should the slower training run continue?
+
+Suppose two configurations have completed 20 epochs each. Their gap in validation accuracy was larger ten epochs ago and has now narrowed to at most two percentage points. The same configuration still leads. If there is room for only one to reach epoch 40, should it be the one catching up? A forecasting model trained solely on two physical response curves suggested a hypothesis about these **close races**. We froze the hypothesis after inspecting only metadata and prefixes of [LCBench](https://doi.org/10.6084/m9.figshare.11662422.v1). All results here use actual validation histories on a fixed 50-epoch schedule.
+
+There are 35 datasets and 2,000 configurations per dataset. Pair the configurations once and use the same disjoint pairs on each dataset. In every comparison supply the accuracy gap at 10 and its change from 10 to 20, converted to fractions. Ask for the sign of the gap at epoch 40. Show each pair both ways. A true or predicted tie costs half a mistake. Accuracy lost is the absolute final gap multiplied by this cost, in percentage points. Average over a dataset first and weight each dataset equally.
+
+![Decisions to stop the current leader on recorded learning curves](../results/sweeps/learning_choices.png)
+
+**The transfer failed.** On the 4,698 close cases the fixed-clock feedback model with projection disagreed with the leader **98.72%** of the time. It made **72.75%** errors versus **26.62%** keeping the leader. The additional error of 46.13 points had a paired 95% interval of 45.62 to 46.63. The mean accuracy sacrificed was .918 versus .371 points. Both comparisons favored keeping the leader in 32 of 32 draws and on 34 of 35 datasets. Each adjusted probability was .00000303. Both also held under every one-dataset omission. For the only exception, car, the group had just 28 cases. Sixteen reversed. This is insufficient evidence for a use case of its own.
+
+**The difference between recognizing reversals and anticipating one.** Among 977 strict reversals the model missed just 1.81%. It also made errors on 98.22% of the 3,626 stable cases. There were 95 ties. These subgroup fractions pool pairs. Thus they differ from averages that weight each dataset equally. The problem is visible even without looking at labels. The simulation-trained predictor almost always picks the trailing run.
+
+| Rule | Close errors | Accuracy lost on Close | All errors | Accuracy lost on all |
+|---|---:|---:|---:|---:|
+| Stay with the leader | 26.62% | .371 | 8.26% | .132 |
+| Fit a trend coefficient on other, earlier histories | 27.53% | .365 | 8.44% | .138 |
+| Linear in epochs | 56.07% | .712 | 23.15% | .862 |
+| Linear in inverse epochs | 32.85% | .420 | 10.35% | .206 |
+| Sensor MLP queried directly | 27.18% | .382 | 8.57% | .138 |
+| Fixed-clock feedback queried directly | 49.35% | .630 | 15.51% | .511 |
+| Fixed-clock feedback with projection | 72.75% | .918 | 42.59% | 2.848 |
+| Timed feedback with projection | 72.40% | .915 | 41.25% | 2.838 |
+
+Restricting the projected model to close cases and holding the leader elsewhere still increased full-panel loss to .213 points. On other cases, its additional mistake rate was smaller at 31.38 points and its additional accuracy loss was much larger at 2.932 points. Consequently the two interactions point in opposite directions. No simulation-trained rule passed the two required comparisons.
+
+The 32 paired training draws quantify variability on the **same** recorded histories. These outcomes do not establish a result for other datasets, hyperparameter distributions or schedules. All decisions are retrospective. There is no measured saving in compute. The [one-of-ten test](ranking.md) uses data from this same archive and was specified before opening the epoch-40 results. It trains new models on disjoint configurations and datasets using only the first 20 epochs.
+
+[Data and protocol](learning_transfer.md) · [47 methods](../results/sweeps/learning_means.csv) · [Per dataset](../results/sweeps/learning_tasks.csv) · [6,510 tests](../results/sweeps/learning_contrasts.csv)
+
 ## Where to place the recurrence
 
 The [independent CPU bank](core_replication.md) used its own 12 seeds. The 432 fits all passed ID and matched 59,867,136 predictions on replay. Training survived a computer update intact. The full replay was restarted from the beginning. The partial log is preserved.

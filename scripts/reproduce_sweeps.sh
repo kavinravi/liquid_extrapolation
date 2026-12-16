@@ -100,6 +100,7 @@ python -m scripts.rig_contrasts
 python -m scripts.crossover_contrasts
 python -m scripts.crossover_limit
 python -m scripts.stair_contrasts
+python -m scripts.learning_contrasts
 python -m scripts.sector_contrasts
 python -m scripts.arrival_contrasts
 python -m scripts.sensing_contrasts

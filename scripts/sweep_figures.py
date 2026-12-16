@@ -11345,6 +11345,102 @@ def sampling_limit():
     )
 
 
+def learning_choices():
+    rows = read(OUT / "learning_tasks.csv")
+    scores = {(r["panel"], r["model"]): r for r in read(OUT / "learning_means.csv")}
+    picked = "liquid_const_odd"
+    tasks = [r for r in rows if r["panel"] == "close" and r["model"] == picked]
+    fig = page(
+        "A shrinking lead rarely justified switching runs",
+        "Choose one of two runs at epoch 20 to finish at 40. In these 4,698 cases, the current leader’s margin shrank to at most two points.",
+        h=6.6,
+    )
+    left = fig.add_axes([0.081, 0.242, 0.325, 0.45])
+    x = np.array([100 * float(r["flip"]) / float(r["n"]) for r in tasks])
+    y = np.array([100 * float(r["changed"]) for r in tasks])
+    assert len(tasks) == 35 and int(sum(float(r["n"]) for r in tasks)) == 4698
+    left.set(
+        xlim=(-3, 103),
+        ylim=(-3, 106),
+        xticks=range(0, 101, 25),
+        yticks=range(0, 101, 25),
+        xlabel="Races that actually reversed (%)",
+        ylabel="Predictions against the leader (%)",
+    )
+    left.set_title("Projected fixed-clock feedback", fontsize=13, pad=12)
+    left.grid(color=RULE)
+    left.plot([0, 100], [0, 100], ls=(0, (3, 3)), lw=1.4, c=MUTED)
+    left.scatter(
+        x,
+        y,
+        s=[14 + 0.25 * int(float(r["n"])) for r in tasks],
+        color=WARM,
+        alpha=0.72,
+        zorder=3,
+        edgecolors="white",
+        linewidths=0.45,
+    )
+    left.text(58, 51, "Equal rates", rotation=31, fontsize=10, color=MUTED)
+    left.text(
+        5,
+        74,
+        "98.7% of choices\nreject the leader",
+        color=WARM,
+        fontsize=12,
+        weight="bold",
+    )
+    labels = [
+        ("hold", "Keep leader"),
+        ("past", "Past runs"),
+        ("direct_mlp", "Direct MLP"),
+        ("inverse", "Inverse time"),
+        ("logtime", "Log time"),
+        ("linear", "Linear trend"),
+        (picked, "Fixed clock"),
+        ("liquid_odd", "Timed feedback"),
+    ]
+    offset = np.arange(len(labels))[::-1]
+    for j, (k, heading, xmax) in enumerate(
+        (("error", "Wrong choice (%)", 89), ("loss", "Accuracy lost (pp)", 1.13))
+    ):
+        ax = fig.add_axes([0.556 + 0.219 * j, 0.24, 0.184, 0.45])
+        ax.set(
+            xlim=(0, xmax),
+            ylim=(-0.59, len(labels) - 0.4),
+            yticks=offset,
+            yticklabels=[r[1] for r in labels] if not j else [],
+            xticks=[0, 25, 50, 75] if not j else [0, 0.25, 0.5, 0.75, 1.0],
+        )
+        ax.set_title(heading, fontsize=12, pad=12)
+        ax.grid(axis="x", color=RULE)
+        for pos, (m, _) in zip(offset, labels, strict=True):
+            v = float(scores["close", m][k]) * (100 if not j else 1)
+            col = (
+                ACCENT if m == "hold" else WARM if m in (picked, "liquid_odd") else INK
+            )
+            ax.barh(pos, v, 0.5, color=col)
+            ax.text(
+                v + xmax * 0.018,
+                pos,
+                f"{v:.1f}" if not j else f"{v:.2f}",
+                color=col,
+                va="center",
+                fontsize=10.4,
+            )
+    fig.text(
+        0.556,
+        0.127,
+        "Equal weight per dataset. Lower is better in both columns.",
+        fontsize=10.5,
+        color=MUTED,
+    )
+    finish(
+        fig,
+        "learning_choices.png",
+        "LCBench validation accuracy. Each circle is one dataset, sized by race count. Projection uses a sensor model trained on simulations alone.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -11354,6 +11450,7 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    learning_choices()
     matched_attention()
     sampling_limit()
     early_decisions()

@@ -26,6 +26,8 @@ In a [matched comparison with time-aware attention](notes/sweeps.md#what-if-the-
 
 **Can a model learn before the first reversal?** A [two-reading experiment](notes/sweeps.md#can-a-model-anticipate-a-reversal-it-has-never-seen) trained forecasters only on early levels and slopes. With an explicit projection, fixed-clock feedback chose the wrong input 24.43% of the time, beating even the best straight boundary fitted to the late answers on each of 32 draws. A nearest-neighbor rule achieved 23.72%. No method passed the test of getting both decisions right on the devices that changed order.
 
+On [4,698 close races between real training runs](notes/sweeps.md#should-the-slower-training-run-continue), that same projected predictor almost always picked the run catching up. Its mean error across datasets was 72.75%. Keeping the leader at epoch 20 gave 26.62% errors at epoch 40. None of the models transferred from simulation improved both error and accuracy lost over that simple rule.
+
 On a known switching simulator, replacing the final feedforward sublayer with a state-dependent relaxation reduced rollout RMSE from .0806 to .0279 across 24 fresh training draws. The same Transformer with a GRU in that slot reached .0657. The gap shrank with two updates per interval. [Architecture comparisons](notes/sweeps.md#a-clock-and-state-feedback-in-the-transformer) · [Timing and numerical checks](notes/sweeps.md#two-updates-can-beat-three)
 
 ![Rollout latency and error with different numbers of updates](results/sweeps/graft_cost.png)

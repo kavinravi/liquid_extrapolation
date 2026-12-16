@@ -1,0 +1,162 @@
+{
+  "tasks": [
+    "joint_levels",
+    "joint_slope"
+  ],
+  "models": {
+    "plain_swiglu": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "swiglu",
+        "mode": "plain"
+      }
+    },
+    "plain_liquid": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "liquid",
+        "mode": "plain"
+      }
+    },
+    "plain_gru": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "gru",
+        "mode": "plain"
+      }
+    },
+    "plain_affine": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "affine",
+        "mode": "plain"
+      }
+    },
+    "odd_swiglu": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "swiglu",
+        "mode": "odd"
+      }
+    },
+    "odd_liquid": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "liquid",
+        "mode": "odd"
+      }
+    },
+    "odd_gru": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "gru",
+        "mode": "odd"
+      }
+    },
+    "odd_affine": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "affine",
+        "mode": "odd"
+      }
+    },
+    "odd_cfc": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "cfc",
+        "mode": "odd"
+      }
+    },
+    "odd_delta": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "delta",
+        "mode": "odd"
+      }
+    },
+    "odd_liquid_both": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "liquid_both",
+        "mode": "odd"
+      }
+    },
+    "odd_mlp": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "mlp",
+        "mode": "odd"
+      }
+    },
+    "local_swiglu": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "swiglu",
+        "mode": "local"
+      }
+    },
+    "local_liquid": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "liquid",
+        "mode": "local"
+      }
+    },
+    "local_gru": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "gru",
+        "mode": "local"
+      }
+    },
+    "local_affine": {
+      "factory": "joint:Predictor",
+      "kwargs": {
+        "arm": "affine",
+        "mode": "local"
+      }
+    }
+  },
+  "baseline": "odd_swiglu",
+  "seeds": [
+    131475,
+    131476,
+    131477,
+    131478,
+    131479,
+    131480,
+    131481,
+    131482,
+    131483,
+    131484,
+    131485,
+    131486,
+    131487,
+    131488,
+    131489,
+    131490
+  ],
+  "eval_size": 8192,
+  "eval_batch": 512,
+  "training": {
+    "width": 32,
+    "steps": 1024,
+    "batch_size": 64,
+    "warmup": 64,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "joint/__init__.py",
+    "joint/__main__.py",
+    "notes/joint.md",
+    "notes/early_transfer.md",
+    "notes/crossover_transfer.md",
+    "contexts/__init__.py",
+    "plants/__init__.py",
+    "scripts/joint_controls.py",
+    "scripts/joint_contrasts.py",
+    "scripts/early_contrasts.py",
+    "scripts/crossover.py",
+    "tests/test_joint.py"
+  ]
+}

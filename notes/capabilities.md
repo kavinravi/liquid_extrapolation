@@ -138,6 +138,10 @@ We [trained on the early part of a pair of responses](sweeps.md#can-a-model-anti
 
 The stronger capability remains open. Timed feedback missed at least one of two decisions on 54.30% of devices that changed order. Even its average gain over the line vanished under a change of rates. On the slowest family the two readings were identical across opposite late answers, making a reliable decision impossible.
 
+### Can the model tell when a training run will overtake a rival?
+
+We [tried the same sensor predictors on recorded validation curves](sweeps.md#should-the-slower-training-run-continue). Use epochs 10 and 20 to decide which run will lead at 40. On 4,698 cases with a small, shrinking lead, projected fixed-clock feedback missed only 1.81% of true reversals. It also got 98.22% of stable cases wrong. Keeping the current leader beat it on both average error and accuracy lost in 34 of 35 datasets. This failure motivates a [second test](ranking.md) with models trained directly on early validation histories.
+
 ## Does a simulation-trained model transfer to measured levels?
 
 On a [pair of tanks](sweeps.md#from-simulated-commands-to-a-measured-pair-of-tanks), a two-stage Transformer ensemble used twelve measurements to forecast the next three level changes. All neural training happened in simulation. The model received the planned pump settings. Its joint error was 15.5% lower than ordinary SwiGLU and 14.1% lower than the best of seven numerical alternatives. It won both comparisons in all four pilot draws. Giving it the wrong sensor history more than doubled error. Holding the next pump settings at their previous value also erased the benefit.
