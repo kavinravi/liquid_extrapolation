@@ -829,6 +829,57 @@ On a new device apply 1, 1, −0.694 and 0.365 for 0.325 each. Use the last read
 #caption[This benchmark uses a physical model and clean references. The certificate covers the fitted rule, without assuming that the fitting procedure tolerates noisy references. See notes/probe_curve.md for the recurrence, prior work on Prony’s method and tests on signed paths.]
 
 #pagebreak()
+#panel[Information in switching  /  A sharp count][When does a return to the first mode matter?]
+
+Let a sensor average any number of filters. The first stage approaches the command at one of two speeds, selected by the operating mode. The second stage approaches the first at a fixed speed. All rates and mixture weights are unknown. Which mode patterns teach the others?
+
+Give a unit step from rest. Write $R(101)$ for the final reading after three equally long intervals in modes 1, 0 and 1. The following identity holds for all such sensors.
+
+$ R(101) = R(011) + R(100) - R(010). $
+
+The reason is that switching two consecutive intervals leaves the first stage unchanged at the end of the pair. The difference in second stages depends on the state entering the pair. But once created, the difference decays at a rate independent of subsequent modes. The effect of a swap can therefore be measured with a particularly simple suffix.
+
+== Exact reconstruction at a fixed horizon
+
+On a grid with fixed spacing, train on every word with one contiguous run of ones, including words that start or end with that run. Include the all-zero word too. Record every prefix. The response to an arbitrary command sequence follows by superposing steps on suffixes.
+
+#note[At 32 intervals, *529 noiseless traces* suffice for every one of the $2^32$ binary mode sequences. No smaller set of such traces suffices in the worst case. If the last rate also changes with the mode, the minimum is *5,489*.]
+
+For a chain with $r$ stages let $s=2r$ if each rate can vary independently by mode, or $s=2r-1$ if only the last is shared. At horizon $n$ the count is $sum_(j=0)^(s-1) binom(n,j)$. Even if arbitrary durations are available, at least one calibration pattern must have $s-1$ mode changes in the worst case. All patterns with at most that many changes suffice.
+
+== Computing one answer
+
+For a 32-step sequence with 16 intervals in each mode, use a table of readings $q_(i,j)=R(0^i 1^j 0^(32-i-j))$ with $0<=i,j<=16$. Initialize the prediction with $q_(16,16)$. Let $i$ and $j$ count zeros and ones already processed. Each additional zero adds
+$ q_(i,j)-q_(i+1,j). $
+Each additional one adds zero. Then increment the corresponding count. This adds back the change caused by sorting each prefix into zeros followed by ones. To maximize the final reading, store the best sum reaching each pair of counts. The table has just *289 entries*.
+
+== What sets the count
+
+The homogeneous transitions on deficits are lower triangular. Expand the vanishing product of $r$ commutators to express a word in terms of simpler ones. For a shared last rate, one fewer commutator followed by the difference of the final two mode actions suffices. Counting the remaining patterns gives the upper bound. We prove independence of their measured responses by collecting exponentials according to the time spent in each spectral coordinate.
+
+#caption[The commutator identity and unrestricted triangular count have algebraic precedents. See notes/return_basis.md for references, the lower bound with adaptive measurements, and simulations including repeated rates. Exact reconstruction can be sensitive to noise. The next example instead bounds the effect of measurement errors on a decision.]
+
+#pagebreak()
+#panel[Information in switching  /  A noisy decision][One return changes the choice]
+
+Two instruments exchange the mode labels of their eight filters. Their readings coincide for every test with at most one mode change. We know both instruments, but the one we must control is an unknown mixture of them. The goal is to maximize its final reading after a unit step, spending 16 intervals in each mode. Each interval lasts 0.05. There are *601,080,390* possible schedules.
+
+#graph("return_orders","The response gap starts at the second switch. A single test with two switches reduces minimax expected regret from 7.100 to 3.996 thousandths.")
+#caption[Loss is the gap from the best schedule if we knew the mixture. The expectation is over a randomized choice of schedule, with the worst mixture and worst allowed errors.]
+
+== A limit and an experiment that reaches it
+
+From rest we can try three commands with magnitude at most one and duration at most 0.325. We observe each endpoint with error at most 0.005. Then reset and select the entire schedule.
+
+Use modes 010 at full duration and level one. The last readings of the two reference instruments differ by 0.015912. No adaptive choice of three commands can make that gap larger. Two mixtures with weights about 0.186 and 0.814 can always give identical noisy reports. The average loss across these two sets a lower bound.
+
+For the upper bound, convert the reading to an interval of possible weights. Near an even mix, vary the probability of choosing between two complementary schedules. Elsewhere a table with five rows per side suffices. A dynamic program on the counts of zeros and ones checks each decision against every schedule.
+
+#note[One test with a return reduces the best worst-case expected loss by *43.7%* compared with any number of one-switch tests. This is an exact benchmark on a constructed sensor family. A learned controller would have to demonstrate its own guarantee.]
+
+#caption[See notes/return_orders.md for the lower bound, policy and integer verification. The rounded implementation has worst expected loss below 0.003996.]
+
+#pagebreak()
 #panel[Interpretation and sources][What the evidence can support]
 
 == Distinguishing related claims

@@ -6,6 +6,7 @@ The [released evaluator](harness.md) is ready. This page covers the new studies 
 
 | Question | Jump to the evidence |
 | --- | --- |
+| Can short switches teach longer patterns? | [Exact trace count](#how-many-switches-teach-a-longer-mode-pattern) · [Choosing among 601 million schedules](#can-one-noisy-return-tell-us-which-order-to-use) |
 | When does a magnetic forecast improve? | [Four reserved materials](#can-a-transformer-predict-magnetic-hysteresis-at-longer-intervals) · [Matching the training frequencies](#matching-the-frequency-band-mattered-more-than-adding-feedback) · [Compare histories](../results/sweeps/magnetic.html) |
 | Which systems benefit from the graft? | [32-draw forecast test](#which-delayed-readings-benefit-on-new-systems) · [Order selection](#better-forecasts-and-better-orders-can-come-apart) · [Try the six choices](../results/sweeps/requests.html) |
 | Does the decision require memory and time? | [Identical final readings](#can-history-tell-us-which-way-to-move) · [Replaying the last wait](#when-the-last-wait-is-unusually-long) · [State intervention](#how-does-the-midpoint-reach-the-prediction) · [Changing the deadline](#does-the-choice-actually-need-the-deadline) |
@@ -1677,6 +1678,18 @@ Some devices differ only in which rate is associated with which mode. For our [e
 For this class the complete fixed-grid experiment takes all binary patterns whose ones form a single interval, including no ones. Drive from rest with a unit step. Observe every prefix. For instance, the response to 101 equals the response to 011 plus that to 100 minus that to 010. Every sequence has such a construction. At length 32 this takes only **529 traces for all 4,294,967,296 patterns** and works for arbitrary command levels by superposition. For exact noiseless reconstruction no smaller number of grid traces can work for the full class. Allow the second rate to change with mode too and the number rises to 5,489.
 
 The general calculation uses classical identities for triangular matrices. We prove matching lower bounds for the scalar outputs of positive mixtures, even for adaptive calibration. The result concerns extrapolating the structure of mode changes at the same total horizon. It gives no accuracy guarantee for a trained Transformer or a noisy table.
+
+### Can one noisy return tell us which order to use?
+
+[Decision problem and policy](return_orders.md) · [Integer bounds](../results/sweeps/return_orders.json) · [Verification](../scripts/return_orders.py)
+
+We know the two instruments above. The one we face can be **any fixed mixture** of them. Spend 16 time intervals in each mode after a fresh start, with the command at one for the full 1.6 time units. Aim for the largest final reading. The cost of a decision is the shortfall from the best of 601,080,390 orders for the true mixing weight. The controller can randomize its decision. We consider its expected loss at the worst possible mixture and admissible calibration noise.
+
+![The sensor pair diverges after a second switch. The best worst expected loss falls from .007100 to .003996.](../results/sweeps/return_orders.png)
+
+Every measurement program with at most one mode change per test has exactly zero information about the weight. Take as many such tests as desired. The smallest worst expected loss is **.007100**. Now allow three holds of at most .325 each, using the same bounds on reading error (±.005) and command level (±1). A single 010 test lowers this to **.003996**, a 43.7% reduction. Even choosing all three commands adaptively cannot improve this value at the precision shown.
+
+The lower bound comes from two mixtures for which the calibration readings can be identical. The upper bound uses only the final reading, converts it to a range of possible weights, and chooses among a small set of orders. A 17 by 17 table of step responses suffices to verify the decisions against every balanced schedule. We compared the table to a separate simulation, including 320 random schedules and a grid of 1,717 mixture and noise combinations. This establishes a target for learned models on this constructed problem.
 
 ### How far can the wiring change?
 

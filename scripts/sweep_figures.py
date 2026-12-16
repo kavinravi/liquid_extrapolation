@@ -12841,6 +12841,112 @@ def flux_transfer():
     )
 
 
+def return_orders():
+    from scripts.return_orders import B, P, N, SCALE
+    from scripts.return_witness import LEFT, RIGHT, MASS
+    from plants import advance
+
+    data = json.loads((OUT / "return_orders.json").read_text())
+    assert data["scale"] == SCALE and data["center"] == B and data["extreme"] == P
+
+    def response(panel):
+        weight, a0, a1, b = np.transpose(panel)
+        dt = 0.325 / 160
+        h = g = np.zeros(len(b))
+        values = [0.0]
+        for m in (0, 1, 0):
+            for _ in range(160):
+                g, h = advance("lag", g, h, 1, m, dt, (a1 if m else a0) / 5, b / 5)
+                values.append(np.where(b, g, h) @ weight / MASS)
+        return np.array(values)
+
+    a, b = map(response, (LEFT, RIGHT))
+    assert np.max(np.abs(a[:321] - b[:321])) < 1e-12
+    for row, key in ((a, "probe_left"), (b, "probe_right")):
+        lo, hi = data[key]
+        assert lo / SCALE < row[-1] < hi / SCALE
+    fig = page(
+        "A return to the first mode reveals a hidden difference",
+        "The two simulated instruments swap the mode labels. We want to pick a balanced order of 32 intervals after a fresh start.",
+        h=6.1,
+    )
+    left = fig.add_axes([0.074, 0.206, 0.389, 0.45])
+    left.set_title(
+        "Difference in response during the test", pad=30, loc="left", fontsize=13
+    )
+    ticks = np.linspace(0, 0.975, len(a))
+    left.plot(ticks, 1000 * (a - b), lw=3, color=ACCENT)
+    left.axvspan(0.325, 0.65, color=RULE, alpha=0.42)
+    left.axhline(10, ls="--", lw=1.3, color=MUTED)
+    left.text(0.016, 10.8, "Separation needed with ±.005 noise", color=MUTED)
+    left.scatter([0.975], [1000 * (a[-1] - b[-1])], s=55, color=ACCENT, clip_on=False)
+    for t, k in enumerate("010"):
+        left.text(
+            (t + 0.5) / 3,
+            1.04,
+            "Mode " + k,
+            transform=left.transAxes,
+            color=MUTED,
+            ha="center",
+            weight="bold",
+        )
+    left.text(0.948, 16.2, "15.91", ha="right", weight="bold", color=ACCENT)
+    left.text(
+        0.325,
+        1,
+        "Identical through the first switch",
+        ha="center",
+        color=INK,
+        fontsize=10,
+    )
+    left.set(ylim=(-0.8, 18.5), xlim=(0, 0.975), ylabel="Gap (thousandths)")
+    left.set_xticks([0, 0.325, 0.65, 0.975], ["0", ".325", ".650", ".975"])
+    left.set_xlabel("Time since the unit step")
+    r = fig.add_axes([0.566, 0.48, 0.384, 0.209])
+    r.set_title("Smallest worst expected loss", pad=12, loc="left", fontsize=13)
+    for i, (key, title, color) in enumerate(
+        [
+            ("no_return", "Any number of one-switch tests", MUTED),
+            ("three", "One three-interval test", ACCENT),
+        ]
+    ):
+        val = np.mean(data[key]) / SCALE * 1000
+        r.barh(1 - i, val, color=color, height=0.4)
+        r.text(
+            0.12, 1 - i, title, color="white", weight="bold", va="center", fontsize=10
+        )
+        r.text(val + 0.12, 1 - i, f"{val:.3f}", va="center", color=color, weight="bold")
+    r.set(xlim=(0, 8.4), ylim=(-0.5, 1.46))
+    r.axis("off")
+    s = fig.add_axes([0.566, 0.235, 0.365, 0.12])
+    s.set_title("Examples of optimal schedules", pad=11, loc="left", fontsize=12)
+    for i, word in enumerate((P, B)):
+        s.bar(
+            np.arange(2 * N),
+            [0.76] * (2 * N),
+            bottom=1 - i,
+            color=[ACCENT if x == "0" else WARM for x in word],
+            width=0.91,
+        )
+    s.set(xlim=(-0.5, 2 * N - 0.5), ylim=(-0.06, 1.86))
+    s.text(0, -0.32, "Mode 0", color=ACCENT, transform=s.transAxes, weight="bold")
+    s.text(0.19, -0.32, "Mode 1", color=WARM, transform=s.transAxes, weight="bold")
+    s.text(
+        0.39,
+        -0.32,
+        "Top, first sensor. Bottom, equal mix.",
+        transform=s.transAxes,
+        color=MUTED,
+        fontsize=9.3,
+    )
+    s.axis("off")
+    finish(
+        fig,
+        "return_orders.png",
+        "The controller knows the pair. Its unknown mixing weight ranges from 0 to 1. Loss is the shortfall in final response, in thousandths.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -12850,6 +12956,7 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    return_orders()
     flux_transfer()
     probe_curve()
     long_clocks()

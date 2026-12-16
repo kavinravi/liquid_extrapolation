@@ -134,6 +134,7 @@ python -m scripts.probe_physical
 python -m scripts.curve_panel physical
 python -m scripts.return_witness
 python -m scripts.return_basis
+python -m scripts.return_orders
 python -m scripts.flux_summary --compact
 python -m scripts.field_summary --compact
 python -m scripts.field_effects --compact
