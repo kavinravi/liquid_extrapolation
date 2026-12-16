@@ -1,5 +1,6 @@
 """Paired seed tables for controlled and recorded query-grid experiments."""
 
+import csv
 import json
 import math
 from statistics import fmean, geometric_mean
@@ -9,7 +10,7 @@ from harness.storage import require
 from scripts.compare import write_csv
 from scripts.exposure_contrasts import rows
 from scripts.sweep_audit import study, tasks
-from scripts.sweep_summary import OUT
+from scripts.sweep_summary import OUT, open_metrics
 from src.pilot import ROOT
 
 PLANT_GRIDS = ("id", "mild", "longer", "equal", "uneven")
@@ -43,18 +44,20 @@ def read(name, fields):
             train_s=float(r["train_s"]),
             ms=float(r["ms"]),
         )
-    for key, r in rows(root / "report/metrics.csv"):
-        k = fields.get((r["split"], r["metric"]))
-        if k is None:
-            continue
-        value = float(r["value"])
-        require(
-            r["study_id"] == info["id"]
-            and 0 <= value < math.inf
-            and k not in trials[key],
-            "Invalid score",
-        )
-        trials[key][k] = value
+    with open_metrics(root / "report") as stream:
+        for r in csv.DictReader(stream):
+            key = r["task"], r["model"], int(r["seed"])
+            k = fields.get((r["split"], r["metric"]))
+            if k is None:
+                continue
+            value = float(r["value"])
+            require(
+                r["study_id"] == info["id"]
+                and 0 <= value < math.inf
+                and k not in trials[key],
+                "Invalid score",
+            )
+            trials[key][k] = value
     for r in trials.values():
         require(all(k in r for k in fields.values()), "Missing score")
     return cfg, trials

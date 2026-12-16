@@ -305,3 +305,25 @@ def test_primary_time_and_replay_are_verified_separately(tmp_path):
     (report / "attempts.csv").write_bytes(csv_input * 2)
     with pytest.raises(ValueError, match="Changed trials"):
         g.harness_times(report)
+
+
+@pytest.mark.parametrize("flags,delay", [([], 10), (["--replay"], 2)])
+def test_meter_cadence_and_stop(monkeypatch, tmp_path, flags, delay):
+    import sys
+    from types import SimpleNamespace
+
+    out = tmp_path / "meter.csv"
+    monkeypatch.setattr(sys, "argv", ["meter", "123", str(out), *flags])
+    monkeypatch.setattr(meter.socket, "gethostname", lambda: "fowler-lpw-ml-2")
+    fake = SimpleNamespace(nvmlInit_v2=lambda: 0, nvmlShutdown=lambda: 0)
+    monkeypatch.setattr(meter.ctypes, "CDLL", lambda _: fake)
+    starts = iter(["a", "a", "b"])
+    monkeypatch.setattr(meter, "process", lambda pid: next(starts))
+    monkeypatch.setattr(meter, "snapshot", lambda *args: [])
+    sleeps = []
+    monkeypatch.setattr(
+        meter, "time", SimpleNamespace(monotonic=lambda: 0, sleep=sleeps.append)
+    )
+    meter.main()
+    assert sleeps == [delay]
+    assert out.read_text().splitlines() == [",".join(meter.FIELDS)]

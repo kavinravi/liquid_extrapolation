@@ -62,6 +62,10 @@ A higher command must give a higher final reading on all eighteen new conditions
 
 Sorting the two forecasts by their known order fixes all the sign mistakes. It leaves the harder task of choosing a command for a particular goal. On the third lag after eight long waits, two-stage beat the best fixed choice at the two deadlines. Feedback did so after revisiting just the last prior command as two halves. Timed GRU also did.
 
+**What if the device never moved?** Keep every command and reading at zero, then ask which of two settings would raise the reading more. On the third lag after eight long waits, ordinary SwiGLU reversed the effect [4,096 times in 4,096 examples](sweeps.md#can-the-clock-alone-reverse-a-prediction-at-rest). Feedback missed 12 and timed GRU 15. With an empty history, SwiGLU got all of them right. Replacing only the past attention keys with those from shorter waits reduced its errors to 8.69%. Changing the values alone left the error at 100%. This isolates an effect of time in the attention mechanism. The physical sign itself can be hard-coded.
+
+![Timing errors at rest under sixteen attention interventions](../results/sweeps/rest_keys.png)
+
 ### Predicting a reversal
 
 Two items agree now. After a short wait one will read higher. Will it still do so after a longer wait? Across [two matched pairs](sweeps.md#when-will-two-items-reverse-order) with identical true short readings, exactly one must switch. A model needs information from earlier commands to tell which. The primary test, measuring just the third lag, failed for all neural methods.
@@ -69,6 +73,8 @@ Two items agree now. After a short wait one will read higher. Will it still do s
 ![Timing errors split by the kind of decision](../results/sweeps/deadlines_rank.png)
 
 For a sensor averaging the first and third lags, timed feedback missed 2.05% of long choices. Timed GRU missed 28.94% and timed affine 28.17%, mostly on opposite kinds of cases. Both comparisons passed before and after correcting for short-interval error. The result against ordinary SwiGLU was inconclusive. Two shorter calls almost erased the timed GRU gap, and fitted filters solved every case. The way the pairs are constructed matters, so we designed a [test that changes history while preserving the physical state](detour_transfer.md).
+
+**What breaks the result?** We can drive the device to exactly the same physical state by changing the preceding commands. On [new examples](sweeps.md#can-different-histories-reach-the-same-state), reducing the size of the difference alone moved feedback errors on Average from 2.27% to 2.70%. Changing the history while retaining that smaller difference and every hidden coordinate raised errors to 41.64% when the two items ended with the same setting. A fitted linear filter still made only 1.67% mistakes. The network is sensitive to how the state was reached.
 
 ## Earlier evidence
 
@@ -89,6 +95,14 @@ In a [four-draw pilot](sweeps.md#can-one-trained-transformer-use-twelve-observat
 **There is a way through this failure.** Train the same Transformer to produce sixteen possible responses to commands. At test time, fit a linear combination to the twelve readings. With ordinary feedforward layers this [calibrated Transformer](sweeps.md#the-calibration-method-and-the-clock-solve-different-problems) beat the blind floor on all twelve delayed fits at ordinary durations, none at longer durations and all twelve again with two substeps. Several recurrent grafts kept twelve of twelve at one long update. The two-stage version reduced mean error from .1751 to .0434. The numerical model bank still reached .0407. The question for the next test is what happens when the instrument reports only the difference between two signals.
 
 ![Effect of calibration on the blind error threshold](../results/sweeps/calibration_basis.png)
+
+### Can attention do this alone?
+
+Yes, with the fitted readout. Changing its distance penalty to use elapsed time restored 12 of 12 on the delayed sensors. In this [32-configuration pilot](sweeps.md#does-attention-alone-need-a-different-clock), the best attention-only design reached .0444 long-interval error, close to the original two-stage model's .0434. A new graft integrating a two-stage delay exactly reached .0336. It beat the fixed simulation bank in each draw of Exchange and Valve. The simulations won every draw on Lag. A reference that knew the correct family and noise distribution reached .0067 overall.
+
+![Which features affect accuracy, subdivision and latency?](../results/sweeps/calibration_time.png)
+
+Subdividing a command changed individual predictions by less than one millionth for the exact lag design. Putting it in both blocks cost 2.30 ms per forecast, compared with .80 ms for the best attention-only method. The exact nonlinear state update, Warp, and the affine update had nearly identical errors here.
 
 ## Does a simulation-trained model transfer to measured levels?
 

@@ -10644,6 +10644,165 @@ def sign_return():
     )
 
 
+def calibration_time():
+    data = read(OUT / "context_time" / "fits.csv")
+    rows = [r for r in data if "_direct_" not in r["task"]]
+    assert len(rows) == 408 and len(data) == 544
+    arms = [
+        ("ridge_swiglu", "SwiGLU  ·  index distance"),
+        ("relative", "SwiGLU  ·  elapsed distance"),
+        ("mass_command", "SwiGLU  ·  local keys"),
+        ("mass_command_context", "SwiGLU  ·  contextual keys"),
+        ("ridge_two_stage_both", "Original two-stage"),
+        ("clock_affine_both", "Affine"),
+        ("clock_frozen_both", "Frozen rate"),
+        ("clock_warp_both", "Exact nonlinear rate"),
+        ("clock_end_both", "Lag with endpoint forcing"),
+        ("clock_lag_both", "Lag with exact forcing"),
+        ("dictionary", "180 simulations"),
+        ("informed", "Known system family"),
+    ]
+    fig = page(
+        "Elapsed time in attention helps even without recurrence",
+        "Long-interval RMSE after twelve device readings    /    three delayed sensors, four draws each    /    one update per command",
+        7.8,
+    )
+    a = fig.add_axes([0.04, 0.172, 0.92, 0.55])
+    a.set(xlim=(0, 1), ylim=(12.8, -1.71))
+    a.axis("off")
+    a.text(0.002, -1.2, "Encoder or reference", va="center", weight="bold")
+    a.text(0.283, -1.2, "Mean error and individual fits", va="center", weight="bold")
+    for x, l in zip(
+        (0.686, 0.776, 0.868, 0.955),
+        ("RMSE", "Below\nlimit", "Max split\nchange", "Time\n(ms)"),
+        strict=True,
+    ):
+        a.text(x, -1.22, l, ha="center", va="center", weight="bold", size=10.5)
+
+    def locate(v):
+        return 0.283 + 1.75 * v
+
+    for x in [0, 0.05, 0.10, 0.15, 0.20]:
+        a.vlines(locate(x), -0.48, 12.20, color=RULE, lw=0.75)
+        a.text(
+            locate(x), 12.67, f"{x:.2f}", ha="center", va="center", size=10, color=MUTED
+        )
+    for j, (m, title) in enumerate(arms):
+        y = j + 0.27 * (int(j >= 4) + int(j >= 5) + int(j >= 10))
+        if j in (0, 4, 5, 10):
+            a.axhline(y - 0.51, color=RULE)
+        part = [r for r in rows if r["model"] == m]
+        err = np.array([float(r["longer_rmse"]) for r in part])
+        n = sum(int(r["longer_beats_bound"]) for r in part)
+        assert len(part) == 12 and n == 12 * (j != 0)
+        color = WARM if j == 0 else ACCENT if m == "clock_lag_both" else INK
+        a.text(
+            0.002,
+            y,
+            title,
+            color=color,
+            weight="bold" if color != INK else "normal",
+            va="center",
+        )
+        a.hlines(y, locate(min(err)), locate(max(err)), color=MUTED, lw=1.0)
+        a.scatter(locate(err), [y] * len(err), s=27, lw=0, alpha=0.49, color=color)
+        a.scatter(
+            locate(err.mean()), y, s=61, marker="D", facecolor=color, edgecolor="white"
+        )
+        dx = time = "—"
+        if part[0]["ms"]:
+            diff = max(
+                float(r[g + "_move_max"]) for r in part for g in ("equal", "uneven")
+            )
+            dx = "<.00001" if diff < 1e-5 else f"{diff:.3f}"
+            time = f"{np.mean([float(r['ms']) for r in part]):.2f}"
+        for x, s in zip(
+            (0.686, 0.776, 0.868, 0.955),
+            (f"{err.mean():.4f}", f"{n}/12", dx, time),
+            strict=True,
+        ):
+            a.text(
+                x,
+                y,
+                s,
+                ha="center",
+                va="center",
+                color=color,
+                weight="bold" if color != INK else "normal",
+            )
+    finish(
+        fig,
+        "calibration_time.png",
+        "Diamonds show means. The limit applies to a model without readings. Split change is the largest prediction shift after subdividing a command.",
+    )
+
+
+def rest_keys():
+    rows = read(OUT / "rest_means.csv")
+    d = {(r["task"][14:], r["model"], r["view"]): r for r in rows}
+    assert len(d) == 248 and all(r["n"] == "32" for r in rows)
+    task = "chain_third"
+
+    def risk(v, m="swiglu"):
+        return 100 * float(d[task, m, v]["short_inverted"])
+
+    fig = page(
+        "A motionless sensor exposes a timing error",
+        "Third stage    /    zero command and zero reading throughout the past    /    wrong sign on the next short command    /    4,096 cases",
+        7,
+    )
+    left = fig.add_axes([0.194, 0.197, 0.264, 0.47])
+    left.set_title("Actual histories", loc="left", pad=20, size=14)
+    items = [
+        ("empty", "No past"),
+        ("ordinary", "Eight ordinary"),
+        ("last", "Only last long"),
+        ("long", "Eight long"),
+        ("split", "Eight long, split"),
+        ("extended", "Sixteen long"),
+    ]
+    for j, (v, name) in enumerate(items):
+        x = risk(v)
+        c = WARM if v == "long" else ACCENT if v == "ordinary" else INK
+        left.barh(j, x, color=c, height=0.43)
+        left.text(x + 2, j, f"{x:.1f}%", va="center", color=c, weight="bold", size=11)
+    left.set(xlim=(0, 121), ylim=(5.6, -0.6))
+    left.set_yticks(range(len(items)), [label for v, label in items])
+    left.set_xticks(range(0, 101, 25), [str(x) + "%" for x in range(0, 101, 25)])
+    left.set_axisbelow(True)
+    left.grid(axis="x", color=RULE)
+    b = fig.add_axes([0.625, 0.197, 0.33, 0.47])
+    b.set_title("Replace past keys or values", loc="left", pad=20, size=14)
+
+    def score(k, v):
+        n = k + 2 * v
+        view = {0: "long", 15: "ordinary"}.get(n, f"cache{n}")
+        return risk(view)
+
+    z = np.array([[score(k, v) for k in (0, 1, 4, 5)] for v in (0, 1, 4, 5)])
+    b.imshow(z, cmap="Blues", aspect="auto", vmin=0, vmax=115)
+    b.set_xticks(range(4), ["Neither", "First", "Second", "Both"])
+    b.set_yticks(range(4), ["Neither", "First", "Second", "Both"])
+    b.set_xlabel("Blocks with ordinary keys", labelpad=7)
+    b.set_ylabel("Blocks with ordinary values", labelpad=8)
+    for j, i in np.ndindex(z.shape):
+        b.text(
+            i,
+            j,
+            f"{z[j, i]:.1f}%",
+            ha="center",
+            va="center",
+            size=12,
+            weight="bold",
+            color="white" if z[j, i] > 62 else INK,
+        )
+    finish(
+        fig,
+        "rest_keys.png",
+        "Ordinary Transformer throughout. The right panel starts with eight long waits and takes selected tensors from eight ordinary waits.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -10653,6 +10812,8 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    rest_keys()
+    calibration_time()
     sign_return()
     deadlines_rank()
     response_selection()

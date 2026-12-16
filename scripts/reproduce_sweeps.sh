@@ -81,11 +81,15 @@ python -m scripts.pause_contrasts
 python -m scripts.splice_contrasts
 python -m scripts.horizon_contrasts
 python -m scripts.response_identity
-python -m scripts.context_summary context_pilot context_basis
+python -m scripts.context_summary context_pilot context_basis context_time
 python -m scripts.response_contrasts
 python -m scripts.deadlines_contrasts
 python -m scripts.inversion_contrasts
+python -m scripts.detour_contrasts
+python -m scripts.rest_contrasts
 python -m scripts.array_contrasts
+python -m scripts.voltage_contrasts --calibration
+python -c 'from scripts.commission_contrasts import selection; selection()'
 python -m scripts.curves_identification_summary
 python -m scripts.curves_active_summary
 python -m scripts.curves_window_summary

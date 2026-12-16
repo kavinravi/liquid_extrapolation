@@ -8,6 +8,8 @@ The [released evaluator](harness.md) is ready. This page covers the new studies 
 | --- | --- |
 | Which systems benefit from the graft? | [32-draw forecast test](#which-delayed-readings-benefit-on-new-systems) · [Order selection](#better-forecasts-and-better-orders-can-come-apart) · [Try the six choices](../results/sweeps/requests.html) |
 | Does the decision require memory and time? | [Identical final readings](#can-history-tell-us-which-way-to-move) · [Replaying the last wait](#when-the-last-wait-is-unusually-long) · [State intervention](#how-does-the-midpoint-reach-the-prediction) · [Changing the deadline](#does-the-choice-actually-need-the-deadline) |
+| What causes the model to get the sign wrong? | [Short wait after long holds](#when-a-short-wait-follows-a-long-history) · [Changing only the clock at rest](#can-the-clock-alone-reverse-a-prediction-at-rest) · [Matching the internal state](#can-different-histories-reach-the-same-state) |
+| Can one network adapt to new devices? | [Twelve measurements](#can-one-trained-transformer-use-twelve-observations-from-a-new-device) · [Intervals in attention](#does-attention-alone-need-a-different-clock) · [Water levels](#from-simulated-commands-to-a-measured-pair-of-tanks) |
 | What did these experiments cost? | [GPU ledger](../results/telemetry/README.md) · [Interactive breakdown](../results/telemetry/usage.html) · [Matched model costs](#what-did-each-replacement-cost) |
 | Did the four-GPU sweep reproduce the original results? | [Eight-task screen](#the-first-240-fits-on-four-gpus) · [14 replacements](#fourteen-replacements-in-the-same-transformer) · [Block placement](#where-to-place-the-recurrence) |
 | Which part of the recurrent layer helps? | [Changing a GRU gate](#changing-one-gru-gate-closes-much-of-the-coarse-time-gap) · [Refinement and spacing](#more-steps-and-different-spacing-answer-different-questions) · [Two cascaded states](#hidden-states-within-a-time-step) |
@@ -1239,6 +1241,27 @@ Two devices with different command histories give identical readings now. Which 
 
 The ranking and the size of the difference tell different stories. Feedback's error on the size of the gap was 1.25 times the RMS true gap, worse in the mean than predicting a tie. When the last historical command was shared, the same model made 41.1% ranking errors on this sensor. However, the mean absolute gap dropped from .0141 to about .0027. Also, in the original construction the sign of the last command difference alone predicts every short ranking on this sensor, and its magnitude is informative about whether a reversal is coming. The model sees one history at a time. A shortcut may still affect its forecast. The experiment separates which inputs suffice for the query, leaving open exactly how a network solves it.
 
+### Can different histories reach the same state?
+
+[Fresh histories](detour_transfer.md) · [Every mean](../results/sweeps/detour_means.csv) · [3,120 tests](../results/sweeps/detour_contrasts.csv)
+
+On the same 32 training draws, generate 128 new pairs of reversals and stable cases per draw. Start with the previous construction but leave more room to vary the commands. Now shrink the command differences about fivefold. Next change only the past by removing the last command difference and compensating for that change with the earlier commands. All three current coordinates of each member are unchanged relative to the second condition. The readings for every possible continuation are therefore the same. Separately, add random changes to all eight earlier settings of each item. Project them onto the null space of the map from commands to final state and scale each to a maximum change of .32. The instrument actually experienced these inputs. Measurements are exact throughout.
+
+| Average sensor, long mistakes | Feedback | Timed GRU | Timed affine | Two-stage | SwiGLU | Linear filters |
+|---|---:|---:|---:|---:|---:|---:|
+| Large gap | 2.27% | 28.41% | 27.26% | 16.60% | 24.62% | 0% |
+| Large gap with random changes | 2.50% | 26.92% | 28.36% | 19.32% | 27.49% | 0% |
+| Small gap | 2.70% | 27.93% | 27.03% | 17.16% | 26.37% | 0% |
+| Small gap with random changes | 15.61% | 29.79% | 32.67% | 31.27% | 45.12% | .01% |
+| Small gap, common final command | 41.64% | 40.30% | 36.98% | 37.95% | 49.58% | 1.67% |
+| Same state, random changes to common ending | 37.44% | 35.00% | 39.22% | 40.69% | 51.31% | 1.65% |
+
+The large-gap result held. Feedback passed all five criteria with and without random changes. Both versions retained its advantages over timed GRU, timed affine and two-stage, on long error and the increase from short. It also won on long error against SwiGLU. The corresponding increase from short did not pass. The large and small gaps averaged .0104 and .0020 in absolute value. Changing the scale alone did not show a clear cost.
+
+**Changing the history at fixed physical state did show a cost.** For the small gap, requiring a common ending cost feedback 38.94 percentage points [35.45, 42.44]. Adding the random changes to the original small-gap histories cost 12.92 points [10.53, 15.30]. Both worsened all 32 draws, adjusted probability .00000145 each. With a common ending 43.60% of the individual long choices changed. It missed 82.93% of stable pairs and .34% of reversals. We can rule out the size of the signal alone. We cannot distinguish reliance on the last command from reliance on the earlier compensating changes.
+
+No neural model passed all five checks on Third in any of the six conditions. On Difference, three methods passed with the large gap. No neural method passed on any sensor with a common ending. Both fitted filters passed in all 18 conditions. The test demonstrates why matched signals are important when deciding what a model has learned.
+
 ## When a short wait follows a long history
 
 [Prediction and thresholds](inversion.md) · [Means](../results/sweeps/inversion_means.csv) · [5,320 decisions](../results/sweeps/inversion_contrasts.csv) · [First 16 draws](../results/sweeps/inversion_a_scores.csv) · [Second 16 draws](../results/sweeps/inversion_b_scores.csv)
@@ -1261,6 +1284,29 @@ The average physical change on the short query was +.0400. The ordinary Transfor
 **The original replication rule failed.** In the first three rows, SwiGLU violated the sign more often than with an ordinary history or a long query, and more often than the four recurrent methods. All six comparisons passed in each row. But their SwiGLU violation rates exceeded 10% in only 19, 19 and 13 of 32 draws. None cleared the corrected test against .10. The split reduced violations in each row. It uses a model estimate of the last midpoint and retains the actual end reading. Reset eliminated the violations entirely on Lag, Valve and Second. The effect of lengthening the past also fell on all three. With 5% of the actuator mixed into the reading, the observed rates on Lag and Valve were just .44% and .88%.
 
 **The sign does not solve target selection.** Ask instead which setting brings the reading closer to a target drawn uniformly from [−1, 1]. On Third, the best policy committed to the same choice at both deadlines gets at least one wrong 3.59% of the time. SwiGLU missed 72.95%. Sorting its forecasts by the known direction of response brought it to 5.10%, still above this limit in the mean. Feedback and timed GRU had 5.19% and 4.43% raw errors. Two-stage reached 2.21%, beating both the paired and average limits on this reading. With only the last previous wait split into two, timed feedback, timed GRU and low-rank feedback each beat both limits across **all 18** readings. The readings share training draws and related mechanisms. We cannot treat them as 18 independent applications.
+
+## Can the clock alone reverse a prediction at rest?
+
+[Protocol](rest_transfer.md) · [Interventions](../scripts/rest_transfer.py) · [Means](../results/sweeps/rest_means.csv) · [All 2,856 comparisons](../results/sweeps/rest_contrasts.csv) · [A](../results/sweeps/rest_a_scores.csv) · [B](../results/sweeps/rest_b_scores.csv)
+
+Give a motionless device only zero commands. Its internal state, the measured response and each command stay exactly zero. Change only the eight durations. Then apply −.5 or +.5 for a common short wait. A higher setting always gives a higher reading. We used the same trained models and 128 fresh problems per training draw. The primary test was fixed on Third after seeing the preceding failure. Eight exact zeros in succession are unusual under the continuous training distribution.
+
+![Interchanging the keys and values of a Transformer with all physical signals at zero](../results/sweeps/rest_keys.png)
+
+On **Third**, the ordinary Transformer reversed the short response after long holds in **4,096 of 4,096** cases, with no ties. Its mean predicted effect was −.0802 against +.0404 physically. It made zero errors without history. With eight ordinary holds it missed 58.15%. Increasing only the last wait brought the figure to 98.71%. With eight long holds and a long query it missed 60.13%. The increase from changing the past eight waits alone was 41.85 percentage points, with a paired 95% interval of [33.50, 50.19], 31 draws worse and one tie. The Holm probability was .00000239.
+
+| Short query from rest | Ordinary past | Long past | Long past split | Replace keys | Replace values | Feedback, long past | Timed GRU, long past | Two-stage, long past |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Lag | 0% | 72.17% | .42% | 0% | 100% | 0% | 0% | 0% |
+| Valve | .07% | 64.28% | .29% | 0% | 99.56% | 0% | 0% | 0% |
+| Second | 0% | 47.02% | .07% | 0% | 96.29% | 0% | 0% | 0% |
+| Third | 58.15% | 100% | 83.98% | 8.69% | 100% | .29% | .37% | .78% |
+
+The first five columns use ordinary SwiGLU. Split divides each hold in half and reads a true zero at the midpoint. The primary criterion passed on Third. Feedback, timed GRU, two-stage and timed affine made 12, 15, 32 and 527 mistakes there. They all beat SwiGLU after correction. The design cannot establish a unique advantage of feedback. The full criterion also passed on Lag. Valve and Second showed an increase from lengthening the past but missed the separate test against .10.
+
+**Which part of attention carries the error?** Use the ordinary history to supply selected past keys or values in each of the two blocks. Keep the final token and recompute its path. The two ends of the experiment reproduce the original forecasts. On Third, changing just the first block's past keys reduced violations to 56.52%. Changing just the second block's keys gave 54.10%. Each additional key change taking one of those settings to 8.69% passed the prespecified test ($p=.000274$ and $.000137$ adjusted, respectively). Changing either or both sets of values alone left the error at 100%. The direct jump from neither to both sets of keys is descriptive. Forcing ordinary values along with ordinary keys restored the ordinary 58.15% rate. The tensors interact. Hybrid combinations need not occur naturally and a correct sign does not imply a correct response magnitude. With both sets of keys changed the predicted effect averaged +.0719, still well above the true +.0404.
+
+All 15,872 rows replayed exactly. Of 2,856 paired comparisons, 865 met the full rule in one direction. The independent units for each test are the **32 training draws**.
 
 ## Can the simulator result predict a recorded response?
 
@@ -1351,6 +1397,29 @@ The ordinary Transformer **did use the history** even on the failing Longer grid
 **Why stop short of a claim specific to liquid dynamics?** The best mean on longer delayed forecasts came from a two-stage cell using two successive affine scans. Its second scan sees the first scan's state. Power GRU and an affine cell tied or edged the single feedback graft in mean error. A standalone feedback network also beat the feedback Transformer. Finally, the fixed bank of 180 simulations reached .0407 on the same twelve delayed comparisons. It lost slightly to the two-stage model on Exchange (.0443 vs .0392) and Valve (.0468 vs .0450), and won on Lag (.0308 vs .0459). The physics-informed estimator was stronger still. A useful property of the learned basis is that the weights of a combination can be negative. The [fresh test on new measurements](blend_forecasts.md) asks when this matters.
 
 [All 256 fits and repeated numerical comparisons](../results/sweeps/context_basis/fits.csv) · [All means](../results/sweeps/context_basis/means.csv) · [Models](../basisfit/__init__.py)
+
+### Does attention alone need a different clock?
+
+[Design and equations](interval_attention.md) · [32 configurations](../configs/context_time.json) · [All draws](../results/sweeps/context_time/fits.csv) · [Means](../results/sweeps/context_time/means.csv)
+
+A command held twice as long is still one token. We changed the distance penalty on attention from a count of positions to the cumulative time between them. The readout is the same Ridge method as before. All 512 fits qualified. The original two models were included as checks. They reproduced all 16 sets of errors per model, including direct observations, exactly. These four training draws per family are the same as those in the two earlier pilots.
+
+![Accuracy and costs of different ways to feed time to a calibrated Transformer](../results/sweeps/calibration_time.png)
+
+**Relative time alone** took ordinary SwiGLU from 0 to 12 of 12 delayed fits below the blind limit at Longer. It reduced mean RMSE from .17510 to .10503. Adding elapsed time as a token feature alone gave .18222. Incorporating how long each command was active, a rest token and a learned rate driven by the command and mode improved the attention-only mean further. With standard contextual keys and values the result was .04440. Using local keys and values gave .05297. With the latter choice, splitting any one command into two identical pieces of different durations preserves contributions to the softmax numerator and denominator at all original endpoints. Observed maximum changes over equal and uneven splits of all commands were below .000002. Exact agreement between subdivisions can accompany less accurate forecasts.
+
+**A second stage matters more here than nonlinear feedback.** With the same command-dependent attention, local keys and values and 48,508 parameters, we tried five replacements in both blocks. The exact nonlinear Warp and the affine control had mean errors .05106 and .05115. Freezing the rate for each command gave .05116. The [two-stage linear system](interval_attention.md) with a known exact solution reached **.03356**. Substituting the end of its first stage for the entire forcing history of the second gave .04054. Calculating the forcing integral exactly also kept individual endpoint changes below .000001 on all four families. These results favor the structure of a delay on this pilot. The informed numerical estimator still reached .00672.
+
+| System | Index SwiGLU | Time bias | Best attention only | Original two-stage | Integrated lag, both blocks | 180 simulations |
+|---|---:|---:|---:|---:|---:|---:|
+| Exchange | .15300 | .08573 | .03790 | .03915 | .02974 | .04431 |
+| Valve | .18648 | .11418 | .04835 | .04500 | .03718 | .04685 |
+| Lag | .18584 | .11516 | .04696 | .04592 | .03376 | .03080 |
+| Direct | .13929 | .11521 | .02672 | .03020 | .01882 | .03508 |
+
+The attention-only column uses the single configuration with the lowest mean across the three delayed systems. The integrated lag beat it on every draw and also beat the fixed simulation bank on every Exchange, Valve and Direct draw. The bank won every Lag draw. For the delayed systems, one ordinary calibration and forecast took .80 ms for that attention baseline versus 2.30 ms for the integrated lag. The latter took 18.54 s to train versus 7.61 s. Putting the lag in only the last block reached .03471 at 1.58 ms and 13.55 s. These are averages of per-fit medians for inference, means for fitting. Giving the model the other device's calibration raised the both-block error to .28545. The benefit depends on observing the device.
+
+The new [commissioning study](commission.md) uses one shared model and entirely new draws. Its comparison set was fixed in advance. It includes the integrated lag and the local attention control. The stronger contextual attention-only setting above was absent from that list. A [separate follow-up](delayed_attention.md) adds this control along with explicit delay kernels in attention. Both lists were fixed before starting the main fits.
 
 ### From simulated commands to a measured pair of tanks
 

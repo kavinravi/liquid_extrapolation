@@ -328,7 +328,41 @@ With any of the three measurements $z$, $(x+z)/2$ and $y-z$, the difference betw
 
 *No neural method passed the primary test on the third stage.* On the average of the first and third stages only feedback passed among the neural methods. It beat timed GRU and timed affine on long error and the increase over short. Neither comparison with ordinary SwiGLU passed. Two short calls brought timed GRU to 1.4% mistakes. Fitted filters made none in a single call.
 
-The feedback model ranked items well despite a gap error 1.25 times the RMS true difference. With the last historical command shared, mistakes rose to 41.1%. Mean absolute separation also fell from .0141 to .0027. The result depends on the construction.
+*A test at fixed physical state.* On fresh problems, shrinking the difference fivefold increased feedback errors on Average from 2.27% to 2.70%. Rewriting the past to give both items the same final command raised this to 41.64%, despite identical states and futures. All 32 draws worsened. A fitted filter missed 1.67%. See notes/detour_transfer.md.
+
+After this change feedback missed 82.93% of stable pairs and 0.34% of reversals. Random edits that preserved the state without matching the final command also raised error, to 15.61%. We cannot isolate the last command from compensating changes earlier in the history.
+
+#pagebreak()
+#panel[Sign errors  /  Frozen weights][What can a history at rest change?]
+
+After eight long waits, give the three-stage system one more command for an ordinary interval. Which produces a higher final reading, $+0.5$ or $-0.5$? The actual response always increases. Using true past readings, the ordinary Transformer predicted a reversed effect in 2,954 of 4,096 cases for the third stage. With ordinary waits throughout, the error was 0.78%. Feedback made three mistakes after long waits. The original test across three other sensors failed its threshold on the absolute error rate.
+
+*Hold the device still.* We repeated this test on the same trained weights and new examples. Start at rest, keep the past commands and measurements exactly zero and change just their durations. Every hidden state of the physical system stays at zero. Repeated zero commands are rare in training.
+
+#graph("rest_keys","After eight long zero commands the ordinary Transformer always reverses the sign. Giving both attention blocks the keys from shorter waits and keeping their values reduces errors to 8.69%.")
+#caption[Each percentage covers 128 queries for each of 32 training draws. Each replacement uses only the eight past tokens. Recompute the final token in both blocks. The two extreme settings reproduce the original forecasts. See notes/rest_transfer.md for the 2,856 tests and notes/inversion.md for the earlier experiment.]
+
+The mean physical effect was $+0.0404$. After long waits SwiGLU predicted $-0.0802$ and had the wrong sign in all 4,096 cases. Changing only the past from ordinary to long increased the error by 41.85 percentage points, paired 95% interval [33.50, 50.19]. Feedback made 12 mistakes, timed GRU 15 and two-stage 32.
+
+#note[*Keys and values interact.* Replacing either set of past keys reduced errors, and replacing the second set as well reduced them further. All four comparisons passed. The resulting mean effect was $+0.0719$. Replacing both sets of values alone left all the sign errors. These artificial combinations test how the model uses history. A constant answer also solves this sign question.]
+
+*What does a correct sign buy?* Return to the moving system and choose the closer of two settings for one target at two deadlines. Sorting the two forecasts by their known order cut SwiGLU's chance of a mistake at either deadline from 72.95% to 5.10%. Even that exceeds the 3.59% error of a perfect planner restricted to a single choice. Two-stage reached 2.21%.
+
+#pagebreak()
+#panel[Calibration  /  Four-draw pilot][Can attention do the work of a clock?]
+
+An unfamiliar instrument supplies twelve measurements after known commands. The two settings of a switch can have opposite meanings on different instruments. We ask for predictions after a new series of commands from rest, without seeing another measurement. Fit one network per family. Test pairs with opposite switch meanings, the same commands and the same noise. Any prediction ignoring calibration has RMSE at least the root mean square of half the difference between the paired responses.
+
+*Learn a basis for the response.* Apply a two-block Transformer to each path separately. The sixteen output channels give tables $A$ for calibration and $B$ for the query. Given measured readings $r$, predict $B A^top (A A^top + 0.016 I)^(-1)r$. We train through this ridge solution. For fixed commands it is linear in the measured values, so a mixture of readings gives the same mixture of forecasts.
+
+#graph("calibration_time","Relative time improves on index distance. Command-dependent interval weights reduce attention-only RMSE to .0444. An exact two-stage sublayer reaches .03356 at nearly triple the latency.")
+#caption[Same four training draws on each family for all designs. The upper section concerns attention alone. See notes/context_basis.md and notes/interval_attention.md. This pilot identified candidates for a separate shared-model experiment.]
+
+*One token spans an interval.* For each head, multiply a command's duration by a learned positive rate from its setting and level, giving exposure $x_j$. If $a$ is the sum of subsequent exposures to the current query, add $log(e^(-a)(1-e^(-x_j)))$ to its attention logit. Give a rest token the tail mass. With equal keys and values on repeated commands, splitting one command leaves the total contribution unchanged at each original endpoint.
+
+Changing only index distance to relative time let SwiGLU beat the blind error limit on 12 of 12 delayed fits, up from zero. The best attention-only design used interval weights and contextual keys. A two-stage update driven by the raw command, gated by the contextual token, improved on it in every delayed fit. An estimator given the physical laws was substantially more accurate.
+
+#caption[The first factor in the interval weight is a product of forget gates as in #link("https://proceedings.iclr.cc/paper_files/paper/2025/file/add3d389197ad2267f660ad060ef61f4-Paper-Conference.pdf#page=3")[FoX, Eq. 11]. The second gives mass to the interval. See also #link("https://arxiv.org/pdf/2210.09461#page=3")[proportional attention, Eq. 1].]
 
 #pagebreak()
 #panel[Interpretation and sources][What the evidence can support]

@@ -1,0 +1,324 @@
+{
+  "identity": "7eee99aebb1f2a0e898a05abc5b382ab0944fae1adef24fe7d75962d9e80f7c4",
+  "config": {
+    "eval_size": 512,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "ridge_swiglu",
+    "extra_sources": [
+      "plants/__init__.py",
+      "hybrids/cells.py",
+      "dynamics/clock.py",
+      "notes/context_pilot.md",
+      "notes/plant_pilot.md",
+      "contexts/__init__.py",
+      "contexts/__main__.py",
+      "notes/context_basis.md",
+      "basisfit/__init__.py",
+      "cascade/integral.py",
+      "notes/interval_attention.md"
+    ],
+    "tasks": [
+      "held_exchange_calibration",
+      "held_valve_calibration",
+      "held_lag_calibration",
+      "held_direct_calibration"
+    ],
+    "models": {
+      "ridge_swiglu": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "swiglu",
+          "rule": "ridge"
+        }
+      },
+      "ridge_two_stage_both": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "rule": "ridge"
+        }
+      },
+      "elapsed": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "timing": "index",
+          "origin": false,
+          "local": false,
+          "content": "elapsed"
+        }
+      },
+      "relative": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "timing": "time",
+          "origin": false,
+          "local": false,
+          "content": "dt"
+        }
+      },
+      "relative_elapsed": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "timing": "time",
+          "origin": false,
+          "local": false,
+          "content": "elapsed"
+        }
+      },
+      "mass_dt": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "timing": "mass",
+          "origin": false,
+          "local": false,
+          "content": "dt"
+        }
+      },
+      "mass_no_dt": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "origin": false,
+          "local": false
+        }
+      },
+      "mass_origin": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "local": false
+        }
+      },
+      "mass_local": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "origin": false
+        }
+      },
+      "mass_rest": {
+        "factory": "dwell:Interval",
+        "kwargs": {}
+      },
+      "relative_rest": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "timing": "time"
+        }
+      },
+      "mass_fast": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "fast"
+        }
+      },
+      "mass_learned": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "learned"
+        }
+      },
+      "mass_command": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command"
+        }
+      },
+      "mass_command_dt": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command",
+          "content": "dt"
+        }
+      },
+      "mass_command_context": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command",
+          "local": false
+        }
+      },
+      "relative_command": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command",
+          "timing": "time"
+        }
+      },
+      "index_affine": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "timing": "index",
+          "origin": false,
+          "local": false,
+          "content": "dt",
+          "cell": "affine"
+        }
+      },
+      "clock_affine": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command",
+          "cell": "affine"
+        }
+      },
+      "clock_affine_both": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command",
+          "cell": "affine",
+          "both": true
+        }
+      },
+      "index_frozen": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "timing": "index",
+          "origin": false,
+          "local": false,
+          "content": "dt",
+          "cell": "frozen"
+        }
+      },
+      "clock_frozen": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command",
+          "cell": "frozen"
+        }
+      },
+      "clock_frozen_both": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command",
+          "cell": "frozen",
+          "both": true
+        }
+      },
+      "index_warp": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "timing": "index",
+          "origin": false,
+          "local": false,
+          "content": "dt",
+          "cell": "warp"
+        }
+      },
+      "clock_warp": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command",
+          "cell": "warp"
+        }
+      },
+      "clock_warp_both": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command",
+          "cell": "warp",
+          "both": true
+        }
+      },
+      "index_end": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "timing": "index",
+          "origin": false,
+          "local": false,
+          "content": "dt",
+          "cell": "end"
+        }
+      },
+      "clock_end": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command",
+          "cell": "end"
+        }
+      },
+      "clock_end_both": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command",
+          "cell": "end",
+          "both": true
+        }
+      },
+      "index_lag": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "timing": "index",
+          "origin": false,
+          "local": false,
+          "content": "dt",
+          "cell": "lag"
+        }
+      },
+      "clock_lag": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command",
+          "cell": "lag"
+        }
+      },
+      "clock_lag_both": {
+        "factory": "dwell:Interval",
+        "kwargs": {
+          "rates": "command",
+          "cell": "lag",
+          "both": true
+        }
+      }
+    },
+    "seeds": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "training": {
+      "width": 48,
+      "steps": 2048,
+      "warmup": 128,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 512,
+      "sha256": "3c9dbe96235c94d30ff8a92c90f75c0e3bdb178239e6b8955fe4a43be2d2bcab"
+    },
+    "attempts.csv": {
+      "rows": 512,
+      "sha256": "3c9dbe96235c94d30ff8a92c90f75c0e3bdb178239e6b8955fe4a43be2d2bcab"
+    },
+    "metrics.csv": {
+      "rows": 19968,
+      "sha256": "c4ef56d53047209bd94d0be3b86e7b74b03816e2418ce312f9980efb2cf5e3f0"
+    },
+    "summary.csv": {
+      "rows": 128,
+      "sha256": "c5bab47aa2ff007f0e8a6e62c6301ad12a7a36151da67dea51f71cfa1f3e6eca"
+    },
+    "paired.csv": {
+      "rows": 124,
+      "sha256": "3d33986fe1b9b9bffe5931f0fa5603486423e1d129aa67586c64c1d9c57f0850"
+    },
+    "pairs.csv": {
+      "rows": 496,
+      "sha256": "ff6a08d5e1e9d35027efeff4d5aaab28a46af756bbf67e6f360d3f82c7624a90"
+    },
+    "curves.csv": {
+      "rows": 640,
+      "sha256": "ed6d27fd7b2779a2749780b5920b2af3fa386571a4cfdd764a0d616138ee5ebd"
+    }
+  }
+}

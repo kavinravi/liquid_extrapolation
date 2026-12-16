@@ -31,11 +31,11 @@ For a single ordinary input, `median_forward_ms` takes the median across the ava
 
 ## How much power was actually measured?
 
-Per-board sampling began at **07:36:22 UTC on 16 December**, partway through schedule_confirm_b. Previous GPU status snapshots do not support reconstructing energy over past runs. The collector observes the lifetime of a single worker launcher, with a limit tied to that invocation. It samples every ten seconds while the process is alive and exits afterward. It checks process ancestry and the launcher's identity locally. The record stores GPU indices and occupancy flags. It omits GPU UUIDs, PIDs and details of other users' work.
+Per-board sampling began at **07:36:22 UTC on 16 December**, partway through schedule_confirm_b. Previous GPU status snapshots do not support reconstructing energy over past runs. The collector observes the lifetime of a single worker launcher, with a limit tied to that invocation. It samples every ten seconds during fitting. Starting with the replay of pulse_cal_high on 16 December it samples every two seconds during replay. The [original collector](../results/sweeps/ml2_telemetry.py.txt) used ten seconds throughout. Only one active observation per card fell inside the short replay of pulse_cal_low. Its GPU time is included and its energy is unknown. The observer checks process ancestry and the launcher's identity locally. The record stores GPU indices and occupancy flags. It omits GPU UUIDs, PIDs and details of other users' work.
 
 Read energy deltas from the [NVIDIA NVML total energy counter](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlDeviceQueries.html). Divide millijoules by 3,600,000,000 for kWh, or by 1,000 times elapsed seconds for mean watts. The raw files contain time relative to the first sample and counters relative to their initial value. Other fields include UTC, instantaneous observations of utilization, memory usage and temperature, the reported average power, and SM clock. [NVIDIA's field definitions](https://docs.nvidia.com/deploy/nvidia-smi/index.html) describe the sampling windows.
 
-Include a ten-second interval only when both ends show our process active and no other compute process on that board. Reject backward counters, exclude gaps over 25 seconds and use the monotonic clock for interval lengths. Average the two endpoint utilization readings with interval length as the weight. Brief events between observations can be missed. These data count board energy over the covered windows, including board overhead. Whole-server energy, cooling, CPU, network and facility overhead are outside the measurement. Never extrapolate the covered energy to the unmeasured history. Use raw per-card files to check coverage, shared windows and maximum temperature.
+Include an interval only when both ends show our process active and no other compute process on that board. Reject backward counters, exclude gaps over 25 seconds and use the monotonic clock for interval lengths. Average the two endpoint utilization readings with interval length as the weight. Brief events between observations can be missed. These data count board energy over the covered windows, including board overhead. Whole-server energy, cooling, CPU, network and facility overhead are outside the measurement. Never extrapolate the covered energy to the unmeasured history. Use raw per-card files to check coverage, shared windows and maximum temperature.
 
 ## Reproduce the ledger
 
@@ -45,10 +45,11 @@ From the checked export run the following with CPU Python. Rebuilding the summar
 python -m scripts.gpu_usage
 ~~~
 
-On ML2 the second command below inspects a single in-progress run. Supply the PID of the existing job leader to the first command at launch, using a different output for each study and phase. The collector refuses existing files and unexpected machines or GPUs. A bounded independent observer on the project host continues through a WSL disconnect.
+On ML2 the last command below inspects a single in-progress run. At each phase launch use the corresponding observer with the PID of that phase's job leader, using a different output for each study and phase. The collector refuses existing files and unexpected machines or GPUs. A bounded independent observer on the project host continues through a WSL disconnect.
 
 ~~~sh
 python scripts/ml2_telemetry.py "$leader" "logs/$study-fit.gpu.csv"
+python scripts/ml2_telemetry.py "$replay_leader" "logs/$study-replay.gpu.csv" --replay
 python scripts/gpu_usage.py --live "sweeps/$study"
 ~~~
 

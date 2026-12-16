@@ -21,6 +21,7 @@ from study.run import configure, file_hash
 
 LOCAL = ROOT / "results/local"
 ARCHIVES = {
+    "scripts/ml2_telemetry.py": "ml2_telemetry.py.txt",
     "notes/response_rule.md": "response_rule.md.txt",
     "passive/__init__.py": "rearrangement/passive.py.txt",
     "scripts/action_shortest.py": "action_shortest/action_shortest.py.txt",

@@ -1,0 +1,182 @@
+{
+  "tasks": [
+    "commission_test"
+  ],
+  "models": {
+    "mass_command": {
+      "factory": "dwell:Interval",
+      "kwargs": {
+        "rates": "command"
+      }
+    },
+    "clock_lag_both": {
+      "factory": "dwell:Interval",
+      "kwargs": {
+        "rates": "command",
+        "cell": "lag",
+        "both": true
+      }
+    },
+    "mass_command_context": {
+      "factory": "dwell:Interval",
+      "kwargs": {
+        "rates": "command",
+        "local": false
+      }
+    },
+    "clock_lag_both_context": {
+      "factory": "dwell:Interval",
+      "kwargs": {
+        "rates": "command",
+        "cell": "lag",
+        "both": true,
+        "local": false
+      }
+    },
+    "erlang_2": {
+      "factory": "delayed:Delayed",
+      "kwargs": {
+        "order": 2,
+        "local": true,
+        "lag": false
+      }
+    },
+    "erlang_2_lag": {
+      "factory": "delayed:Delayed",
+      "kwargs": {
+        "order": 2,
+        "local": true,
+        "lag": true
+      }
+    },
+    "erlang_2_context": {
+      "factory": "delayed:Delayed",
+      "kwargs": {
+        "order": 2,
+        "local": false,
+        "lag": false
+      }
+    },
+    "erlang_2_context_lag": {
+      "factory": "delayed:Delayed",
+      "kwargs": {
+        "order": 2,
+        "local": false,
+        "lag": true
+      }
+    },
+    "erlang_3": {
+      "factory": "delayed:Delayed",
+      "kwargs": {
+        "order": 3,
+        "local": true,
+        "lag": false
+      }
+    },
+    "erlang_3_lag": {
+      "factory": "delayed:Delayed",
+      "kwargs": {
+        "order": 3,
+        "local": true,
+        "lag": true
+      }
+    },
+    "erlang_3_context": {
+      "factory": "delayed:Delayed",
+      "kwargs": {
+        "order": 3,
+        "local": false,
+        "lag": false
+      }
+    },
+    "erlang_3_context_lag": {
+      "factory": "delayed:Delayed",
+      "kwargs": {
+        "order": 3,
+        "local": false,
+        "lag": true
+      }
+    },
+    "erlang_mix": {
+      "factory": "delayed:Delayed",
+      "kwargs": {
+        "order": "mix",
+        "local": true,
+        "lag": false
+      }
+    },
+    "erlang_mix_lag": {
+      "factory": "delayed:Delayed",
+      "kwargs": {
+        "order": "mix",
+        "local": true,
+        "lag": true
+      }
+    },
+    "erlang_mix_context": {
+      "factory": "delayed:Delayed",
+      "kwargs": {
+        "order": "mix",
+        "local": false,
+        "lag": false
+      }
+    },
+    "erlang_mix_context_lag": {
+      "factory": "delayed:Delayed",
+      "kwargs": {
+        "order": "mix",
+        "local": false,
+        "lag": true
+      }
+    }
+  },
+  "baseline": "mass_command",
+  "seeds": [
+    115019,
+    115020,
+    115021,
+    115022,
+    115023,
+    115024,
+    115025,
+    115026,
+    115027,
+    115028,
+    115029,
+    115030,
+    115031,
+    115032,
+    115033,
+    115034
+  ],
+  "eval_size": 128,
+  "training": {
+    "width": 48,
+    "steps": 2048,
+    "batch_size": 32,
+    "warmup": 128,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "plants/__init__.py",
+    "hybrids/cells.py",
+    "dynamics/clock.py",
+    "notes/context_pilot.md",
+    "notes/plant_pilot.md",
+    "contexts/__init__.py",
+    "contexts/__main__.py",
+    "notes/context_basis.md",
+    "basisfit/__init__.py",
+    "cascade/integral.py",
+    "notes/interval_attention.md",
+    "chains/__init__.py",
+    "observables/__init__.py",
+    "scheduling/__init__.py",
+    "retime/__init__.py",
+    "commission/__init__.py",
+    "commission/__main__.py",
+    "notes/commission.md",
+    "notes/delayed_attention.md"
+  ],
+  "eval_batch": 384
+}

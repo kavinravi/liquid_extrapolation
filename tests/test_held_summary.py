@@ -1,6 +1,21 @@
+import lzma
+import shutil
+
 import pytest
 
 from scripts import held_summary as s
+
+
+def test_held_metrics_identical_after_compression(tmp_path, monkeypatch):
+    fields = {("id", "one"): "one"}
+    standard = s.read("stage_check", fields)
+    source = s.OUT / "stage_check"
+    copy = tmp_path / source.name
+    shutil.copytree(source, copy, ignore=shutil.ignore_patterns("metrics.csv"))
+    raw = (source / "report/metrics.csv").read_bytes()
+    (copy / "report/metrics.csv.xz").write_bytes(lzma.compress(raw))
+    monkeypatch.setattr(s, "OUT", tmp_path)
+    assert s.read("stage_check", fields) == standard
 
 
 def test_plant_paths_checked_and_pairing(monkeypatch):

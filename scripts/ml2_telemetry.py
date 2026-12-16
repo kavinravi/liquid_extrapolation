@@ -95,7 +95,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pid", type=int)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--replay", action="store_true", help="Sample short replays every two seconds"
+    )
     args = parser.parse_args()
+    period = 2 if args.replay else 10
     identity = process(args.pid)
     if socket.gethostname().split(".")[0] != "fowler-lpw-ml-2" or not identity:
         raise RuntimeError("Expected active ML2 job")
@@ -116,7 +120,7 @@ def main():
                     stream.flush()
                 except subprocess.SubprocessError as error:
                     print(error, flush=True)
-                time.sleep(max(0.1, 10 - (time.monotonic() - tick)))
+                time.sleep(max(0.1, period - (time.monotonic() - tick)))
     finally:
         lib.nvmlShutdown()
     print("sampling complete", flush=True)
