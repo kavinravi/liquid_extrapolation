@@ -59,6 +59,10 @@ def same_inputs(first, second, name="context_basis"):
         from curricula import NAMES
 
         tasks = list(NAMES)
+    if name == "context_time":
+        from dwell import NAMES
+
+        tasks = NAMES
     if name == "context_long":
         training = training | {"steps": 4 * training["steps"]}
     if name in ("context_long", "course_pilot"):
@@ -76,8 +80,14 @@ def same_inputs(first, second, name="context_basis"):
 
 def panel(name):
     fields = {(s, m): s + "_" + m for s, m in product(PLANT_GRIDS, METRICS)}
-    cfg, data = read(name, fields)
-    if name != "course_pilot":
+    drift = {}
+    if name == "context_time":
+        drift = {
+            (s, k): s + "_" + k
+            for s, k in product(("equal", "uneven"), ("move_rms", "move_max"))
+        }
+    cfg, data = read(name, fields | drift)
+    if name not in ("course_pilot", "context_time"):
         require(cfg["tasks"] == ["context_" + k for k in KINDS], "Changed tasks")
     control_name = "context_pilot"
     if name != control_name:
@@ -125,6 +135,8 @@ def summarize(name):
             if k in ("task", "model", "seed"):
                 continue
             func = sum if k == "passed" or k.endswith("_beats_bound") else fmean
+            if k.endswith("_move_max"):
+                func = max
             avg[k] = func(x[k] for x in block)
         table.append(dict(task=t, model=m, n=len(block), **avg))
     write_csv(OUT / name / "fits.csv", list(data.values()))
@@ -136,6 +148,7 @@ if __name__ == "__main__":
     for name in sys.argv[1:] or [
         "context_pilot",
         "context_basis",
+        "context_time",
         "context_long",
         "course_pilot",
     ]:

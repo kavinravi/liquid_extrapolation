@@ -30,6 +30,14 @@ In a [four-draw pilot](sweeps.md#can-one-trained-transformer-use-twelve-observat
 
 ![Effect of calibration on the blind error threshold](../results/sweeps/calibration_basis.png)
 
+## Does a simulation-trained model transfer to measured levels?
+
+On a [pair of tanks](sweeps.md#from-simulated-commands-to-a-measured-pair-of-tanks), a two-stage Transformer ensemble used twelve measurements to forecast the next three level changes. All neural training happened in simulation. The model received the planned pump settings. Its joint error was 15.5% lower than ordinary SwiGLU and 14.1% lower than the best of seven numerical alternatives. It won both comparisons in all four pilot draws. Giving it the wrong sensor history more than doubled error. Holding the next pump settings at their previous value also erased the benefit.
+
+The result has a clear limit. One sensor accounts for 94% of the squared error of predicting no change. On the other sensor that simple prediction still won. The ten repeats use one schedule. The [shared-model study](commission.md) tests whether one network trained across system families can carry the gain forward. It also asks whether calibration helps choose actions on simulated devices with previously unseen dynamics.
+
+![Joint and individual errors on two water levels](../results/sweeps/tank_pilot.png)
+
 ## What would make the case stronger?
 
 The [confirmation study](schedule_confirmation.md) distinguishes forecasting from choosing a command. In the [memory experiment](sweeps.md#holding-one-response-fixed-while-erasing-the-memory-of-earlier-commands), removing memory across switches preserved the single-command response but removed the feedback advantage in the mean. On Valve the median gain went from 63% to −6%. The [forecasting rule](response_rule.md) uses ordinary training histories to choose an architecture before either network is trained.

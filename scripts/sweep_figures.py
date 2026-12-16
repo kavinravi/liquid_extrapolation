@@ -9764,6 +9764,92 @@ def calibration_basis():
     )
 
 
+def tank_pilot():
+    rows = [r for r in read(OUT / "tank_pilot.csv") if r["omit"] == "none"]
+    models = [
+        ("ridge_two_stage_both", "Two-stage ×2"),
+        ("ridge_power", "Timed GRU"),
+        ("ridge_standalone_liquid", "Standalone feedback"),
+        ("ridge_cfc", "CfC"),
+        ("ridge_gru", "GRU"),
+        ("ridge_liquid", "Feedback"),
+        ("pool", "392 physical models"),
+        ("ridge_swiglu", "Ordinary Transformer"),
+        ("init_ridge_two_stage_both", "Two-stage before training"),
+    ]
+    fig = page(
+        "A forecast trained in simulation transfers unevenly to two tanks",
+        "12 observed levels    /    next 3 pump settings known    /    10 repeats of one recorded schedule    /    4 training draws",
+        6.8,
+    )
+    left = fig.add_axes([0.205, 0.225, 0.312, 0.436])
+    right = fig.add_axes([0.604, 0.225, 0.339, 0.436])
+    floor = float(rows[0]["floor"])
+    for ax, title in ((left, "Joint error"), (right, "Error by sensor")):
+        ax.set_title(title, loc="left", pad=27, fontsize=14)
+        ax.set_ylim(len(models) - 0.4, -0.7)
+        ax.set_yticks(
+            np.arange(len(models)), [s for _, s in models] if ax == left else []
+        )
+        ax.set_xticks(np.arange(0.4, 1.61, 0.2))
+        ax.grid(axis="y", color=RULE, lw=0.7, zorder=0)
+        ax.axvline(1, color=MUTED, ls="--", lw=1)
+        ax.tick_params(axis="y", labelsize=10, pad=8)
+        ax.set_xlabel("RMSE divided by persistence error", labelpad=9)
+        ax.set_xlim(0.22, 1.76)
+    left.axvline(floor, color="#7A60A0", lw=1.25, zorder=0)
+    left.text(floor, -0.95, "Blind floor", color="#7A60A0", ha="center", fontsize=10)
+    for ax in (left, right):
+        ax.text(1, -0.95, "Persistence", color=MUTED, ha="center", fontsize=10)
+    right.text(
+        0.47, -0.95, "Channel 1", color=ACCENT, ha="center", fontsize=10, weight="bold"
+    )
+    right.text(
+        1.44, -0.95, "Channel 2", color=WARM, ha="center", fontsize=10, weight="bold"
+    )
+    for i, (key, _) in enumerate(models):
+        d = np.array(
+            [
+                [float(r[k]) for k in ("hold", "h1", "h2")]
+                for r in rows
+                if r["model"] == key
+            ]
+        )
+        assert len(d) == (1 if key == "pool" else 4)
+        avg, x, y = d.mean(0)
+        color = ACCENT if not i else INK
+        left.scatter(
+            d[:, 0],
+            i + np.linspace(-0.12, 0.12, len(d)),
+            color=color,
+            s=21,
+            alpha=0.45,
+            zorder=3,
+        )
+        left.scatter(avg, i, color=color, marker="D", s=32, zorder=4)
+        left.text(
+            1.735,
+            i,
+            f"{avg:.3f}",
+            ha="right",
+            va="center",
+            color=color,
+            weight="bold" if not i else "normal",
+            fontsize=10,
+        )
+        right.plot([x, y], [i, i], lw=1.2, color="#9EACB5", zorder=2)
+        for p, c, h, s in ((x, ACCENT, "right", -1), (y, WARM, "left", 1)):
+            right.scatter(p, i, color=c, s=42, zorder=3)
+            right.text(
+                p + s * 0.051, i, f"{p:.2f}", color=c, ha=h, va="center", fontsize=10
+            )
+    finish(
+        fig,
+        "tank_pilot.png",
+        "Diamonds show mean error. Dots at left show individual draws. Channel 1 contributes 94% of the joint persistence squared error.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -9773,6 +9859,7 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    tank_pilot()
     calibration_basis()
     command_memory()
     calibration_pairs()

@@ -16,6 +16,8 @@ On three simulated delayed sensors, a [Transformer with a fitted readout](notes/
 
 On [two recorded schedules](notes/sweeps.md#can-the-simulator-result-predict-a-recorded-response) a two-stage recurrent graft was sensitive to how the clock entered each update. A simple curve predictor still had lower mean error than every neural method. The [held-out device experiment](notes/voltage_confirmation.md) separates changes of the forecast interval from changes in the command schedule.
 
+On [one measured pump schedule](notes/sweeps.md#from-simulated-commands-to-a-measured-pair-of-tanks) a two-stage Transformer ensemble trained only in simulation used twelve level readings to reduce joint error by 15.5% versus ordinary SwiGLU in a four-draw pilot. The gain was concentrated on one sensor. Predicting no change still won on the other.
+
 An [exact example](notes/root_floor.md) gives a sharp error floor for a scalar model that repeats the same nonexpanding transition twice. One extra hidden coordinate removes the error at full times. Two possible systems can still agree on every training label and disagree halfway. In the [12-seed experiment](notes/sweeps.md#when-one-extra-memory-coordinate-changes-the-answer), one additional bit of measurement reduced joint error from 0.2600 to 0.0060. A table lookup with the same information did even better.
 
 ![The two hidden systems agree at full times and separate at half time](results/sweeps/lifting.png)

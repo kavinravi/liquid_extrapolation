@@ -1086,6 +1086,32 @@ The ordinary Transformer **did use the history** even on the failing Longer grid
 
 [All 256 fits and repeated numerical comparisons](../results/sweeps/context_basis/fits.csv) · [All means](../results/sweeps/context_basis/means.csv) · [Models](../basisfit/__init__.py)
 
+### From simulated commands to a measured pair of tanks
+
+On a [recorded pump schedule](https://doi.org/10.5281/zenodo.19856119), forecast changes in the next three water levels, twenty seconds apart, from twelve earlier readings and the future settings. An encoder trained entirely in simulation produces a response basis. Its calibration on the twelve measurements is a linear map. We computed these maps in duplicate on ML2 **using only the commands**, then applied them locally to the recorded levels. The [protocol](tank_transfer.md) fixes the clocks, windows, score and analysis. The four-draw pilot averages four separately trained maps per draw, one per training family. The later test will use one model trained on all four families with no family label.
+
+![Joint prediction error and the very different channel errors](../results/sweeps/tank_pilot.png)
+
+With one update per command, the two-stage graft in both blocks reduced joint RMSE by 15.5% compared with ordinary SwiGLU and 14.1% compared with the best of seven numerical alternatives. It won both comparisons in each draw. This mean advantage stayed positive after omitting any one experiment and after omitting all instances of any one forecast start. Timed GRU was only 4.6% behind relative to its own mean, winning one draw. All values below divide RMSE by the error of holding the level constant on the same entries. Lower is better. These are arithmetic means of ratios with fixed denominators.
+
+| Calibration basis or alternative | Joint | Channel 1 | Channel 2 | Joint with five updates |
+|---|---:|---:|---:|---:|
+| Two-stage in both blocks | .514 | .445 | 1.165 | .507 |
+| Timed GRU | .539 | .468 | 1.206 | .518 |
+| Standalone feedback | .554 | .485 | 1.215 | .544 |
+| CfC | .566 | .486 | 1.301 | .533 |
+| GRU | .579 | .518 | 1.192 | .507 |
+| Feedback | .596 | .522 | 1.310 | .502 |
+| Pool of 392 physical responses | .598 | .507 | 1.420 | .598 |
+| Ordinary Transformer | .608 | .505 | 1.497 | .662 |
+| Two-stage at initialization | 1.173 | 1.164 | 1.304 | .718 |
+
+The two-stage joint scores were .4733, .4864, .5504 and .5465. Each crossed the .6486 lower bound for ignoring the level history. Giving that model the wrong sensor's measurements raised its mean to 1.322. Pretending the pump setting would stay at its last value raised it to 1.039. The ordinary Transformer mean also crossed the blind floor. One of its four draws missed it. The comparison supports a difference in forecast quality. It does not demonstrate an ability unique to recurrence.
+
+**One channel drives the result.** Channel 1 contributes 94.3% of the squared persistence error. On channel 2 even the best trained average with one update lost to persistence. The unrestricted ARX recursion had particularly large errors on this channel. The difference between sensors could reflect dynamics, measurement noise, calibration length or the fixed clock. The labels alone cannot establish an ordering of physical delays. The ten repeats use the same pump schedule. Forecasts overlap, and these four draws reuse the same recorded values. Do not interpret this as generalization over installations.
+
+[All 23 pilot means](../results/sweeps/tank_pilot_means.csv) · [Every draw and omission](../results/sweeps/tank_pilot.csv) · [Provenance](../results/sweeps/tank_pilot_references.json) · [Map checks](../tests/test_tank_maps.py)
+
 ## Where to place the recurrence
 
 The [independent CPU bank](core_replication.md) used its own 12 seeds. The 432 fits all passed ID and matched 59,867,136 predictions on replay. Training survived a computer update intact. The full replay was restarted from the beginning. The partial log is preserved.

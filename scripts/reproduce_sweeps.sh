@@ -79,6 +79,8 @@ python -m scripts.array_contrasts
 python -m scripts.voltage_contrasts
 python -m scripts.gap_contrasts
 python -m scripts.context_summary
+python -m scripts.commission_contrasts
+python -m scripts.tank_contrasts
 python -m scripts.blend_contrasts
 python -m scripts.curves_identification_summary
 python -m scripts.curves_active_summary
