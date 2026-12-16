@@ -88,6 +88,7 @@ def tasks(first):
             "schedule": "scheduling",
             "array": "transients",
             "response": "responses",
+            "share": "shares",
             "flux": "flux",
             "twin": "twins",
             "joint": "joint",

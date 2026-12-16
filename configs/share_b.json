@@ -1,0 +1,189 @@
+{
+  "tasks": [
+    "share_signed",
+    "share_folded"
+  ],
+  "models": {
+    "equal_swiglu": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "swiglu"
+      }
+    },
+    "equal_liquid": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "liquid"
+      }
+    },
+    "equal_gru": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "gru"
+      }
+    },
+    "equal_affine": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "affine"
+      }
+    },
+    "equal_cfc": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "cfc"
+      }
+    },
+    "equal_delta": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "delta"
+      }
+    },
+    "equal_liquid_both": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "liquid_both"
+      }
+    },
+    "equal_mlp": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "equal",
+        "arm": "mlp"
+      }
+    },
+    "scaled_swiglu": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "scaled",
+        "arm": "swiglu"
+      }
+    },
+    "scaled_liquid": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "scaled",
+        "arm": "liquid"
+      }
+    },
+    "scaled_gru": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "scaled",
+        "arm": "gru"
+      }
+    },
+    "scaled_affine": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "scaled",
+        "arm": "affine"
+      }
+    },
+    "log_swiglu": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "log",
+        "arm": "swiglu"
+      }
+    },
+    "log_liquid": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "log",
+        "arm": "liquid"
+      }
+    },
+    "log_gru": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "log",
+        "arm": "gru"
+      }
+    },
+    "log_affine": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "log",
+        "arm": "affine"
+      }
+    },
+    "local_swiglu": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "local",
+        "arm": "swiglu"
+      }
+    },
+    "local_liquid": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "local",
+        "arm": "liquid"
+      }
+    },
+    "local_gru": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "local",
+        "arm": "gru"
+      }
+    },
+    "local_affine": {
+      "factory": "shares:Forecast",
+      "kwargs": {
+        "geometry": "local",
+        "arm": "affine"
+      }
+    }
+  },
+  "baseline": "equal_swiglu",
+  "seeds": [
+    132366,
+    132367,
+    132368,
+    132369,
+    132370,
+    132371,
+    132372,
+    132373,
+    132374,
+    132375,
+    132376,
+    132377,
+    132378,
+    132379,
+    132380,
+    132381
+  ],
+  "eval_size": 8192,
+  "eval_batch": 512,
+  "training": {
+    "width": 32,
+    "steps": 1024,
+    "batch_size": 64,
+    "warmup": 64,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "joint/__init__.py",
+    "notes/shares.md",
+    "notes/joint.md",
+    "notes/ratio_bound.md",
+    "contexts/__init__.py",
+    "plants/__init__.py",
+    "scripts/share_controls.py",
+    "scripts/share_contrasts.py",
+    "scripts/early_contrasts.py",
+    "scripts/crossover.py",
+    "tests/test_shares.py"
+  ]
+}
