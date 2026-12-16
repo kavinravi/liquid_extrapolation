@@ -89,6 +89,7 @@ def tasks(first):
             "array": "transients",
             "response": "responses",
             "retro": "retrofits",
+            "settle": "settling",
             "cohort": "cohorts",
             "regrid": "regrid",
             "share": "shares",

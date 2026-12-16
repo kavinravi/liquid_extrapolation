@@ -1,0 +1,436 @@
+{
+  "tasks": [
+    "settle_exchange",
+    "settle_valve",
+    "settle_lag",
+    "settle_direct"
+  ],
+  "models": {
+    "ridge_swiglu": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "swiglu",
+        "rule": "ridge"
+      }
+    },
+    "ridge_gru": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "gru",
+        "rule": "ridge"
+      }
+    },
+    "ridge_power": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": {
+          "factory": "retime:retime",
+          "kwargs": {
+            "rule": "power"
+          }
+        },
+        "rule": "ridge"
+      }
+    },
+    "ridge_affine": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "affine",
+        "rule": "ridge"
+      }
+    },
+    "ridge_liquid": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "liquid",
+        "rule": "ridge"
+      }
+    },
+    "ridge_two_stage_both": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": {
+          "factory": "hybrids.cells:hybrid",
+          "kwargs": {
+            "kind": "TwoStage",
+            "placement": "both"
+          }
+        },
+        "rule": "ridge"
+      }
+    },
+    "ridge_standalone_liquid": {
+      "factory": "basisfit:Basis",
+      "kwargs": {
+        "spec": "standalone_liquid",
+        "rule": "ridge"
+      }
+    },
+    "plain_swiglu": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "swiglu",
+        "anchor": false,
+        "unit": false,
+        "noise": 0.001
+      }
+    },
+    "gain_swiglu": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "swiglu",
+        "anchor": false,
+        "unit": true,
+        "noise": 0.001
+      }
+    },
+    "limit_swiglu": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "swiglu",
+        "anchor": true,
+        "unit": false,
+        "noise": 0.001
+      }
+    },
+    "both_swiglu": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "swiglu",
+        "anchor": true,
+        "unit": true,
+        "noise": 0.001
+      }
+    },
+    "plain_noise_swiglu": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "swiglu",
+        "anchor": false,
+        "unit": false,
+        "noise": 2.5e-05
+      }
+    },
+    "both_noise_swiglu": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "swiglu",
+        "anchor": true,
+        "unit": true,
+        "noise": 2.5e-05
+      }
+    },
+    "plain_affine": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "affine",
+        "anchor": false,
+        "unit": false,
+        "noise": 0.001
+      }
+    },
+    "gain_affine": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "affine",
+        "anchor": false,
+        "unit": true,
+        "noise": 0.001
+      }
+    },
+    "limit_affine": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "affine",
+        "anchor": true,
+        "unit": false,
+        "noise": 0.001
+      }
+    },
+    "both_affine": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "affine",
+        "anchor": true,
+        "unit": true,
+        "noise": 0.001
+      }
+    },
+    "plain_noise_affine": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "affine",
+        "anchor": false,
+        "unit": false,
+        "noise": 2.5e-05
+      }
+    },
+    "both_noise_affine": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "affine",
+        "anchor": true,
+        "unit": true,
+        "noise": 2.5e-05
+      }
+    },
+    "plain_warp": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "warp",
+        "anchor": false,
+        "unit": false,
+        "noise": 0.001
+      }
+    },
+    "gain_warp": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "warp",
+        "anchor": false,
+        "unit": true,
+        "noise": 0.001
+      }
+    },
+    "limit_warp": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "warp",
+        "anchor": true,
+        "unit": false,
+        "noise": 0.001
+      }
+    },
+    "both_warp": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "warp",
+        "anchor": true,
+        "unit": true,
+        "noise": 0.001
+      }
+    },
+    "plain_noise_warp": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "warp",
+        "anchor": false,
+        "unit": false,
+        "noise": 2.5e-05
+      }
+    },
+    "both_noise_warp": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "warp",
+        "anchor": true,
+        "unit": true,
+        "noise": 2.5e-05
+      }
+    },
+    "plain_frozen": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "frozen",
+        "anchor": false,
+        "unit": false,
+        "noise": 0.001
+      }
+    },
+    "gain_frozen": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "frozen",
+        "anchor": false,
+        "unit": true,
+        "noise": 0.001
+      }
+    },
+    "limit_frozen": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "frozen",
+        "anchor": true,
+        "unit": false,
+        "noise": 0.001
+      }
+    },
+    "both_frozen": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "frozen",
+        "anchor": true,
+        "unit": true,
+        "noise": 0.001
+      }
+    },
+    "plain_noise_frozen": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "frozen",
+        "anchor": false,
+        "unit": false,
+        "noise": 2.5e-05
+      }
+    },
+    "both_noise_frozen": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "frozen",
+        "anchor": true,
+        "unit": true,
+        "noise": 2.5e-05
+      }
+    },
+    "plain_end": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "end",
+        "anchor": false,
+        "unit": false,
+        "noise": 0.001
+      }
+    },
+    "gain_end": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "end",
+        "anchor": false,
+        "unit": true,
+        "noise": 0.001
+      }
+    },
+    "limit_end": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "end",
+        "anchor": true,
+        "unit": false,
+        "noise": 0.001
+      }
+    },
+    "both_end": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "end",
+        "anchor": true,
+        "unit": true,
+        "noise": 0.001
+      }
+    },
+    "plain_noise_end": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "end",
+        "anchor": false,
+        "unit": false,
+        "noise": 2.5e-05
+      }
+    },
+    "both_noise_end": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "end",
+        "anchor": true,
+        "unit": true,
+        "noise": 2.5e-05
+      }
+    },
+    "plain_lag": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "lag",
+        "anchor": false,
+        "unit": false,
+        "noise": 0.001
+      }
+    },
+    "gain_lag": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "lag",
+        "anchor": false,
+        "unit": true,
+        "noise": 0.001
+      }
+    },
+    "limit_lag": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "lag",
+        "anchor": true,
+        "unit": false,
+        "noise": 0.001
+      }
+    },
+    "both_lag": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "lag",
+        "anchor": true,
+        "unit": true,
+        "noise": 0.001
+      }
+    },
+    "plain_noise_lag": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "lag",
+        "anchor": false,
+        "unit": false,
+        "noise": 2.5e-05
+      }
+    },
+    "both_noise_lag": {
+      "factory": "settling:Settling",
+      "kwargs": {
+        "cell": "lag",
+        "anchor": true,
+        "unit": true,
+        "noise": 2.5e-05
+      }
+    }
+  },
+  "baseline": "ridge_swiglu",
+  "seeds": [
+    152054,
+    152055,
+    152056,
+    152057
+  ],
+  "eval_size": 256,
+  "training": {
+    "width": 48,
+    "steps": 2048,
+    "batch_size": 32,
+    "warmup": 128,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "plants/__init__.py",
+    "retime/__init__.py",
+    "grafts/__init__.py",
+    "hybrids/cells.py",
+    "dynamics/clock.py",
+    "notes/context_pilot.md",
+    "notes/plant_pilot.md",
+    "notes/context_basis.md",
+    "notes/blend_forecasts.md",
+    "blends/__init__.py",
+    "blends/__main__.py",
+    "dwell/__init__.py",
+    "cascade/integral.py",
+    "contexts/__init__.py",
+    "notes/folding.md",
+    "basisfit/__init__.py",
+    "folding/__init__.py",
+    "notes/retrofit.md",
+    "retrofits/__init__.py",
+    "tests/test_settling.py",
+    "notes/interval_attention.md",
+    "notes/hold_filters.md",
+    "notes/settle_pilot.md"
+  ],
+  "eval_batch": 128,
+  "case_seed": 149501
+}

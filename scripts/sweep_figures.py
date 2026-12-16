@@ -12394,6 +12394,105 @@ def peer_models():
     )
 
 
+def gain_probe():
+    from scripts.gain_probe import P, Q, proof
+
+    result = json.loads((OUT / "gain_probe.json").read_text())
+    assert json.loads(json.dumps(proof())) == result
+    fig = page(
+        "Four short commands reveal the sensor wiring",
+        "A weighted average and half a difference can agree through any three short commands. A fourth makes a guaranteed test possible.",
+        h=6.65,
+    )
+    a = fig.add_axes([0.077, 0.214, 0.385, 0.443])
+    b = fig.add_axes([0.567, 0.468, 0.375, 0.188])
+    c = fig.add_axes([0.567, 0.214, 0.375, 0.105])
+    a.set_title(
+        "Two possible responses to a constant +1", loc="left", pad=23, fontsize=14
+    )
+    a.set_axisbelow(True)
+    a.grid(axis="y", color=RULE)
+    time = np.linspace(0, 8, 1601)
+
+    def path(parts):
+        y = np.zeros_like(time)
+        for mass, r, s in parts:
+            v = np.exp(-r * time / 1000)
+            if s:
+                v = (s * v - r * np.exp(-s * time / 1000)) / (s - r)
+            y += mass * (1 - v) / 100000
+        return y
+
+    avg = path(P)
+    diff = (path(Q) - avg) / 2
+    cutoff = 3 * 0.325
+    assert np.max(abs(avg - diff)[time <= cutoff]) < 0.01
+    a.axvspan(0, cutoff, color=RULE, alpha=0.66)
+    a.plot(time, avg, lw=2.8, color=ACCENT)
+    a.plot(time, diff, lw=2.8, color=WARM, linestyle="--")
+    a.text(5.15, 0.73, "Weighted average", color=ACCENT, weight="bold")
+    a.text(4.42, 0.19, "Half a difference", color=WARM, weight="bold")
+    a.annotate(
+        "First three holds",
+        xy=(0.47, 0.58),
+        xytext=(1.5, 0.82),
+        arrowprops=dict(arrowstyle="->", color=MUTED),
+        color=MUTED,
+        fontsize=10,
+    )
+    a.set(
+        xlim=(0, 8),
+        ylim=(0, 1.02),
+        xticks=[0, 2, 4, 6, 8],
+        yticks=[0, 0.25, 0.5, 0.75, 1],
+    )
+    a.set_xlabel("Time since the command began", labelpad=7)
+    b.set_title(
+        "The four commands, each held for 0.325", loc="left", fontsize=14, pad=23
+    )
+    b.axhline(0, color=RULE, lw=1.5)
+    steps = [1, 1, -0.69, 0.365]
+    b.bar(np.arange(4), steps, width=0.96, color=INK)
+    for i, (y, s) in enumerate(
+        zip(steps, ["+1", "+1", "−0.69", "+0.365"], strict=True)
+    ):
+        b.text(i, y / 2, s, ha="center", va="center", color="white", weight="bold")
+    b.set(xlim=(-0.5, 3.5), ylim=(-0.80, 1.06))
+    b.set_axis_off()
+    c.set_title(
+        "Possible final readings including noise", loc="left", fontsize=12, pad=10
+    )
+    c.barh([0, 0], [0.17, 0.17], left=[-0.085, 0.095], height=0.5, color=[WARM, ACCENT])
+    c.text(
+        0,
+        0,
+        "Half a difference",
+        ha="center",
+        va="center",
+        color="white",
+        weight="bold",
+        fontsize=10,
+    )
+    c.text(
+        0.18,
+        0,
+        "Weighted average",
+        ha="center",
+        va="center",
+        color="white",
+        weight="bold",
+        fontsize=10,
+    )
+    c.axvline(0.09, color=INK, linestyle=":", lw=1.25)
+    c.set(xlim=(-0.086, 0.266), ylim=(-0.48, 0.48), yticks=[])
+    c.set_xticks([-0.085, 0.09, 0.265], ["−0.085", "Cut at 0.09", "0.265"])
+    finish(
+        fig,
+        "gain_probe.png",
+        "Proof for mixtures of one- and two-stage filters starting from rest, with absolute reading error at most 0.005. The curves at left are an example.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -12403,6 +12502,7 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    gain_probe()
     peer_models()
     frozen_clock()
     moved_readings()

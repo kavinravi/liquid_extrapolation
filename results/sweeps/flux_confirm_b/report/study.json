@@ -1,0 +1,252 @@
+{
+  "identity": "e7952fbec4529b863fcc65aa639c0f7155564bb4dbc87154ba5965bb8de2ddfd",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "retime/__init__.py",
+      "dwell/__init__.py",
+      "basisfit/__init__.py",
+      "cascade/integral.py",
+      "contexts/__init__.py",
+      "plants/__init__.py",
+      "notes/flux_pilot.md",
+      "notes/fieldpath.md",
+      "scripts/flux_split.py",
+      "tests/test_fieldpath.py",
+      "flux/__init__.py",
+      "flux/__main__.py",
+      "flux/cells.py",
+      "flux/data.py",
+      "flux/sensor.py",
+      "notes/flux_decisions.md",
+      "notes/flux_confirmation.md",
+      "notes/field_profiles.md",
+      "notes/flux_groups.md",
+      "scripts/flux_contrasts.py",
+      "tests/test_flux_contrasts.py"
+    ],
+    "tasks": [
+      "flux_dense_3c95",
+      "flux_fast_3c95",
+      "flux_dense_fec007",
+      "flux_fast_fec007",
+      "flux_dense_fec014",
+      "flux_fast_fec014",
+      "flux_dense_t37",
+      "flux_fast_t37"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "gru"
+        }
+      },
+      "timed": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "timed"
+        }
+      },
+      "liquid": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "liquid"
+        }
+      },
+      "affine": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "affine"
+        }
+      },
+      "linear": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "linear"
+        }
+      },
+      "standalone": {
+        "factory": "flux:Forecast",
+        "kwargs": {
+          "arm": "standalone"
+        }
+      },
+      "cal_tied": {
+        "factory": "flux.sensor:Calibration",
+        "kwargs": {
+          "mode": "tied"
+        }
+      },
+      "path_swiglu": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "swiglu",
+          "rule": "direct"
+        }
+      },
+      "path_index_swiglu": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "swiglu",
+          "attention": "index"
+        }
+      },
+      "path_context_swiglu": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "swiglu",
+          "attention": "context"
+        }
+      },
+      "path_blind_swiglu": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "swiglu",
+          "blind": true
+        }
+      },
+      "path_lag": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "lag",
+          "rule": "direct"
+        }
+      },
+      "path_lag_both": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "lag",
+          "rule": "direct",
+          "both": true
+        }
+      },
+      "path_affine": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "affine",
+          "rule": "direct"
+        }
+      },
+      "path_warp": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "warp",
+          "rule": "direct"
+        }
+      },
+      "path_positive": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "positive",
+          "rule": "direct"
+        }
+      },
+      "path_linear": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "linear",
+          "rule": "direct"
+        }
+      },
+      "path_opposed": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "opposed",
+          "rule": "direct"
+        }
+      },
+      "path_ridge_positive": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "positive",
+          "rule": "ridge"
+        }
+      },
+      "path_ridge_linear": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "linear",
+          "rule": "ridge"
+        }
+      },
+      "path_ridge_opposed": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "opposed",
+          "rule": "ridge"
+        }
+      },
+      "path_ridge_swiglu": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "swiglu",
+          "rule": "ridge"
+        }
+      },
+      "path_ridge_static": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "static",
+          "rule": "ridge"
+        }
+      }
+    },
+    "seeds": [
+      142160,
+      142161,
+      142162,
+      142163,
+      142164,
+      142165
+    ],
+    "training": {
+      "width": 32,
+      "steps": 1024,
+      "warmup": 64,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 1152,
+      "sha256": "e8cb4d3309a41953ec2a364ad0e97081a659274928d5fe4c3de2b49546c6be2c"
+    },
+    "attempts.csv": {
+      "rows": 1152,
+      "sha256": "e8cb4d3309a41953ec2a364ad0e97081a659274928d5fe4c3de2b49546c6be2c"
+    },
+    "metrics.csv": {
+      "rows": 62208,
+      "sha256": "632e4b95eecf8b0ba1339068ce112d16052bff0d015645e01c0d4d3251e4c3b7"
+    },
+    "summary.csv": {
+      "rows": 192,
+      "sha256": "3250b1da94defc221965215e3685a3a7737616a38f44f7d06ecae9b04d98ff3f"
+    },
+    "paired.csv": {
+      "rows": 184,
+      "sha256": "75e7ad784d55791054f908564a0f092e1d61b731ed94ccb92f0fff3471b4a9db"
+    },
+    "pairs.csv": {
+      "rows": 1104,
+      "sha256": "723e7d8f42967fa2ec117c23b770b6010761541b2e4d8b18afb5a2a52cd8db99"
+    },
+    "curves.csv": {
+      "rows": 1728,
+      "sha256": "605ae89f16fb538fa2d34ae678a5d5b0aa588e11862099db7fa8e234c9adc64a"
+    }
+  }
+}

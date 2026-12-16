@@ -1,0 +1,14 @@
+# Long holds with no trained encoder
+
+16 December 2026 UTC · [Eight-draw clock pilot](hold_pilot.md) · [Reference models](context_controls.md) · [Implementation](../scripts/hold_filters.py)
+
+The ordinary transformer, the branch pilot and the preliminary tests of a trained two-stage update all struggle at eight pieces. A long hold makes the initial state less important. We need to check whether a network that does well merely predicts the final set point. We also need a fair comparison against simple, untrained decays when we know the response approaches the commanded level.
+
+For each of the four laws reuse the pilot bank with 128 pairs. On a separate confirmation panel use 256 pairs. The filters receive the same twelve calibration observations as the networks. Include ID, Mild, Longer, Four, Eight and Rates. These six probes have a single sensor, a unit static gain and a response that converges to the fixed input. Report paired-orientation RMSE, the limit for ignoring the readings, the two error components, penalties for using the partner's readings and final-position RMSE. There are no training draws. Compare deterministic controls once per law and panel. Repeating the same control for different neural training draws gives no further information about the devices.
+
+1. **Equilibrium** immediately predicts the command. This has no access to calibration.
+2. **Dictionary** selects one of [180 rates and paths](context_controls.md) by calibration error. **Filters** uses the same bank with Ridge .001. **Filters noise** replaces this diagonal with the actual measurement noise variance, .000025.
+3. **Unit gain** and **Unit gain noise** impose the additional constraint that coefficients sum to one, at the same two regularization strengths. Subtract each row's mean over candidates, subtract the same mean from the calibration reading, fit the residual using the centered columns and add the uniform mean back at prediction time. This is the equality-constrained Ridge solution. Rates and mode dependence are still unknown. Knowing the limiting response to a constant command is extra information relative to the learned models.
+4. **Moments** uses the same unit-gain estimator at .000025 with 98 hypotheses from the actual simulator family. **Posterior** uses the same family with likelihood weighting. These privileged controls know both the equations and the original training ranges. Rates probes go beyond that range.
+
+Check equality to the direct constrained solve, agreement at repeated endpoints and the paired floor. Use 64 quadrature nodes for long Valve responses, as in the [simulation](retrofit.md). Keep all calibration coefficients, inputs, targets, predictions and elapsed times locally. Run a second independent reconstruction and verify all arrays. Allow up to 15 minutes and 2 GiB per panel on one CPU thread with CUDA disabled. Freeze the comparisons before inspecting any output from the clock interventions.

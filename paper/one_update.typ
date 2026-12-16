@@ -700,6 +700,26 @@ For success, we required improvements of at least two points with statistical su
 Seven architectures with signed training targets passed every population, including an MLP. Models trained on magnitudes with the measured sign restored all missed at least one population. On new rates, directly comparing the observations beat the liquid Transformer by 2.35 points. This capability depends on the reference population and comparison rule. It offers no evidence that recurrence is essential. See notes/cohorts.md and the 5,635 paired tests in cohort_contrasts.csv.
 
 #pagebreak()
+#panel[Information in short commands  /  A sharp bound][Four commands reveal how a sensor is wired]
+
+When a command stays at one, an average of sensor readings eventually reaches one. Half the difference between two averages reaches zero. Can we tell which instrument we have from a short experiment before forecasting its long response?
+
+Each sensor follows one exponential filter or two in series. Its first rate lies between 0.4 and 6 and can depend on a binary mode. The second rate lies between 1 and 3.6. Mixture weights are fixed, nonnegative and sum to one in each average. Start at rest. Each command lasts at most 0.325 with magnitude at most one. Take one reading at each endpoint with absolute error at most 0.005.
+
+#graph("gain_probe", "Under three commands two systems can give identical noisy readings. Four specified commands make the terminal reading of every average larger than that of every half difference, even with noise.")
+#caption[The two instruments on the left can share the first three readings. The four commands on the right separate the whole family. This calculation assumes bounded errors. The earlier calibration experiments use Gaussian noise.]
+
+== How many readings matter?
+
+*With three commands*, we construct two mixtures for which the response of an average and of a half difference stays within 0.007654 at every allowed endpoint. Both can report the midpoint. Even an experimenter who chooses the next command, duration and mode in response to the readings can see exactly the same history.
+
+*With four*, hold the mode fixed and use 1, 1, −0.69 and 0.365 for 0.325 each. Every average ends between 0.10 and 0.26 before noise. A half difference reaches at most 0.08. Use only the last reading, with threshold 0.09.
+
+#note[Now restart at rest and hold 1 for 20 time units. With three probes, every forecast risks an absolute error above *0.4996*. After four, predicting the limiting level has worst error below *0.00056* on the noiseless target.]
+
+#caption[See notes/gain_probe.md for the two mixtures, the continuous range proof, prior work in active diagnosis and the integer verification. The limit alone gives no guarantee for intermediate durations.]
+
+#pagebreak()
 #panel[Interpretation and sources][What the evidence can support]
 
 == Distinguishing related claims

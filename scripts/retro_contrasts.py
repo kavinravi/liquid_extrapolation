@@ -49,13 +49,13 @@ def design():
     return methods, tuple(seeds)
 
 
-def collect(methods, seeds):
+def collect(methods, seeds, groups=("retro_a", "retro_b"), check=process):
     data, levels = {}, {}
-    for name in ("retro_a", "retro_b"):
-        process(name)
+    for name in groups:
+        check(name)
         for key, v in rows(OUT / name / "fits.csv"):
             task, model, seed = key
-            require(key not in data, "Duplicate adaptation")
+            require(key not in data, "Duplicate trial")
             r = dict(task=task, model=model, seed=seed)
             for k, value in v.items():
                 if k not in r:
@@ -106,7 +106,13 @@ def contrast(task, a, b, metric, data, seeds, similarity=False):
         n == 24 and metric == "longer_rmse" and (a, b) in SIMILAR,
         "Wrong similarity test",
     )
-    half = t.ppf(1 - 0.05 / (2 * 32), n - 1) * stdev(delta) / n**0.5
+    return equivalence(result, delta, passed, 32)
+
+
+def equivalence(result, delta, passed, count):
+    n = len(delta)
+    require(n == 24 and count in (32, 48) and 0 <= passed <= n, "Wrong interval family")
+    half = t.ppf(1 - 0.05 / (2 * count), n - 1) * stdev(delta) / n**0.5
     avg = fmean(delta)
     lo, hi = avg - half, avg + half
     return dict(

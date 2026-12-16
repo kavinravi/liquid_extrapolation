@@ -1502,6 +1502,69 @@ Each forecast uses **one** token per command. One piece lasts .28 to .32. With t
 
 The 576 adaptations and 288 controls reproduced all 69,009,408 output values exactly. The original weights stayed bit-identical in each student. Among 29,491,200 additional comparisons of the unchanged short inputs with their original forecasts, the largest drift was $1.32\times10^{-6}$ or less. These checks include paths with 12, 24, 48 and 96 query positions.
 
+### Which clock should advance on a long command?
+
+[Design and formula](hold_pilot.md) · [Eight draws per law](../results/sweeps/hold_pilot/fits.csv) · [Means](../results/sweeps/hold_pilot/means.csv) · [Checks](../results/sweeps/hold_pilot_check.json) · [Replication plan](hold_confirm.md)
+
+The trained two-stage Transformer used duration twice. It included the interval in the input embedding and used it to advance both recurrent sublayers. After training, we can send them different values. The embedding saw inputs between .175 and .325 during training. For an interval $d$ of 2.24 to 2.56, entering $d/8$ in the embedding restores its familiar range. The recurrent updates still need to advance by $d$.
+
+**In the pilot this recovered the ability to use the calibration at eight pieces.** On all three delayed systems the two-stage Transformer now beat the measurement-blind limit in all eight training draws, up from zero. The improvement held for Direct as well. No weight changed. Giving the shortened time to both mechanisms broke this result. Changing only the attention penalties gave almost no improvement. The cost of a simple duration change showed up at two pieces, where the original predicted more accurately in all 24 delayed comparisons.
+
+| Two-stage Transformer with the same weights | Two pieces | Four pieces | Eight pieces |
+|---|---:|---:|---:|
+| Original | .0420 | .0988 | .2386 |
+| Only change attention | .0405 | .0934 | .2327 |
+| **Only change embedded duration** | .0452 | .0678 | .0862 |
+| Change both, retain full recurrent time | .0466 | .0689 | .0812 |
+| Also shorten recurrent time | .1479 | .3004 | .4267 |
+| Full recurrent time with uniform average | .0363 | .0606 | .1034 |
+| Full recurrent time with decay weights | .0377 | .0564 | .0785 |
+| Evaluate all internal copies at a fixed block input | .0376 | .0563 | .0786 |
+| Repeat the input through the entire model | .0359 | .0542 | .0800 |
+| Limit without calibration | .1459 | .1568 | .1126 |
+
+These are mean RMSEs of the three delayed laws. Weighting each first-stage contribution by the retention of its receiving coordinate gave similar errors to recomputing the response on every internal copy. The weighted calculation requires work quadratic in feature width. These averages give no speed or equivalence guarantee.
+
+At eight pieces the same embedding and attention change gave .2080 with SwiGLU, .4219 with GRU, .3141 with timed GRU, .3219 with feedback and .1026 with input-only affine recurrence. Affine passed on eight, six and one of eight draws on Exchange, Valve and Lag respectively. The two-stage result is a lead on a specific architecture. It does not isolate state-dependent rates. On true repetition the standalone feedback cell averaged .0612. Some simple filters also do better, as shown below.
+
+The 1,120 evaluations used 224 distinct original models and no training. All 89,456,640 recorded outputs replayed exactly. A separate comparison of 41,287,680 ordinary forecasts against their original models gave maximum drift below .000004. Every recorded control metric checked against the preceding pilot was identical.
+
+### Does knowing the final reading help?
+
+[Untrained references](hold_filters.md) · [Per-law scores](../results/sweeps/hold_filters_pilot.csv) · [Both restrictions in a Transformer](settle_pilot.md)
+
+Suppose that if we wait long enough at a fixed command $u$, a single sensor approaches $u$. How much does that tell us about the transient? On the same pilot cases, reporting $u$ immediately gave an eight-piece RMSE of .1860 averaged over the three delayed systems. The paired limit for predictions without calibration was .1126. Reporting the final level too early misses how the device gets there.
+
+We fitted 180 fixed response functions to each set of twelve measurements. Every function goes to $u$. A weighted sum goes to $u$ only if its weights add up to one. We can impose this condition in the existing least-squares solve without another measurement.
+
+| Eight-piece pilot RMSE | Exchange | Valve | Lag | Direct |
+|---|---:|---:|---:|---:|
+| Limit without measurements | .1289 | .1090 | .1000 | .0744 |
+| Predict the command | .2188 | .1791 | .1601 | .1059 |
+| Best single filter on the calibration | .0734 | .0664 | .0436 | .0317 |
+| Unrestricted weights | .0874 | .0869 | .0712 | .0523 |
+| **Weights sum to one** | **.0592** | **.0612** | **.0428** | **.0339** |
+| Unrestricted, known noise variance | .0693 | .0998 | .0619 | .0582 |
+| Weights sum to one, known noise variance | .0480 | .0665 | .0398 | .0365 |
+| Prior moments of the actual equations | .0223 | .0216 | .0214 | .0071 |
+| Likelihood average with actual equations | .0111 | .0114 | .0127 | .0070 |
+
+The constraint helped all four at either penalty. Lowering the penalty to the noise variance itself **hurt** Valve and Direct. The last two controls know the system family and the training ranges. Even that prior can hurt when conditions change. At the new rates and two pieces, mean delayed error was .1077 for the likelihood average compared with .0654 for the single filter chosen from the generic bank. The [same two-piece test within the rate range](../results/sweeps/hold_filters_pilot.csv) gave .0070 versus .0402.
+
+We checked all 48 corresponding reference levels and zero-predictor errors against the neural pilot. They matched exactly. There is only one deterministic fit per record. Repeating its score for each neural training draw would not provide additional evidence about the device population.
+
+### How many commands reveal the sensor wiring?
+
+[Derivation and assumptions](gain_probe.md) · [Integer certificate](../results/sweeps/gain_probe.json) · [Verifier](../scripts/gain_probe.py) · [Independent checks](../tests/test_gain_probe.py)
+
+If a sensor reports the average of several devices, holding the input at +1 eventually gives +1. If it reports half the difference of two such averages the reading eventually returns to zero. Can short measurements tell us which instrument we have?
+
+![Two readings agree while the command is short. A four-command test separates the possible final readings.](../results/sweeps/gain_probe.png)
+
+For convex combinations of direct exponential responses and two-stage cascades in the specified speed ranges, **four short commands are necessary and sufficient** with absolute measurement error bounded by .005. Each command is at most .325 long and has magnitude at most one. All devices start from rest. We constructed two instruments with outputs less than .007654 apart for every program with three or fewer commands. Both can report the same noisy answers even if later commands depend on earlier readings. Under a fresh unit step of length 2.4 their responses differ by .23707. At length 20 the difference exceeds .99922.
+
+One program suffices across the whole range of rates. Use the same mode and hold each of **1, 1, −.69, .365** for .325. The final reading will exceed .09 for every positive average and lie below .09 for every half difference. Use 1 and 0 respectively as predictions for the noiseless level after a fresh unit step lasting 20. Their worst possible error is below .00056. With only three commands the worst error must exceed .4996. This separation concerns the data a learner can obtain. It uses bounded noise and a specific class of filters. The earlier experiments use Gaussian noise and a different range of devices.
+
 ### How far can the wiring change?
 
 [Protocol and proof](wiring.md) · [Per-draw bounds](../results/sweeps/wiring_fits.csv) · [1,872 adjusted tests](../results/sweeps/wiring_contrasts.csv) · [Calculated tolerances](wiring_tolerance.md)
