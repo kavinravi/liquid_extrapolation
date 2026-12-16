@@ -58,11 +58,13 @@ Many controlled systems respond to a known command only after an internal state 
 
 Across 32 new training draws per system, the feedback model reduced mean long-interval forecast error by *58%, 66% and 50%* for three hidden sensors. It beat ordinary SwiGLU on every draw before and after subtracting the ordinary-duration advantage. The drop in benefit on exposing the actuator passed both comparisons on each system. Fixed-clock recurrence lost to timed feedback. A time-aware GRU was competitive. On all three systems, splitting a long command into two familiar durations gave ordinary SwiGLU a lower mean error than a single feedback update.
 
-Better forecasts did not reliably produce better command orders. A separate test on a simulated spring exposed a distinction between planning several steps and correcting one step after measurements. In the latter setting the feedback Transformer chose the wrong direction in 2.25% of cases versus 10.07% for SwiGLU, even on pairs ending at the same position under the same last command. A fitted equation made no errors.
+Better forecasts did not reliably produce better command orders. On a simulated spring, after eight measurements, the feedback Transformer chose the wrong correction in 2.25% of cases versus 10.07% for SwiGLU. A fitted equation made no errors.
+
+We then trained a shared encoder to fit a new device from twelve measurements. Two-stage updates in both blocks reduced excess error in choosing a command order by 53% against SwiGLU on three unfamiliar simulated laws. Attention with a clock and fixed filters showed similar capabilities. Testing new response shapes revealed that the advantage depends on the goal.
 
 == Interpretation
 
-These experiments support an application boundary for timed recurrence. They do not establish that liquid state feedback is necessary, or that one architecture should win across arbitrary time series. In particular, access to more model calls, knowledge of the equations, or a change in the target can alter the preferred approach. Tests on physical measurements need independent evaluation.
+Timed recurrence helped under a limited number of updates. The evidence for a specific need for nonlinear state feedback is weaker. In recorded systems, gains on one water level did not carry across sensors, temperatures and pressures.
 
 #v(1fr)
 #line(length:100%,stroke:.75pt+rule)
@@ -363,6 +365,80 @@ An unfamiliar instrument supplies twelve measurements after known commands. The 
 Changing only index distance to relative time let SwiGLU beat the blind error limit on 12 of 12 delayed fits, up from zero. The best attention-only design used interval weights and contextual keys. A two-stage update driven by the raw command, gated by the contextual token, improved on it in every delayed fit. An estimator given the physical laws was substantially more accurate.
 
 #caption[The first factor in the interval weight is a product of forget gates as in #link("https://proceedings.iclr.cc/paper_files/paper/2025/file/add3d389197ad2267f660ad060ef61f4-Paper-Conference.pdf#page=3")[FoX, Eq. 11]. The second gives mass to the interval. See also #link("https://arxiv.org/pdf/2210.09461#page=3")[proportional attention, Eq. 1].]
+
+#pagebreak()
+#panel[Calibration  /  32 paired training draws][Can a forecaster pick a command order?]
+
+Train a single model on four kinds of simulated device. It learns from 65,536 episodes of ordinary commands, with no action labels, rewards, goals or device names. After twelve noisy observations of a device, forecast six orders of three commands from rest. Choose the order with the final prediction closest to a goal. The goals range from −.25 to .25. All three commands last .56 to .64 each, above the training maximum of .325.
+
+For each device, goal and order, subtract the error of the best order from the absolute distance to the goal. Divide by the span of attainable readings. Call this loss $L_(i j)$ for device $i$ and order $j$. Give a blind planner both tables of outcomes, while hiding which of a pair of devices faces it. Its best loss is $min_j (L_(0j)+L_(1j))/2$. The same argument applies to exceeding a tolerance if we threshold each loss before averaging.
+
+#graph("order_transfer","The two-stage sublayers, timed attention on its own and 180 fixed filters pass the same tests on five individual laws. No method passed on Difference.")
+#caption[Each of 32 draws has 64 pairs per law. Familiar delayed averages Exchange, Valve and Lag. The three unfamiliar laws are a cascade, transport delay and difference of two responses. We excluded Direct from both pools by design. The complete 36-method study used 65,592 paired tests with a single Holm correction.]
+
+*Two stages in both feedforward layers.* Mean regret fell from .0838 for ordinary SwiGLU to .0194 on the familiar delayed laws. On the unfamiliar laws it fell from .1770 to .0838. In each group the two-stage model beat the blind optimum in 32 of 32 draws. On unfamiliar devices the mean reduction against SwiGLU was .0932 (95% interval .0878 to .0986), of which .0594 remained after subtracting the ordinary-duration gain. Decisions beyond .05 of a span from the best order fell from 52.0% to 33.6%. The blind minimum was 40.8%.
+
+The graft also beat timed GRU and feedback. The 180 fixed responses reached .0789, with better forecast accuracy than two stages. A model given the four training laws and noise prior achieved .00089 on the familiar group but .1404 on the unfamiliar group.
+
+#caption[An ordinary forward pass took 1.30 ms for two stages versus .64 ms for SwiGLU. Training and verification on the four ML2 GPUs took 3.71 GPU-hours in total for the 1,024 main fits. See notes/commission.md.]
+
+#pagebreak()
+#panel[Testing a boundary  /  New simulated devices][Which delays predict better choices?]
+
+Five individual laws met the main action criteria. All five measured a delayed response. Direct missed the duration criterion, and no method passed the blind regret comparison on Difference. We used these results to design a second test with the same weights and fresh commands, parameters and noise. We asked whether onset shape, response time and polarity predicted the gain.
+
+Each device reports half the sum or half the difference of two signals. We use step responses with exponential or rational tails or finite support. Each command contributes its amplitude times the change in the step response over its age interval. The hidden switch meaning determines how quickly age accumulates. For the Delayed condition replace age $x$ by $x^2$, scaled so the response always reaches one half at $x=1$. This makes the initial slope zero. Fast instead doubles the rate of the Immediate clock.
+
+#graph("goal_dependence","A polarity reversal makes the calibrated model lose its edge over a blind oracle for hitting a goal, but increases its edge for reaching the maximum.")
+#caption[Same six orders for both questions. A separate blind optimum for each question uses both outcome tables. Each point averages three response shapes within each of 32 draws. We tested interactions as paired differences of differences. See notes/arrival_transfer.md for all 18,168 tests.]
+
+*The simple prediction failed.* On delayed averages the two-stage Transformer improved on ordinary SwiGLU on long regret and its change from Short. Its regret of .0581 was below the mean blind optimum of .0661, with just 24 wins in 32 draws. The adjusted sign test gave $p=1$. The improvement in growth did not differ decisively from Fast or Immediate. Even the direction of the comparison to the blind optimum depended on the shape.
+
+*The decision matters.* Changing a delayed average to a difference reduced the advantage over the blind optimum by .0449 for hitting a goal. For maximizing the output the advantage increased by .0499. Both interactions passed. Raw regret increased for both goals. The calibrated model gained ground on the maximum question because the blind oracle lost more. The sign change also changes signal size and noise relative to the signal.
+
+#pagebreak()
+#panel[Measurement design  /  One sign][Which observation should we keep?]
+
+Here each device has two independently driven inputs with the same dynamics. The instrument sums the responses using two unknown independent standard normal gains. Choose between a program and its negative to get the larger final reading. The program uses perpendicular drives, then zero. A second possible question rotates the drives by a quarter turn. The resulting two contrasts are orthogonal projections of the unknown gains. Conditional on the dynamics, their signs are independent fair bits.
+
+#note[*An information limit.* Grant a recorder both true answers before revealing the question. It sends one bit. A decoder can return only two pairs of answers. At least two of the four equally likely true pairs must incur at least one error each. This gives two errors in eight, or 25%. With errors weighted by absolute output forgone the analogous normalized minimum is $(1-1/sqrt(2))/2$.]
+
+Reveal the request *before* measurement. Pick one of twelve timestamps using only the public commands and request. For feature row $x_j$, requested contrast $v$ and ridge penalty $lambda$, maximize $(v^top x_j)^2 / (norm(x_j)^2+lambda)$. Use the sign of the measurement times the sign of $v^top x_j$. We supply this design rule. The encoder has never trained on measurement selection.
+
+#graph("one_reading","Using the request to choose the observation crosses both limits on five systems. Fixed filters in series do better than the graft on familiar delayed systems.")
+#caption[Mean risks integrated over Gaussian gains and observation noise. A bit selected in advance cannot cross either dashed line. The same thresholds hold for a preselected real linear measurement. See notes/one_bit.md and #link("https://arxiv.org/pdf/0810.2937#page=8")[Ambainis et al., Theorem 2] for the classical sign problem.]
+
+On the familiar delayed group two stages made 14.03% errors. Choosing the time for the other request gave 37.41%, a uniform time 26.88% and using all readings 3.59%. The untrained version achieved 18.04%. The unfamiliar pool missed the joint criterion, with normalized loss 16.75%. A fixed cascade beat the graft on familiar delayed devices. Useful choice of measurement does not require learned recurrence.
+
+#pagebreak()
+#panel[Recorded instruments  /  Fixed weights][Do these gains transfer to measurements?]
+
+We took each of the 27 compatible Ridge encoders from each training draw. To forecast changes from an unknown starting point we ran the model continuously over the known commands, fit an intercept and coefficients on the last twelve readings, then differenced predictions against the end of calibration. Each channel was fit independently. The encoders received no updates on real data. Their clocks and comparisons were fixed in advance.
+
+== Two water levels and one pump
+
+On #link("https://doi.org/10.5281/zenodo.19856119")[Silva and Coelho’s measurements] we forecast changes in the next three levels, twenty seconds apart. We used all eleven eligible windows on one pump schedule repeated ten times. A pilot using four networks per forecast preceded the single-encoder comparison below.
+
+#tab((1fr,auto,auto,auto,auto),
+  table.header([*Encoder or reference*],[*Joint*],[*Level 1*],[*Level 2*],[*Split*]),
+  [Ordinary SwiGLU],[.644],[.566],[1.382],[.661],
+  [Two stages in both blocks],[.532],[.455],[1.236],[.516],
+  [Time-aware attention alone],[.553],[.455],[1.389],[.553],
+  [Time-aware attention and affine state],[.521],[.441],[1.238],[.521],
+  [Time-aware attention and Warp],[.521],[.439],[1.247],[.521],
+  [392 fixed responses],[.598],[.507],[1.420],[.598],
+)
+#caption[RMSE divided by the error from predicting no change. Split uses five updates per future setting. Warp integrates a state-dependent scalar rate. The affine comparison evaluates that rate at zero state. Both use these sublayers in both blocks. See notes/interval_attention.md and notes/tank_transfer.md.]
+
+Two stages beat all seven numerical comparisons on joint error but missed the adjusted comparison with SwiGLU (27/32, $p=.288$). Four timed attention hybrids, including Warp, passed both. Level 1 accounted for 94.3% of squared persistence error. On Level 2 all 27 trained means lost to persistence.
+
+== Several simultaneous controls
+
+On #link("https://doi.org/10.5281/zenodo.22753301")[four temperatures] and #link("https://doi.org/10.17632/r92bsc5ksw.2")[two pressures], concatenate a copy of the encoder’s features for each input. Normalize each channel separately before pooling. Two stages lost to ordinary SwiGLU on all 32 draws for temperature (3.156 versus 2.420) and on the average of three pressure settings (1.104 versus .925). A static fit reached .742 for pressure. No trained method passed the full test.
+
+On a #link("https://doi.org/10.5281/zenodo.23529910")[second tank apparatus] the two-stage model ranked pairs of logged responses with .98% errors. The last reading alone gave 1.04% and a smaller mean loss. Both readings and errors were affected by sensor outages. We kept all logged zeros. On 30 pairs free from outages, 17 trained models made no ranking errors. This subset can only be identified after observing the future.
+
+#caption[The draws measure sensitivity to training on fixed recordings. They do not quantify uncertainty over new equipment. See notes/rig_transfer.md and notes/stair_transfer.md. No controller was deployed.]
 
 #pagebreak()
 #panel[Interpretation and sources][What the evidence can support]

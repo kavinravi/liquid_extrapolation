@@ -9,7 +9,9 @@ The [released evaluator](harness.md) is ready. This page covers the new studies 
 | Which systems benefit from the graft? | [32-draw forecast test](#which-delayed-readings-benefit-on-new-systems) · [Order selection](#better-forecasts-and-better-orders-can-come-apart) · [Try the six choices](../results/sweeps/requests.html) |
 | Does the decision require memory and time? | [Identical final readings](#can-history-tell-us-which-way-to-move) · [Replaying the last wait](#when-the-last-wait-is-unusually-long) · [State intervention](#how-does-the-midpoint-reach-the-prediction) · [Changing the deadline](#does-the-choice-actually-need-the-deadline) |
 | What causes the model to get the sign wrong? | [Short wait after long holds](#when-a-short-wait-follows-a-long-history) · [Changing only the clock at rest](#can-the-clock-alone-reverse-a-prediction-at-rest) · [Matching the internal state](#can-different-histories-reach-the-same-state) |
-| Can one network adapt to new devices? | [Twelve measurements](#can-one-trained-transformer-use-twelve-observations-from-a-new-device) · [Intervals in attention](#does-attention-alone-need-a-different-clock) · [Water levels](#from-simulated-commands-to-a-measured-pair-of-tanks) |
+| Can one network adapt to new devices? | [Twelve measurements](#can-one-trained-transformer-use-twelve-observations-from-a-new-device) · [Intervals in attention](#does-attention-alone-need-a-different-clock) · [Water levels](#can-a-single-shared-encoder-forecast-the-measured-tanks) · [Choosing an order](#choosing-a-program-for-a-device-the-model-has-never-seen) |
+| When do the choices transfer? | [405 pairs offline](../results/sweeps/devices.html) · [New response shapes](#does-delayed-onset-itself-explain-the-five-wins) · [One sign](#choosing-one-measurement-for-a-future-question) · [Preference changes](#can-the-model-tell-when-to-switch-inputs) |
+| What happens on other instruments? | [Temperatures and pressures](#a-different-result-with-several-changing-inputs) · [Water tracking](#ranking-two-measured-water-responses) |
 | What did these experiments cost? | [GPU ledger](../results/telemetry/README.md) · [Interactive breakdown](../results/telemetry/usage.html) · [Matched model costs](#what-did-each-replacement-cost) |
 | Did the four-GPU sweep reproduce the original results? | [Eight-task screen](#the-first-240-fits-on-four-gpus) · [14 replacements](#fourteen-replacements-in-the-same-transformer) · [Block placement](#where-to-place-the-recurrence) |
 | Which part of the recurrent layer helps? | [Changing a GRU gate](#changing-one-gru-gate-closes-much-of-the-coarse-time-gap) · [Refinement and spacing](#more-steps-and-different-spacing-answer-different-questions) · [Two cascaded states](#hidden-states-within-a-time-step) |
@@ -1446,6 +1448,177 @@ The two-stage joint scores were .4733, .4864, .5504 and .5465. Each crossed the 
 **One channel drives the result.** Channel 1 contributes 94.3% of the squared persistence error. On channel 2 even the best trained average with one update lost to persistence. The unrestricted ARX recursion had particularly large errors on this channel. The difference between sensors could reflect dynamics, measurement noise, calibration length or the fixed clock. The labels alone cannot establish an ordering of physical delays. The ten repeats use the same pump schedule. Forecasts overlap, and these four draws reuse the same recorded values. Do not interpret this as generalization over installations.
 
 [All 23 pilot means](../results/sweeps/tank_pilot_means.csv) · [Every draw and omission](../results/sweeps/tank_pilot.csv) · [Provenance](../results/sweeps/tank_pilot_references.json) · [Map checks](../tests/test_tank_maps.py)
+
+### Can a single shared encoder forecast the measured tanks?
+
+We repeated the [fixed tank evaluation](tank_transfer.md) with **one shared encoder per draw**. It had trained on varying systems from four simulated families. It was unaware of the physical apparatus. A linear readout used twelve measurements from the sensor to forecast the changes over the next three pump settings. All encoders, starting states and seven numerical controls used exactly the same recorded windows as in the pilot. We withheld the two cohorts' comparisons until both had replayed. The experiment tests variation over training on these fixed data.
+
+| Model | Hold | Channel 1 | Channel 2 | Split | Wins over ordinary on Hold | Adjusted probability |
+|---|---:|---:|---:|---:|---:|---:|
+| Warp in both blocks with timed attention | 0.521 | 0.439 | 1.247 | 0.521 | 29 | 0.0077 |
+| Affine in both with timed attention | 0.521 | 0.441 | 1.238 | 0.521 | 28 | 0.0535 |
+| Affine in the last with timed attention | 0.524 | 0.441 | 1.256 | 0.524 | 29 | 0.0077 |
+| Frozen in the last with timed attention | 0.527 | 0.443 | 1.270 | 0.526 | 29 | 0.0077 |
+| Two stages in both blocks | 0.532 | 0.455 | 1.236 | 0.516 | 27 | 0.288 |
+| Exact lag in the last with timed attention | 0.534 | 0.448 | 1.297 | 0.534 | 29 | 0.0077 |
+| Command-rate attention | 0.553 | 0.455 | 1.389 | 0.553 | 26 | 1 |
+| Timed GRU | 0.579 | 0.502 | 1.304 | 0.526 | 20 | 1 |
+| Feedback | 0.591 | 0.513 | 1.324 | 0.530 | 23 | 1 |
+| 392 physical responses | 0.598 | 0.507 | 1.420 | 0.598 | 21 | 1 |
+| 180 physical filters | 0.603 | 0.517 | 1.401 | 0.603 | 19 | 1 |
+| Ordinary Transformer | 0.644 | 0.566 | 1.382 | 0.661 | — | — |
+| Two stages at initialization | 0.999 | 0.986 | 1.177 | 0.705 | 2 | 0.000803 |
+
+**The two-stage graft transferred, with a caveat about the comparator.** Relative to holding the level fixed, joint error was .532. It beat every numerical control, including .598 for the 392 responses (30/32, adjusted $p=.00080$). Its untrained version reached .999. It beat the calibration-blind limit .649 in 32/32, the other channel's history at 1.301 and a constant future setting at 1.080. These checks support learning to use both history and plans. Against the ordinary trained Transformer the mean improvement was 17.3%. The paired 95% interval for the difference was .066–.157, and the mean stayed positive after every recorded omission. But the two-sided sign test in the family of 6,640 comparisons gave adjusted $p=.288$. The planned advantage over ordinary SwiGLU on Hold is **unresolved**. With five smaller updates per future command it did pass (31/32, adjusted $p=.000056$).
+
+Four alternatives did beat both the ordinary Transformer and every numerical reference on Hold. They used command-rate attention with Warp in both blocks or with Affine, Frozen or Lag in the last block. Warp's .5205 and Affine's .5211 in both blocks were nearly identical. They differ by one victory against the ordinary model. The different pass decisions against SwiGLU are insufficient evidence for a benefit of state-dependent rates. Neither had a decisive advantage over the attention-only version. On the second channel **all 27 trained means were worse than persistence**. The next measurements therefore weight sensors equally after normalizing each by its own persistence error.
+
+[All 39 means](../results/sweeps/tank_means.csv) · [Comparisons and sensitivity](../results/sweeps/tank_contrasts.csv) · [First half](../results/sweeps/tank_a.csv) · [Second half](../results/sweeps/tank_b.csv) · [Measurement source](https://doi.org/10.5281/zenodo.19856119)
+
+## Choosing a program for a device the model has never seen
+
+A technician can test a new device briefly, then must run three commands from rest. Which order gets closest to a target? In the [shared commissioning study](commission.md), the only supervision was the response to random commands on four simulated families. The model got twelve noisy calibration readings per device. No family label, action, reward, goal or preferred order appeared in training. After fitting, it forecast all six possible orders of three levels, then picked the nearest predicted reading for each of five fixed goals. Each version of a device had a twin on which the setting controlling speed had the opposite meaning. An oracle given all possible outcomes but unable to tell the twins apart supplies an exact lower bound on regret without the calibration. We used the same bound construction for missing a tolerance.
+
+![Regret and paired decisions for each law and two pooled groups](../results/sweeps/order_transfer.png)
+
+In the original [ordering test](#better-forecasts-and-better-orders-can-come-apart), forecast gains had failed to translate into systematic improvements in decisions. Here the models saw far more simulated devices, started from rest and used fitted linear readouts. We report excess absolute error over the best achievable order divided by the span of possible readings for that device, averaged over five goals and all pairs. A value of .084 costs 8.4% of a span beyond the unavoidable error. It is neither an error rate nor a fraction of goals exactly met.
+
+### The primary comparison
+
+The two-stage design replaced the feedforward layers in both Transformer blocks. It used the same [16-feature Ridge calibration](context_basis.md) and attention as ordinary SwiGLU. There were 48,400 parameters against 48,496. Training took an average 10.63 versus 6.39 seconds per fit on ML2. For a single ordinary twelve-command query, median forward times averaged 1.30 and .64 ms. This benchmark omits the cost of evaluating all six choices.
+
+| Device group | Short regret | Longer regret | Growth | Best blind Longer | Wrong calibration | Longer RMSE | Outside tolerance |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Familiar delayed, two stages | .0079 | .0194 | .0116 | .1125 | .4427 | .0423 | 13.8% |
+| Familiar delayed, ordinary | .0329 | .0838 | .0510 | .1125 | .3966 | .1231 | 38.5% |
+| Unseen, two stages | .0641 | .0838 | .0197 | .1191 | .3939 | .0937 | 33.6% |
+| Unseen, ordinary | .0978 | .1770 | .0791 | .1191 | .3683 | .1833 | 52.0% |
+
+Every row uses the same 32 paired training draws, with 64 independent device pairs per law per draw. Only the draws count as replicates. Commands last .175–.325 during training and Short, then .56–.64 on Longer. Each command takes one token. On the three unfamiliar laws the mean absolute distance to the goal fell from .173 to .114, with an irreducible .081 even for a fully informed planner. The fraction more than .05 of a span from optimal fell below the blind minimum of 40.8%. This is an open-loop test on simulations.
+
+* **Both primary hypotheses passed.** The two-stage model beat the Longer regret bound on every draw in each pooled group. It reduced mean Longer regret by 76.8% against ordinary SwiGLU on the familiar delayed sensors and 52.7% on the unfamiliar laws. The paired mean improvements were .0644 (ordinary 95% interval .0587–.0701) and .0932 (.0878–.0986), each 32/32. It also reduced growth from Short by .0394 and .0594, winning on 31/32 and 32/32. The largest adjusted probability among these six results was .000493. Both forecast comparisons passed on both groups. The same four regret comparisons against timed GRU and liquid feedback all passed.
+* **Where the rule held.** On all three familiar delayed readings and separately on two unfamiliar laws, Three stages and Transport delay, the two-stage model beat the blind regret limit and ordinary SwiGLU on Longer regret and its increase over Short. On Direct, regret fell from .0296 to .0066 but only .0037 of that gain came from smaller growth. It missed the effect size and probability thresholds. On Difference, a sensor subtracting one dynamic response from another, no method passed the blind regret test. Two stages reached .1005 against .1151 for the bound (26/32, adjusted $p=1$). Its **forecast** advantage did pass. An accurate trajectory and the right choice can still come apart.
+* **How specific is this to the graft?** Command-rate attention alone and both fixed response banks passed the same five individual action comparisons against ordinary SwiGLU and the bound. Among the unfamiliar systems, the 180-response filter bank reached .0789 regret and .0747 forecast error. It had the decisive advantage over two stages on forecast error and its growth. Regret did not distinguish the two. A prior using the four known training laws nearly solved familiar delayed systems (.00089) but had .1404 on the three unfamiliar laws, with .2899 on Difference. Timing and calibration are important. The evidence does not require a uniquely liquid mechanism.
+
+The two validation rates each qualified 120 of 128 fits. The lower geometric mean ID error, .03853 against .04433, selected .003 before testing. Of the 32 neural models, the blinded prompt and the two-stage nonlinear matching head each failed all 32 ID gates. All 30 others passed every draw. All 1,024 fits and 121,896,960 replayed values agreed exactly. The registered family includes 65,592 two-sided paired comparisons, with separate minimum-effect requirements and a single Holm correction. The five-of-seven pattern is an observation across correlated conditions. Predicting it on other sensors requires a new test.
+
+[Protocol](commission.md) · [Validation](../results/sweeps/commission_validation.csv) · [All 36 methods by panel](../results/sweeps/commission_means.csv) · [Intervals, qualification, adjusted tests and effect sizes](../results/sweeps/commission_contrasts.csv) · [Training group A](../results/sweeps/commission_a/report/trials.csv) · [Training group B](../results/sweeps/commission_b/report/trials.csv)
+
+### Does delayed onset itself explain the five wins?
+
+The split across the seven sensors suggested testing whether the gain depends on a slowly rising response, or on sensing an average versus a difference. We [specified these predictions](arrival_transfer.md) before evaluating **new devices and commands**. The 32 trained networks per architecture are reused. In each new system, two processes have different time scales. The reading reports half the sum or half the difference of the two responses with the same additive noise. Each trial crosses three step responses with three time profiles and two signs. The Immediate and Delayed profiles match the time to half response. Fast halves that time and preserves the immediate onset.
+
+![Advantages relative to a planner without calibration on six matched cases](../results/sweeps/goal_dependence.png)
+
+**The five wins did not give us a general rule for delayed measurements.** No tested method simultaneously beat the blind bound, ordinary SwiGLU and its growth on the pooled delayed averages. Two stages reduced Longer regret by 45% versus ordinary SwiGLU and had a smaller change from Short (32/32 and 29/32, adjusted $p$ at most .0202). Both models had *lower* mean regret on the longer commands. The graft's .0581 beat the blind minimum of .0661 on 24 of 32 draws, insufficient under the 18,168 comparisons. The 180-response filter bank reached .0476 and beat the two-stage model on level, but the graft beat it on the change from Short.
+
+| Response | Two stages | Ordinary | Best blind | Two stages, maximize | Best blind, maximize |
+|---|---:|---:|---:|---:|---:|
+| Fast average | .0271 | .0534 | .0083 | .0106 | .0012 |
+| Fast difference | .0442 | .0892 | .0905 | .0389 | .1606 |
+| Immediate average | .0322 | .0641 | .0454 | .0143 | .0289 |
+| Immediate difference | .0523 | .0885 | .0900 | .0431 | .1669 |
+| Delayed average | .0581 | .1057 | .0661 | .0289 | .0629 |
+| Delayed difference | .1163 | .1666 | .0794 | .1109 | .1948 |
+
+*Changing the clock.* The additional reduction in regret growth relative to SwiGLU on Delayed average was .0061 against Fast and .0043 against Immediate. Neither interaction passed. Crossing the blind threshold itself depended on the shape. Two stages beat the blind limit separately on the delayed exponential and rational averages and **lost** on the finite-support average. The observed gain on the earlier seven laws should guide experiments, with no presumption that delayed onset is sufficient.
+
+*Changing the request.* With a fixed target, the margin of two stages over the best blind action on Delayed average was .0449 larger than on Delayed difference (32/32). Ask which order gives the largest output instead. This removes dependence on the absolute scale of the goal. The same margin was now .0499 **smaller** (31/32 in reverse). Both paired comparisons passed. This is a reversal in the value relative to the blind oracle, which finds the best action afresh for each request. The raw regret of the model increased on subtraction for both questions. The maximum question became especially difficult for the blind predictor. These tests cannot attribute the change to information alone. Switching the sign also changes signal size and signal-to-noise ratio.
+
+[All 816 means](../results/sweeps/arrival_means.csv) · [Paired tests and changes across panels](../results/sweeps/arrival_contrasts.csv) · [First group](../results/sweeps/arrival_a_receipt.json) · [Second group](../results/sweeps/arrival_b_receipt.json)
+
+## Choosing one measurement for a future question
+
+A device has two inputs and two possible questions. For each question choose between opposite programs to get the larger reading after release. The first question uses two perpendicular drives and then zero. Rotate both drives by a quarter turn for the second question. There is a single opportunity to measure the instrument, during one of twelve earlier commands. The request and both command schedules are public. The two input paths have the same response law and unknown independent Gaussian gains. All results here are from [simulation](sensing_transfer.md).
+
+A frozen forecast encoder chooses a time **before it sees any measurement**. At each time it estimates how much observing the response would reduce uncertainty in the requested comparison, under a linear model on its features. It chooses the largest reduction. Only the sign of the resulting reading is required to make its choice. The model was trained on single-input forecasts with no sampling decisions or action preferences. We supplied the variance calculation and decision rule.
+
+### An information limit that is independent of the network
+
+The two correct answers are signs of independent normal contrasts of equal variance, conditional on the dynamics and commands. Imagine giving the recorder **both true future outcomes** in advance, but withholding which question will be asked until after the recorder sends its bit. Its decoder has two possible pairs of answers, one per message. Four true pairs are equally likely. Even the best code must get at least one question wrong for each of two pairs, a minimum of two errors in eight. A [second calculation](one_bit.md) gives a lower bound of 14.64% for normalized expected output lost, and handles correlated comparisons. Both limits also apply to a recorder that selects any scalar linear measurement of the gains before the question and then receives its full value. They do not cover arbitrary real-valued nonlinear codes, extra observations or a timestamp used as a second private message.
+
+![Decision errors and losses under a single observation chosen with the request known](../results/sweeps/one_reading.png)
+
+**Useful measurement selection was possible on the same five laws.** On the three familiar delayed sensors the two-stage Transformer made 14.03% errors and lost 6.86% of the available output in expectation. Both crossed their respective 25% and 14.64% limits in every training draw. The model picked different times for the two requests in 98.17% of cases. A uniform time gave 26.88% errors. Choosing the time for the other question and then interpreting the measurement for the correct question gave 37.41%. Both increases passed in 32/32 draws. Giving all readings instead cut errors to 3.59%. That is a different information budget.
+
+| Long question | Two stages, error | With perfect sign rule at the chosen time | With all readings | Two stages, loss | Ordinary, error | Fixed cascade, error |
+|---|---:|---:|---:|---:|---:|---:|
+| Familiar delayed | 14.03% | 14.03% | 3.59% | 6.86% | 15.95% | 11.75% |
+| Direct | 28.03% | 21.11% | 6.37% | 22.86% | 33.18% | 23.59% |
+| Three stages | 15.60% | 15.53% | 6.11% | 8.45% | 16.28% | 14.86% |
+| Transport delay | 15.88% | 15.22% | 14.01% | 9.09% | 15.67% | 15.02% |
+| Difference | 36.36% | 26.66% | 23.82% | 32.70% | 33.20% | 39.00% |
+| All unfamiliar | 22.61% | 19.14% | 14.64% | 16.75% | 21.72% | 22.96% |
+
+The trained model cleared both bounds separately on Three stages and Transport delay, and failed both on Difference and Direct. No method met the joint requirement on the pooled unfamiliar laws. Two stages beat the 25% error floor there by 2.39 points on average, just short of the required 2.50, and **lost** on normalized output. On Difference, giving the correct sign of the gain-to-question relation still left 26.66% error at the chosen time. The perfect choice of time under known physics would have done better. Bad timing and interpretation both contribute.
+
+**This capability belongs to the measurement protocol more broadly.** On familiar delayed systems, the 14.03% error improved on 18.04% at initialization, but even the untrained mean passed both limits. Ordinary SwiGLU also passed them. The 1.92-point error advantage over ordinary fell short of the two-point minimum. The fixed cascade of two relaxations at rate two beat the graft on both Long metrics. A single relaxation passed both limits on Direct. We inspected simple and untrained controls during design on an excluded draw. The same seven physical laws and trained encoders recur across experiments, so these five successes do not independently validate a selection rule.
+
+[Sampling design and controls](sensing_transfer.md) · [One-bit result](one_bit.md) · [37 methods on nine panels](../results/sweeps/sensing_means.csv) · [63,270 comparisons](../results/sweeps/sensing_contrasts.csv)
+
+## A different result with several changing inputs
+
+How far can we take the water result? We tried the same simulated encoders on a [thermal apparatus](https://doi.org/10.5281/zenodo.22753301) and [three flow settings of a pressure apparatus](https://doi.org/10.17632/r92bsc5ksw.2). Each network encoded each control separately, then concatenated the features for one linear fit per sensor. There were four inputs and four temperatures, or two inputs and two pressures. Results below divide each sensor's squared errors by those of persistence **before averaging**, then take the square root. A value of one corresponds to forecasting no change. Each trial uses twelve held settings to predict changes at the end of the next three. Their median historical duration sets the clock. [Protocol and data references](rig_transfer.md)
+
+| Record | Starts | Two stages | Ordinary | Lowest trained mean | Static | Relaxations | Blind limit |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Temperature | 15 | 3.156 | 2.420 | 1.759, elapsed input | 2.793 | 1.699 | .804 |
+| Low flow | 156 | 1.273 | 1.030 | 1.003, relative bias | .822 | 1.133 | .669 |
+| Medium flow | 124 | .669 | .609 | .590, affine | .603 | .564 | .682 |
+| High flow | 123 | 1.369 | 1.135 | 1.103, relative bias | .802 | 1.013 | .684 |
+| Equal weight per flow | 403 | 1.104 | .925 | .904, relative bias | .742 | .904 | .679 |
+
+**None** of the 27 trained variants met the full criterion on any panel. Two stages lost to ordinary SwiGLU on all 32 draws for temperatures and for average pressure. Temperature error was especially high on the second channel (5.095). Substituting the previous settings actually reduced the temperature error to 2.258. A static readout of the current settings beat ordinary SwiGLU on average pressure on all 32 draws. The previous-setting control there was worse than giving the two-stage model the true plan. Using the mean of the controls also helped on temperature and two pressure records. A known schedule is useful only when the model can turn its changes into appropriate responses.
+
+There is some genuine use of information at medium flow. Four models including ordinary SwiGLU crossed the blind limit and beat the wrong sensor history. Two stages beat persistence on this record and the mean, previous and switched settings. It did not decisively beat the blind limit. The simple relaxation bank beat two stages here. Using twelve consecutive samples instead of twelve holds reduced temperature error from 3.156 to .975 for two stages, but this change also shortens the observed time span. The 418 overlapping starts do not supply independent instruments. These 26,320 comparisons are about repeated training and deployment on these four fixed records.
+
+[All outcomes](../results/sweeps/rig_means.csv) · [Paired tests including deletion checks](../results/sweeps/rig_contrasts.csv) · [First cohort](../results/sweeps/rig_a_receipt.json) · [Second cohort](../results/sweeps/rig_b_receipt.json)
+
+## Ranking two measured water responses
+
+In an independent [staircase experiment](stair_transfer.md), which of two logged responses to an identical request came closer to the target? The models saw only the rise and four seconds of observations. They ranked the two responses at 8, 12 and 16 seconds. On 80 matched pairs from a [laboratory controller](https://doi.org/10.5281/zenodo.23529910), the two-stage model made **.98%** errors, the lowest trained average. This is a weak basis for a model claim. Using the last reading alone gave 1.04% errors, and a supervised nearest-neighbor control reached .83%. One of the two operating conditions was closer in 95.8% of decisions. No trained alternative beat the last reading on both ranking errors and loss in percentage points of level.
+
+| Comparison | Ranking error | Mean extra distance to target, points | Error on clean windows | Loss on flagged windows |
+|---|---:|---:|---:|---:|
+| Two stages | .98% | .2551 | 0% | .4081 |
+| Ordinary | 1.38% | .1681 | .83% | .2644 |
+| Last reading | 1.04% | .0065 | 1.67% | .0026 |
+| Supervised neighbors | .83% | .0065 | 1.11% | .0026 |
+| Random ranking | 50% | 15.5886 | 50% | 19.6196 |
+
+On the 30 pairs with no outage from 0 through 16 seconds, **17 trained models** made zero ranking errors over all 32 draws. On the other 50, the two-stage model lost in mean extra distance to the last reading (adjusted $p=.000134$). We included the actual sensor zeros. Using future outage flags at prediction time would leak information. Neither the clean nor the flagged slice establishes performance on the true physical height when the sensor was out. These are retrospective rankings, with no control of the real apparatus.
+
+[All outcomes](../results/sweeps/stair_means.csv) · [13,296 tests](../results/sweeps/stair_contrasts.csv) · [Data description](https://doi.org/10.1038/s41597-026-07686-2)
+
+## Can the model tell when to switch inputs?
+
+On the [two-channel challenge](crossover_transfer.md), the device can be tested with one differential pulse. An input that works best at .30 sometimes loses at .80. The first two readings end at .40, before any switch of preference. Compare the ability to pick the better input directly from a simulated record. By construction, one reading is equally likely under both labels for the long question. The Transport case has **identical observations even with two readings**. Its long error must be 50% averaged over switching and stable devices. We integrated the observation noise when scoring.
+
+| Frozen encoder or rule | Two readings, Short | Two, Long | Long if preference changes | Long if stable | Three, Long | Twelve, Long |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary SwiGLU | 13.24% | 37.94% | 71.27% | 4.61% | 27.80% | 28.58% |
+| Liquid feedback | 11.46% | 38.05% | 73.29% | 2.81% | 13.64% | 11.71% |
+| Timed GRU | 12.49% | 38.91% | 74.79% | 3.03% | 15.42% | 11.64% |
+| Two stages | 13.44% | 28.60% | 54.60% | 2.59% | 12.55% | 14.85% |
+| Elapsed time input | 10.93% | 27.34% | 51.70% | 2.99% | 13.25% | 11.62% |
+| 392 simulated responses | 7.67% | 28.64% | 54.75% | 2.52% | 2.24% | .70% |
+| Linear with generator prior | 7.56% | 27.76% | 46.39% | 9.13% | 2.15% | .72% |
+
+**The primary prediction failed.** The reduction in Long errors for two stages against ordinary SwiGLU passed narrowly (29/32, adjusted $p=.0484$). The change from Short did not (25/32, adjusted $p=1$). The average error over both deadlines on switching devices fell from 42.57% to 34.55% but this missed the adjusted test too. All 36 methods exceeded the allowed 40% on the long decision when the best input changed. Two stages missed it by 14.6 points. The 32 training and test draws, four laws and two orders contribute equally. A third observation comes at .60, after the reversal. It is a different information budget.
+
+**How much could a better linear readout gain?** For fixed schedules and deadlines every calibrated Ridge rule makes this decision using the sign of a weighted sum of two readings. We [bounded the best score over every direction](crossover_limit.md) by integrating Gaussian noise over a grid and controlling interpolation error. On each of the 32 test draws we allowed a separate direction for each law and also a single direction shared across laws. The following intervals concern numerical approximation to the *mean of those optima*. They are rounded outward. Sampling uncertainty is separate.
+
+| Long decision | Lower limit | Achievable by a direction on the grid | Two stages |
+|---|---:|---:|---:|
+| Direct | .0449% | .0512% | .73% |
+| Cascade | 4.2736% | 4.2743% | 27.07% |
+| Deep | 34.0623% | 34.0624% | 36.59% |
+| Transport | 50% | 50% | 50% |
+| One direction for all four | 26.3200% | 26.3220% | 28.60% |
+
+A much better linear decision is available specifically on Cascade. With the law hidden, even the best grid direction gains only about one point against the best tested network on the overall mean. A good overall error can coexist with missing most changes of preference. Before opening these results we designed a [separate experiment](early_transfer.md) on learning directly from noisy readings under early-only supervision. Its inputs, training distribution and error calculation differ.
+
+[Method means](../results/sweeps/crossover_means.csv) · [36,450 comparisons](../results/sweeps/crossover_contrasts.csv) · [All numerical brackets](../results/sweeps/crossover_limit.csv) · [Gaps from the best possible direction](../results/sweeps/crossover_excess.csv)
 
 ## Where to place the recurrence
 

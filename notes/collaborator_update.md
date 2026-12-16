@@ -4,9 +4,13 @@
 
 The same criterion failed for ordering three commands. A smaller decision proved informative. Imagine a spring crossing a target position. Should we increase or decrease the setting to stay close to the target? With eight prior measurements, the feedback model picked the wrong direction in 2.25% of cases versus 10.07% for SwiGLU. Even a rule allowed to know both possible histories but unable to tell them apart would have made at least 7.98% errors in this test. Giving the model the partner's recurrent state more than doubled normalized forecast error.
 
-A timed GRU was competitive. Two ordinary updates often caught up to one feedback update. A fitted physical equation solved the spring problem. The scientific question is when we can predict the value of a clocked recurrence from an ordinary training record. A stronger test is whether the same weights can use a short calibration record on an unfamiliar device. No action needed during the break.
+A timed GRU was competitive. Two ordinary updates often caught up to one feedback update. A fitted physical equation solved the spring problem.
 
-[Working paper](../paper/one_update.pdf) · [What we tested](capabilities.md) · [One corrective move](sweeps.md#can-history-tell-us-which-way-to-move) · [Explore the six orders offline](../results/sweeps/requests.html) · [GPU usage](../results/telemetry/README.md)
+**One shared model did learn to make a new kind of choice.** After twelve readings from an unfamiliar device, a Transformer trained only to forecast predicted six possible command orders. Two-stage recurrence cut excess error by 53% against ordinary SwiGLU on three new simulated families. Five of seven individual families passed the action criteria. Time-aware attention and fixed filters passed the same five. Further tests with new response shapes showed that delay alone cannot predict a win. On recorded systems the benefit was concentrated in one of two water levels, with losses on temperatures and pressures.
+
+We also asked which single measurement to keep when we know the upcoming question. The model chose a time using only the public plan. On three delayed systems the sign of the measurement gave 14% errors, against a 25% mathematical minimum for any bit sent before the question. A simple fixed cascade got 12%. This points toward studying which observations a predictor needs to answer new questions. No action needed during the break.
+
+[Working paper](../paper/one_update.pdf) · [What we tested](capabilities.md) · [One corrective move](sweeps.md#can-history-tell-us-which-way-to-move) · [Explore the six orders offline](../results/sweeps/requests.html) · [Compare encoders](../results/sweeps/devices.html) · [GPU usage](../results/telemetry/README.md)
 
 ## Earlier update · 14 December 2026
 

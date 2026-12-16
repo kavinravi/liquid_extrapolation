@@ -10803,6 +10803,298 @@ def rest_keys():
     )
 
 
+def order_transfer():
+    data = {(r["task"], r["model"]): r for r in read(OUT / "commission_means.csv")}
+    with (OUT / "commission_contrasts.csv").open() as f:
+        tests = {
+            (r["task"], r["model"], r["control"], r["metric"]): int(r["direction"])
+            for r in csv.DictReader(f)
+            if r["metric"] in ("longer_regret", "delta_regret")
+        }
+    trunk = "ridge_swiglu"
+    graft = "ridge_two_stage_both"
+    names = [
+        ("exchange", "Exchange"),
+        ("valve", "Valve"),
+        ("lag", "Lag"),
+        ("direct", "Direct"),
+        ("chain", "Three stages"),
+        ("delay", "Transport delay"),
+        ("difference", "Difference"),
+        ("delayed", "Familiar delayed"),
+        ("unseen", "All unfamiliar"),
+    ]
+    models = [
+        (trunk, "SwiGLU"),
+        ("ridge_liquid", "Feedback"),
+        ("ridge_power", "Timed GRU"),
+        (graft, "Two stages"),
+        ("mass_command", "Attention"),
+        ("filters", "Filters"),
+    ]
+    fig = page(
+        "Twelve readings help a Transformer choose a sequence of commands",
+        "Excess error as a percentage of the attainable range. Lower is better. The diamond marks the lower bound without the readings.",
+        h=6.55,
+    )
+    ys = [8.65, 7.65, 6.65, 5.65, 4.35, 3.35, 2.35, 0.85, -0.15]
+    left = fig.add_axes([0.18, 0.176, 0.305, 0.52])
+    left.set(
+        yticks=ys,
+        yticklabels=[label for _, label in names],
+        ylim=(-0.82, 9.35),
+        xlim=(0, 27),
+        xticks=range(0, 26, 5),
+    )
+    left.grid(axis="x", color=RULE)
+    right = fig.add_axes([0.518, 0.176, 0.451, 0.52])
+    right.set(xlim=(-0.5, 5.5), ylim=left.get_ylim(), xticks=[], yticks=[])
+    left.text(
+        0.47,
+        1.055,
+        "Ordinary SwiGLU",
+        ha="right",
+        transform=left.transAxes,
+        fontsize=11,
+        weight="bold",
+        color=WARM,
+    )
+    left.text(
+        0.53,
+        1.055,
+        "Two-stage graft",
+        ha="left",
+        transform=left.transAxes,
+        fontsize=11,
+        weight="bold",
+        color=ACCENT,
+    )
+    for j, (model, label) in enumerate(models):
+        right.text(
+            j,
+            9.92,
+            label,
+            ha="center",
+            fontsize=10.5,
+            weight="bold",
+            color=ACCENT if model == graft else WARM if model == trunk else INK,
+        )
+    for ax in (left, right):
+        ax.axhline(5, color=RULE)
+        ax.axhline(1.6, color=RULE)
+        ax.axhspan(-0.82, 1.6, color="#f0f6f7", zorder=-1)
+    for (task, _), y in zip(names, ys, strict=True):
+        a, b = (100 * float(data[task, k]["longer_regret"]) for k in (trunk, graft))
+        bound = 100 * float(data[task, graft]["longer_blind"])
+        assert a > b and int(data[task, graft]["passed"]) == 32
+        left.plot([a, b], [y, y], color=MUTED, linewidth=1.4)
+        left.scatter(
+            [a, b], [y, y], s=78, c=[WARM, ACCENT], zorder=3, edgecolor="white"
+        )
+        left.scatter(bound, y, s=40, marker="D", color=INK, edgecolor="white", zorder=4)
+        for j, (model, _) in enumerate(models):
+            r = data[task, model]
+            v = 100 * float(r["longer_regret"])
+            claim = (
+                model != trunk
+                and tests[task, model, "bound", "longer_regret"] == 1
+                and all(
+                    tests.get(
+                        (task, model, trunk, k), -tests.get((task, trunk, model, k), 0)
+                    )
+                    == 1
+                    for k in ("longer_regret", "delta_regret")
+                )
+            )
+            if claim:
+                right.add_patch(
+                    plt.Rectangle(
+                        (j - 0.454, y - 0.41), 0.908, 0.82, color="#ccece7", lw=0
+                    )
+                )
+            right.text(
+                j,
+                y,
+                f"{v:.2f}",
+                va="center",
+                ha="center",
+                color=INK if claim else MUTED,
+                weight="bold" if claim else "normal",
+                fontsize=10.8,
+            )
+    finish(
+        fig,
+        "order_transfer.png",
+        "Shading requires beating the blind limit and SwiGLU at longer durations, plus less growth in regret than SwiGLU. 32 paired draws. Simulated devices.",
+    )
+
+
+def one_reading():
+    data = {(r["panel"], r["model"]): r for r in read(OUT / "sensing_means.csv")}
+    cases = [
+        ("exchange", "Exchange"),
+        ("valve", "Valve"),
+        ("lag", "Lag"),
+        ("direct", "Direct"),
+        ("chain", "Three stages"),
+        ("delay", "Transport delay"),
+        ("difference", "Difference"),
+    ]
+    selected = "ridge_two_stage_both"
+    comparisons = [
+        (selected, "Two-stage graft", ACCENT, "o"),
+        ("ridge_swiglu", "Ordinary SwiGLU", INK, "D"),
+        ("cascade", "Two fixed filters in series", WARM, "s"),
+    ]
+    fig = page(
+        "A request can guide the choice of one measurement",
+        "Two possible requests use different information. A dashed line marks the best score of any single bit stored before the request.",
+        h=6.65,
+    )
+    ys = [6.25, 5.25, 4.25, 3.25, 1.95, 0.95, -0.05]
+    for j, (metric, floor, title, xmax) in enumerate(
+        [
+            ("long_error", "floor", "Wrong action, percent", 44),
+            ("long_loss", "floor_loss", "Normalized loss, percent", 44),
+        ]
+    ):
+        ax = fig.add_axes([0.163 + j * 0.42, 0.236, 0.373, 0.443])
+        limit = 100 * float(data["delayed", selected][floor])
+        ax.set(
+            ylim=(-0.68, 6.85),
+            xlim=(0, xmax),
+            yticks=ys,
+            yticklabels=[title for key, title in cases] if j == 0 else [],
+            xticks=range(0, xmax, 10),
+        )
+        ax.axvspan(0, limit, color="#eaf6f1", zorder=-3)
+        ax.grid(axis="x", color=RULE)
+        ax.axhline(2.61, color=RULE)
+        ax.axvline(limit, color=MUTED, ls=(0, (3, 3)), lw=1.6, zorder=1)
+        ax.set_title(title, fontsize=12, pad=24)
+        ax.text(limit, 7.04, f"{limit:.2f}%", color=MUTED, ha="center", fontsize=10)
+        for k, (m, title, c, marker) in enumerate(comparisons):
+            x = [100 * float(data[p, m][metric]) for p, _ in cases]
+            y = np.array(ys) + (0.27 - k * 0.27)
+            ax.scatter(
+                x,
+                y,
+                c=c,
+                s=64 if not k else 38,
+                marker=marker,
+                edgecolors="white",
+                lw=0.6,
+                zorder=4,
+                label=title,
+            )
+            if k == 0:
+                for yi, xi in zip(y, x, strict=True):
+                    left = xi <= limit or xi > limit + 6
+                    ax.text(
+                        xi + (-0.95 if left else 0.95),
+                        yi,
+                        f"{xi:.1f}",
+                        color=c,
+                        fontsize=9.6,
+                        ha="right" if left else "left",
+                        va="center",
+                        weight="bold",
+                    )
+    fig.legend(
+        *ax.get_legend_handles_labels(),
+        loc="lower center",
+        bbox_to_anchor=(0.52, 0.096),
+        frameon=False,
+        ncol=3,
+        handletextpad=0.3,
+        columnspacing=2.1,
+    )
+    finish(
+        fig,
+        "one_reading.png",
+        "Each policy sees the request, chooses one of twelve times, then uses the sign of one reading. Lower is better. Means over 32 paired draws.",
+    )
+
+
+def goal_dependence():
+    model = "ridge_two_stage_both"
+    tests = {
+        (r["panel"], r["metric"]): r
+        for r in read(OUT / "arrival_contrasts.csv")
+        if r["panel"] == r["comparison_panel"]
+        and r["model"] == r["control"] == model
+        and r["ref"] in ("longer_blind", "longer_peak_blind")
+    }
+    cases = [("fast", "Fast"), ("immediate", "Immediate"), ("delayed", "Delayed")]
+    fig = page(
+        "The value of a calibration changes with the goal",
+        "Margin over the best blind planner, in percentage points of the available span. Positive means smaller loss for the two-stage Transformer.",
+        h=6.1,
+    )
+    for j, (metric, title) in enumerate(
+        [
+            ("longer_regret", "Hit a requested value"),
+            ("longer_peak", "Reach the largest value"),
+        ]
+    ):
+        ax = fig.add_axes([0.181 + j * 0.406, 0.236, 0.356, 0.458])
+        ticks, labels = [], []
+        ax.axvspan(0, 17, color="#eef7f3", zorder=-2)
+        ax.grid(axis="x", color=RULE)
+        ax.axvline(0, color=INK, lw=1)
+        for pos in (1.66, 4.18):
+            ax.axhline(pos, color=RULE)
+        ax.set_title(title, pad=15, fontsize=13)
+        for i, (k, label) in enumerate(cases):
+            for h, sign in enumerate(("average", "difference")):
+                y = 5.9 - 2.52 * i - 0.88 * h
+                ticks.append(y)
+                labels.append(f"{label} · {sign}")
+                r = tests["all_" + k + "_" + sign, metric]
+                x, lo, hi = [100 * float(r[v]) for v in ("benefit", "low", "high")]
+                c = {0: MUTED, 1: ACCENT, -1: WARM}[int(r["direction"])]
+                ax.plot([lo, hi], [y, y], color=c, lw=2, zorder=2)
+                ax.scatter(
+                    x,
+                    y,
+                    s=72,
+                    facecolor=c if int(r["direction"]) else "white",
+                    edgecolor=c,
+                    zorder=3,
+                    linewidth=1.63,
+                )
+                left = x < 0 and lo > -3
+                ax.text(
+                    lo - 0.67 if left else hi + 0.67,
+                    y,
+                    f"{x:+.2f}",
+                    color=c,
+                    va="center",
+                    ha="right" if left else "left",
+                    weight="bold",
+                    fontsize=10,
+                )
+        ax.set(
+            yticks=ticks,
+            yticklabels=labels if j == 0 else [],
+            ylim=(-0.76, 6.65),
+            xlim=(-6, 17),
+            xticks=[-5, 0, 5, 10, 15],
+        )
+    fig.text(
+        0.039,
+        0.115,
+        "Filled points passed the adjusted test and effect checks. Intervals are unadjusted paired 95% intervals over 32 draws.",
+        color=MUTED,
+        fontsize=10.6,
+    )
+    finish(
+        fig,
+        "goal_dependence.png",
+        "Immediate and Delayed take the same time to reach half response. The blind limit accounts for the best choice for each pair without a calibration.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -10812,6 +11104,9 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    goal_dependence()
+    one_reading()
+    order_transfer()
     rest_keys()
     calibration_time()
     sign_return()

@@ -1,0 +1,146 @@
+{
+  "tasks": [
+    "early_dev"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "swiglu",
+        "odd": false
+      }
+    },
+    "liquid": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "liquid",
+        "odd": false
+      }
+    },
+    "gru": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "gru",
+        "odd": false
+      }
+    },
+    "affine": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "affine",
+        "odd": false
+      }
+    },
+    "liquid_const": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "liquid_const",
+        "odd": false
+      }
+    },
+    "delta": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "delta",
+        "odd": false
+      }
+    },
+    "cfc": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "cfc",
+        "odd": false
+      }
+    },
+    "mlp": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "mlp",
+        "odd": false
+      }
+    },
+    "swiglu_odd": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "swiglu",
+        "odd": true
+      }
+    },
+    "liquid_odd": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "liquid",
+        "odd": true
+      }
+    },
+    "gru_odd": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "gru",
+        "odd": true
+      }
+    },
+    "affine_odd": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "affine",
+        "odd": true
+      }
+    },
+    "liquid_const_odd": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "liquid_const",
+        "odd": true
+      }
+    },
+    "delta_odd": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "delta",
+        "odd": true
+      }
+    },
+    "cfc_odd": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "cfc",
+        "odd": true
+      }
+    },
+    "mlp_odd": {
+      "factory": "early:Predictor",
+      "kwargs": {
+        "arm": "mlp",
+        "odd": true
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    128003,
+    128004,
+    128005,
+    128006
+  ],
+  "eval_size": 4096,
+  "eval_batch": 512,
+  "training": {
+    "width": 32,
+    "steps": 1024,
+    "batch_size": 64,
+    "warmup": 64,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "early/__init__.py",
+    "early/__main__.py",
+    "scripts/crossover.py",
+    "scripts/early_controls.py",
+    "scripts/early_contrasts.py",
+    "notes/early_transfer.md",
+    "notes/crossover_transfer.md",
+    "contexts/__init__.py",
+    "plants/__init__.py"
+  ]
+}

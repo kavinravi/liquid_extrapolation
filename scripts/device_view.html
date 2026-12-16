@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Where does a model help? · Liquid extrapolation</title>
+<style>
+:root{--paper:#fbfaf5;--ink:#162c2f;--dim:#4b605e;--rule:#c4d0cb;--pale:#e2eee8;--green:#006b62;--rust:#a0461d;--mono:"Cascadia Mono","DejaVu Sans Mono",monospace;--serif:Georgia,"DejaVu Serif",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.47 "Ubuntu Sans","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1310px,94%);margin:auto;padding:22px 0}
+.mast,.legend,footer,.filters,.selects,.labels,.pair{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mast,footer,.filters,.labels,.pair{justify-content:space-between}
+.mast{border-bottom:1px solid var(--ink);padding-bottom:12px}
+.mast,.label,label,.num,th,.labels{font:600 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.055em}
+.mast strong{display:flex;align-items:center;gap:10px}
+.mast strong:before{content:"";width:20px;height:15px;background:repeating-linear-gradient(90deg,var(--green) 0 3px,transparent 3px 5px)}
+.mast span,.label,.dim,footer,label,.labels,th{color:var(--dim)}
+h1,h2,h3,p{margin:0}
+h1,h2{font:normal 43px/1.15 var(--serif);letter-spacing:-.04em}
+h2{font-size:27px}
+h3{font-size:17px}
+header{margin:23px 0}
+header p{margin-top:9px;max-width:82ch}
+label{display:grid;gap:5px;min-width:0}
+select,button{font:inherit;min-height:38px;cursor:pointer;color:var(--ink);padding:6px 10px;background:transparent;border:1px solid #92a39b;border-radius:4px}
+select{font:normal 15px "Ubuntu Sans","Segoe UI",sans-serif;min-width:0;max-width:100%;background:white}
+select:hover,button:hover{background:var(--pale)}
+:focus-visible{outline:3px solid #087b88;outline-offset:1px}
+.selects{align-items:center;flex-wrap:nowrap}
+.selects label{flex:1}
+.selects small{font:normal 13px "Ubuntu Sans","Segoe UI",sans-serif;letter-spacing:0;text-transform:none}
+#swap{font-size:19px;line-height:1}
+a{color:var(--green);text-underline-offset:3px}
+.tools{border-bottom:1px solid var(--ink);padding-bottom:17px}
+.legend{gap:8px 16px;margin:14px 0;color:var(--dim);font-size:13px}
+.positive{color:var(--green)}
+.negative{color:var(--rust)}
+.columns{display:grid;grid-template-columns:minmax(510px,1.15fr) minmax(390px,1fr);gap:34px;align-items:start}
+aside{position:sticky;top:16px;border-top:3px solid var(--green);padding-top:12px}
+aside p{font-size:14px;margin:9px 0}
+.output{margin:22px 0}
+.group{margin:15px 0 22px}
+.group:first-child{margin-top:0}
+.group h3{margin-bottom:5px}
+.row,.keys{display:grid;grid-template-columns:minmax(98px,1.1fr) 66px minmax(70px,1.4fr) 66px 104px;gap:8px;align-items:center}
+.keys{font:500 11px var(--mono);color:var(--dim);text-transform:uppercase;text-align:right;padding:4px 9px}
+.keys span:first-child,.row span:first-child{text-align:left}
+.keys span:nth-child(3){text-align:center}
+.row{width:100%;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:7px 9px;font-size:14px;text-align:right}
+.row[aria-pressed=true]{background:var(--pale);box-shadow:inset 3px 0 var(--green)}
+.row .num{letter-spacing:0;font-size:12px;text-transform:none}
+.axis{position:relative;height:17px;background:linear-gradient(to right,transparent calc(50% - .5px),#859896 calc(50% - .5px),#859896 calc(50% + .5px),transparent calc(50% + .5px))}
+.axis i{height:7px;position:absolute;top:5px;background:currentColor}
+.section{display:flex;justify-content:space-between;align-items:center;padding:15px 0 10px;gap:12px}
+.section select{max-width:56%}
+.detail{border-top:1px solid var(--rule);padding:9px 0}
+.values{font:600 16px var(--mono);display:flex;align-items:baseline;justify-content:space-between;gap:9px;margin:4px 0;flex-wrap:wrap}
+.values small{font:normal 14px "Ubuntu Sans","Segoe UI",sans-serif}
+aside h2{margin:7px 0}
+.small,footer,aside .small{font-size:12px}
+footer{border-top:1px solid var(--ink);margin-top:12px;padding-top:10px}
+details{margin:15px 0;color:var(--dim);font-size:14px}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+details p{margin-top:9px}
+
+@media(max-width:1030px){
+ .columns{gap:22px;grid-template-columns:minmax(430px,1.1fr) minmax(350px,1fr)}
+ .row,.keys{grid-template-columns:minmax(91px,1fr) 55px minmax(59px,1fr) 55px 82px;gap:5px;font-size:12px}
+ .keys{font-size:10px}
+ .row .num{font-size:11px}
+}
+@media(max-width:875px){
+ main{width:92%}
+ h1{font-size:35px}
+ header{margin:16px 0}
+ .columns{display:block}
+ aside{position:static;margin:18px 0 30px}
+ #list{max-height:46vh;overflow:auto;padding:4px 4px 9px}
+ .legend{font-size:12px}
+ .row,.keys{grid-template-columns:minmax(74px,1fr) 46px minmax(30px,1fr) 46px 72px;padding-inline:6px;gap:4px;font-size:12px}
+ .row .num{font-size:10px}
+ .keys{font-size:9px}
+ .row{min-height:42px}
+ .section select{font-size:14px}
+}
+@media(max-width:650px){
+ .selects{display:grid;grid-template-columns:1fr 42px;gap:10px}
+ .selects label{grid-column:1}
+ #swap{grid-column:2;grid-row:1/3;align-self:center;margin-top:12px}
+ .mast{font-size:10px;gap:5px}
+ .section h2{font-size:21px}
+ .section{padding-top:8px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .section select{max-width:100%;width:100%}
+ .values{font-size:14px}
+}
+@media(max-width:355px){
+ .axis,.keys span:nth-child(3),.legend .bartext,.legend strong{display:none}
+ .row,.keys{grid-template-columns:1fr 46px 46px 73px}
+}
+
+</style>
+</head>
+<body>
+<main>
+<div class="mast"><strong>Liquid extrapolation</strong><span>Device studies &nbsp; / &nbsp; 32 paired training draws</span></div>
+<header>
+<h1>Where does a model help?</h1>
+<p>Compare the same two methods across decisions and forecasts. Each network trained on short simulated commands. We kept its weights fixed and fitted a readout to the available measurements.</p>
+</header>
+<div class="selects tools">
+<label>Method A<select id="first" aria-label="Method A"></select><small id="costA"></small></label>
+<button type="button" id="swap" title="Swap methods" aria-label="Swap methods">⇄</button>
+<label>Method B<select id="second" aria-label="Method B"></select><small id="costB"></small></label>
+</div>
+<div class="section">
+<h2>Paired results</h2>
+<select id="scope" aria-label="Filter examples by experiment">
+<option value="all">All experiments</option>
+<option value="sim">Simulated devices</option>
+<option value="real">Recorded signals</option>
+</select>
+</div>
+<div class="legend">
+<strong class="positive">← A lower</strong>
+<strong class="negative">B lower →</strong>
+<span><span class="bartext">Bars show the gap divided by the larger mean. </span>Select a row to see the tests and reference.</span>
+</div>
+<div class="columns">
+<div id="list" aria-label="Experiments" tabindex="0"></div>
+<aside id="detail" aria-live="polite"></aside>
+</div>
+<details>
+<summary>How to read the evidence</summary>
+<p>The speed figure is the median of 32 trial medians on one calibration and ordinary query, with 25 timed forward passes per trial on ML2. GPU minutes cover all 32 source fits of this model, including evaluation and checks within trials. Development, replay and CPU transfers are separate. These same fits supply the weights for every row below.</p>
+<p>The bar compares raw means on the first metric of each row. Lower is better. A label of A or B requires every displayed test to pass the study’s evidence rule in that direction. Each rule checks ordinary performance, paired signs with Holm correction, an interval for the mean difference and practical magnitude. Recorded studies also check sensitivity to leaving out blocks of data. A split result means at least one test went each way. A partial result has some evidence in only one direction. An open result does not establish equivalence.</p>
+<p>The rows share examples, trained models and tests. Each study corrected its own family of comparisons. Counting colored rows cannot measure the probability of success on another apparatus. A difference from another model can coexist with high absolute error. Reference lines in the detail view give raw values for context. Check the full studies for statistical tests of the references and other conditions.</p>
+<p>All intervals here are unadjusted 95% paired Student intervals. For each metric the effect is the mean of B minus A. Positive values favor A. Adjusted probabilities apply to two-sided exact sign tests with ties excluded. The pressure, temperature and water studies compare the same fixed recordings over independent simulated training draws. They measure sensitivity to training on those examples. Generalizing to new hardware requires independent apparatuses.</p>
+</details>
+<footer><span>27 trained encoders &nbsp; / &nbsp; 2 fixed response banks &nbsp; / &nbsp; 405 model pairs</span><a href="index.csv">Study index</a><a href="../telemetry/usage.html">Compute ledger</a></footer>
+</main>
+<script type="application/json" id="dataset">%%DEVICES%%</script>
+<script>
+"use strict";
+const {names,fixed,pairs,data,costs}=JSON.parse(document.getElementById("dataset").textContent);
+const keys=Object.keys(names);
+const el=id=>document.getElementById(id);
+const first=el("first"),second=el("second"),scope=el("scope"),list=el("list"),detail=el("detail");
+
+const panels={exchange:"Exchange",valve:"Valve",lag:"Lag",direct:"Direct",chain:"Chain",delay:"Delay",difference:"Difference",cascade:"Cascade",deep:"Deep",transport:"Transport","":"Two tanks",thermal:"Thermal",low:"Low flow",medium:"Mid flow",high:"High flow",all:"Staircase"};
+const sim="Each order applies the same three commands at longer durations. Only twelve prior readings distinguish a device from its partner. The last three laws were absent from training.";
+const guides=[
+ ["Forecast six orders","commission","Lowest RMSE without the readings",sim+" The first error combines all three endpoints. Growth subtracts error at familiar durations.",["Long RMSE","Growth in RMSE"]],
+ ["Pick an order","commission","Lowest regret without the readings",sim+" Regret is the extra distance to the requested reading as a share of the available span.",["Long regret","Growth in regret"]],
+ ["Choose one measurement","sensing","Error floor if time is chosen before the request","Two programs need different information. Pick one of twelve measurement times after learning the request. Then use one scalar to choose a program. Normalized loss weights wrong decisions by output forgone. Growth subtracts the short-duration risk.",["Long error","Growth in error","Long normalized loss","Growth in loss"]],
+ ["Anticipate a reversal","crossover","Error without the readings","Two early pulse readings must identify which input will give a larger response by a deadline. The right answer reverses on half the cases. On Transport the two readings cannot distinguish a reversal. Growth subtracts short error. The final metric averages both deadlines on reversing cases.",["Long error","Growth in error","Error on reversing cases"]],
+ ["Forecast water levels","tank","Persistence","Forecast the next three level changes after twelve readings. This ratio divides joint RMSE by the error of predicting no change. The first level dominates this recorded schedule.",["Joint error ratio"]],
+ ["Forecast temperature and pressure","rig","Persistence","Each setting is encoded separately. The same model uses twelve observations of a single sensor to forecast its next three changes. We scale errors by the size of the changes on each channel before averaging.",["Channel-balanced error ratio"]],
+ ["Rank two recorded responses","stair","Blind choice","Which run will track a target more closely? The record contains 80 matched pairs of rises. Regret is the additional tracking error in percentage points. This panel includes sensor outages.",["Ranking error","Regret in points"]]
+];
+const num=x=>Math.abs(x)<1e-12?"0":Number(x.toPrecision(4)).toString().replace(/^(-?)0\./,"$1.");
+const side=x=>x>0?"positive":x<0?"negative":"dim";
+const label=x=>x>0?"A lower":x<0?"B lower":"Open";
+function node(parent,tag,text,cls){
+ const item=document.createElement(tag);
+ if(cls)item.className=cls;
+ if(text!==undefined)item.textContent=text;
+ parent.append(item);
+ return item;
+}
+for(const key of keys) for(const field of [first,second])field.add(new Option(names[key],key));
+for(let i=0;i<guides.length;i++)scope.add(new Option(guides[i][0],String(i)));
+first.value="ridge_two_stage_both";second.value="ridge_swiglu";
+let active="1-lag";
+function ready(){
+ for(const [field,other] of [[first,second],[second,first]]){
+   const row=costs[field.value];
+   el(field===first?"costA":"costB").textContent=row?
+     row[0].toLocaleString("en-US")+" parameters  ·  "+row[1].toFixed(2)+" ms per forecast  ·  "+row[2].toFixed(2)+" GPU minutes across 32 fits":
+     "Fixed physical responses  ·  CPU only  ·  no training";
+   for(const option of field.options)option.disabled=option.value===other.value||(fixed.includes(other.value)&&fixed.includes(option.value));
+ }
+}
+function result(tests){
+ if(tests.some(v=>v[3]!==32))return ["ID failed",0];
+ const decisions=new Set(tests.map(v=>v[0]));
+ if(decisions.size===1)return [label(tests[0][0]),tests[0][0]];
+ if(decisions.has(1)&&decisions.has(-1))return ["Split",0];
+ return ["Partial",0];
+}
+
+function inspect(item){
+ const {id,button,g,row,tests,values}=item;
+ active=id;
+ for(const control of list.querySelectorAll(".row"))control.setAttribute("aria-pressed",String(control===button));
+ const [title,file,base,note,labels]=guides[g];
+ detail.replaceChildren();
+ node(detail,"div",title,"label");
+ node(detail,"h2",panels[row.panel]);
+ node(detail,"p",note);
+ node(detail,"p",base+"   ·   "+num(row.base),"dim");
+ for(const field of [first,second]){
+   const check=row.references[keys.indexOf(field.value)];
+   const text=check?(check[3]!==32?"ID failed":check[0]===1?"lower":check[0]===-1?"higher":"unresolved")+"   ·   "+check[1]+"/32 lower   ·   Holm p "+num(check[4]):"no paired test between fixed references";
+   node(detail,"div",(field===first?"A":"B")+" vs reference   ·   "+text,"small "+side(check?check[0]:0));
+ }
+ for(let i=0;i<labels.length;i++){
+   const box=node(detail,"section",undefined,"detail");
+   const [d,w,t,q,p,low,high]=tests[i];
+   const [a,b]=values[i];
+   const title=node(box,"div",undefined,"labels");
+   node(title,"span",labels[i]);
+   node(title,"span",q===32?label(d):"ID failed",side(d));
+   const pair=node(box,"div",undefined,"values");
+   node(pair,"span","A "+num(a)+"    B "+num(b));
+   node(pair,"small","B − A   "+num(b-a)+"   ["+num(low)+", "+num(high)+"]");
+   node(box,"div","A lower on "+w+"/32 draws    ·    "+t+" tied    ·    "+q+"/32 qualified    ·    Holm p "+num(p),"small dim");
+ }
+ node(detail,"p","Brackets show the 95% interval for B minus A. The reference test covers the first metric only. See the full comparisons for other controls and sensitivity checks.","small dim");
+ const links=node(detail,"div",undefined,"pair");
+ for(const table of ["means","contrasts"]){
+   const a=node(links,"a","View "+table+" (CSV)");
+   a.href=file+"_"+table+".csv";
+ }
+}
+function render(){
+ ready();
+ const a=keys.indexOf(first.value),b=keys.indexOf(second.value);
+ const rev=a>b, n=pairs.findIndex(p=>p[+rev]===first.value&&p[1-rev]===second.value);
+ if(n===-1)throw Error("Missing comparison");
+ const oldTop=list.scrollTop;
+ list.replaceChildren();
+ const options=[];
+ data.forEach((rows,g)=>{
+   const filter=scope.value;
+   if(!["all",g<4?"sim":"real",String(g)].includes(filter))return;
+   const group=node(list,"section",undefined,"group");
+   node(group,"h3",guides[g][0]);
+   const head=node(group,"div",undefined,"keys");
+   for(const caption of ["System","A","Gap","B","Evidence"])node(head,"span",caption);
+   for(const row of rows){
+     const values=row.means.map(v=>[v[a],v[b]]);
+     const [x,y]=values[0];
+     const tests=row.checks.map(array=>{
+       const [d,w,t,q,p,lo,hi]=array[n];
+       return rev?[-d,32-w-t,t,q,p,-hi,-lo]:array[n];
+     });
+     const [msg,d]=result(tests);
+     const gap=(y-x)/(Math.max(x,y)||1);
+     const id=g+"-"+row.panel;
+     const button=node(group,"button",undefined,"row");
+     button.type="button";
+     button.setAttribute("aria-controls","detail");
+     button.setAttribute("aria-label",panels[row.panel]+", A "+num(x)+", B "+num(y)+", "+msg);
+     node(button,"span",panels[row.panel]);
+     node(button,"span",num(x),"num");
+     const track=node(button,"span",undefined,"axis");
+     const bar=node(track,"i",undefined,side(gap));
+     bar.style.width=50*Math.abs(gap)+"%";
+     bar.style[gap>0?"right":"left"]="50%";
+     node(button,"span",num(y),"num");
+     node(button,"span",msg,"num "+side(d));
+     const item={id,button,g,row,tests,values};
+     options.push(item);
+     button.addEventListener("click",()=>inspect(item));
+   }
+ });
+ const retained=options.find(item=>item.id===active);
+ inspect(retained||options[0]);
+ if(retained)list.scrollTop=oldTop;
+}
+for(const select of [first,second,scope])select.addEventListener("change",render);
+el("swap").addEventListener("click",()=>{
+ const prev=first.value;first.value=second.value;second.value=prev;render();
+});
+render();
+</script>
+</body>
+</html>

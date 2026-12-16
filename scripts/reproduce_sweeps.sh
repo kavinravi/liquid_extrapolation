@@ -89,7 +89,15 @@ python -m scripts.detour_contrasts
 python -m scripts.rest_contrasts
 python -m scripts.array_contrasts
 python -m scripts.voltage_contrasts --calibration
-python -c 'from scripts.commission_contrasts import selection; selection()'
+python -m scripts.commission_contrasts
+python -m scripts.tank_contrasts
+python -m scripts.rig_contrasts
+python -m scripts.crossover_contrasts
+python -m scripts.crossover_limit
+python -m scripts.stair_contrasts
+python -m scripts.arrival_contrasts
+python -m scripts.sensing_contrasts
+python -m scripts.device_view
 python -m scripts.curves_identification_summary
 python -m scripts.curves_active_summary
 python -m scripts.curves_window_summary

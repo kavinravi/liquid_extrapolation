@@ -104,13 +104,39 @@ Yes, with the fitted readout. Changing its distance penalty to use elapsed time 
 
 Subdividing a command changed individual predictions by less than one millionth for the exact lag design. Putting it in both blocks cost 2.30 ms per forecast, compared with .80 ms for the best attention-only method. The exact nonlinear state update, Warp, and the affine update had nearly identical errors here.
 
+## Can one network make decisions about a new kind of device?
+
+Yes, under specific conditions. The [shared forecasting study](sweeps.md#choosing-a-program-for-a-device-the-model-has-never-seen) trained a Transformer across four kinds of simulated devices. It only learned to forecast. At test time it received twelve noisy calibration readings. We asked it to predict the endpoint of each of six command orders on a new device, then chose the order closest to a goal. The model had never received a goal in training.
+
+![Excess error and results against the blind bound and ordinary Transformer](../results/sweeps/order_transfer.png)
+
+Across three unfamiliar kinds of devices the two-stage graft reduced excess error by **53%** against ordinary SwiGLU. On all 32 training draws it beat even an oracle that knew both possible devices and every outcome but had to pick the same action for both. It also beat timed GRU and feedback on long commands and the additional penalty for making commands longer.
+
+The pattern of individual wins is informative. Three familiar delayed sensors, a three-stage cascade and a fixed transport delay passed both comparisons against ordinary SwiGLU and beat the blind bound. On the directly observed actuator the benefit changed little with duration. For a sensor reporting the difference between two responses, every method missed the decision criterion. The same five wins appeared with time-aware attention alone and with fixed filters. This points toward representing response time and using a short calibration as the important ingredients. The experiment leaves the value of specifically nonlinear feedback open.
+
+**Delayed onset alone failed as a predictor.** On [new shapes with identical times to half response](sweeps.md#does-delayed-onset-itself-explain-the-five-wins), no method met the combined criterion on the pooled delayed averages. Two stages reduced mean regret by 45% relative to ordinary SwiGLU but fell short of the evidence needed against the best blind planner. Switching from an average to a difference made the margin over the blind planner smaller when targeting a specified reading and larger when maximizing the reading. Choosing a use case also requires specifying the goal.
+
+## What if the instrument can report only one bit?
+
+Consider two possible questions with independent, equally likely answers. Even a recorder given the true answers, if it sends one bit before learning the question, must make at least 25% errors. The [one-bit comparison](one_bit.md) also gives a limit for loss weighted by the consequence of the mistake.
+
+Give the recorder the question first. On a [simulated two-input system](sweeps.md#choosing-one-measurement-for-a-future-question), we used forecast features to choose when to measure. Just the sign of that reading drove the decision. The two-stage Transformer made 14.03% errors on familiar delayed devices. Using the timestamp for the wrong question increased errors to 37.41%. A fixed two-stage filter did better at 11.75%. The model passed both limits separately for the new cascade and transport delay. It did not do so on the full set of unfamiliar systems. The comparison demonstrates the value of choosing an observation to suit a decision.
+
+![Error and normalized loss when the question precedes measurement](../results/sweeps/one_reading.png)
+
+A harder [switching preference test](sweeps.md#can-the-model-tell-when-to-switch-inputs) exposes a failure of the average. The two-stage model made 28.6% errors overall but 54.6% on the devices where the best input changed. None of 36 methods met the planned condition for recognizing those reversals.
+
 ## Does a simulation-trained model transfer to measured levels?
 
 On a [pair of tanks](sweeps.md#from-simulated-commands-to-a-measured-pair-of-tanks), a two-stage Transformer ensemble used twelve measurements to forecast the next three level changes. All neural training happened in simulation. The model received the planned pump settings. Its joint error was 15.5% lower than ordinary SwiGLU and 14.1% lower than the best of seven numerical alternatives. It won both comparisons in all four pilot draws. Giving it the wrong sensor history more than doubled error. Holding the next pump settings at their previous value also erased the benefit.
 
-The result has a clear limit. One sensor accounts for 94% of the squared error of predicting no change. On the other sensor that simple prediction still won. The ten repeats use one schedule. The [shared-model study](commission.md) tests whether one network trained across system families can carry the gain forward. It also asks whether calibration helps choose actions on simulated devices with previously unseen dynamics.
+The result has a clear limit. One sensor accounts for 94% of the squared error of predicting no change. On the other sensor that simple prediction still won. The ten repeats use one schedule.
 
 ![Joint and individual errors on two water levels](../results/sweeps/tank_pilot.png)
+
+In the [32-draw test with single encoders](sweeps.md#can-a-single-shared-encoder-forecast-the-measured-tanks), two stages again beat all seven numerical alternatives. They beat ordinary SwiGLU in 27 draws, a 17% mean improvement that missed the multiple-testing threshold. Four other timed Transformer variants did beat both ordinary SwiGLU and all seven alternatives. A variant with a state-dependent rate and its simpler affine counterpart had almost identical means. The second sensor remained a failure for all 27 trained models.
+
+The limits are more pronounced on [multiple independent controls](sweeps.md#a-different-result-with-several-changing-inputs). Ordinary SwiGLU beat two stages in all 32 draws for temperatures and for mean pressure. A static fit beat both on mean pressure. On [ranking two logged water responses](sweeps.md#ranking-two-measured-water-responses), both models made few errors but the last reading alone gave lower mean loss. [Compare all 405 pairs offline](../results/sweeps/devices.html), including test outcomes, mean differences and GPU costs.
 
 ## What would make the case stronger?
 
