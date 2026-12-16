@@ -1,0 +1,50 @@
+# What changes when magnetic flux returns to its starting value?
+
+16 December 2026 UTC · [Windows](../flux/data.py) · [Sequence split](../results/sweeps/flux_split.csv) · [Grafts](../flux/cells.py) · [Analytic control](../flux/sensor.py) · [Tests](../tests/test_flux.py)
+
+A winding drives a magnetic core through a loop. At the end, the magnetic flux density $B$ is back where it started. It is moving in the same direction and at roughly the same speed. Is the magnetic field strength $H$ now higher or lower? By construction a single-valued map from $B$ and temperature to $H$ predicts zero change. A model can still exploit speed differences, earlier measurements, offsets, waveform shape or the measurement chain. Success on this test alone cannot identify the microscopic cause.
+
+Two separate questions motivate this pilot. Does a **recurrent feedforward sublayer in a Transformer** forecast measured trajectories at larger steps? Can one tell when to trust a proposed time update by testing it on precisely the same input with extra knots? Report the unrestricted trajectory errors as well as the changes at returns. A high score on the first does not imply a high score on the second.
+
+## Data and prior work
+
+Use the five files of 1,000-sample records added to Princeton's [MagNet transient release](https://huggingface.co/datasets/minjiechen/MagNet/blob/b07e355860adaa8ed7ac91c39a5179817836e9e9/releases/magnet-transient-training-ready/README.md), attributed to the Princeton Power Electronics Research Lab and Minjie Chen. See [Li et al., IEEE Transactions on Power Electronics, 2023](https://doi.org/10.1109/TPEL.2023.3309232). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The partitions, windows, interpolation, scaling and metrics below are our modifications. This is our retrospective assessment, separate from the [2025 challenge](https://github.com/minjiechen/magnetchallenge-2). The known input is recorded $B$, including the future excitation up to each requested time. It may itself carry information about the measurement process. These are conditional response forecasts. The model does not generate the future excitation.
+
+Prior work includes [play and Preisach models for magnetic materials](https://pmc.ncbi.nlm.nih.gov/articles/PMC10051722/), [neural Prandtl–Ishlinskii layers followed by linear dynamics](https://doi.org/10.1016/j.ifacol.2021.08.443) and [neural operators for hysteresis](https://arxiv.org/abs/2407.03261). Recent MagNet preprints study a [hybrid operator](https://arxiv.org/abs/2608.02965) and [frequency extrapolation with an equivalent circuit](https://arxiv.org/abs/2611.02222). A play operator, a relaxation, frequency extrapolation and their broad combination all have precedents. Our test concerns time discretization, the placement of the memory and the return decision. Direct numerical comparisons with published challenge scores would require their exact training and evaluation procedure.
+
+### Partition before inspection of four response files
+
+Use 3C92 only for development, including inspection of its $H$ values. Reserve 3C95, FEC007, FEC014 and T37 for a later protocol. Inspected all materials' metadata and $B$ in choosing the test. The release provides one split and no specimen-level assurance. Each row has a stable identifier. Its frequency label is derived from $B$. With one trace per row, join rows within a material whenever the absolute Pearson correlation of either the complete $B$ vectors or their first differences is at least .97. Use connected components, including indirect links. Hold 50 °C for evaluation. Drop from training the entire component of any such row. This prevents near copies by that criterion only. Keep full input hashes, row identities, group membership and window coordinates. The [split generator](../scripts/flux_split.py) never reads $H$. CSV SHA-256 7c19784487a2673d69e82f57f4feb7e4c2cf750c877f3fe2593869207cdc7952.
+
+| Material | Dense training | Fast training | Slow test | Matched returns | Return components |
+|---|---:|---:|---:|---:|---:|
+| 3C92 | 197 | 472 | 120 | 74 | 70 |
+| 3C95 | 245 | 348 | 135 | 115 | 110 |
+| FEC007 | 112 | 460 | 72 | 57 | 49 |
+| FEC014 | 189 | 462 | 114 | 67 | 64 |
+| T37 | 106 | 467 | 60 | 49 | 47 |
+
+The files passed to the reader are named for the material with extension .parquet under FLUX_DIR. Take the matching part-00000.parquet under data/sequences/full/material-*/frequency-derived of the pinned transient release. The optional data reader uses DuckDB 1.5.2 for Parquet. The normal compact replay requires no Parquet files. Run the split generator from the repository root with python -m scripts.flux_split.
+
+## Two ways to extrapolate
+
+One tick is 62.5 ns. Write $s=1000/f$ ticks with $f$ in kHz. A regular forecast has an integer origin $t$, nine available pairs $(B,H)$ ending at $t$, and 16 forecast intervals with known ending $B$ but unknown $H$. Use piecewise linear interpolation of the raw recordings throughout. Only $B$ and observations at or before the anchor can enter the model. Give it temperature and the time gaps. Keep all 16 labels. During fitting draw rows uniformly with replacement at 25 and 70 °C, then a spacing with independent uniform multiplier $u$ from .8 to 1.2. Draw the origin uniformly among feasible integers. Use equally spaced history and future during training.
+
+* **Dense** uses the 50 and 80 kHz rows at spacing $us/4$. Test on different 50 and 80 kHz rows with the same history spacing, now predicting at $us$. This advances four times as far per token and over the whole forecast. Use the first 16 densely measured steps for validation.
+* **Fast** trains on 200 to 800 kHz at $us$. Validate at the same frequencies and spacing at 50 °C. Use exactly the same slow evaluation windows as Dense. The frequency change comes with changes in the excursion size, offset, waveform and possibly acquisition artifacts. Development changes in $B$ and $H$ are negatively correlated at some high frequencies. This is a harder transfer test.
+
+Both use at most six ticks per training interval. Test intervals range from ten to 24 ticks. Validation changes temperature within the fitting range, so the harness label ID is shorthand for familiar step sizes. The ordinary test draws one window per eligible slow row. Separately search for a return to $B(t)$ within .8 to 1.2 nominal periods, crossing in the same direction. Require the displacement over the preceding sixteenth of the return duration at both ends to have that direction, exceed .5 mT and agree in magnitude within a ratio of 1.10. Solve for the fractional crossing time by interpolation and use 16 equal steps. Pin the endpoint input to the initial value after checking agreement within $10^{-10}$ T. Choose one qualifying event per row by a fixed permutation before inspecting $H$. The search uses only the excitation. Both panels may use the same rows. Never count these as independent replications.
+
+### Controls at identical physical endpoints
+
+Compare the ordinary 16 updates with 64 using only linearly inserted $B$ and 64 using actual intermediate $B$. All three receive the same nine readings with **no further H**. Compare them at the original 16 endpoints. Also give a timed transition one fourth of its actual interval while preserving the visible input features, including the step and the physical slope. This intervention affects only the explicit clock.
+
+Use field change from the origin as the target. Scale by the training-only RMS field on the retained full recordings. Add a fixed common projection of $B-B_0$ fitted by least squares through the origin on those recordings. This projection vanishes on the return. Each history or forecast token includes $B$, its change since the anchor, its last increment and absolute increment, the secant velocity, $H_0$, earlier change in $H$ where observed, an observation flag, temperature and log spacing. The blind controls keep $H_0$ and omit the earlier changes. The endpoint MLP has no internal history. The attention and recurrent methods use a causal stream after encoding the nine known readings.
+
+## Screening
+
+Compare the same 32 choices at [.001](../configs/flux_pilot_low.json) and [.003](../configs/flux_pilot_high.json). Use two causal attention blocks of width 32 and vary the last feedforward sublayer. Include SwiGLU, GRU, power-timed GRU, CfC, delta memory, affine and state-dependent relaxation. Include the moving interval variants, a standalone GRU, a pointwise MLP and six calibration controls that integrate directly in $B$. Compare time in four-tick units with a unit transition and absolute displacement in 2 mT units. See the [integration derivation](flux_contact.md). The calibration controls use a width-28 Transformer or an MLP and a width-32 physical state bank. These controls have a different architecture from the grafts.
+
+Train for 1,024 updates with batch 64, 64 warmup steps and the harness AdamW schedule. Use the first balanced consecutive block of four seeds starting at or above 131101 for the two tasks. The same initializations and windows are reused across rates. Check all four draws on validation, requiring RMSE below half the RMS change. Report trajectory RMSE and endpoint RMSE, absolute error and sign error (ties half) separately. Compare the ordinary grid, inserted and measured points and short clock. Treat all 3C92 outcomes as development diagnostics, including results of numerical baselines. Record all outcomes including those failing validation. Revisit the scientific case for expansion before examining other materials' responses.
+
+Allow up to 60 minutes per worker for each 256-fit grid and 20 more for replay, on the four available ML2 RTX PRO 6000 boards. Stop on contention. Retain per-token training losses, forecast inputs and labels, predictions, weights, configuration, sources, metrics, replay records, hardware samples and durations. Bound scratch use at 35 GiB for this pilot, with at most 25 GiB compressed. All other computations use a CPU with CUDA hidden.

@@ -559,7 +559,7 @@ def report():
     lines.extend(
         [
             "",
-            "[Explore the ledger offline](usage.html) to filter studies and compare model costs.",
+            "[Explore the ledger offline](usage.html) to compare costs or [find matching source versions](revisions.csv). The [version guide](../../notes/gpu_usage.md#which-version-produced-each-result) distinguishes earlier and later checkpoints from archive-only matches.",
             "",
             f"Counting each worker from first attempt start to last attempt end, including gaps within a shard, gives {total['span_with_replays_h']:.3f} GPU-hours with replay. This alternative excludes the separate benchmark logs. Never add it to the totals above.",
             "",

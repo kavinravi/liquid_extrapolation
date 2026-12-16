@@ -15,7 +15,7 @@ Since 2026-12-16 02:46:53 UTC, the current sweeps account for **43.367 GPU-hours
 | Current sweeps | 22,128 | 64 | 36.411 | 2.133 | 0.598 | 4.169 | 43.311 |
 | Total | 44,463 | 75 | 63.788 | 3.222 | 1.268 | 8.018 | 76.296 |
 
-[Explore the ledger offline](usage.html) to filter studies and compare model costs.
+[Explore the ledger offline](usage.html) to compare costs or [find matching source versions](revisions.csv). The [version guide](../../notes/gpu_usage.md#which-version-produced-each-result) distinguishes earlier and later checkpoints from archive-only matches.
 
 Counting each worker from first attempt start to last attempt end, including gaps within a shard, gives 76.950 GPU-hours with replay. This alternative excludes the separate benchmark logs. Never add it to the totals above.
 

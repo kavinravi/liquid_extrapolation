@@ -145,4 +145,5 @@ for module in offgrid_scores, multiples, lift_scores, delay_scores:
 PY
 python -m scripts.sweep_figures
 python -m scripts.gpu_usage
+python -m scripts.gpu_revisions --check
 python -m scripts.sweep_audit

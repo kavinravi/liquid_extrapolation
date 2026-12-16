@@ -1,0 +1,233 @@
+{
+  "tasks": [
+    "flux_dense_3c92",
+    "flux_fast_3c92"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "gru"
+      }
+    },
+    "timed": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "timed"
+      }
+    },
+    "standalone": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "standalone"
+      }
+    },
+    "mlp": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "mlp"
+      }
+    },
+    "cfc": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "cfc"
+      }
+    },
+    "delta": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "delta"
+      }
+    },
+    "affine": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "affine"
+      }
+    },
+    "liquid": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "liquid"
+      }
+    },
+    "linear": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "linear"
+      }
+    },
+    "play": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "play"
+      }
+    },
+    "hold": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "hold"
+      }
+    },
+    "ramp": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "ramp"
+      }
+    },
+    "feedback": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "feedback"
+      }
+    },
+    "affine_unit": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "affine",
+        "clock": "unit"
+      }
+    },
+    "affine_path": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "affine",
+        "clock": "path"
+      }
+    },
+    "liquid_unit": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "liquid",
+        "clock": "unit"
+      }
+    },
+    "liquid_path": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "liquid",
+        "clock": "path"
+      }
+    },
+    "feedback_unit": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "feedback",
+        "clock": "unit"
+      }
+    },
+    "feedback_path": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "feedback",
+        "clock": "path"
+      }
+    },
+    "ramp_unit": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "ramp",
+        "clock": "unit"
+      }
+    },
+    "ramp_path": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "ramp",
+        "clock": "path"
+      }
+    },
+    "swiglu_blind": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "swiglu",
+        "blind": true
+      }
+    },
+    "liquid_blind": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "liquid",
+        "blind": true
+      }
+    },
+    "feedback_blind": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "feedback",
+        "blind": true
+      }
+    },
+    "ramp_blind": {
+      "factory": "flux:Forecast",
+      "kwargs": {
+        "arm": "ramp",
+        "blind": true
+      }
+    },
+    "cal_contact": {
+      "factory": "flux.sensor:Calibration",
+      "kwargs": {
+        "mode": "contact"
+      }
+    },
+    "cal_tied": {
+      "factory": "flux.sensor:Calibration",
+      "kwargs": {
+        "mode": "tied"
+      }
+    },
+    "cal_hold": {
+      "factory": "flux.sensor:Calibration",
+      "kwargs": {
+        "mode": "hold"
+      }
+    },
+    "cal_unit": {
+      "factory": "flux.sensor:Calibration",
+      "kwargs": {
+        "mode": "unit"
+      }
+    },
+    "cal_flat": {
+      "factory": "flux.sensor:Calibration",
+      "kwargs": {
+        "flat": true
+      }
+    },
+    "cal_blind": {
+      "factory": "flux.sensor:Calibration",
+      "kwargs": {
+        "blind": true
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    131167,
+    131168,
+    131169,
+    131170
+  ],
+  "training": {
+    "width": 32,
+    "steps": 1024,
+    "batch_size": 64,
+    "warmup": 64,
+    "learning_rate": 0.003
+  },
+  "eval_size": 256,
+  "eval_batch": 128,
+  "extra_sources": [
+    "retime/__init__.py",
+    "notes/flux_pilot.md",
+    "scripts/flux_split.py"
+  ]
+}
