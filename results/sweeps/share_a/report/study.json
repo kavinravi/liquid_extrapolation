@@ -1,0 +1,225 @@
+{
+  "identity": "8dfc559edd414b5408f71a478e3250586b02454629f55813362d3bd4571c1081",
+  "config": {
+    "eval_size": 8192,
+    "eval_batch": 512,
+    "case_seed": null,
+    "baseline": "equal_swiglu",
+    "extra_sources": [
+      "joint/__init__.py",
+      "notes/shares.md",
+      "notes/joint.md",
+      "notes/ratio_bound.md",
+      "contexts/__init__.py",
+      "plants/__init__.py",
+      "scripts/share_controls.py",
+      "scripts/share_contrasts.py",
+      "scripts/early_contrasts.py",
+      "scripts/crossover.py",
+      "tests/test_shares.py"
+    ],
+    "tasks": [
+      "share_signed",
+      "share_folded"
+    ],
+    "models": {
+      "equal_swiglu": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "swiglu"
+        }
+      },
+      "equal_liquid": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "liquid"
+        }
+      },
+      "equal_gru": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "gru"
+        }
+      },
+      "equal_affine": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "affine"
+        }
+      },
+      "equal_cfc": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "cfc"
+        }
+      },
+      "equal_delta": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "delta"
+        }
+      },
+      "equal_liquid_both": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "liquid_both"
+        }
+      },
+      "equal_mlp": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "equal",
+          "arm": "mlp"
+        }
+      },
+      "scaled_swiglu": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "scaled",
+          "arm": "swiglu"
+        }
+      },
+      "scaled_liquid": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "scaled",
+          "arm": "liquid"
+        }
+      },
+      "scaled_gru": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "scaled",
+          "arm": "gru"
+        }
+      },
+      "scaled_affine": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "scaled",
+          "arm": "affine"
+        }
+      },
+      "log_swiglu": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "log",
+          "arm": "swiglu"
+        }
+      },
+      "log_liquid": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "log",
+          "arm": "liquid"
+        }
+      },
+      "log_gru": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "log",
+          "arm": "gru"
+        }
+      },
+      "log_affine": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "log",
+          "arm": "affine"
+        }
+      },
+      "local_swiglu": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "local",
+          "arm": "swiglu"
+        }
+      },
+      "local_liquid": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "local",
+          "arm": "liquid"
+        }
+      },
+      "local_gru": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "local",
+          "arm": "gru"
+        }
+      },
+      "local_affine": {
+        "factory": "shares:Forecast",
+        "kwargs": {
+          "geometry": "local",
+          "arm": "affine"
+        }
+      }
+    },
+    "seeds": [
+      132197,
+      132198,
+      132199,
+      132200,
+      132201,
+      132202,
+      132203,
+      132204,
+      132205,
+      132206,
+      132207,
+      132208,
+      132209,
+      132210,
+      132211,
+      132212
+    ],
+    "training": {
+      "width": 32,
+      "steps": 1024,
+      "warmup": 64,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 640,
+      "sha256": "e9b23a0c176c3a7f92423c7665368d8a063426e68d1b0a60afcaad2cb7b47230"
+    },
+    "attempts.csv": {
+      "rows": 640,
+      "sha256": "e9b23a0c176c3a7f92423c7665368d8a063426e68d1b0a60afcaad2cb7b47230"
+    },
+    "metrics.csv": {
+      "rows": 97280,
+      "sha256": "18a566663bbf2b433945ea3033439a3b98d6eee69e69a1cfeda9b09182b67e29"
+    },
+    "summary.csv": {
+      "rows": 40,
+      "sha256": "160c5785168bd06b35951f1916a8a880e24453f23af28ec9feede7d8ee743d38"
+    },
+    "paired.csv": {
+      "rows": 38,
+      "sha256": "5cd7818aaca8e127ca1bafc88c972ef9d72e3aa757ac22d6293c9eb490bf2a2f"
+    },
+    "pairs.csv": {
+      "rows": 608,
+      "sha256": "3a04d701866808a8c70aaaa622af7031bd9eff2b365a63e45eb7741804afe586"
+    },
+    "curves.csv": {
+      "rows": 320,
+      "sha256": "49efd48b2a1f85213f354f0acc11fce3e2f4ed16cf1102cf2314da5382092061"
+    }
+  }
+}

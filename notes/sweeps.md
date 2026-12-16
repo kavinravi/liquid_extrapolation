@@ -1798,6 +1798,26 @@ After the shifted-rate failure we tried a change of coordinates. Let $A,B$ be tw
 
 The previous forecasters were trained on differences. They never had to predict the earlier sum, and the calibration contains only the last noisy pair. A guarantee for clean ratios **does not establish that a neural model can estimate them**. Even with perfect ratios the result can fail on a different shape. At rates 2 and 4.6, replacing the three-stage response by $x^3/(1+x^3)$ makes the forecast negative on a stable case with positive true response.
 
+## Can a learner recover the ratio from the last noisy pair?
+
+We [added supervision at three early times](shares.md) and kept the test measurements at .40. Each model now estimated both raw and normalized responses at .30, .375 and .40. From those same six predictions we continued either slope to .80. Training included no responses past .40. The extra ratio labels give information that was missing from the earlier training set. We tested 40 neural configurations and eight numerical controls over 32 paired draws. All 1,280 ML2 fits qualified on raw differences and replayed exactly.
+
+The preselected Transformer used signed targets, equal input scaling and liquid feedback in its last feedforward layer. Each row gives that model's mean percentage of mistakes. The last two columns count a miss at either deadline, separately for systems that switch and systems that stay with the same input.
+
+| Population | Early | Raw from .30 | Raw from .375 | Ratio from .30 | Either, switch | Either, stable |
+|---|---:|---:|---:|---:|---:|---:|
+| Usual | 7.53 | 23.73 | 16.08 | 14.71 | 19.40 | 15.40 |
+| Shifted rates | 4.37 | 42.68 | 39.80 | 34.16 | 65.16 | 8.17 |
+| New delays | 15.14 | 29.83 | 25.09 | 21.80 | 35.50 | 21.57 |
+| Both changes | 11.04 | 47.60 | 42.31 | 39.32 | 76.05 | 14.66 |
+| Rational response | .65 | 22.33 | 12.51 | 15.31 | 17.59 | 13.15 |
+
+The [25% floor for additive decisions](joint.md) concerns late mistakes. On Delay the normalized rule beat it on all 32 draws, by 3.20 points on average (95% interval 2.78 to 3.62, Holm .000028). It also beat **both** raw projections. The model met the four decision thresholds on Usual, Delay, Novel and Half. Other architectures shared this capability. On Delay the ordinary Transformer got 21.35% late error. Nothing here requires feedback.
+
+Changing the rates broke the prediction. **None of 48 methods** cleared the full criteria on Shift or on Compound. The MLP using magnitudes averaged 22.23% late mistakes on Shift but missed the corrected evidence threshold. With both changes, the chosen Transformer missed at least one deadline on 76.05% of switches. A proof with clean early ratios cannot recover absent information or correct biased estimation of a trend.
+
+[All seven populations](../results/sweeps/share_means.csv) · [59,808 comparisons](../results/sweeps/share_contrasts.csv) · [Neighbor methods](../results/sweeps/share_controls.csv)
+
 ## Should the slower training run continue?
 
 Suppose two configurations have completed 20 epochs each. Their gap in validation accuracy was larger ten epochs ago and has now narrowed to at most two percentage points. The same configuration still leads. If there is room for only one to reach epoch 40, should it be the one catching up? A forecasting model trained solely on two physical response curves suggested a hypothesis about these **close races**. We froze the hypothesis after inspecting only metadata and prefixes of [LCBench](https://doi.org/10.6084/m9.figshare.11662422.v1). All results here use actual validation histories on a fixed 50-epoch schedule.

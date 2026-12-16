@@ -1,10 +1,10 @@
 # ML2 GPU usage
 
-**88.690 GPU-hours** recorded across 50,703 attempts and their verification jobs. The latest checked export is `flux_field`. Its last trial ended 2026-12-16 18:36:46 UTC. Replay time is included.
+**89.804 GPU-hours** recorded across 51,983 attempts and their verification jobs. The latest checked export is `share_b`. Its last trial ended 2026-12-16 18:56:14 UTC. Replay time is included.
 
-Another 0.387 GPU-hours are estimated from 26 separate benchmark and preflight logs. The combined estimate is **89.077 GPU-hours**. Active studies enter this table after their exports are checked.
+Another 0.387 GPU-hours are estimated from 26 separate benchmark and preflight logs. The combined estimate is **90.191 GPU-hours**. Active studies enter this table after their exports are checked.
 
-Since 2026-12-16 02:46:53 UTC, the current sweeps account for **55.761 GPU-hours** including 0.056 auxiliary hours. All trial intervals were checked for overlaps on each GPU.
+Since 2026-12-16 02:46:53 UTC, the current sweeps account for **56.875 GPU-hours** including 0.056 auxiliary hours. All trial intervals were checked for overlaps on each GPU.
 
 | Scope | Attempts | Failed | Training h | Explicit eval h | Other trial h | Replay h | GPU-hours |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -12,22 +12,22 @@ Since 2026-12-16 02:46:53 UTC, the current sweeps account for **55.761 GPU-hours
 | Original replays | 0 | 0 | 0.000 | 0.000 | 0.000 | 1.934 | 1.934 |
 | Integration checks | 736 | 0 | 0.005 | 0.033 | 0.016 | 0.051 | 0.105 |
 | Earlier sweeps | 16,604 | 5 | 20.681 | 1.056 | 0.409 | 1.864 | 24.010 |
-| Current sweeps | 28,368 | 64 | 47.254 | 2.394 | 0.730 | 5.327 | 55.705 |
-| Total | 50,703 | 75 | 74.632 | 3.483 | 1.400 | 9.175 | 88.690 |
+| Current sweeps | 29,648 | 64 | 48.244 | 2.423 | 0.746 | 5.406 | 56.819 |
+| Total | 51,983 | 75 | 75.622 | 3.512 | 1.416 | 9.254 | 89.804 |
 
 [Explore the ledger offline](usage.html) to compare costs or [find matching source versions](revisions.csv). The [version guide](../../notes/gpu_usage.md#which-version-produced-each-result) distinguishes earlier and later checkpoints from archive-only matches.
 
-Counting each worker from first attempt start to last attempt end, including gaps within a shard, gives 89.424 GPU-hours with replay. This alternative excludes the separate benchmark logs. Never add it to the totals above.
+Counting each worker from first attempt start to last attempt end, including gaps within a shard, gives 90.554 GPU-hours with replay. This alternative excludes the separate benchmark logs. Never add it to the totals above.
 
-[Model costs within each study](models.csv) cover 36,913,065,984 reported training tokens. Replay and auxiliary time are separate. The model rows include failures and give training throughput and peak allocated memory where recorded. Forwards have 50,226 trial medians and 45,495 counts of supported operations on a single ordinary example.
+[Model costs within each study](models.csv) cover 37,080,838,144 reported training tokens. Replay and auxiliary time are separate. The model rows include failures and give training throughput and peak allocated memory where recorded. Forwards have 51,506 trial medians and 46,775 counts of supported operations on a single ordinary example.
 
 ## Hardware samples
 
-From 2026-12-16T07:36:22 UTC, the checked samples cover **37.662 GPU-hours** with **4.373 kWh** of board energy. Mean GPU utilization was 35.3% and mean board power was 116.1 W over those intervals. These windows overlap the jobs above.
+From 2026-12-16T07:36:22 UTC, the checked samples cover **38.748 GPU-hours** with **4.499 kWh** of board energy. Mean GPU utilization was 35.2% and mean board power was 116.1 W over those intervals. These windows overlap the jobs above.
 
-The last sample was at 2026-12-16T18:38:11 UTC. Across 19,108 card readings, 3 had another compute process present. There were 0 per-card gaps over 25 seconds. Shared intervals, intervals without our process and interrupted intervals are excluded from energy and utilization.
+The last sample was at 2026-12-16T18:57:09 UTC. Across 19,692 card readings, 3 had another compute process present. There were 0 per-card gaps over 25 seconds. Shared intervals, intervals without our process and interrupted intervals are excluded from energy and utilization.
 
-In studies with a board log, **35.220 of 35.917 GPU-hours** inside trial timestamps (98.1%) overlapped valid meter intervals on the same card. This includes evaluation within each trial. Meter windows also cover gaps between attempts and separate replays.
+In studies with a board log, **36.235 of 36.953 GPU-hours** inside trial timestamps (98.1%) overlapped valid meter intervals on the same card. This includes evaluation within each trial. Meter windows also cover gaps between attempts and separate replays.
 
 | Study | Phase | Covered GPU-h | Board kWh | Mean GPU % | Mean W | Peak MiB | Max °C |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -91,6 +91,10 @@ In studies with a board log, **35.220 of 35.917 GPU-hours** inside trial timesta
 | ranking_b | replay | 0.019 | 0.002 | 20.8 | 117.3 | 810 | 42 |
 | schedule_confirm_b | fit | 4.564 | 0.537 | 40.4 | 117.6 | 930 | 45 |
 | schedule_confirm_b | replay | 0.533 | 0.065 | 46.2 | 122.2 | 852 | 45 |
+| share_a | fit | 0.514 | 0.059 | 30.7 | 115.5 | 874 | 45 |
+| share_a | replay | 0.027 | 0.003 | 23.1 | 121.7 | 788 | 39 |
+| share_b | fit | 0.517 | 0.060 | 30.5 | 115.4 | 874 | 45 |
+| share_b | replay | 0.028 | 0.003 | 22.0 | 120.2 | 788 | 41 |
 
 [Per-card readings](hardware.csv) · [Raw samples](samples/)
 

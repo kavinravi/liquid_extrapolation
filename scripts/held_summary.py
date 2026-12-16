@@ -35,6 +35,13 @@ def read(name, fields):
     for key, r in rows(root / "report/trials.csv"):
         t, m, s = key
         require(r["attempt"] == "1" and r["status"] == "ok", "Unexpected repeat")
+        if "checkpoint" in cfg["models"][m]:
+            require(
+                r["updates"] == r["tokens"] == r["labels"] == "0"
+                and not float(r.get("train_s") or 0),
+                "Unexpected checkpoint training",
+            )
+            r["train_s"] = "0"
         trials[key] = dict(
             task=t,
             model=m,
