@@ -1,0 +1,196 @@
+{
+  "tasks": [
+    "regrid_pulse"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "swiglu"
+      }
+    },
+    "liquid": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "liquid"
+      }
+    },
+    "gru": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "gru"
+      }
+    },
+    "affine": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": "affine"
+      }
+    },
+    "two_stage_both": {
+      "factory": "contexts:Prompt",
+      "kwargs": {
+        "spec": {
+          "factory": "hybrids.cells:hybrid",
+          "kwargs": {
+            "kind": "TwoStage",
+            "placement": "both"
+          }
+        }
+      }
+    },
+    "fixed_swiglu": {
+      "factory": "voltages.response:Response",
+      "kwargs": {
+        "spec": "swiglu",
+        "rule": "fixed"
+      }
+    },
+    "fixed_liquid": {
+      "factory": "voltages.response:Response",
+      "kwargs": {
+        "spec": "liquid",
+        "rule": "fixed"
+      }
+    },
+    "fixed_gru": {
+      "factory": "voltages.response:Response",
+      "kwargs": {
+        "spec": "gru",
+        "rule": "fixed"
+      }
+    },
+    "fixed_affine": {
+      "factory": "voltages.response:Response",
+      "kwargs": {
+        "spec": "affine",
+        "rule": "fixed"
+      }
+    },
+    "fixed_two_stage_both": {
+      "factory": "voltages.response:Response",
+      "kwargs": {
+        "spec": {
+          "factory": "hybrids.cells:hybrid",
+          "kwargs": {
+            "kind": "TwoStage",
+            "placement": "both"
+          }
+        },
+        "rule": "fixed"
+      }
+    },
+    "fixed_mlp": {
+      "factory": "voltages.response:Response",
+      "kwargs": {
+        "spec": "mlp",
+        "rule": "fixed"
+      }
+    },
+    "history_flat": {
+      "factory": "regrid.models:History",
+      "kwargs": {
+        "kind": "flat"
+      }
+    },
+    "history_wide": {
+      "factory": "regrid.models:History",
+      "kwargs": {
+        "kind": "wide"
+      }
+    },
+    "history_local": {
+      "factory": "regrid.models:History",
+      "kwargs": {
+        "kind": "local"
+      }
+    },
+    "history_gru": {
+      "factory": "regrid.models:History",
+      "kwargs": {
+        "kind": "gru"
+      }
+    },
+    "history_set": {
+      "factory": "regrid.models:History",
+      "kwargs": {
+        "kind": "set"
+      }
+    },
+    "history_position": {
+      "factory": "regrid.models:History",
+      "kwargs": {
+        "kind": "position"
+      }
+    },
+    "history_increment": {
+      "factory": "regrid.models:History",
+      "kwargs": {
+        "kind": "increment"
+      }
+    },
+    "aligned_flat": {
+      "factory": "regrid.models:History",
+      "kwargs": {
+        "kind": "flat",
+        "align": true
+      }
+    },
+    "aligned_swiglu": {
+      "factory": "regrid.models:Canonical",
+      "kwargs": {
+        "spec": "swiglu"
+      }
+    }
+  },
+  "baseline": "fixed_swiglu",
+  "seeds": [
+    134524,
+    134525,
+    134526,
+    134527,
+    134528,
+    134529,
+    134530,
+    134531,
+    134532,
+    134533,
+    134534,
+    134535,
+    134536,
+    134537,
+    134538,
+    134539,
+    134540,
+    134541,
+    134542,
+    134543,
+    134544,
+    134545,
+    134546,
+    134547
+  ],
+  "eval_size": 18102,
+  "training": {
+    "width": 48,
+    "steps": 1536,
+    "batch_size": 32,
+    "warmup": 96,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "plants/__init__.py",
+    "hybrids/cells.py",
+    "dynamics/clock.py",
+    "notes/pulse_data.md",
+    "notes/pulse_calibration.md",
+    "notes/voltage_controls.md",
+    "notes/regrid.md",
+    "scripts/voltage_controls.py",
+    "scripts/voltage_contrasts.py",
+    "scripts/regrid_controls.py",
+    "scripts/regrid_contrasts.py",
+    "tests/test_regrid.py"
+  ],
+  "eval_batch": 512
+}

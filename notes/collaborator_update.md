@@ -18,6 +18,8 @@ We also asked which single measurement to keep when we know the upcoming questio
 
 The reversal experiment suggested a practical question. Should we keep the current leader or let a slower training run catch up? On [4,698 real comparisons](sweeps.md#should-the-slower-training-run-continue) with a shrinking lead, the projected sensor model switched away from the leader almost every time. Keeping the leader beat it on 34 of 35 datasets. The simulation result does not transfer to this decision.
 
+**One concrete lead on real measurements.** An ordinary Transformer read twelve voltages and set six coefficients for a response model. Under new pulse schedules it beat a smaller MLP with the same response equation on [all 24 held-out devices](sweeps.md#which-part-of-the-model-transfers-to-new-battery-pulses) after averaging over training seeds. The benefit grew from 2.77 to 23.01 mV when the schedule changed. All ten Transformer encoders showed this pattern. We cannot give the liquid graft credit for it.
+
 ## Earlier update · 14 December 2026
 
 **We found one strong interval-extrapolation result and a more general problem with how we test length.**

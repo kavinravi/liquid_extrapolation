@@ -90,7 +90,7 @@ python -m scripts.inversion_contrasts
 python -m scripts.detour_contrasts
 python -m scripts.rest_contrasts
 python -m scripts.array_contrasts
-python -m scripts.voltage_contrasts --calibration
+python -m scripts.voltage_contrasts
 python -c 'from scripts.gap_contrasts import selection; selection()'
 python -m scripts.commission_contrasts
 python -m scripts.erlang_contrasts

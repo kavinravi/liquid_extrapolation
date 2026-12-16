@@ -11887,6 +11887,103 @@ def ratio_winner():
     )
 
 
+def pulse_encoders():
+    root = OUT / "pulse_transfer"
+    means = {r["model"]: r for r in read(root / "means.csv")}
+
+    def err(name, outcome):
+        return float(means[name][outcome])
+
+    left = "fixed_swiglu"
+    right = "fixed_mlp"
+
+    def percentages(name):
+        return np.asarray(
+            [
+                100
+                * (
+                    1
+                    - err(left, f"{name}_cell{i:02}") / err(right, f"{name}_cell{i:02}")
+                )
+                for i in range(24)
+            ]
+        )
+
+    novel = percentages("novel")
+    coarse = percentages("coarse")
+    assert np.isfinite(coarse).all() and np.isfinite(novel).all() and novel.min() > 0
+    fig = page(
+        "The voltage gap widens on unfamiliar commands",
+        "Each model gets twelve readings from a held-out device. Both history encoders use exactly the same rule to forecast the response.",
+        h=6.4,
+    )
+    ax = fig.add_axes([0.08, 0.205, 0.35, 0.455])
+    ax.set_title("Mean voltage error  /  mV", loc="left", pad=19, fontsize=14)
+    for n, label, c, dy in [
+        (right, "MLP", WARM, 0),
+        (left, "Transformer", ACCENT, 0),
+        ("swiglu", "Direct", MUTED, 0),
+    ]:
+        v = [err(n, k) for k in ("coarse", "novel")]
+        ax.plot([0, 1], v, "o-" if n != "swiglu" else "o--", c=c, lw=2.3, ms=7)
+        ax.text(
+            1.07,
+            v[1] + dy,
+            f"{v[1]:.1f}   {label}",
+            color=c,
+            va="center",
+            weight="bold",
+        )
+    ax.set_xticks([0, 1], ["Familiar", "Unfamiliar"])
+    ax.set(xlim=(-0.1, 1.75), ylim=(31, 77), yticks=[35, 45, 55, 65, 75])
+    ax.grid(axis="y", color=RULE)
+    ax.set_axisbelow(True)
+    fig.text(
+        0.08,
+        0.108,
+        "Direct predicts the changes without the response rule.",
+        color=MUTED,
+        fontsize=10,
+    )
+    ax = fig.add_axes([0.55, 0.205, 0.403, 0.455])
+    ax.set_title(
+        "Error reduction vs MLP  /  all 24 devices", loc="left", pad=19, fontsize=14
+    )
+    for j in (4.5, 7.5, 14.5):
+        ax.axvline(j, color=RULE, zorder=-1)
+    x = np.arange(len(novel))
+    ax.vlines(x, coarse, novel, lw=1.6, color=RULE, zorder=0.8)
+    ax.scatter(x, coarse, c=MUTED, s=29, label="Familiar")
+    ax.scatter(x, novel, c=ACCENT, s=33, marker="D", label="Unfamiliar")
+    ax.axhline(0, color=MUTED, lw=0.7)
+    ax.set_xticks([2, 6, 11, 19], ["A", "B", "C", "D"])
+    ax.set(xlim=(-0.55, 23.55), ylim=(-3, 52))
+    ax.set_yticks([0, 10, 20, 30, 40, 50], [f"{k}%" for k in range(0, 51, 10)])
+    ax.grid(axis="y", color=RULE, lw=0.6)
+    ax.set_axisbelow(True)
+    ax.legend(
+        loc="upper right",
+        frameon=False,
+        ncol=2,
+        fontsize=10,
+        borderaxespad=0.1,
+        columnspacing=0.8,
+        handletextpad=0.25,
+    )
+    fig.text(
+        0.55,
+        0.108,
+        "Letters group device types. Type B contains small modules.",
+        color=MUTED,
+        fontsize=10,
+    )
+    finish(
+        fig,
+        "pulse_encoders.png",
+        "Gasper et al.  •  Mean within-device RMSE over 24 fits. Direct and the history Transformer use ordinary SwiGLU. The MLP has fewer parameters.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -11896,6 +11993,7 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    pulse_encoders()
     ratio_winner()
     joint_choices()
     ranking_choices()

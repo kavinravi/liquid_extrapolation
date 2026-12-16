@@ -1,0 +1,369 @@
+{
+  "identity": "fca585ff01a7350703453acc550988fe783cf7bdfcd1dac929f4462d65668c77",
+  "config": {
+    "eval_size": 10380,
+    "eval_batch": 512,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "plants/__init__.py",
+      "retime/__init__.py",
+      "grafts/__init__.py",
+      "hybrids/cells.py",
+      "dynamics/clock.py",
+      "notes/pulse_data.md",
+      "notes/pulse_calibration.md",
+      "notes/voltage_confirmation.md",
+      "notes/voltage_controls.md",
+      "scripts/voltage_contrasts.py",
+      "scripts/voltage_controls.py"
+    ],
+    "tasks": [
+      "pulse_transfer"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "gru"
+        }
+      },
+      "power": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          }
+        }
+      },
+      "affine": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "affine"
+        }
+      },
+      "liquid": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "liquid"
+        }
+      },
+      "liquid_const": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "liquid_const"
+        }
+      },
+      "low_rank": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "LowRank"
+            }
+          }
+        }
+      },
+      "two_stage_both": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          }
+        }
+      },
+      "split_none": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "split_none"
+        }
+      },
+      "split_rate": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "split_rate"
+        }
+      },
+      "split_value": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "split_value"
+        }
+      },
+      "split_both": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "split_both"
+        }
+      },
+      "swi_liquid": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": {
+            "factory": "grafts:model",
+            "kwargs": {
+              "timed": true,
+              "carry": true,
+              "feedback": true
+            }
+          }
+        }
+      },
+      "cfc": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "cfc"
+        }
+      },
+      "blind_liquid": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "liquid",
+          "blind": true
+        }
+      },
+      "blind_swiglu": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "swiglu",
+          "blind": true
+        }
+      },
+      "fixed_swiglu": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "swiglu",
+          "rule": "fixed"
+        }
+      },
+      "fixed_liquid": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "liquid",
+          "rule": "fixed"
+        }
+      },
+      "fixed_gru": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "gru",
+          "rule": "fixed"
+        }
+      },
+      "fixed_affine": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "affine",
+          "rule": "fixed"
+        }
+      },
+      "fixed_two_stage_both": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "rule": "fixed"
+        }
+      },
+      "fixed_mlp": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "mlp",
+          "rule": "fixed"
+        }
+      },
+      "learned_swiglu": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "swiglu",
+          "rule": "learned"
+        }
+      },
+      "learned_liquid": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "liquid",
+          "rule": "learned"
+        }
+      },
+      "learned_gru": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "gru",
+          "rule": "learned"
+        }
+      },
+      "learned_affine": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "affine",
+          "rule": "learned"
+        }
+      },
+      "learned_two_stage_both": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "rule": "learned"
+        }
+      },
+      "learned_mlp": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "mlp",
+          "rule": "learned"
+        }
+      },
+      "moving_swiglu": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "swiglu",
+          "rule": "moving"
+        }
+      },
+      "moving_liquid": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "liquid",
+          "rule": "moving"
+        }
+      },
+      "moving_gru": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "gru",
+          "rule": "moving"
+        }
+      },
+      "moving_affine": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "affine",
+          "rule": "moving"
+        }
+      },
+      "blind_fixed_swiglu": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "swiglu",
+          "rule": "fixed",
+          "blind": true
+        }
+      },
+      "blind_fixed_liquid": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "liquid",
+          "rule": "fixed",
+          "blind": true
+        }
+      },
+      "blind_fixed_gru": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "gru",
+          "rule": "fixed",
+          "blind": true
+        }
+      },
+      "blind_fixed_mlp": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "mlp",
+          "rule": "fixed",
+          "blind": true
+        }
+      }
+    },
+    "seeds": [
+      82547,
+      82548,
+      82549,
+      82550,
+      82551,
+      82552,
+      82553,
+      82554,
+      82555,
+      82556,
+      82557,
+      82558,
+      82559,
+      82560,
+      82561,
+      82562,
+      82563,
+      82564,
+      82565,
+      82566,
+      82567,
+      82568,
+      82569,
+      82570
+    ],
+    "training": {
+      "width": 48,
+      "steps": 1536,
+      "warmup": 96,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 864,
+      "sha256": "21c07b84eca3ae14450d115323b170ebadfdd8e4c3da32841cdb2f28ee1665e9"
+    },
+    "attempts.csv": {
+      "rows": 864,
+      "sha256": "21c07b84eca3ae14450d115323b170ebadfdd8e4c3da32841cdb2f28ee1665e9"
+    },
+    "metrics.csv": {
+      "rows": 114912,
+      "sha256": "f395f311e2b14659ec615cd88b9888bded19b49394d7abb1aa77e38c28b90993"
+    },
+    "summary.csv": {
+      "rows": 36,
+      "sha256": "162b98bdbf84818d6a113d8658d36e2834bb452794e24c37c6df023204e0973a"
+    },
+    "paired.csv": {
+      "rows": 35,
+      "sha256": "76f1975f1e6bdd32f3d627f989bac855c57658bb3b6d618310b43df720917705"
+    },
+    "pairs.csv": {
+      "rows": 840,
+      "sha256": "0ae0a0f3b441dd92b61f5eac6971a67020a150c6ab70a4f96db95a55e13c986c"
+    },
+    "curves.csv": {
+      "rows": 180,
+      "sha256": "afcd9f99167d9f912a32a8c268ac9f676f7b2f4198e6b7b6fd3f3dd4f2ccc9e8"
+    }
+  }
+}

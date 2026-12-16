@@ -586,6 +586,24 @@ Consider ten runs that have each finished 20 epochs. One can continue for 30 mor
 On 24 of 35 datasets, feedback improved forecast RMSE. In 19 of those 24 it made more mistakes *and* lost more accuracy. In all four cases where both decisions improved, SwiGLU also improved both. The results leave open methods trained directly to rank using late outcomes.
 
 #pagebreak()
+#panel[External check  /  Recorded battery voltages][When the pulse schedule changes]
+
+Take twelve voltage readings a second apart from a new device. Given its nominal current schedule, forecast four voltage changes without observing any more outcomes. We train on 39 devices, validate on twelve and test on 24 in #link("https://doi.org/10.5281/zenodo.14597394")[Gasper et al.’s data]. Keep all 2,595 test recordings from the familiar schedules and all 2,512 from the unfamiliar ones.
+
+*Two ways to use the history.* The direct Transformer predicts voltage changes. The second method infers six coefficients from the twelve readings. They weight the change in current, its integral and four exponential responses to current. These responses have time constants of 0.5, 2, 8 and 32 seconds. A multilayer perceptron (MLP) gets the same observations in a flat vector and predicts coefficients for the identical response rule.
+
+#graph("pulse_encoders", "The ordinary Transformer estimating response coefficients had lower error than the MLP on all 24 held-out devices, with a larger gap for unfamiliar schedules.")
+#caption[Mean within-device RMSE in millivolts over 24 training draws. Averages weight devices equally even when their recording counts differ. The percentage reductions on the right are calculated within each device after averaging draws. Nominal levels, durations, history and physical horizon can all change together.]
+
+The Transformer’s advantage over the MLP on unfamiliar schedules was *23.01 mV* (paired 95% interval 21.69–24.33). Its increase in error was 20.23 mV smaller (18.85–21.62). Both comparisons passed correction across 4,662 tests. Dropping any device type left at least 11.71 mV of the first effect. A single module had reversed the ranking on validation. The MLP had 28,806 parameters, the Transformer 48,006.
+
+== Does the liquid graft explain this result?
+
+Ordinary SwiGLU worked well. Direct liquid reduced the mean from 53.98 to 53.02 mV. Two stages in both blocks reached 50.50. Neither cleared the required 10%. On familiar schedules, halving the number of calls at fixed endpoints produced no qualifying difference in degradation between any two methods. See notes/voltage_confirmation.md.
+
+Refitting the coefficients by regularized least squares gave 57.58 mV on unfamiliar pulses. The Transformer beat this reference by 8.12 mV but had a larger increase from familiar pulses. These rankings concern forecasting error alone. The study tested neither a diagnosis nor a control decision.
+
+#pagebreak()
 #panel[Interpretation and sources][What the evidence can support]
 
 == Distinguishing related claims

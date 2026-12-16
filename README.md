@@ -44,7 +44,9 @@ The [new controlled systems](notes/sweeps.md#when-an-actuator-is-hidden-behind-a
 
 On three simulated delayed sensors, a [Transformer with a fitted readout](notes/sweeps.md#the-calibration-method-and-the-clock-solve-different-problems) beat the best possible error for a predictor without calibration in all twelve pilot fits at familiar durations. It fell short in all twelve at longer durations. A two-stage recurrent sublayer retained the capability in all twelve, as did several other recurrent alternatives. The ordinary Transformer recovered with two updates per command.
 
-On [two recorded schedules](notes/sweeps.md#can-the-simulator-result-predict-a-recorded-response) a two-stage recurrent graft was sensitive to how the clock entered each update. A simple curve predictor still had lower mean error than every neural method. The [held-out device experiment](notes/voltage_confirmation.md) separates changes of the forecast interval from changes in the command schedule.
+On [two recorded schedules](notes/sweeps.md#can-the-simulator-result-predict-a-recorded-response) a two-stage recurrent graft was sensitive to how the clock entered each update. A simple curve predictor still had lower mean error than every neural method.
+
+**On [24 held-out battery devices](notes/sweeps.md#which-part-of-the-model-transfers-to-new-battery-pulses), the history encoder mattered.** A Transformer estimating six response coefficients from twelve readings reduced voltage error from 72.47 to 49.46 mV against a smaller MLP on unfamiliar pulses. It won on all 24 devices after averaging seeds. Ordinary SwiGLU worked as well as the recurrent alternatives in this role. The direct liquid graft missed the threshold for a gain.
 
 On [one measured pump schedule](notes/sweeps.md#from-simulated-commands-to-a-measured-pair-of-tanks) a two-stage Transformer ensemble trained only in simulation used twelve level readings to reduce joint error by 15.5% versus ordinary SwiGLU in a four-draw pilot. The gain was concentrated on one sensor. Predicting no change still won on the other.
 

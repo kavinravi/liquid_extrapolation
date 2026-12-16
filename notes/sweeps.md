@@ -1843,6 +1843,38 @@ The two forecasts per seed for the disjoint dataset groups constitute one paired
 
 [Protocol](ranking.md) · [50 rules](../results/sweeps/ranking_means.csv) · [Per dataset](../results/sweeps/ranking_tasks.csv) · [9,520 tests](../results/sweeps/ranking_contrasts.csv)
 
+## Which part of the model transfers to new battery pulses?
+
+[Recorded measurements](pulse_data.md) · [Encoders](pulse_calibration.md) · [Numerical controls](voltage_controls.md) · [Decision rules](voltage_confirmation.md) · [All fits](../results/sweeps/pulse_transfer/fits.csv) · [All 4,662 comparisons](../results/sweeps/voltage_contrasts.csv)
+
+A Transformer can estimate the coefficients of a response model from twelve voltage readings on an unseen device. The strongest difference came when the **schedule of future and past inputs changed**. Simply asking for fewer predictions along a familiar path produced no reliable difference in degradation between models. The specific liquid graft failed its primary test.
+
+Use the [Gasper et al. data](https://doi.org/10.5281/zenodo.14597394) for an open-loop forecast. Train on 39 devices, validate on 12 and test on another 24. For each window the input includes 12 one-second observations and a nominal current schedule. Receive no new measurements once the forecast starts. Score four endpoints, compute a voltage RMSE per device using every qualifying record, then average devices. The same 24 devices provide 2,595 records under familiar commands and 2,512 under unfamiliar ones.
+
+| Mean RMSE in mV | Familiar, two calls per slot | Same path, one call | New holds, one call | New holds, two calls |
+|---|---:|---:|---:|---:|
+| Last reading | 167.98 | 167.98 | 164.36 | 164.36 |
+| Refit | 50.68 | 50.68 | 57.58 | 57.58 |
+| Direct SwiGLU | 37.78 | 38.71 | 53.98 | 52.24 |
+| Direct liquid | 38.03 | 38.77 | 53.02 | 52.04 |
+| Direct two stages in both blocks | 36.91 | 37.69 | 50.50 | 49.89 |
+| Fixed MLP | 39.14 | 39.14 | 72.47 | 72.47 |
+| Fixed SwiGLU | 36.37 | 36.37 | 49.46 | 49.46 |
+| Fixed liquid | 37.13 | 37.13 | 50.38 | 50.38 |
+| Learned GRU inside the Transformer | 36.35 | 36.35 | 49.76 | 49.76 |
+
+![The fixed response Transformer improves on the MLP by 16 to 43 percent on each of 24 held-out devices under unfamiliar commands. Its advantage is smaller under familiar commands.](../results/sweeps/pulse_encoders.png)
+
+**Shared response rule.** Fixed predicts six coefficients once from the history. They weight the change in commanded input, its integral and the change in four exponentially smoothed inputs. Learned also adjusts the time constants. These computations give the same answer when subdividing a constant input in exact arithmetic. The MLP sees the same history flattened. Direct predicts the voltage changes with the Transformer itself.
+
+With Fixed SwiGLU the advantage over Fixed MLP went from 2.77 mV to **23.01 mV** on the new schedules (unadjusted 95% paired interval 21.69–24.33). The difference in degradation was 20.23 mV (18.85–21.62). Both passed the full criteria, with 24 of 24 training draws and all 24 seed-averaged devices in the same direction. The adjusted sign probabilities were .00056. All five Transformer encoders in each of Fixed and Learned passed both comparisons against their respective MLP. Each paired advantage was at least 21.17 mV on unfamiliar commands. None reached the declared effect size against that MLP on the familiar one-call grid. The new holds change the observed inputs, time spans, levels and intervening commands together.
+
+**Device scale matters.** The single validation module of type B scored 704.79 mV with Fixed SwiGLU and 587.24 with Fixed MLP. That one result reversed the ranking in validation (74.45 against 66.03). On the other eleven validation devices SwiGLU led 17.14 to 18.65. On the new test schedules, type means A through D were 28.83, 214.81, 26.80 and 23.43 for Fixed SwiGLU versus 41.20, 316.89, 37.65 and 35.45 for Fixed MLP. Dropping any one type left a gap of at least 11.71 mV. The original comparison remains sensitive to capacity. The two encoders have 48,006 and 28,806 parameters including the output head. The MLP took 2.02 s per fit and the Transformer 4.33 s on average.
+
+**What can we credit to recurrence?** On the same familiar path with fewer calls, direct liquid averaged 0.067 mV worse than direct SwiGLU. Across all 666 pairs no difference in degradation from this change passed. On the unfamiliar path direct liquid improved by just 0.95 mV. The two-stage graft reduced the rise in error by 2.46 mV, but cut absolute error by only 6.4%, short of the required 10%. Fixed SwiGLU beat the validation-selected Refit by 8.12 mV on these schedules, yet Refit had a smaller rise. Thirteen methods beat Refit, none passed against direct SwiGLU here.
+
+All 720 models given full histories passed the ordinary validation gate. Only three of 144 fits hiding earlier voltages passed. The all-seeds requirement excludes these comparisons from positive claims. Of 4,662 decisions, 319 passed across metrics and directions. The 24 paired seeds quantify fitting variation on these recordings. They cannot establish accuracy on a population of future devices. We have evidence for a difference between encoders under unfamiliar commands, with no specific liquid advantage or demonstrated health or control application.
+
 ## Does a forecast survive when the same path is split into smaller steps?
 
 In the [MagNet pilot](flux_pilot.md) we ask about a real magnetic core on a specified input. A trace gives nine past measurements of flux density $B$ and field strength $H$. We know the next 16 values of $B$. How well can the model forecast $H$ when readings are spaced four times farther apart than in training? A second test looks at 74 traces where $B$ returns to its starting value, moving the same way at nearly the same speed. We ask whether $H$ ends higher or lower. Repeating the last $H$ gives 9.08 A/m RMSE on the 120 ordinary traces and ties at every return.

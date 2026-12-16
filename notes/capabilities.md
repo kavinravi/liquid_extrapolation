@@ -174,6 +174,14 @@ In the [32-draw test with single encoders](sweeps.md#can-a-single-shared-encoder
 
 The limits are more pronounced on [multiple independent controls](sweeps.md#a-different-result-with-several-changing-inputs). Ordinary SwiGLU beat two stages in all 32 draws for temperatures and for mean pressure. A static fit beat both on mean pressure. On [ranking two logged water responses](sweeps.md#ranking-two-measured-water-responses), both models made few errors but the last reading alone gave lower mean loss. [Compare all 405 pairs offline](../results/sweeps/devices.html), including test outcomes, mean differences and GPU costs.
 
+## What happens when the commands change on a real device?
+
+The [battery experiment](sweeps.md#which-part-of-the-model-transfers-to-new-battery-pulses) gave two history encoders an identical task. Use twelve observed voltages to set six coefficients, then forecast changes under known commands on new devices. With unfamiliar schedules a Transformer lowered error from 72.47 mV to 49.46 mV against a smaller MLP. There was an advantage on every held-out device after averaging over fits. It shrank to 2.77 mV on familiar schedules. Changing only the number of calls along the same path gave no reliable advantage in degradation for any pair of methods.
+
+![Test-device improvements for familiar and unfamiliar schedules](../results/sweeps/pulse_encoders.png)
+
+All ten Transformer encoders passed both the test for lower error on the new schedules and the test for a smaller rise against their respective MLP. Ordinary SwiGLU shared this result. None had the required margin against the direct Transformer. The liquid graft failed its primary test. The two encoder families differ in parameter count and how they share weights across observations.
+
 ## What would make the case stronger?
 
 The [training-time test](training_budget.md) gives the ordinary models up to 3.5 times as many training steps. In the [memory experiment](sweeps.md#holding-one-response-fixed-while-erasing-the-memory-of-earlier-commands), removing memory across switches preserved the single-command response but removed the feedback advantage in the mean. On Valve the median gain went from 63% to −6%. The [forecasting rule](response_rule.md) uses ordinary training histories to choose an architecture before either network is trained.
