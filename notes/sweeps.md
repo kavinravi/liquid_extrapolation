@@ -1476,6 +1476,32 @@ Relative to the very same weights, End reduced long-step error by **41.3%, 39.8%
 
 **Limits.** End lowered error with shifted rates in every family but failed to beat the calibration-free bound there on the three delayed systems. With unequal subdivision (one eighth and seven eighths) it lost to the original on Exchange and gave no qualifying difference elsewhere. Every tested recurrent alternative trained from scratch beat End on long steps in the delayed systems. Two-stage recurrence still beat it by 60–63% and crossed the bound with new rates. The inference change adds no learned parameters. The mean single-example timing rose from about .64 to 1.06 ms on ordinary inputs. This test establishes no speedup. Exact replay covered all 301,989,888 outputs. We varied the original fits on new shared simulations, so the comparisons are conditional on those inputs.
 
+### Can a trained Transformer teach its own new sublayer?
+
+[Pilot design](retrofit.md) · [Related work](retro_related.md) · [27 methods](../results/sweeps/retro_pilot/means.csv) · [Per-draw results](../results/sweeps/retro_pilot/fits.csv) · [Independent checks](../results/sweeps/retro_pilot_check.json)
+
+Freeze every one of the 48,496 weights in a small SwiGLU Transformer that learned the calibration task at intervals of .175 to .325. Add a parallel correction inside each feedforward residual. Initialize its output to zero. Can the model teach the correction itself? We generated 12,288 new sequences of twelve random commands with intervals .35 to .48. The teacher saw each command twice, for half as long each time. Its sixteen output features at the ends of the pairs became targets for the new branch. The student sees one token per command. Neither saw any sensor response during adaptation. Once adapted, the network uses the original twelve calibration readings and the original solver for a new device. All its forecasts for commands in the ordinary duration range use the old model when the whole history stays in range.
+
+**Pilot result.** The timed feedback branch added 2,392 parameters. On the three delayed systems, the original Transformer beat the bound for ignoring calibration in 0 of 24 cases at .56 to .64. With the new branch it beat that bound in **24 of 24**. Error fell by 36.1% on Exchange, 36.6% on Valve and 35.5% on Lag. On Direct the original model was already below its bound and the branch improved it by 32.7%. We used eight previous training draws per law and 128 fresh simulated pairs. The same draw numbers were used across laws. These are exploratory comparisons.
+
+| Mean RMSE across the delayed systems | Two pieces | Four pieces | Eight pieces | New rates at two | Difference at two |
+|---|---:|---:|---:|---:|---:|
+| Original | .1861 | .3501 | .4934 | .1878 | .0899 |
+| Add a linear map | .1214 | .2692 | .4578 | .1388 | .0576 |
+| Add a GRU | .1191 | .2860 | .4677 | .1374 | .0562 |
+| Add fixed-clock feedback | .1212 | .2914 | .4739 | .1384 | .0564 |
+| **Add timed feedback** | **.1190** | **.2757** | **.4621** | **.1368** | **.0557** |
+| Add two stages | .1166 | .2659 | .4538 | .1357 | .0549 |
+| End, change only the clock | .1131 | .1663 | .2080 | .1304 | .0498 |
+| End plus timed feedback | .1135 | .1665 | .2081 | .1331 | .0487 |
+| Two stages trained from scratch | .0420 | .0988 | .2386 | .0841 | .0235 |
+
+Each forecast uses **one** token per command. One piece lasts .28 to .32. With timed feedback at the first block only or the last block only, two-piece errors averaged .1217 and .1306 respectively. Each had half the trainable size of the two-branch version. The GRU and linear additions in the table are competitive. The liquid addition took 3.14 seconds of training per trial, and mean timed forward latency rose from .66 to 2.64 ms. For the GRU these figures were 1.28 seconds and 1.34 ms. These times include the short sequences and the original calibration solve during inference.
+
+**A better copy need not be a better forecaster.** With End, the feedback branch reduced discrepancy against the original model on literal repeats on every delayed draw, from .0244 to .0075 on average at two pieces. Forecast error improved on only eight of the 24. At eight pieces, none of the 27 methods beat the bound on any of the four systems in any draw. Yet the two-stage Transformer trained from scratch averaged .0800 across delayed systems if actually given eight updates per command, compared with .2386 at one update. The corresponding ordinary Transformer's repeated forecast averaged .2148. A teacher can itself lose the capability we want to copy.
+
+The 576 adaptations and 288 controls reproduced all 69,009,408 output values exactly. The original weights stayed bit-identical in each student. Among 29,491,200 additional comparisons of the unchanged short inputs with their original forecasts, the largest drift was $1.32\times10^{-6}$ or less. These checks include paths with 12, 24, 48 and 96 query positions.
+
 ### How far can the wiring change?
 
 [Protocol and proof](wiring.md) · [Per-draw bounds](../results/sweeps/wiring_fits.csv) · [1,872 adjusted tests](../results/sweeps/wiring_contrasts.csv) · [Calculated tolerances](wiring_tolerance.md)

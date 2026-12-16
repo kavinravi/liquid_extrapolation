@@ -10,6 +10,7 @@ from harness.plan import digest, load_config, manifest
 from harness.replay import replay
 from harness.storage import snapshot
 from retrofits import installed
+from scripts import retro_summary
 from scripts.retro_verify import verify
 from src.pilot import ROOT
 from study.run import file_hash
@@ -65,3 +66,14 @@ def test_restore_and_replay(tmp_path, monkeypatch):
         for m in cfg["models"]:
             row = replay(out / "trials" / t / str(seed) / m / "attempt-001", "cpu", cfg)
             assert row["max_abs"] == 0 and "checks" in row
+
+
+def test_checked_pilot_summary(monkeypatch, capsys):
+    saved = {}
+    monkeypatch.setattr(
+        retro_summary, "save", lambda name, cfg, rows: saved.update(rows)
+    )
+    retro_summary.process("retro_pilot")
+    assert len(saved) == 864
+    assert sum(v["adapted"] for v in saved.values()) == 576
+    assert capsys.readouterr().out.strip() == "retro_pilot 864 864"

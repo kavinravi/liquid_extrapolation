@@ -129,7 +129,7 @@ def process(name):
         "Trial receipt changed",
     )
     save(name, cfg, values)
-    print(name, len(values), sum(v["passed"] for v in values))
+    print(name, len(values), sum(v["passed"] for v in values.values()))
 
 
 if __name__ == "__main__":

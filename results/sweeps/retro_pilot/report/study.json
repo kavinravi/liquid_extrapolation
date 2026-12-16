@@ -1,0 +1,317 @@
+{
+  "identity": "2be898e16a6616c43151f4d47c5e12c35450b0bd5c76a0216b76167137d8ffcd",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": 149501,
+    "baseline": "ridge_swiglu",
+    "extra_sources": [
+      "plants/__init__.py",
+      "retime/__init__.py",
+      "grafts/__init__.py",
+      "hybrids/cells.py",
+      "dynamics/clock.py",
+      "notes/context_pilot.md",
+      "notes/plant_pilot.md",
+      "notes/context_basis.md",
+      "notes/blend_forecasts.md",
+      "blends/__init__.py",
+      "blends/__main__.py",
+      "dwell/__init__.py",
+      "cascade/integral.py",
+      "contexts/__init__.py",
+      "notes/folding.md",
+      "basisfit/__init__.py",
+      "folding/__init__.py",
+      "scripts/retro_verify.py",
+      "tests/test_retrofits.py",
+      "notes/retrofit.md"
+    ],
+    "tasks": [
+      "blend_exchange",
+      "blend_valve",
+      "blend_lag",
+      "blend_direct"
+    ],
+    "models": {
+      "ridge_swiglu": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "swiglu",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "ridge_gru": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "gru",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_gru/attempt-001/weights.pt"
+      },
+      "ridge_power": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          },
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_power/attempt-001/weights.pt"
+      },
+      "ridge_affine": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "affine",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_affine/attempt-001/weights.pt"
+      },
+      "ridge_liquid": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "liquid",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_liquid/attempt-001/weights.pt"
+      },
+      "ridge_two_stage_both": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_two_stage_both/attempt-001/weights.pt"
+      },
+      "ridge_standalone_liquid": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "standalone_liquid",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_standalone_liquid/attempt-001/weights.pt"
+      },
+      "end": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "end"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "smooth": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "smooth"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "raw_linear": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "raw",
+          "parent": "blend_a",
+          "kind": "linear"
+        }
+      },
+      "raw_swiglu": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "raw",
+          "parent": "blend_a",
+          "kind": "swiglu"
+        }
+      },
+      "raw_gru": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "raw",
+          "parent": "blend_a",
+          "kind": "gru"
+        }
+      },
+      "raw_affine": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "raw",
+          "parent": "blend_a",
+          "kind": "affine"
+        }
+      },
+      "raw_liquid": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "raw",
+          "parent": "blend_a",
+          "kind": "liquid"
+        }
+      },
+      "raw_fixed": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "raw",
+          "parent": "blend_a",
+          "kind": "fixed"
+        }
+      },
+      "raw_stages": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "raw",
+          "parent": "blend_a",
+          "kind": "stages"
+        }
+      },
+      "end_linear": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "end",
+          "parent": "blend_a",
+          "kind": "linear"
+        }
+      },
+      "end_swiglu": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "end",
+          "parent": "blend_a",
+          "kind": "swiglu"
+        }
+      },
+      "end_gru": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "end",
+          "parent": "blend_a",
+          "kind": "gru"
+        }
+      },
+      "end_affine": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "end",
+          "parent": "blend_a",
+          "kind": "affine"
+        }
+      },
+      "end_liquid": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "end",
+          "parent": "blend_a",
+          "kind": "liquid"
+        }
+      },
+      "end_fixed": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "end",
+          "parent": "blend_a",
+          "kind": "fixed"
+        }
+      },
+      "end_stages": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "end",
+          "parent": "blend_a",
+          "kind": "stages"
+        }
+      },
+      "first_liquid": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "raw",
+          "parent": "blend_a",
+          "kind": "liquid",
+          "placement": "first"
+        }
+      },
+      "first_stages": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "raw",
+          "parent": "blend_a",
+          "kind": "stages",
+          "placement": "first"
+        }
+      },
+      "last_liquid": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "raw",
+          "parent": "blend_a",
+          "kind": "liquid",
+          "placement": "last"
+        }
+      },
+      "last_stages": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "raw",
+          "parent": "blend_a",
+          "kind": "stages",
+          "placement": "last"
+        }
+      }
+    },
+    "seeds": [
+      84168,
+      84169,
+      84170,
+      84171,
+      84175,
+      84177,
+      84180,
+      84183
+    ],
+    "training": {
+      "width": 48,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 864,
+      "sha256": "bb60028c4aef8c23ee1d14ad4305bdbfca16c6cbd28aeeab2d1caff31eb0c67e"
+    },
+    "attempts.csv": {
+      "rows": 864,
+      "sha256": "bb60028c4aef8c23ee1d14ad4305bdbfca16c6cbd28aeeab2d1caff31eb0c67e"
+    },
+    "metrics.csv": {
+      "rows": 92448,
+      "sha256": "9c30015eb3be2edd359edf202a7207b7b2d22473bdf91f46d7bea6c6248ca41e"
+    },
+    "summary.csv": {
+      "rows": 108,
+      "sha256": "9a3f37e1e0ed85146338816068813e0ae10d97f34f1ede7f262d12ffcd116e3c"
+    },
+    "paired.csv": {
+      "rows": 104,
+      "sha256": "3f5d6c69170d3eb78827fa6bab6280e9c6a9aacdfc73572a2ab6cf91cb5c4649"
+    },
+    "pairs.csv": {
+      "rows": 832,
+      "sha256": "5cc982b2b361e1cf7872d7661fe894564e3eba6d0f3f1e75252668593d8d0356"
+    },
+    "curves.csv": {
+      "rows": 1512,
+      "sha256": "b1c95c2b35585a4f92035d53d998e74a28896f67c187a377180e0807410eb0a5"
+    }
+  }
+}
