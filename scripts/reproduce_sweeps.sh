@@ -77,19 +77,15 @@ python -m scripts.schedule_contrasts
 python -m scripts.request_contrasts
 python -m scripts.request_view
 python -m scripts.history_contrasts
-python -m scripts.training_budget
-python -m scripts.response_contrasts
+python -m scripts.pause_contrasts
+python -m scripts.splice_contrasts
+python -m scripts.horizon_contrasts
 python -m scripts.response_identity
+python -m scripts.context_summary context_pilot context_basis
+python -m scripts.response_contrasts
+python -m scripts.deadlines_contrasts
+python -m scripts.inversion_contrasts
 python -m scripts.array_contrasts
-python -m scripts.voltage_contrasts
-python -m scripts.gap_contrasts
-python -m scripts.context_summary
-python -m scripts.commission_contrasts
-python -m scripts.tank_contrasts
-python -m scripts.rig_contrasts
-python -m scripts.crossover_contrasts
-python -m scripts.stair_contrasts
-python -m scripts.blend_contrasts
 python -m scripts.curves_identification_summary
 python -m scripts.curves_active_summary
 python -m scripts.curves_window_summary

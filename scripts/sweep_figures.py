@@ -9731,7 +9731,7 @@ def calibration_basis():
     ax.set_ylim(4.5, -0.5)
     ax.set_xlim(-0.5, 3.5)
     ax.set_xticks(range(4), ["Prompt", "Match", "Ridge", "Ridge\n2 updates"])
-    ax.set_yticks(range(5), [l for _, l, _, _ in labels])
+    ax.set_yticks(range(5), [label for _, label, _, _ in labels])
     ax.tick_params(axis="both", pad=8)
     ax.spines["bottom"].set_visible(False)
     ax = fig.add_axes([0.566, 0.239, 0.385, 0.434])
@@ -9750,12 +9750,12 @@ def calibration_basis():
     blind = path("swiglu", "floor")
     ax.plot(range(3), blind, color=MUTED, lw=1.7, ls=(0, (3, 3)))
     ax.text(2.1, blind[-1], "Blind floor", color=MUTED, fontsize=10, va="center")
-    for m, l, c, mk in labels:
+    for m, label, c, mk in labels:
         if m == "affine":
             continue
         p = path(m, "rmse")
         ax.plot(range(3), p, color=c, marker=mk, lw=2.4, ms=6)
-        ax.text(2.1, p[-1], l, color=c, va="center", fontsize=10, weight="bold")
+        ax.text(2.1, p[-1], label, color=c, va="center", fontsize=10, weight="bold")
     ax.text(0, 0.195, "Mean RMSE", fontsize=10, va="top", color=MUTED)
     finish(
         fig,
@@ -10082,6 +10082,568 @@ def history_choice():
     )
 
 
+def splice_paths():
+    from scipy.stats import t
+
+    fig = page(
+        "Replaying the last wait can improve the next decision",
+        "Simulated spring   /   eight long waits   /   timed feedback Transformer   /   choose one long command to hold the current position",
+        6.65,
+    )
+
+    def panel(study):
+        groups = {}
+        for k in "ab":
+            for r in read(OUT / f"{study}_{k}_scores.csv"):
+                if (
+                    r["task"] != "schedule_spring_hidden"
+                    or r["model"] != "liquid"
+                    or r["grid"] != "longer"
+                ):
+                    continue
+                if study == "pause" and (r["previous"] != "8" or r["goal"] != "hold"):
+                    continue
+                assert int(r["passed"]) == 1
+                group = groups.setdefault(r["view"], {})
+                assert r["seed"] not in group
+                group[r["seed"]] = float(r["wrong"]) * 100
+        assert all(
+            len(g) == 32 and g.keys() == groups["measured"].keys()
+            for g in groups.values()
+        )
+        return {v: np.array([g[s] for s in sorted(g)]) for v, g in groups.items()}
+
+    a = fig.add_axes([0.082, 0.205, 0.306, 0.46])
+    a.set_title("With the same measurements", loc="left", fontsize=14, pad=14)
+    d = panel("pause")
+    old, new = d["measured"], d["split"]
+    assert (old > new).all()
+    a.set(
+        xlim=(-0.45, 1.45), ylim=(-0.4, max(old) + 1.1), ylabel="Wrong correction   (%)"
+    )
+    a.set_xticks([0, 1], ["One token", "Two halves"])
+    a.tick_params(axis="x", pad=10)
+    a.grid(axis="y", color=RULE, lw=0.7)
+    for u, v in zip(old, new, strict=True):
+        a.plot([0, 1], [u, v], color="#769da0", alpha=0.53, lw=1.1, marker="o", ms=3.3)
+    a.plot([0, 1], [old.mean(), new.mean()], color=ACCENT, lw=3.5, marker="o", ms=8)
+    for i, val in enumerate((old.mean(), new.mean())):
+        a.text(
+            -0.082 if i == 0 else 1.082,
+            val,
+            f"{val:.2f}%",
+            weight="bold",
+            color=ACCENT,
+            ha="left" if i else "right",
+            va="center",
+            fontsize=13,
+            bbox=dict(facecolor="white", alpha=0.84, edgecolor="none", pad=1),
+        )
+    a.text(
+        0.985,
+        0.975,
+        "32 of 32 draws\nimproved",
+        transform=a.transAxes,
+        va="top",
+        ha="right",
+        color=ACCENT,
+        fontsize=11,
+        weight="bold",
+        bbox=dict(facecolor="white", edgecolor="none", pad=1),
+    )
+    d = panel("splice")
+    views = [
+        ("measured", "One token"),
+        ("state", "Change only state"),
+        ("context", "Change only context"),
+        ("split", "Change both"),
+        ("internal", "Two internal steps"),
+        ("linear", "Linear midpoint"),
+        ("stale", "Repeat old reading"),
+    ]
+    b = fig.add_axes([0.62, 0.205, 0.334, 0.46])
+    b.set_title(
+        "Separating state and context on new cases", loc="left", fontsize=14, pad=14
+    )
+    b.set_yticks(range(len(views)), [n for v, n in views])
+    b.set_ylim(6.56, -0.6)
+    b.tick_params(axis="y", pad=8)
+    b.set_xlabel("Wrong correction   (%)", labelpad=8)
+    b.grid(axis="x", color=RULE, lw=0.7)
+    b.axhline(3.5, color=RULE)
+    edge = 0
+    for i, (v, _) in enumerate(views):
+        x = d[v].mean()
+        h = d[v].std(ddof=1) * t.ppf(0.975, 31) / np.sqrt(32)
+        col = ACCENT if v in ("state", "split") else INK if i < 4 else MUTED
+        b.errorbar(x, i, xerr=h, fmt="o", color=col, ms=7, lw=1.9, capsize=3)
+        b.annotate(
+            f"{x:.2f}%",
+            (x + h, i),
+            xytext=(7, 0),
+            textcoords="offset points",
+            color=col,
+            weight="bold",
+            fontsize=11,
+            va="center",
+        )
+        edge = max(edge, x + h)
+    b.set_xlim(0, edge * 1.22)
+    finish(
+        fig,
+        "splice_paths.png",
+        "Left shows 32 draws and the overall mean, with 128 histories per draw. Right uses 256 new histories per draw and 95% intervals on the means.",
+    )
+
+
+def horizon_choices():
+    data = {
+        (r["task"].split("_")[1], r["view"], r["model"]): r
+        for r in read(OUT / "horizon_means.csv")
+    }
+    passed = {
+        (r["task"].split("_")[1], r["view"], r["model"], r["metric"]): r["direction"]
+        == "1"
+        for r in read(OUT / "horizon_contrasts.csv")
+        if r["control"] == "blind"
+    }
+    assert len(data) == 240 and len(passed) == 480
+    arms = [
+        ("swiglu", "SwiGLU"),
+        ("gru", "GRU"),
+        ("liquid_const", "Fixed\nfeedback"),
+        ("power", "Timed\nGRU"),
+        ("liquid", "Timed\nfeedback"),
+        ("affine", "Timed\naffine"),
+        ("two_stage_both", "Two-\nstage"),
+        ("filters", "Linear\nfilters"),
+        ("equation", "Fitted\nequation"),
+        ("true_rate", "Scale true\nresponse"),
+    ]
+    fig = page(
+        "When can a model use the deadline to change its choice?",
+        "Chance of a mistake at either deadline (%)    /    32 draws per sensor    /    one goal and the same two settings at both deadlines",
+        8.3,
+    )
+    a = fig.add_axes([0.038, 0.139, 0.934, 0.62])
+    a.set(xlim=(-3.8, 10.16), ylim=(12.24, -1.83))
+    a.axis("off")
+    counts = np.zeros(len(arms), int)
+    for j, (_, title) in enumerate(arms):
+        a.text(
+            j + 0.5,
+            -1.24,
+            title,
+            ha="center",
+            va="center",
+            fontsize=11,
+            color=INK,
+            weight="bold",
+        )
+    a.text(-3.75, -1.24, "Sensor", va="center", weight="bold")
+    a.text(-2.58, -1.24, "History", va="center", weight="bold")
+    a.text(
+        -0.56,
+        -1.24,
+        "Fixed\nchoice ≥",
+        ha="center",
+        va="center",
+        color=WARM,
+        weight="bold",
+    )
+    for k, law in enumerate(("lag", "valve", "exchange", "spring")):
+        a.text(-3.75, 3 * k + 1, law.title(), va="center", weight="bold", color=INK)
+        a.axhline(3 * k - 0.50, color=RULE)
+        for n, (view, label) in enumerate(
+            [
+                ("0_measured", "Ordinary"),
+                ("8_measured", "Long"),
+                ("8_split", "Long, split last"),
+            ]
+        ):
+            i = 3 * k + n
+            a.text(-2.58, i, label, va="center", fontsize=10.6)
+            bound = 100 * float(data[law, view, "swiglu"]["mass"])
+            a.text(
+                -0.56,
+                i,
+                f"{bound:.2f}",
+                va="center",
+                ha="center",
+                weight="bold",
+                color=WARM,
+            )
+            for j, (m, _) in enumerate(arms):
+                p = data[law, view, m]
+                assert abs(float(p["mass"]) * 100 - bound) < 1e-10
+                val = 100 * float(p["either"])
+                ok = all(passed[law, view, m, s] for s in ("average", "either"))
+                counts[j] += ok
+                col = "#d7f1e9" if ok else "#f3f5f6"
+                a.add_patch(
+                    plt.Rectangle((j + 0.015, i - 0.46), 0.97, 0.92, color=col, lw=0)
+                )
+                a.text(
+                    j + 0.50,
+                    i,
+                    ("<.01" if val < 0.005 else f"{val:.2f}") + (" ✓" if ok else ""),
+                    fontsize=10.4,
+                    ha="center",
+                    va="center",
+                    color="#005e55" if ok else INK,
+                )
+    a.axhline(11.54, color=RULE)
+    a.text(-3.75, 12.32, "Passed both tests out of 12", weight="bold", va="center")
+    for j, n in enumerate(counts):
+        a.text(
+            j + 0.50,
+            12.32,
+            str(n),
+            va="center",
+            ha="center",
+            weight="bold",
+            fontsize=13,
+            color=ACCENT if n >= 11 else INK,
+        )
+    np.testing.assert_array_equal(counts, [3, 2, 4, 11, 11, 12, 12, 9, 12, 0])
+    finish(
+        fig,
+        "horizon_choices.png",
+        "✓  Both the paired error and the mean error beat the fixed-choice limits. The mean limit is half the value in orange. Histories share the same fits.",
+    )
+
+
+def response_selection():
+    rows = [
+        r
+        for r in read(OUT / "response_decisions.csv")
+        if r["task"].startswith("responsecurve_")
+    ]
+    arms = ("swiglu", "liquid", "two_stage_both")
+    table = read(OUT / "response_contrasts.csv")
+    means = {
+        (r["task"], r["model"]): float(r["model_mean"])
+        for r in table
+        if r["group"] == "task"
+        and r["metric"] == "longer"
+        and r["control"] == "two_stage_both"
+    }
+    means.update(
+        {
+            (r["task"], r["control"]): float(r["control_mean"])
+            for r in table
+            if r["group"] == "task"
+            and r["metric"] == "longer"
+            and r["control"] == "two_stage_both"
+        }
+    )
+    systems = list(dict.fromkeys(r["task"] for r in rows))
+    assert len(rows) == 576 and len(systems) == 18
+    fig = page(
+        "A delayed response predicts many wins and misses nearly as many",
+        "18 new conditions    /    32 training draws per row    /    the rule chooses between feedback and SwiGLU before training",
+        9.6,
+    )
+    a = fig.add_axes([0.039, 0.145, 0.92, 0.595])
+    a.set(xlim=(0, 1), ylim=(18.1, -2.1))
+    a.axis("off")
+    for x, title in zip(
+        [0.299, 0.586, 0.673, 0.77, 0.86, 0.95],
+        ["Mean\n$h_1/h_0$", "Found", "Missed", "SwiGLU", "Feedback", "Two-stage"],
+        strict=True,
+    ):
+        a.text(x, -1.26, title, weight="bold", ha="center", va="center")
+    a.text(0.002, -1.26, "Sensor", weight="bold", va="center")
+    a.text(0.353, -1.26, "Sorted decisions", weight="bold", va="center")
+    colors = (ACCENT, WARM, INK, RULE)
+    totals = np.zeros(4, int)
+    for i, t in enumerate(systems):
+        b = [r for r in rows if r["task"] == t]
+        assert len(b) == len({r["seed"] for r in b}) == 32
+        y = i + 0.28 * (i // 6)
+        _, law, name = t.split("_")
+        if i % 6 == 0:
+            a.axhline(y - 0.52, color=RULE)
+            a.text(0.002, y, law.title(), weight="bold", va="center")
+        label = (
+            name.replace("keep", "") + "% sensor"
+            if name.startswith("keep")
+            else {"reset100": "Full reset", "half": "Half reset"}.get(
+                name, name.title()
+            )
+        )
+        a.text(0.113, y, label, va="center")
+        a.text(
+            0.299,
+            y,
+            f"{np.mean([float(r['ratio']) for r in b]):.2f}",
+            va="center",
+            ha="center",
+            color=MUTED,
+        )
+        category = sorted(
+            (2 * (r["win"] == "0") + (r["choice"] != "liquid")) for r in b
+        )
+        for j, kind in enumerate(category):
+            a.add_patch(
+                plt.Rectangle(
+                    (0.353 + j * 0.0058, y - 0.327),
+                    0.0052,
+                    0.654,
+                    color=colors[kind],
+                    lw=0,
+                )
+            )
+        n = np.bincount(category, minlength=4)
+        totals += n
+        for x, v, col in zip((0.586, 0.673), n[:2], colors[:2], strict=True):
+            a.text(
+                x,
+                y,
+                str(v),
+                va="center",
+                ha="center",
+                weight="bold",
+                color=col if v else MUTED,
+            )
+        scores = [means[t, m] for m in arms]
+        for x, f in zip((0.77, 0.86, 0.95), scores, strict=True):
+            a.text(
+                x,
+                y,
+                f"{f:.4f}",
+                ha="center",
+                va="center",
+                weight="bold" if f == min(scores) else "normal",
+            )
+    assert totals.tolist() == [249, 192, 7, 128]
+    for x, c, n, title in zip(
+        (0.043, 0.258, 0.459, 0.682),
+        colors,
+        totals,
+        ("wins found", "wins missed", "false alarms", "correct rejections"),
+        strict=True,
+    ):
+        fig.add_artist(
+            plt.Rectangle((x, 0.093), 0.012, 0.016, transform=fig.transFigure, color=c)
+        )
+        fig.text(x + 0.020, 0.094, f"{n} {title}", size=11)
+    finish(
+        fig,
+        "response_selection.png",
+        "The rule requires a ratio above 1.25 and a small negative tail. Right columns show mean long-interval RMSE. Bold marks the lowest mean.",
+    )
+
+
+def deadlines_rank():
+    stats = {
+        (r["task"].split("_")[-1], r["model"], int(r["tail"])): r
+        for r in read(OUT / "deadlines_means.csv")
+        if r["grid"] == "longer"
+    }
+    tests = {
+        (r["task"].split("_")[-1], r["model"], r["grid"], r["metric"]): r["direction"]
+        == "1"
+        for r in read(OUT / "deadlines_contrasts.csv")
+        if r["control"] == "threshold" and r["tail"] == "0"
+    }
+    fig = page(
+        "Can a model tell which pair will switch order?",
+        "Both pairs agree now and at the short deadline. At the longer deadline only one of the pairs has reversed.",
+        7.75,
+    )
+    arms = [
+        ("swiglu", "SwiGLU"),
+        ("gru", "GRU"),
+        ("liquid_const", "Fixed feedback"),
+        ("power", "Timed GRU"),
+        ("affine", "Timed affine"),
+        ("low_rank", "Low-rank"),
+        ("liquid", "Timed feedback"),
+        ("two_stage_both", "Two-stage"),
+        ("filters", "Linear filters"),
+        ("quadratic", "Quadratic filters"),
+    ]
+    assert len(stats) == 60 and len(tests) == 450
+    for i, (task, title) in enumerate(
+        [
+            ("third", "Third   ·   primary"),
+            ("average", "Average"),
+            ("difference", "Difference"),
+        ]
+    ):
+        a = fig.add_axes([0.17 + i * 0.274, 0.219, 0.234, 0.447])
+        a.set(xlim=(-3, 124), ylim=(9.69, -0.74))
+        a.set_yticks(range(len(arms)), [s for _, s in arms] if not i else [])
+        a.set_xticks([0, 25, 50, 75, 100], ["0", "25", "50", "75", "100%"])
+        a.set_title(title, pad=21, loc="left", size=13)
+        a.axvline(50, ls="--", color=MUTED, lw=1)
+        passed = []
+        for j, (m, _) in enumerate(arms):
+            v = stats[task, m, 0]
+            r, s = [100 * float(v[t]) for t in ("reverse", "stable")]
+            ok = tests[task, m, "ordinary", "wrong"] and all(
+                tests[task, m, "longer", k]
+                for k in ("wrong", "stable", "reverse", "either")
+            )
+            if ok:
+                passed.append(m)
+            a.hlines(j, 0, 100, color=RULE, lw=0.75)
+            a.plot([r, s], [j - 0.105, j + 0.105], lw=1, color=MUTED)
+            a.scatter(
+                r,
+                j - 0.105,
+                s=45,
+                c=WARM,
+                zorder=3,
+                label="Order reverses" if not j else None,
+            )
+            a.scatter(
+                s,
+                j + 0.105,
+                s=40,
+                marker="s",
+                c=ACCENT,
+                zorder=3,
+                label="Order stays the same" if not j else None,
+            )
+            a.text(
+                123,
+                j,
+                ("%.1f" % ((r + s) / 2)) + (" ✓" if ok else ""),
+                color=ACCENT if ok else INK,
+                weight="bold" if ok else "normal",
+                size=10,
+                ha="right",
+                va="center",
+            )
+        a.text(123, -1.02, "Mean", color=MUTED, ha="right", size=10)
+        if i == 0:
+            a.legend(
+                loc="upper left", bbox_to_anchor=(-0.046, -0.117), frameon=False, ncol=2
+            )
+        assert len(passed) == [2, 3, 5][i]
+    fig.text(
+        0.57,
+        0.12,
+        "✓   Passed the short test and all four long tests",
+        weight="bold",
+        color=ACCENT,
+    )
+    finish(
+        fig,
+        "deadlines_rank.png",
+        "Percent wrong after one long update. Each method saw 128 matched problems per draw on 32 draws. The last command can differ between items.",
+    )
+
+
+def sign_return():
+    rows = read(OUT / "inversion_a_scores.csv") + read(OUT / "inversion_b_scores.csv")
+    means = {
+        (r["task"][14:], r["model"], r["view"]): r
+        for r in read(OUT / "inversion_means.csv")
+    }
+    assert len(rows) == 18432 and len(means) == 576
+    fig = page(
+        "Returning to a short wait can reverse the learned response",
+        "Third stage of a simulated sensor    /    higher commands always produce higher readings    /    32 draws, 128 histories per draw",
+        7.2,
+    )
+    a = fig.add_axes([0.083, 0.225, 0.386, 0.442])
+    a.set_title("SwiGLU errors by training draw", loc="left", pad=20, size=13)
+    a.set(xlim=(-0.5, 3.5), ylim=(-5, 105))
+    a.set_yticks(range(0, 101, 25), [f"{z}%" for z in range(0, 101, 25)])
+    a.set_xticks(range(4), ["None", "Last one", "All eight", "All eight,\nsplit last"])
+    a.grid(axis="y", color=RULE)
+    a.set_xlabel("Which previous waits were long?", labelpad=10)
+    vals = {
+        (r["view"], r["seed"]): float(r["short_inverted"])
+        for r in rows
+        if r["model"] == "swiglu" and r["task"].endswith("chain_third")
+    }
+    views = ["ordinary", "last", "long", "split"]
+    seeds = sorted({s for _, s in vals})
+    points = 100 * np.array([[vals[v, s] for v in views] for s in seeds])
+    assert points.shape == (32, 4)
+    for p in points:
+        a.plot(p, lw=0.7, color="#8999a5", alpha=0.56, marker="o", ms=2)
+    avg = points.mean(0)
+    a.plot(avg, color=WARM, marker="o", lw=2.6)
+    for j, y in enumerate(avg):
+        a.text(
+            j,
+            y + 8,
+            f"{y:.1f}%",
+            size=11,
+            ha="center",
+            color=WARM,
+            weight="bold",
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.2),
+        )
+    b = fig.add_axes([0.527, 0.225, 0.438, 0.442])
+    b.set(xlim=(0, 1), ylim=(8.5, -1.45))
+    b.set_title("After eight long waits", loc="left", pad=20, size=13)
+    b.axis("off")
+    for x, t in zip(
+        (0.337, 0.544, 0.747, 0.934),
+        ("Wrong\nsign", "Raw\nchoice", "With sign\nfixed", "After\nsplit"),
+        strict=True,
+    ):
+        b.text(
+            x, -1, t, va="center", ha="center", weight="bold", color=MUTED, size=10.5
+        )
+    arms = (
+        ("swiglu", "SwiGLU"),
+        ("gru", "GRU"),
+        ("liquid_const", "Fixed clock"),
+        ("affine", "Timed affine"),
+        ("low_rank", "Low-rank"),
+        ("liquid", "Feedback"),
+        ("power", "Timed GRU"),
+        ("two_stage_both", "Two-stage"),
+    )
+    for j, (m, t) in enumerate(arms):
+        r = means["chain_third", m, "long"]
+        z = means["chain_third", m, "split"]
+        b.axhline(j - 0.46, color=RULE)
+        b.text(
+            0.001,
+            j,
+            t,
+            va="center",
+            weight="bold" if m in ("swiglu", "two_stage_both", "liquid") else "normal",
+        )
+        for x, val in zip(
+            (0.337, 0.544, 0.747, 0.934),
+            (r["short_inverted"], r["either"], r["sorted_either"], z["either"]),
+            strict=True,
+        ):
+            b.text(
+                x,
+                j,
+                f"{float(val):.2%}",
+                va="center",
+                ha="center",
+                size=10.3,
+                color=WARM if x < 0.4 else INK,
+            )
+    bound = float(r["mass"])
+    b.axhline(7.52, color=RULE)
+    b.text(
+        0.001,
+        8.25,
+        f"Best fixed choice across deadlines   {bound:.2%} errors",
+        weight="bold",
+        color=ACCENT,
+        size=11,
+    )
+    finish(
+        fig,
+        "sign_return.png",
+        "Wrong sign refers to a short query. The last three columns give the probability of a wrong choice at either deadline for a uniform target.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -10091,6 +10653,11 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    sign_return()
+    deadlines_rank()
+    response_selection()
+    horizon_choices()
+    splice_paths()
     history_choice()
     schedule_map()
     tank_pilot()

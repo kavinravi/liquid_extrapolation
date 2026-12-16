@@ -4,7 +4,7 @@ A common PyTorch evaluator for testing how sequence models handle longer inputs,
 
 [Model integration guide](notes/harness.md) · [Findings and figures](notes/study_results.md) · [Every research attempt](results/study/inventory.csv) · [Reproduction](notes/reproduction.md)
 
-The [ML2 compute ledger](results/telemetry/README.md) tracks GPU-hours by experiment, training, evaluation and replay. [Measurement details](notes/gpu_usage.md) give the coverage and limitations of board energy and utilization.
+The [ML2 compute ledger](results/telemetry/README.md) tracks GPU-hours for training, evaluation and replay. [Explore the costs offline](results/telemetry/usage.html) by study and model, or select just the work since the restart. [Measurement details](notes/gpu_usage.md) give the coverage and limitations of board energy and utilization.
 
 ## New architecture experiments
 
@@ -14,15 +14,19 @@ Start with the [research brief](notes/capabilities.md). We are testing **when a 
 
 ![Comparison of forecasting and decision results across all ten measurement designs](results/sweeps/schedule_map.png)
 
+**Where does the gain occur?** We made [predictions before training](notes/sweeps.md#can-we-tell-where-feedback-helps-before-training) by measuring how long it took the instrument to react to a command. Among 256 new cases selected for feedback, 249 met the win criterion. The rule also missed 192 wins. Always choosing feedback was better on that panel. Erasing the hidden actuator’s memory sharply reduced the benefit in two systems even after accounting for ordinary performance.
+
 **The kind of decision matters.** On a simulated spring the feedback Transformer made worse plans for three commands. When given eight measurements and one correction to make, it chose the wrong direction in 2.25% of cases versus 10.07% for SwiGLU. The latest reading and command were identical across two possible histories. A time-aware GRU reached 2.67% and a fitted equation made no errors. [Matching histories and exchanging memory between them](notes/sweeps.md#can-history-tell-us-which-way-to-move)
 
 On a known switching simulator, replacing the final feedforward sublayer with a state-dependent relaxation reduced rollout RMSE from .0806 to .0279 across 24 fresh training draws. The same Transformer with a GRU in that slot reached .0657. The gap shrank with two updates per interval. [Architecture comparisons](notes/sweeps.md#a-clock-and-state-feedback-in-the-transformer) · [Timing and numerical checks](notes/sweeps.md#two-updates-can-beat-three)
 
 ![Rollout latency and error with different numbers of updates](results/sweeps/graft_cost.png)
 
+**When a deadline changes the right answer.** With two possible settings, we can calculate how often even the best fixed choice must fail across a short and a long deadline. On four simulated systems with three histories each, timed affine and two-stage Transformers beat both error bounds in 12 of 12 conditions. Timed feedback and timed GRU passed 11. Ordinary SwiGLU passed three, all after ordinary histories. A fitted equation also passed all twelve. This [secondary analysis](notes/sweeps.md#does-the-choice-actually-need-the-deadline) led to a test of [what happens when the sampling interval returns to normal](notes/sweeps.md#when-a-short-wait-follows-a-long-history).
+
 The [new controlled systems](notes/sweeps.md#when-an-actuator-is-hidden-behind-a-sensor) ask whether the gain is concentrated on delayed sensor readings, whether it leads to better command choices and when a small fitted equation already solves the problem. The [calibration challenge](notes/context_pilot.md) gives one trained model a short history from a new device and tests whether it uses information that is only present in that history.
 
-On three simulated delayed sensors, a [Transformer with a fitted readout](notes/sweeps.md#the-calibration-method-and-the-clock-solve-different-problems) beat the best possible error for a predictor without calibration in all twelve pilot fits at familiar durations. It fell short in all twelve at longer durations. A two-stage recurrent sublayer retained the capability in all twelve, as did several other recurrent alternatives. The ordinary Transformer recovered with two updates per command. A [prospective rule](notes/response_rule.md) uses short training histories to choose between the ordinary and feedback architectures.
+On three simulated delayed sensors, a [Transformer with a fitted readout](notes/sweeps.md#the-calibration-method-and-the-clock-solve-different-problems) beat the best possible error for a predictor without calibration in all twelve pilot fits at familiar durations. It fell short in all twelve at longer durations. A two-stage recurrent sublayer retained the capability in all twelve, as did several other recurrent alternatives. The ordinary Transformer recovered with two updates per command.
 
 On [two recorded schedules](notes/sweeps.md#can-the-simulator-result-predict-a-recorded-response) a two-stage recurrent graft was sensitive to how the clock entered each update. A simple curve predictor still had lower mean error than every neural method. The [held-out device experiment](notes/voltage_confirmation.md) separates changes of the forecast interval from changes in the command schedule.
 

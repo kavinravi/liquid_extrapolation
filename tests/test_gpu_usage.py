@@ -56,6 +56,12 @@ def test_totals_include_auxiliary_once_and_leave_unmetered_energy_blank(
     assert float(t["Total"]["estimate_h"]) == pytest.approx(20 / 3600)
     assert float(t["Total"]["covered_h"]) == pytest.approx(7 / 3600)
     assert float(t["Total"]["board_kwh"]) == 0.0002
+    html = (tmp_path / "usage.html").read_text()
+    payload = html.split('id="data">')[1].split("</script>")[0]
+    data = json.loads(payload)
+    assert data["totals"][-1]["estimate_h"] == float(t["Total"]["estimate_h"])
+    assert data["studies"][0]["study"] == data["hardware"][0]["study"] == "test"
+    assert data["models"][0]["model"] == "feed"
 
 
 def test_rendered_worker_time_does_not_double_count_eval_or_repeated_wall_times():
@@ -67,11 +73,14 @@ def test_rendered_worker_time_does_not_double_count_eval_or_repeated_wall_times(
         train_s="7",
         eval_s="1",
         tokens="600",
+        params="250",
+        forward_flops="400",
+        ms="0.5",
         shard=0,
         status="ok",
         peak_bytes=20 * 2**20,
     )
-    second = row | dict(shard=1)
+    second = row | dict(shard=1, params="260", forward_flops="420", ms=1.5)
     failed = dict(
         model="base",
         start="2026-12-16T03:00:15+00:00",
@@ -94,6 +103,18 @@ def test_rendered_worker_time_does_not_double_count_eval_or_repeated_wall_times(
     assert base["tokens_per_train_s"] == "" and base["peak_mib"] == ""
     assert feedback["trial_s"] == 18 and feedback["tokens_per_train_s"] == 1200 / 14
     assert feedback["model"] == "feedback" and feedback["peak_mib"] == 20
+    assert feedback["latency_n"] == 2 and feedback["median_forward_ms"] == 1
+    assert feedback["params_min"] == 250 and feedback["params_max"] == 260
+    assert feedback["forward_flops_min"] == 400 and feedback["forward_flops_max"] == 420
+    assert base["latency_n"] == base["forward_flops_n"] == base["params_n"] == 0
+    assert (
+        base["median_forward_ms"]
+        == base["params_min"]
+        == base["forward_flops_max"]
+        == ""
+    )
+    with pytest.raises(ValueError, match="Negative cost"):
+        g.study_times("sweep", "sample", [row | dict(params=-1)], [])
     assert sum(m["trial_s"] for m in d["models"]) == d["trial_s"]
     orig = g.study_times("original", "orig", [row | {"arm": "original-name"}], [])
     assert orig["models"][0]["model"] == "original-name"

@@ -68,3 +68,33 @@ def cases(view, seed, tail, count=128):
     np.testing.assert_allclose(truth[0, :, 0], truth[0, :, 1], rtol=0, atol=1e-12)
     require(np.min(abs(contrast)) > 1e-8, "Ambiguous ranking")
     return dict(x=x, truth=truth, roots=c, rate=np.array(k), state=z)
+
+
+def measure(truth, prediction):
+    require(
+        truth.shape == prediction.shape
+        and truth.shape[1:] == (2, 2)
+        and np.isfinite(prediction).all(),
+        "Invalid paired forecasts",
+    )
+    delta = truth[..., 0] - truth[..., 1]
+    gap = prediction[..., 0] - prediction[..., 1]
+    require(np.all(delta != 0), "Ambiguous target")
+    loss = (1 - np.sign(delta) * np.sign(gap)) / 2
+    return dict(
+        wrong=loss.mean(),
+        reverse=loss[:, 0].mean(),
+        stable=loss[:, 1].mean(),
+        either=(1 - np.prod(1 - loss, axis=1)).mean(),
+        regret=np.mean(abs(delta) * loss),
+        rmse=np.mean((truth - prediction) ** 2) ** 0.5,
+        distance=(np.mean((delta - gap) ** 2) / np.mean(delta**2)) ** 0.5,
+        size=np.mean(abs(delta)),
+    )
+
+
+def report(truth, forecasts):
+    return [
+        dict(grid=g, **measure(truth[min(i, 1)], pred))
+        for i, (g, pred) in enumerate(zip(GRIDS, forecasts, strict=True))
+    ]

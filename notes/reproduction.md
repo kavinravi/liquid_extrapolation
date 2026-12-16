@@ -2,6 +2,12 @@
 
 Use **[the harness](harness.md)** for new models. The older drivers below exist to reconstruct the recorded research. The H1/H2 and additional circuit validation sets were evaluated after local protocol freezes. They have since been inspected. Keep them out of new model selection and use fresh conditions for independent confirmation.
 
+## Check GPU usage and the newer sweeps
+
+Run `python -m scripts.gpu_usage` on the exported repository. It verifies the ML2 trial hashes, replay coverage, per-card time conflicts, auxiliary log metadata and sample receipts used in the [compute ledger](../results/telemetry/README.md). The [offline viewer](../results/telemetry/usage.html) updates with the CSVs. The [method](gpu_usage.md) explains the separately estimated time and which intervals have power readings. Local pilot and CPU-only studies are outside the ML2 totals.
+
+For the post-pilot studies use `CUDA_VISIBLE_DEVICES="" python -m scripts.sweep_audit` for read-only checks on the compact export. Use `bash scripts/reproduce_sweeps.sh` on a disposable copy for a full rebuild of derived tables and figures. It includes the compute ledger. Raw weights, prediction archives and most third-party data are kept separately. The sections below describe the original experiments.
+
 ## Rebuild the report without weights or a GPU
 
 Run from the repository root on Linux or WSL. The local analysis used Python 3.12.3 and [these packages](../requirements.txt). Install the appropriate PyTorch build for your machine. The CUDA machine used Python 3.14.4, [these training packages](../results/study/requirements-ml2.txt) and a separate SciPy 1.16.1 installation for harness reporting. The [cluster log](cluster_log.md) records the actual environment and exceptions. Leave Python assertions enabled.

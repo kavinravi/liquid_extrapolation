@@ -21,9 +21,13 @@ Rebuilding also checks for overlaps in the trial timestamps on each ML2 card acr
 
 ## Comparing the cost of two architectures
 
+Open the [interactive ledger](../results/telemetry/usage.html) locally in a browser. The single file embeds the checked tables and makes no network requests. Choose the full project or the period since the restart. Search for a study and select it to see costs by model. The study bars show relative worker hours within the filtered list, including replay. The model bars use the largest trial total in the chosen study as the reference. A search filters the list without changing the time range of the summary. Replays count each verification of a fit, including multiple checks of the original studies. The summary labels when power sampling began.
+
 Use the [model table](../results/telemetry/models.csv) to compare rows **within the same study**. Match task mix, steps, token counts and failures before interpreting speed. Each row groups the original arm or later model label. The same label can refer to a different width, cell or placement in another study. Training tokens are simulator or sensor steps as recorded by the corresponding task. Repeating a trial repeats its workload.
 
 `trial_h` covers every attempt, including failed ones. These rows sum to the total before replay. Throughput divides summed reported tokens by summed training seconds. A blank means the denominator is absent or zero. Peak MiB is the largest reported allocation across the attempts. The replay timers cover a whole worker, and a ten-second hardware interval can span several short trials. Neither time nor energy from those sources is assigned to individual models.
+
+For a single ordinary input, `median_forward_ms` takes the median across the available synchronized trial medians. This measures a forward pass. Autoregressive rollouts, updating a cache, training backward passes and optimization have different costs. Use the minimum and maximum recorded parameter and forward FLOP counts to detect mixed tasks or widths before comparing methods. Each `_n` gives the number of contributing trial records. We leave missing measurements blank. The [counter](../harness/cost.py) covers supported operators, with no correction for elementwise operations, so multiplying by training examples would give an incomplete account of total work. For the original experiments the separate [inventory](../results/study/inventory.csv) reconstructs costs that were absent from those trial records.
 
 ## How much power was actually measured?
 

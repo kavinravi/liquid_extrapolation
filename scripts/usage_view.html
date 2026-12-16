@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none'">
+<title>GPU usage on ML2 · Liquid extrapolation</title>
+<style>
+:root{--paper:#fbfaf5;--ink:#162c2f;--dim:#526363;--rule:#cad4ce;--pale:#e2eee8;--green:#006b62;--mono:"Cascadia Mono","DejaVu Sans Mono",monospace;--serif:Georgia,"DejaVu Serif",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Ubuntu Sans","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1220px,94%);margin:auto;padding:22px 0 28px}
+.mast,header,.scope,.totals,.legend,.tools,.selection,.values,.strip,footer{display:flex;align-items:center}
+.mast,header,.selection,footer{justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mast{border-bottom:1px solid var(--ink);padding-bottom:12px}
+.mast,.tag,label,th{font:600 11px/1.35 var(--mono);letter-spacing:.065em;text-transform:uppercase}
+.mast strong{display:flex;align-items:center;gap:9px}
+.mast strong:before{content:"";width:20px;height:15px;background:repeating-linear-gradient(90deg,var(--green) 0 3px,transparent 3px 5px)}
+.mast span,.tag,.muted,.legend,footer,label,th{color:var(--dim)}
+h1,h2,h3,p{margin:0}
+h1,h2{font:normal 42px/1.18 var(--serif);letter-spacing:-.043em}
+h2{font-size:25px}
+h3{font:600 16px/1.5 var(--mono);overflow-wrap:anywhere}
+header{margin:23px 0 19px}
+button,input,select{font:inherit;min-height:38px;color:inherit;background:transparent;border:1px solid #a2b2ab;border-radius:4px;padding:6px 11px;min-width:0}
+select,button{cursor:pointer}
+:focus-visible{outline:3px solid #087b88;outline-offset:2px}
+button:hover,select:hover{background:var(--pale)}
+.scope button:first-child{border-radius:4px 0 0 4px}
+.scope button+button{border-left:0;border-radius:0 4px 4px 0}
+.scope [aria-pressed=true]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+.totals{align-items:stretch;display:grid;grid-template-columns:1.28fr .9fr 1.15fr 1fr;padding:18px 0;border-block:1px solid var(--rule)}
+.totals>div{padding-left:24px;border-left:1px solid var(--rule)}
+.totals>div:first-child{padding-left:0;border:0}
+.big{display:block;font:normal clamp(30px,3.1vw,45px)/1.32 var(--serif);letter-spacing:-.052em}
+.totals>div:first-child .big{color:var(--green)}
+.muted,footer,.legend,.values{font-size:13px}
+#split{height:13px;display:flex;margin:18px 0 10px;border-radius:3px;overflow:hidden}
+.legend{gap:6px 24px;flex-wrap:wrap}
+.legend i{display:inline-block;height:9px;width:9px;margin-right:7px}
+.legend b{font-weight:600;color:var(--ink)}
+#period{margin-top:10px}
+.grid{display:grid;grid-template-columns:35% minmax(0,1fr);gap:32px;border-top:1px solid var(--ink);padding-top:20px;margin-top:19px}
+.tools{gap:8px;margin:12px 0}
+input{flex:1;width:30px}
+select{max-width:50%}
+.tools :is(input,select){font-size:14px}
+#runs{max-height:414px;overflow:auto;padding:4px;margin-bottom:12px}
+.run{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 16px;width:100%;padding:8px 10px 10px;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--rule);font:13px/1.3 var(--mono)}
+.run>span:first-child{overflow-wrap:anywhere}
+.run[aria-pressed=true]{box-shadow:inset 3px 0 var(--green);background:var(--pale);font-weight:700;color:var(--green)}
+.track{display:block;background:#deE4df;height:4px;grid-column:1/-1}
+.track>i{display:block;height:100%;background:#6e8988}
+.run[aria-pressed=true] i{background:var(--green)}
+#right{padding-left:24px;border-left:1px solid var(--rule);min-width:0}
+.selection{align-items:baseline;margin:0 0 8px}
+.selection strong{font:normal 19px var(--mono);color:var(--green)}
+.values{gap:4px 20px;flex-wrap:wrap;margin:8px 0}
+#power{padding:9px 12px;background:var(--pale);font-size:13px;margin:12px 0 18px}
+#power[hidden]{display:none}
+.scroll{max-height:345px;overflow:auto;margin:10px 0}
+.narrow{display:none}
+table{border-spacing:0;width:100%;font:12px/1.45 var(--mono)}
+th,td{text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap;padding:7px 6px}
+th{position:sticky;top:0;background:var(--paper);font-size:10px;z-index:1}
+td:first-child,th:first-child{text-align:left;padding-left:1px}
+td:first-child{white-space:normal;overflow-wrap:anywhere;max-width:185px}
+td:last-child{padding-right:1px}
+td .track{height:3px;margin-top:5px}
+td .track i{background:var(--green)}
+a{color:var(--green);text-underline-offset:3px}
+footer{border-top:1px solid var(--ink);margin-top:25px;padding:15px 0 0}
+footer nav{display:flex;gap:5px 16px;flex-wrap:wrap}
+@media(max-width:900px){.grid{grid-template-columns:1fr;gap:20px}#runs{max-height:190px}#right{border:0;border-top:1px solid var(--ink);padding:16px 0 0}.totals{grid-template-columns:1fr 1fr;gap:18px 0}.totals>div:nth-child(odd){padding-left:0;border-left:0}.totals>div:nth-child(even){padding-left:13px}h1{font-size:32px}.grid{margin-top:15px}.legend{gap:5px 15px}}
+@media(max-width:620px){table{min-width:540px}td:first-child,th:first-child{min-width:128px;max-width:145px;position:sticky;left:0;background:var(--paper);box-shadow:1px 0 var(--rule)}th:first-child{z-index:2}.narrow{display:block}}
+@media(max-width:500px){main{width:91%}.big{font-size:27px}.muted{font-size:12px}.tag{font-size:10px}.mast{font-size:10px;gap:6px}.scope{flex:1}.scope button{flex:1}.totals>div:nth-child(odd){padding-right:10px}header{margin:16px 0}.tools :is(input,select){font-size:16px}.values{gap:4px 12px}}
+</style>
+</head>
+<body>
+<main>
+<div class="mast"><strong>Liquid extrapolation</strong><span>ML2 &nbsp;/&nbsp; 4 × RTX PRO 6000 Blackwell</span></div>
+<header>
+<h1>GPU usage on ML2</h1>
+<div class="scope" role="group" aria-label="Time range">
+<button id="all" aria-pressed="true">All studies</button><button id="recent" aria-pressed="false">Since restart</button>
+</div>
+</header>
+<noscript>This offline view requires JavaScript. See the <a href="README.md">compute ledger</a> for the totals.</noscript>
+<section aria-label="Accounting summary" aria-live="polite">
+<div class="totals">
+<div><span class="tag">Estimated GPU hours</span><b class="big" id="hours"></b><p class="muted" id="recorded"></p></div>
+<div><span class="tag">Fit attempts</span><b class="big" id="attempts"></b><p class="muted" id="failures"></p></div>
+<div><span class="tag">Board energy</span><b class="big" id="energy"></b><p class="muted" id="coverage"></p></div>
+<div><span class="tag">GPU utilization</span><b class="big" id="busy"></b><p class="muted" id="powerMean"></p></div>
+</div>
+<div id="split" aria-hidden="true"></div>
+<div class="legend" id="phases"></div>
+<p class="muted" id="period"></p>
+</section>
+<div class="grid">
+<section aria-label="Select a study">
+<div class="selection"><h2>Studies</h2><span class="muted" id="count" aria-live="polite"></span></div>
+<div class="tools"><input type="search" id="search" aria-label="Find a study" placeholder="Find a study">
+<select id="sort" aria-label="Study order"><option value="time">Newest first</option><option value="hours">Most GPU hours</option><option value="name">Alphabetical</option></select></div>
+<div id="runs" role="group" aria-label="Study names and recorded GPU hours"></div>
+<p class="muted">Rows include replay. The separate benchmark and preflight estimates are included only in the summary.</p>
+</section>
+<section id="right" aria-live="polite" aria-label="Selected study"></section>
+</div>
+<footer>
+<p>Snapshots cover verified exports. One hour on four GPUs counts as four GPU hours.</p>
+<nav aria-label="Source tables"><a href="totals.csv">Totals</a><a href="studies.csv">Studies</a><a href="models.csv">Models</a><a href="hardware.csv" id="devices">Cards</a><a href="../../notes/gpu_usage.md">Method</a></nav>
+</footer>
+</main>
+<script type="application/json" id="data">%%LEDGER%%</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("data").textContent);
+const fmt=(v,n=0)=>Number(v).toLocaleString("en-US",{minimumFractionDigits:n,maximumFractionDigits:n});
+const small=v=>v>0&&v<.001?"<0.001":fmt(v,3);
+const date=v=>v.slice(0,19).replace("T"," ")+" UTC";
+const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node};
+const sum=(rows,f)=>rows.reduce((a,r)=>a+f(r),0);
+function readMeter(rows){
+ const t=sum(rows,r=>r.covered_s);
+ if(!t)return "";
+ const wh=sum(rows,r=>r.board_kwh);
+ return {energy:fmt(wh,3)+" kWh",coverage:fmt(t/3600,2)+" GPU h",util:fmt(sum(rows,r=>r.covered_s*r.mean_gpu_pct)/t,1)+"%",watts:fmt(wh*3.6e6/t,1)+" W"};
+}
+let selected="",studies=[];
+function bar(value,max){
+ const outer=el("span",null,"track"),meter=el("i");
+ meter.style.width=(max?100*value/max:0)+"%";outer.append(meter);outer.setAttribute("aria-hidden","true");return outer;
+}
+function detail(r){
+ const box=$("right");box.replaceChildren();
+ if(!r){box.append(el("p","No matching studies. Try a shorter name."));return}
+ const head=el("div",null,"selection"),stats=el("div",null,"values");
+ head.append(el("h3",r.study),el("strong",small(r.worker_h)+" GPU h"));
+ for(const [name,h] of [["Training",r.train_s],["Explicit eval",r.eval_s],["Other",r.trial_s-r.train_s-r.eval_s],["Replay",r.replay_s]])stats.append(el("span",name+" "+small(h/3600)+" h"));
+ box.append(head,el("p",fmt(r.attempts)+" attempts · "+fmt(r.failed)+" failed · "+fmt(r.replayed)+" replayed","muted"),stats);
+ const m=readMeter(data.hardware.filter(x=>x.study===r.study));
+ const meter=el("p",m?m.energy+" over "+m.coverage+" of sampled time · "+m.util+" utilization · "+m.watts+" per card":"No board energy readings for this study.");
+ meter.id="power";box.append(meter);
+ const rows=data.models.filter(x=>x.study===r.study).sort((a,b)=>b.trial_h-a.trial_h);
+ if(!rows.length){box.append(el("p","This verification job has only a replay timer."));return}
+ const wrap=el("div",null,"scroll"),table=el("table"),tr=el("tr");
+ wrap.tabIndex=0;wrap.setAttribute("role","region");wrap.setAttribute("aria-label","Scrollable model costs");
+ table.setAttribute("aria-label","Per-model costs, excluding replay");
+ for(const label of ["Model","Attempts","GPU h","Train s/try","Tokens/s","Peak MiB","Forward ms"]){
+  const cell=el("th",label);cell.scope="col";tr.append(cell)
+ }
+ table.createTHead().append(tr);
+ const body=table.createTBody();
+ for(const x of rows){
+  const row=body.insertRow(),name=row.insertCell();
+  name.textContent=x.model;name.append(bar(x.trial_h,rows[0].trial_h));
+  for(const value of [fmt(x.attempts),small(x.trial_h),x.train_s?fmt(x.train_s/x.attempts,2):"—",x.tokens_per_train_s?fmt(x.tokens_per_train_s):"—",x.peak_mib?fmt(x.peak_mib,1):"—",x.latency_n?small(x.median_forward_ms):"—"])row.insertCell().textContent=value;
+ }
+ wrap.append(table);box.append(el("p","Scroll across for speed, memory and latency.","muted narrow"),wrap,el("p","Hours include failures and exclude replay. Forward time is the median across timed trials for one ordinary example. Compare matched workloads. Parameter and operation counts are in Models below.","muted"));
+}
+function pick(r){
+ selected=r?.study||"";
+ for(const b of $("runs").children)b.setAttribute("aria-pressed",String(b.value===selected));
+ detail(r)
+}
+function list(){
+ const query=$("search").value.trim().toLowerCase();
+ const order=$("sort").value;
+ const rows=studies.filter(r=>r.study.toLowerCase().includes(query)).sort((a,b)=>order==="hours"?b.worker_h-a.worker_h:order==="name"?a.study.localeCompare(b.study):b.last.localeCompare(a.last));
+ const max=Math.max(0,...rows.map(r=>r.worker_h));
+ $("count").textContent=rows.length+" of "+studies.length;
+ $("runs").replaceChildren();
+ for(const r of rows){
+  const b=el("button",null,"run");b.value=r.study;
+  b.append(el("span",r.study),el("span",small(r.worker_h)+" h"),bar(r.worker_h,max));
+  b.onclick=()=>pick(r);$("runs").append(b);
+ }
+ $("runs").scrollTop=0;pick(rows.find(r=>r.study===selected)||rows[0])
+}
+function render(recent){
+ const g=data.totals.at(recent?-2:-1);
+ $("all").setAttribute("aria-pressed",String(!recent));$("recent").setAttribute("aria-pressed",String(recent));
+ studies=data.studies.filter(r=>!recent||(r.source==="sweep"&&r.first>=data.start));
+ const names=new Set(studies.map(r=>r.study)),m=readMeter(data.hardware.filter(r=>names.has(r.study)));
+ $("hours").textContent=fmt(g.estimate_h,2);
+ $("recorded").textContent=fmt(g.worker_h,3)+" recorded + "+fmt(g.auxiliary_h,3)+" estimated";
+ $("attempts").textContent=fmt(g.attempts);
+ $("failures").textContent=fmt(g.failed)+" failed · "+fmt(sum(studies,r=>r.replayed))+" replays";
+ $("energy").textContent=m?m.energy:"—";$("coverage").textContent=m?"Measured across "+m.coverage:"No measured intervals";
+ $("busy").textContent=m?m.util:"—";$("powerMean").textContent=m?m.watts+" per card while sampled":"No measured intervals";
+ $("split").replaceChildren();$("phases").replaceChildren();
+ for(const [label,key,color] of [["Training","train_h","#006b62"],["Explicit eval","explicit_eval_h","#3972a1"],["Other trial time","other_trial_h","#9a7424"],["Replay","replay_h","#384448"],["Auxiliary","auxiliary_h","#ab4b2c"]]){
+  const segment=el("i");segment.style.width=(g.estimate_h?100*g[key]/g.estimate_h:0)+"%";segment.style.background=color;
+  const item=el("span"),dot=el("i");dot.style.background=color;item.append(dot,label+" ",el("b",small(g[key])+" h"));
+  $("split").append(segment);$("phases").append(item)
+ }
+ $("period").textContent=(recent?"From "+date(data.start)+". ":"")+"Last completed fit "+date(data.studies.map(r=>r.last).sort().at(-1))+". "+(m?"Power readings start "+date(data.hardware.filter(r=>names.has(r.study)).map(r=>r.first).sort()[0])+".":"");
+ $("devices").hidden=!data.hardware.length;list()
+}
+$("all").onclick=()=>render(false);
+$("recent").onclick=()=>render(true);
+$("search").oninput=list;
+$("sort").onchange=()=>{selected="";list()};
+render(false)
+</script>
+</body>
+</html>

@@ -20,6 +20,16 @@ On three simulated sensors behind an unobserved actuator, the timed feedback Tra
 
 [Try a request on any of the 32 draws](../results/sweeps/requests.html) in a browser. Move the target or select one of the six orders. The examples are the first problem in each draw. The bars use every problem and a uniform distribution over the span of its true readings. [Full comparison](sweeps.md#which-requests-benefit-from-better-ordering).
 
+## Predicting the wins
+
+Give an instrument a series of ordinary commands. Fit a filter to the recorded effects. Does the previous command matter more than the current one? Before training, we used the answer to [choose between feedback and SwiGLU](sweeps.md#can-we-tell-where-feedback-helps-before-training). The 18 new conditions included different mixtures of a measured sensor and its actuator as well as a chain of three lags.
+
+![Feedback choices and actual gains across 18 conditions](../results/sweeps/response_selection.png)
+
+Of the 256 cases flagged, 249 met our criterion for a meaningful win. But the filter missed another 192. Always choosing feedback beat it on 30 of the 32 training draws. We have a useful clue to where gains are likely and a failed policy for choosing an architecture. A more direct test worked. On both Lag and Valve, resetting the unobserved actuator at each switch sharply diminished the benefit while preserving the first response from rest.
+
+The choice of output also matters. On a chain of three lags, two-stage recurrence lost to SwiGLU when predicting the first stage but reduced error by 77% on the third. When predicting the difference of the last two it beat timed feedback, timed GRU and timed affine on both long-interval error and growth from ordinary intervals.
+
 ## A single correction after measurements
 
 Two springs can reach the same position after the same last command, one moving up and the other moving down. To keep the spring near its current position, a model has to decide whether to raise or lower the setting. We gave the earlier Transformers eight readings from the simulator and asked them to predict each outcome after one long command. None had been trained on this decision.
@@ -27,6 +37,38 @@ Two springs can reach the same position after the same last command, one moving 
 ![Opposite corrective moves and how often each model picked the wrong one](../results/sweeps/history_choice.png)
 
 On this [matched test](sweeps.md#can-history-tell-us-which-way-to-move), feedback cut wrong choices from 10.07% to 2.25%. It won against ordinary SwiGLU on all 32 draws. Swapping only the recurrent state between paired histories at prediction time more than doubled the normalized forecast error. A timed GRU was competitive and the fitted equation solved every case. This use of history can coexist with poor planning across several commands. The two tests differ in how much the model observes, how long it has to predict and the choices available.
+
+### Revisit the last wait
+
+The result [repeated on unpaired histories](sweeps.md#when-the-last-wait-is-unusually-long) with ordinary durations. Feedback made 2.47% mistakes versus 9.72% for SwiGLU. We could not establish that this advantage shrinks as long waits accumulate. We did find a way to improve the corrective choice after eight long waits. Revisit only the last one as two halves. Supply a forecast of the midpoint and retain the true measurement at the end.
+
+![Changing the history with no new sensor reading](../results/sweeps/splice_paths.png)
+
+In a [fresh test of 8,192 cases](sweeps.md#how-does-the-midpoint-reach-the-prediction), feedback errors fell from 7.71% to 3.28%. Substituting only the revised recurrent state brought them to 4.47%. Changing only the attention context brought them to 6.30%. The direct comparison fell short of establishing which path contributes more. Timed GRU also benefited, reaching 2.64%. Averaging the two endpoint readings gave feedback 5.58% with no additional forecast call. Updating the recurrent cell twice on the unchanged input did not help the choice. The improvement was also present for an ordinary final wait.
+
+### A decision that requires the deadline
+
+For a spring away from the command limits, the best way to hold position depends only on the direction of travel across the tested waits. That means one can solve this version without knowing the deadline. Instead offer fixed commands −.5 and .5 and vary the target. We can calculate exactly how well a policy can do if it always picks the same command at both deadlines, even if it knows all four true outcomes.
+
+![Deadline choices on four sensors and three histories](../results/sweeps/horizon_choices.png)
+
+In this [secondary analysis](sweeps.md#does-the-choice-actually-need-the-deadline), timed affine and two-stage Transformers beat both limits in 12 of 12 conditions. Timed feedback and timed GRU did so in 11. SwiGLU did so in three, all with ordinary histories. Each history condition uses the same physical systems and weights. A fitted equation also passed all twelve. A simple linear scaling of the true short-time response passed none. The largest failures came when the model was asked for a *short* prediction after a run of long commands.
+
+### When the sampling interval goes back to normal
+
+A higher command must give a higher final reading on all eighteen new conditions. The model predicts each reading separately. When the sensor measures the third lag, ordinary SwiGLU reversed the sign on .78% of ordinary queries after ordinary waits. After eight long waits that rose to **72.12%**. Feedback reversed 3 of 4,096, two-stage 14 and timed GRU 15. On the original three sensors, error also rose, but the [full prediction failed](sweeps.md#when-a-short-wait-follows-a-long-history). It required a consistent rate above 10%.
+
+![Wrong signs and mistakes with a variable goal](../results/sweeps/sign_return.png)
+
+Sorting the two forecasts by their known order fixes all the sign mistakes. It leaves the harder task of choosing a command for a particular goal. On the third lag after eight long waits, two-stage beat the best fixed choice at the two deadlines. Feedback did so after revisiting just the last prior command as two halves. Timed GRU also did.
+
+### Predicting a reversal
+
+Two items agree now. After a short wait one will read higher. Will it still do so after a longer wait? Across [two matched pairs](sweeps.md#when-will-two-items-reverse-order) with identical true short readings, exactly one must switch. A model needs information from earlier commands to tell which. The primary test, measuring just the third lag, failed for all neural methods.
+
+![Timing errors split by the kind of decision](../results/sweeps/deadlines_rank.png)
+
+For a sensor averaging the first and third lags, timed feedback missed 2.05% of long choices. Timed GRU missed 28.94% and timed affine 28.17%, mostly on opposite kinds of cases. Both comparisons passed before and after correcting for short-interval error. The result against ordinary SwiGLU was inconclusive. Two shorter calls almost erased the timed GRU gap, and fitted filters solved every case. The way the pairs are constructed matters, so we designed a [test that changes history while preserving the physical state](detour_transfer.md).
 
 ## Earlier evidence
 

@@ -11,6 +11,7 @@ import lzma
 import math
 from pathlib import Path
 import re
+from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -132,6 +133,14 @@ def study_times(source, study, trials, proofs, devices=None):
     models = []
     for label, jobs in sorted(groups.items()):
         m = times(jobs)
+        params = [int(r["params"]) for r in jobs if r.get("params") not in ("", None)]
+        ops = [
+            int(r["forward_flops"])
+            for r in jobs
+            if r.get("forward_flops") not in ("", None)
+        ]
+        latency = [number(r["ms"]) for r in jobs if r.get("ms") not in ("", None)]
+        check(all(x >= 0 for x in params + ops), "Negative cost")
         models.append(
             dict(
                 source=source,
@@ -147,6 +156,14 @@ def study_times(source, study, trials, proofs, devices=None):
                 tokens=m["tokens"],
                 tokens_per_train_s=m["tokens"] / m["train_s"] if m["train_s"] else "",
                 peak_mib=m["peak_mib"] or "",
+                params_n=len(params),
+                params_min=min(params, default=""),
+                params_max=max(params, default=""),
+                forward_flops_n=len(ops),
+                forward_flops_min=min(ops, default=""),
+                forward_flops_max=max(ops, default=""),
+                latency_n=len(latency),
+                median_forward_ms=median(latency) if latency else "",
             )
         )
     # Early studies could launch shard 0 on a different GPU or resume a shard.
@@ -541,9 +558,11 @@ def report():
     lines.extend(
         [
             "",
+            "[Explore the ledger offline](usage.html) to filter studies and compare model costs.",
+            "",
             f"Counting each worker from first attempt start to last attempt end, including gaps within a shard, gives {total['span_with_replays_h']:.3f} GPU-hours with replay. This alternative excludes the separate benchmark logs. Never add it to the totals above.",
             "",
-            f"[Model costs within each study](models.csv) cover {sum(r['tokens'] for r in models):,} reported training tokens. Replay and auxiliary time are separate. The model rows include failures and give training throughput and peak allocated memory where recorded.",
+            f"[Model costs within each study](models.csv) cover {sum(r['tokens'] for r in models):,} reported training tokens. Replay and auxiliary time are separate. The model rows include failures and give training throughput and peak allocated memory where recorded. Forwards have {sum(r['latency_n'] for r in models):,} trial medians and {sum(r['forward_flops_n'] for r in models):,} counts of supported operations on a single ordinary example.",
             "",
         ]
     )
@@ -589,6 +608,15 @@ def report():
         ]
     )
     (OUT / "README.md").write_text("\n".join(lines))
+    page = Path(__file__).with_name("usage_view.html").read_text()
+    check(page.count("%%LEDGER%%") == 1, "Invalid usage template")
+    data = dict(
+        start=SESSION, totals=groups, studies=raw, models=models, hardware=usage
+    )
+    payload = json.dumps(data, allow_nan=False, separators=(",", ":")).replace(
+        "<", "\\u003c"
+    )
+    (OUT / "usage.html").write_text(page.replace("%%LEDGER%%", payload))
     print(lines[2], lines[4])
 
 

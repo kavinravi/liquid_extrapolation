@@ -7,6 +7,8 @@ The [released evaluator](harness.md) is ready. This page covers the new studies 
 | Question | Jump to the evidence |
 | --- | --- |
 | Which systems benefit from the graft? | [32-draw forecast test](#which-delayed-readings-benefit-on-new-systems) · [Order selection](#better-forecasts-and-better-orders-can-come-apart) · [Try the six choices](../results/sweeps/requests.html) |
+| Does the decision require memory and time? | [Identical final readings](#can-history-tell-us-which-way-to-move) · [Replaying the last wait](#when-the-last-wait-is-unusually-long) · [State intervention](#how-does-the-midpoint-reach-the-prediction) · [Changing the deadline](#does-the-choice-actually-need-the-deadline) |
+| What did these experiments cost? | [GPU ledger](../results/telemetry/README.md) · [Interactive breakdown](../results/telemetry/usage.html) · [Matched model costs](#what-did-each-replacement-cost) |
 | Did the four-GPU sweep reproduce the original results? | [Eight-task screen](#the-first-240-fits-on-four-gpus) · [14 replacements](#fourteen-replacements-in-the-same-transformer) · [Block placement](#where-to-place-the-recurrence) |
 | Which part of the recurrent layer helps? | [Changing a GRU gate](#changing-one-gru-gate-closes-much-of-the-coarse-time-gap) · [Refinement and spacing](#more-steps-and-different-spacing-answer-different-questions) · [Two cascaded states](#hidden-states-within-a-time-step) |
 | Is the answer determined by training data? | [Discrete machines](boundary.md) · [Timing aliases](#when-training-cannot-identify-the-clock) · [Rounding and active measurements](#when-precision-of-the-data-sets-the-limit) |
@@ -1034,6 +1036,21 @@ Mean first-channel rollout RMSE, lower is better. Hidden gives the sensor. Visib
 
 Of 3,960 comparisons, 667 passed in the stated direction and 437 in reverse. This count includes correlated tests of severity, controls and interactions. For a within-task forecast difference we required successful ordinary checks, adjusted probability at most .05, a strict majority, a paired mean interval excluding zero in the same direction, .001 absolute change and 10% of the worse mean. The plotted filled points also require success on the change from ordinary duration. Bars show unadjusted intervals.
 
+### What did each replacement cost?
+
+Pool the two Schedule cohorts. Each row covers the same 320 fits and 188,743,680 training tokens. The six rows had identical forward matrix operation counts on each task (2.442–2.449 million per ordinary example). Parameter counts span 47,569–47,858. These similarities do not constrain the runtime of a Python loop, a parallel scan or a fused GRU.
+
+| Transformer sublayer | Mean training seconds per fit | Median forward ms | Peak MiB | Trial GPU-hours |
+|---|---:|---:|---:|---:|
+| SwiGLU | 1.660 | .304 | 82.9 | .169 |
+| GRU | 1.860 | .357 | 103.9 | .191 |
+| Timed affine | 3.842 | 1.173 | 81.5 | .390 |
+| Two-stage both | 4.217 | 1.307 | 82.9 | .433 |
+| Timed GRU | 5.866 | 1.889 | 81.5 | .593 |
+| Feedback | 5.885 | 1.729 | 81.5 | .591 |
+
+Forward time is the median of per-trial medians on one full ordinary example. The maximum allocation includes evaluation. Trial GPU-hours sum each attempt's full timer, including evaluation. The [compute ledger](../results/telemetry/usage.html) accounts separately for verification. The [raw trial tables for A](../results/sweeps/schedule_confirm_a/report/attempts.csv) and [B](../results/sweeps/schedule_confirm_b/report/attempts.csv) give the individual costs. Only supported forward operations enter the counts. The measured training time ratio of 3.54 between feedback and SwiGLU motivates the [additional training study](training_budget.md).
+
 ### Better forecasts and better orders can come apart
 
 After eight ordinary commands, the model had to put three predetermined command levels in the order that came closest to a target. It evaluated all six orders without further observations. Each of the six attainable readings served once as the target. No long-hold targets coincided. We measured absolute error divided by the attainable span, averaged first over 128 problems and all six requests. A tolerance hit was within 5% of that span. The [ordering rule](scheduling.md) uses no reward training.
@@ -1105,6 +1122,145 @@ Mean long-hold results. Percentages count strictly worse choices. The final two 
 * **What improved?** Error can be split into an error common to the two histories and an error in how far apart their outcomes are. On the three primary systems the common term decreased against SwiGLU, but the error in the difference was numerically larger in all three for feedback. None of the latter changes passed. Two-stage reduced the difference error on Exchange and Spring. Thus the swap reveals a reliance on recurrent memory even where separating the two histories more accurately does not explain the forecast advantage.
 
 On both cohorts the full predictions, swaps and scores replayed exactly in CPU double precision. All 32 draws qualified. The 4,944 tests include every model against the bounds and selected paired contrasts. There were 2,364 positive decisions and 736 in reverse. They share examples and trained weights.
+
+## When the last wait is unusually long
+
+[Protocol](pause_transfer.md) · [Means](../results/sweeps/pause_means.csv) · [All 20,700 tests](../results/sweeps/pause_contrasts.csv) · [First receipt](../results/sweeps/pause_a_receipt.json) · [Second receipt](../results/sweeps/pause_b_receipt.json) · [Fitted controls](../results/sweeps/pause_controls.csv)
+
+We asked whether the result on the paired spring histories would persist when we removed the matching constraint, changed the goal or changed how often measurements arrived. Use the same frozen Schedule fits on **128 new, unpaired histories per training draw**. Eight observed commands from rest, with the last zero, one or eight set to long durations, precede a single decision. Hold uses the same corrective commands as before. Zero uses fixed alternatives −.5 and .5 and aims for zero regardless of the final measurement. We predicted the outcomes of both commands at an ordinary and a long duration. Decisions count errors on each history once. Regret is distance from the target in excess of the best available action. All 1,496 combinations passed the eligibility check on all 32 draws.
+
+**The single correction repeated.** On Spring, Hold after eight ordinary commands, switching from SwiGLU to feedback cut the wrong choice rate from 9.72% to 2.47% at the long horizon. The paired reduction of 7.25 percentage points had a 95% interval of 5.03 to 9.47, with 31 wins and one tie. Ordinary mistakes fell from 1.32% to .46%. Subtracting the ordinary benefit left 6.40 points (4.13 to 8.66). Long regret fell from .00935 to .00052, leaving .00874 benefit after subtracting the ordinary gap. All four tests passed. They also passed on Zero, where long errors fell from 8.76% to 2.20%. The fitted equation made no mistakes. The feedback comparison did not establish the advantage over timed GRU or timed affine. Neither did the original four-test criterion pass against SwiGLU on any other sensor for either goal.
+
+| Spring, Hold after a long query | 0 long waits | 1 long wait | 8 long waits | 8, split last | 8, true midpoint |
+|---|---:|---:|---:|---:|---:|
+| SwiGLU | 9.72% | 6.86% | 13.01% | 12.13% | 14.79% |
+| GRU | 5.64% | 5.64% | 11.91% | 5.69% | 6.47% |
+| Timed GRU | 2.17% | 3.61% | 7.01% | 2.71% | 3.17% |
+| Timed affine | 4.39% | 5.13% | 7.54% | 3.54% | 4.17% |
+| Feedback | 2.47% | 2.81% | 8.06% | 3.61% | 3.91% |
+| Two-stage both | 2.78% | 7.47% | 7.81% | 3.42% | 4.00% |
+| Linear filters | 1.46% | 1.03% | 2.29% | 2.29% | 2.29% |
+| Equation | 0 | 0 | 0 | 0 | 0 |
+
+**Did repeated long waits reduce the advantage?** The required interactions failed. From zero to eight previous long waits, the reduction in wrong directions shrank by 2.29 points (−.20 to 4.79). The advantage in regret *grew* by .00176 in the mean. Neither shift passed. The long comparisons between feedback and SwiGLU alone also failed after eight long waits. Changing the past durations changes the true response. Even the ideal mean distance from the target grew from .0940 to .1444. With eight long waits, feedback had worse mean forecast RMSE than SwiGLU (.1616 vs .1424) while making fewer wrong choices in the mean.
+
+**Can we use the same readings more effectively?** Keep the eight long waits and their measurements fixed. Give the model the last wait in two equal pieces, with its own forecast as the reading at the midpoint. It still gets the true reading at the end. On Spring, Hold, feedback now missed 3.61% instead of 8.06%. Regret fell from .00756 to .00189. Every draw improved on both measures. The paired reduction in mistakes was 4.44 points (3.72 to 5.17). Timed GRU and two-stage both also passed both tests. No gain on both measures followed from replacing the forecast by the true midpoint on these three models. For SwiGLU it made both worse. Splitting the last wait uses another forward pass and changes the attention history.
+
+**How much does the latest measurement matter?** On Zero, the sensor reading is absent from both the goal and command levels. After eight long waits on Spring, using feedback's forecast in place of this measurement raised error from 3.93% to 8.45% and regret from .00321 to .01376. Both passed in favor of measuring the current position. All tests concern one decision at a time. Past commands are assigned externally.
+
+### How does the midpoint reach the prediction?
+
+[Substitution design](splice_transfer.md) · [All means](../results/sweeps/splice_means.csv) · [3,780 comparisons](../results/sweeps/splice_contrasts.csv) · [First receipt](../results/sweeps/splice_a_receipt.json) · [Second receipt](../results/sweeps/splice_b_receipt.json)
+
+![Paired changes after splitting the last wait and the controlled substitution study](../results/sweeps/splice_paths.png)
+
+Use the same weights on 256 **new** histories per draw. Only the Hold problem, with eight long waits before the decision. Split revisits the last wait as two half commands. The reading at their boundary comes from the model's prediction using earlier history alone. Measured retains the original single token. For a final-block recurrent sublayer, $z$ denotes the current residual after attention, $x$ its normalized form and $h$ the recurrent state before the query. Each model sees the original current reading. In State we use $(z,x)$ from Measured and $h$ from Split. In Context we use $(z,x)$ from Split and $h$ from Measured. The head then sees $z+F(x,h,t)$. The crossed representations may be unfamiliar to the network. Earlier attention can influence the recurrent state.
+
+| Spring, timed feedback | Wrong, ordinary | Wrong, long | Regret, long | Outcome RMSE, long |
+|---|---:|---:|---:|---:|
+| Measured | 10.53% | 7.71% | .00771 | .1621 |
+| Split | 3.19% | 3.28% | .00165 | .0680 |
+| State | 4.93% | 4.47% | .00259 | .0640 |
+| Context | 8.67% | 6.30% | .00567 | .1675 |
+| Two internal steps | 7.76% | 8.28% | .00841 | .1103 |
+| Linear midpoint | 5.99% | 5.58% | .00378 | .0605 |
+| Repeat old reading | 8.14% | 8.68% | .00914 | .1226 |
+
+* **Replication.** Splitting cut long mistakes by 4.43 points (3.77 to 5.10) and long regret by .00607 (.00421 to .00792). Again both improved in 32 of 32 draws. On an ordinary query after the same eight long waits, mistakes fell even further, by 7.35 points. This is evidence about encoding the *preceding* wait. It fails the test for a gain specific to lengthening the final query.
+* **Route.** With the original context, changing the state reduced long errors by 3.25 points (2.46 to 4.04). With the split context, it reduced them by 3.02 points (2.36 to 3.67). Both comparisons passed on both decision measures. State alone beat Context alone on regret. Its reduction of 1.83 points in errors was below the 2-point threshold and missed the Holm criterion (25 wins, 3 ties, adjusted probability .218). Thus the specified claim that one route dominates the other failed.
+* **Computation.** Halving the internal interval and using the same normalized input twice did reduce forecast RMSE. It did not reduce mistakes or regret. Instead use the mean of the start and end readings, which are already available, as the midpoint. This costs a prefix token and needs access to the recent history. It cut errors by 2.14 points (1.54 to 2.73, adjusted probability .0112) and regret by .00393. The predicted midpoint still beat this alternative on both measures. Repeating the start reading failed. The timed affine sublayer reproduced its original predictions to within $2\cdot10^{-12}$ when given two identical internal half steps, as required algebraically.
+* **Controls.** With one token and with Split respectively, long mistakes were 12.10% and 11.80% for SwiGLU, 6.65% and 2.64% for timed GRU, and 6.81% and 3.97% for timed affine. The split gain passed on both decision measures for both recurrent controls. On the other three simulated systems with timed feedback, the forecast RMSE gain from Split passed everywhere but the joint decision criterion passed nowhere. The model can rely on memory without its advantage requiring a particular parameterization of that memory.
+
+A long query can be easier to rank than a short query because the alternatives have more time to separate. Our comparisons of changes across durations preserve the command candidates and compare models within each problem. They cannot treat the absolute difficulty of the two queries as fixed.
+
+## Does the choice actually need the deadline?
+
+[Derivation](horizon.md) · [True choice changes](../results/sweeps/horizon_actions.csv) · [Scores](../results/sweeps/horizon_scores.csv) · [Means](../results/sweeps/horizon_means.csv) · [All 6,696 tests](../results/sweeps/horizon_contrasts.csv) · [Ordering diagnostic](../results/sweeps/horizon_order.csv)
+
+On Spring, the next position for a given command $u$ is $Ay+Bz+(1-A)u$, where $y$ is position and $z$ is velocity in scaled units. Both $B$ and $1-A$ are positive on the tested intervals. For symmetric commands about $y$, the optimal move toward $y$ therefore depends only on the sign of $z$. In 4,096 Pause cases with ordinary histories, 87 had clipped centers. Only eight had a change in the optimal command between deadlines and all eight involved clipping. The observed success at correcting a spring can partly reflect recovery of velocity.
+
+**A different test on the same forecasts.** Offer the fixed settings −.5 and .5. Aiming for zero changes the true answer on 616 of the 4,096 cases. Now vary the target continuously over [−1,1]. The model uses one forecast per setting at each of two equiprobable deadlines and picks the setting closer to the target. A policy forced to choose the same setting at both times, even with perfect knowledge of the outcomes, must make an error on at least one deadline whenever the correct setting changes. This region has probability $W$, half the distance between the two true midpoints clipped to the target range. The two error floors are $W$ for any error and $W/2$ for mean error. Integrate over the target analytically, including possible reversed forecast orders.
+
+![Probability of missing at least one decision and performance relative to both limits](../results/sweeps/horizon_choices.png)
+
+**The primary follow-up passed.** On Spring with an ordinary history, timed feedback made .87% mean errors and 1.72% errors on at least one question versus the limits of 2.98% and 5.96%. The paired reductions were 2.11 points (1.91 to 2.32) and 4.24 points (3.83 to 4.65). Both had 32 wins. Long mistakes fell from 3.27% for SwiGLU to 1.57% for feedback and the increase from short fell by 1.58 points. Both tests passed. Both models also beat the limits. Timed GRU reached 1.40% long error, timed affine 1.12% and two-stage .91%. The stronger comparison to the timed recurrent alternatives failed. On goals requiring a change the feedback model missed at least one decision in 11.98% of cases versus 20.39% for SwiGLU.
+
+**What generalizes?** Over the four systems and three history presentations, timed affine and two-stage in both blocks passed both limits on 12 of 12. Timed feedback, low-rank and timed GRU each passed 11. Fixed-clock feedback passed four, SwiGLU three and GRU two. The fitted equation passed all twelve. None of the eight methods scaling its own short-time displacement by the duration ratio passed both tests anywhere. Even scaling the exact short-time displacement passed nowhere. On the primary case, feedback's own scaling control gave 6.14% long error and 6.25% paired error. The direct forecasts passed against this comparison on long, average and paired errors.
+
+These twelve are correlated conditions on the same weights. They compare each method with a limit. Requiring also a win over SwiGLU on long errors and the increase from ordinary left just three conditions for two-stage and one for feedback. With eight long waits in the history, the largest failures for SwiGLU came when the next wait was **ordinary**. For example on Lag it missed 32.82% of ordinary and 2.78% of long queries. Subtracting its ordinary error gives a negative change despite large absolute errors.
+
+### How much did getting the direction wrong cost?
+
+All four systems respond more to the higher command, but many forecasts reversed that order. After seeing this we [sorted the two predictions](../scripts/horizon_order.py) to give every model that information. This fixes the direction and leaves the predicted midpoint unchanged. We checked the raw and sorted risks independently using only the true and forecast midpoints and the order of the forecasts. No new significance tests. The table concerns eight previous long waits and the original unsplit history.
+
+| System | SwiGLU reversed on short | Reversed on long | Paired error | After sorting | Fixed-choice floor | Timed affine | Two-stage |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Lag | 31.93% | 0 | 34.60% | 4.16% | 3.04% | 1.38% | 1.54% |
+| Valve | 30.59% | 0 | 33.14% | 4.02% | 3.01% | 1.39% | 1.57% |
+| Exchange | 23.02% | 0 | 25.07% | 2.86% | 2.40% | 1.10% | 1.23% |
+| Spring | 19.41% | 0 | 25.66% | 8.34% | 8.50% | 5.40% | 4.30% |
+
+Sorting eliminated most of the error on the relaxing systems, but the mean paired loss still exceeded the floor there. On Spring, the sorted paired error fell just below its floor. The mean of both errors was still 4.56% versus the limit of 4.25%. The [new-law test](inversion.md) fixes a prediction about reversal on fresh input histories before inspecting any Chain forecast scores.
+
+## Can we tell where feedback helps before training?
+
+[Protocol](response_rule.md) · [Algebra and check](response_identity.md) · [Predictions](../results/sweeps/response_predictions.csv) · [Every decision](../results/sweeps/response_decisions.csv) · [Counts](../results/sweeps/response_confusion.csv) · [All 4,185 contrasts](../results/sweeps/response_contrasts.csv)
+
+For each new system we have ordinary measurements of the effects of independent commands. How much more does the same command matter a step later? Fit a filter on the first 2,048 training paths. Choose feedback if the next effect exceeds 1.25 times the immediate positive effect and the filter has no substantial negative tail. All 768 decisions were saved in advance. Every network in the new 4,608-fit study passed the ordinary check. One draw includes multiple tasks, and the unit for inference is one of 32 paired training draws. The count of correct decisions is descriptive.
+
+![Which feedback gains did the rule find?](../results/sweeps/response_selection.png)
+
+The rule gives a precise but incomplete description. In the six original Schedule conditions it found 96 wins in 96 selections and missed 12. On the 18 new conditions it found **249 wins in 256 selections** and missed **192**. A win required at least 10% and .001 improvement in long-interval RMSE and at least .001 after subtracting the ordinary-interval advantage. On the 85% sensors the mean ratio was just 1.21. That alone accounts for 60 misses. At the difference of stages two and three the long-run response to a constant setting is zero. The rule missed 29 more wins there.
+
+| Geometric mean of long-interval RMSE | Rule | SwiGLU | Feedback | Timed GRU | Timed affine | Two-stage |
+|---|---:|---:|---:|---:|---:|---:|
+| Schedule, six conditions | .04436 | .06720 | .05021 | .05455 | .05394 | .04256 |
+| Chain, all eighteen | .05072 | .07459 | .04456 | .04774 | .04959 | .04034 |
+| Twelve Lag and Valve variants | .04593 | .07453 | .03886 | .04308 | .04656 | .04005 |
+| Six new three-stage conditions | .06186 | .07473 | .05859 | .05864 | .05625 | .04092 |
+
+**The proposed selection policy failed.** It improved on both constant choices in the first row. On Chain always choosing feedback beat the rule on 30 draws, with an adjusted probability of .00071. Two stages in both blocks beat the rule on all 32 draws of the new three-stage system. Training all eight choices and selecting by ordinary rollout error gave .04281 on Chain. On this panel a practitioner with those resources can improve on the cheap selector.
+
+**The memory prediction held.** In Lag and Valve, resetting the unobserved actuator to the measured reading at every switch preserves the immediate response to a new command from equilibrium. This removes some dependence on earlier commands. The advantage of feedback over ordinary SwiGLU shrank by .0571 [.0347, .0795] and .0790 [.0274, .1306] in long-interval RMSE. Subtracting ordinary performance first gave .0485 [.0260, .0710] and .0707 [.0190, .1225]. All four tests passed, with two-sided adjusted probabilities ≤ .0068. Intervals are paired 95% Student intervals before correction. The analogous comparison with a half reset did not pass. A complete reset also affects correlations in the trajectories.
+
+The third-order law feeds the command through three identical lags. Asking for the first coordinate favored ordinary SwiGLU over two-stage, .0257 to .0605. Asking for the third reversed this comparison, .1615 to .0374. The latter also beat feedback and timed GRU, while its advantage over timed affine did not pass. Asking for the **difference** of the last two gave .0309 for two-stage, .0936 for ordinary SwiGLU, .0513 for feedback, .0449 for timed GRU and .0492 for timed affine. All four two-stage comparisons passed on both long error and growth in error. Changing what a sensor reports can change which sublayer works well, even within a single physical law.
+
+## When will two items reverse order?
+
+[Matched deadlines](deadlines_transfer.md) · [Every mean](../results/sweeps/deadlines_means.csv) · [All 8,880 contrasts](../results/sweeps/deadlines_contrasts.csv)
+
+Two devices with different command histories give identical readings now. Which will read higher after the next wait? Present two versions of the problem with the same future command and identical true readings at the short deadline. In one the answer changes by the long deadline. In the other it stays the same. Any policy using only those common inputs makes 50% mistakes on the balanced long question even if it gets both true short readings. We asked each model for a single forecast per item at each deadline, using the observed history. Ties cost half a mistake. No model saw the other history or the correct short readings.
+
+![Errors on stable and reversing cases across all eight neural predictors and two fitted controls](../results/sweeps/deadlines_rank.png)
+
+**The primary result was negative.** With just the third stage observed, no Transformer passed the five-part decision rule. For example, the two-stage method averaged 13.0% wrong, but it missed 24.6% of reversals against 1.3% of stable cases. It could not clear every corrected comparison over the 32 training draws. With the difference of the last two stages observed, timed affine, feedback and two-stage all cleared the rule. Fitted filters solved all three problems with distinct last commands.
+
+**The mixture of fast and slow readings is different.** On the mean of the first and third stages, feedback was the only neural model passing all five checks. Its long ranking was wrong on 3.00% of reversals and 1.10% of stable pairs. Timed GRU had trouble with reversals (57.8%), timed affine with stable pairs (55.9%). Feedback's overall 2.05% was lower by 26.89 points [20.99, 32.79] and 26.12 points [19.72, 32.53] respectively. Both comparisons passed on long error and the increase over short, as did those against fixed-clock feedback and two-stage. Ordinary SwiGLU averaged 23.10% wrong. Feedback won 24 draws against it, lost seven and tied once. Neither that comparison nor the change from short passed. The result is secondary. Two ordinary-sized updates also brought timed GRU to about 1.4% wrong.
+
+The ranking and the size of the difference tell different stories. Feedback's error on the size of the gap was 1.25 times the RMS true gap, worse in the mean than predicting a tie. When the last historical command was shared, the same model made 41.1% ranking errors on this sensor. However, the mean absolute gap dropped from .0141 to about .0027. Also, in the original construction the sign of the last command difference alone predicts every short ranking on this sensor, and its magnitude is informative about whether a reversal is coming. The model sees one history at a time. A shortcut may still affect its forecast. The experiment separates which inputs suffice for the query, leaving open exactly how a network solves it.
+
+## When a short wait follows a long history
+
+[Prediction and thresholds](inversion.md) · [Means](../results/sweeps/inversion_means.csv) · [5,320 decisions](../results/sweeps/inversion_contrasts.csv) · [First 16 draws](../results/sweeps/inversion_a_scores.csv) · [Second 16 draws](../results/sweeps/inversion_b_scores.csv)
+
+For the same past measurements and one more wait, which command produces a higher reading, −.5 or +.5? All eighteen systems in Chain have a strictly positive response to this change. A rule that always answers +.5 is perfect here. We are testing whether the forecasts of models trained to predict the actual readings respect a physical constraint. Both command forecasts use the true previous readings. The simulations were checked independently for strict positivity. Ties count as violations.
+
+![When an ordinary question causes a sign error](../results/sweeps/sign_return.png)
+
+On the **third stage of the new cascade**, SwiGLU forecasts reversed the command effect in 2,954 of 4,096 cases (72.12%) when the query was back in the training range after eight long waits. With a long query after the same past, this fell to 7.86%. With only one previous long wait, ordinary questions already yielded 33.96% violations. When all durations were ordinary the figure was .78%.
+
+The average physical change on the short query was +.0400. The ordinary Transformer predicted −.0135, with no ties. Feedback made three reversals, two-stage fourteen and timed GRU fifteen. All 32 training draws favored feedback. The gap of 72.05 percentage points had an unadjusted paired 95% interval of 62.16 to 81.93 points and Holm probability .00000248. Even the lowest per-draw SwiGLU violation rate was 11.72%. This was a secondary reading.
+
+| Short query after eight long waits | SwiGLU | SwiGLU, split the last wait | Feedback | Timed GRU | Timed affine | Two-stage |
+|---|---:|---:|---:|---:|---:|---:|
+| Lag, pure sensor | 22.75% | 4.74% | 0% | 0% | 0% | 0% |
+| Valve, pure sensor | 22.39% | 5.42% | 0% | 0% | .05% | 0% |
+| Second stage | 11.72% | 1.17% | 0% | 0% | 0% | 0% |
+| Third stage | 72.12% | 56.18% | .07% | .37% | 8.54% | .34% |
+
+**The original replication rule failed.** In the first three rows, SwiGLU violated the sign more often than with an ordinary history or a long query, and more often than the four recurrent methods. All six comparisons passed in each row. But their SwiGLU violation rates exceeded 10% in only 19, 19 and 13 of 32 draws. None cleared the corrected test against .10. The split reduced violations in each row. It uses a model estimate of the last midpoint and retains the actual end reading. Reset eliminated the violations entirely on Lag, Valve and Second. The effect of lengthening the past also fell on all three. With 5% of the actuator mixed into the reading, the observed rates on Lag and Valve were just .44% and .88%.
+
+**The sign does not solve target selection.** Ask instead which setting brings the reading closer to a target drawn uniformly from [−1, 1]. On Third, the best policy committed to the same choice at both deadlines gets at least one wrong 3.59% of the time. SwiGLU missed 72.95%. Sorting its forecasts by the known direction of response brought it to 5.10%, still above this limit in the mean. Feedback and timed GRU had 5.19% and 4.43% raw errors. Two-stage reached 2.21%, beating both the paired and average limits on this reading. With only the last previous wait split into two, timed feedback, timed GRU and low-rank feedback each beat both limits across **all 18** readings. The readings share training draws and related mechanisms. We cannot treat them as 18 independent applications.
 
 ## Can the simulator result predict a recorded response?
 

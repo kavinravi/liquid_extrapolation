@@ -265,6 +265,72 @@ Keep each attention history in place and swap the incoming recurrent states acro
 #caption[New histories on existing fits. See notes/history_transfer.md for matching weights, the state swap and 4,944 comparisons corrected together.]
 
 #pagebreak()
+#panel[Revisiting a gap  /  Frozen weights][Which part of the history helps?]
+
+The correction result repeated on fresh, unpaired Spring histories. After eight ordinary commands, the feedback Transformer missed 2.47% of long corrections versus 9.72% for SwiGLU. Its reductions in mistakes and avoidable loss both passed before and after accounting for ordinary query performance. We could not establish that the advantage shrinks as previous waits become longer.
+
+== Revisit the last wait before making a correction
+
+Now let all eight previous commands last 0.56 to 0.64 time units each. The final one lasted twice as long as a familiar input. Present it in two equal halves. Use the model itself to predict the midpoint reading from the earlier commands and the first half. Retain the true measurement at the end. No additional observation is needed. Across 32 draws this cut wrong choices on the next long command from 8.06% to 3.61%. The test on the right below repeats this intervention on fresh histories.
+
+#graph("splice_paths", "Each of 32 draws improved after the last wait was divided in two. On new histories error fell from 7.71% to 3.28%. Changing only the recurrent state reached 4.47%, changing only the query context 6.30%.")
+#caption[The head sees $z+F(x,h,t)$ with $z$ the residual after attention, $x$ its normalized form, $t$ the duration and $h$ the incoming recurrent state. Exchange $h$ or $(z,x)$ between the original and revised histories of the same problem. Earlier attention can influence $h$.]
+
+== What can explain the improvement?
+
+Changing the incoming state alone cut errors by 3.25 points with the original context and 3.02 points with the revised context. Both passed. State alone beat context alone on avoidable loss but fell short on the error criterion (1.83 points, adjusted probability .218). We cannot conclude that one path dominates.
+
+Simply applying the internal update twice with the same input reduced forecast RMSE from 0.162 to 0.110 but failed to improve the decision. Averaging the two available endpoint readings as a midpoint cut mistakes to 5.58%, at the cost of one extra token. A predicted midpoint was better still. Timed GRU also benefited, reaching 2.64%.
+
+#note[*Which gap matters?* With the same long history and an ordinary final query, the predicted midpoint reduced feedback mistakes from 10.53% to 3.19%. The larger reduction here points to the representation of the preceding gap. It undermines an explanation specific to the length of the final command.]
+
+#caption[Notes on sampling and thresholds in notes/pause_transfer.md and notes/splice_transfer.md. The two follow-ups have separate families of 20,700 and 3,780 tests. Intervals are unadjusted.]
+
+#pagebreak()
+#panel[Changing the target  /  Secondary analysis][Does the decision require a clock?]
+
+For a spring, write the next position as $A y + B z + (1-A) u$. Across both tested durations, $B$ and $1-A$ are positive. With symmetric settings around the current position $y$ and target $y$, the right move depends only on the sign of velocity. After eight ordinary commands only 8 of 4,096 problems had different short and long answers. All eight involved clipping the settings.
+
+== A test that forces a change of answer
+
+Instead offer the fixed settings $-0.5$ and $0.5$ and draw a target uniformly from $[-1,1]$. Choose whichever setting gives the closer predicted outcome. At each deadline the higher command always produces the higher true reading. The optimal choice changes at the midpoint of those two outcomes. Let $c_0,c_1$ be the midpoints for each deadline, clipped to the target range.
+
+#note[*The best fixed choice.* The fraction of targets requiring two different answers is $W = abs(c_1-c_0) slash 2$. Any policy committed to a single answer for both deadlines misses at least one question with probability at least $W$. Its mean error is at least $W slash 2$. Both bounds are attainable by consulting the true short answer twice.]
+
+#graph("horizon_choices", "Four sensors crossed with three histories. Timed affine, two-stage and a fitted equation beat both error bounds in all twelve conditions. Timed feedback and timed GRU passed eleven. SwiGLU passed three, all after ordinary histories.")
+#caption[Integrate over the target exactly. Each history condition reuses the same networks. The rightmost column scales the true short displacement by the ratio of durations. See notes/horizon.md for the 6,696 comparisons.]
+
+After ordinary histories on Spring, feedback missed at least one decision in 1.72% of cases, SwiGLU in 3.52% and two-stage in 1.11%. All three beat both limits. The largest failures came when asking for a short prediction after eight long waits. On Lag, SwiGLU then reversed the order of the two command effects on 31.93% of questions. Giving it the correct order cut its paired mistakes from 34.60% to 4.16%, still above the 3.04% limit.
+
+#pagebreak()
+#panel[Prospective prediction  /  768 choices][Can we recognize a good use case?]
+
+Fit a linear filter to 2,048 ordinary training paths. Its first coefficients estimate what a command contributes to the next reading ($h_0$) and the one after ($h_1$). Choose feedback when $h_0>0$, $h_1>1.25h_0$ and no negative coefficient exceeds a tenth of the peak in magnitude. Choose SwiGLU otherwise. We saved the choices before seeing the corresponding neural results.
+
+#graph("response_selection", "Of 576 choices, the rule predicted 256 wins for feedback. It found 249, made seven false alarms and missed 192 wins. Two-stage had the lowest mean in five of six three-stage conditions.")
+#caption[Win against SwiGLU requires 10% and .001 lower RMSE at long intervals and .001 lower growth from ordinary intervals. Each study has 32 paired training draws. All 4,608 new fits passed ordinary validation. See notes/response_rule.md for the 4,185 tests.]
+
+*High precision, limited reach.* On the six original sensor conditions the rule found 96 of 108 wins with no false alarm. Its geometric mean long error of .0444 beat both fixed choices. On the new panel above, applying feedback throughout beat the rule on 30 of 32 draws, .0446 versus .0507. The proposed selection policy failed.
+
+#note[*A stronger result comes from the intervention.* Reset the hidden actuator to the measured level at each switch. This retains the first response from equilibrium. Feedback's advantage over SwiGLU shrank by .057 on Lag and .079 on Valve. Subtracting the ordinary advantage first gave .048 and .071. All four tests passed. A partial reset gave no clear difference.]
+
+The bottom six rows use a chain of three identical lags. A change in readout reversed the result for two-stage recurrence. It lost to SwiGLU on the first stage and won on the third. On the difference of the last two stages it also beat feedback, timed GRU and timed affine, both on long error and its increase from ordinary intervals.
+
+#pagebreak()
+#panel[Matched rankings  /  Frozen weights][What can be inferred from the past?]
+
+Let $x$ follow the command, $y$ follow $x$, and $z$ follow $y$ at the same rate $k$. Compare two items on the same instrument. The items display identical readings after different histories. Ask which will read higher at a later deadline. Construct a second such pair with the same present reading, future command, times and both exact short readings. Only one pair switches order by the long deadline. A rule limited to those common facts must miss half the long questions.
+
+With any of the three measurements $z$, $(x+z)/2$ and $y-z$, the difference between readings under the same command takes the form $exp(-k t)(a+b t+c t^2)$. Choose $a=0$ and solve for the other coefficients so that both pairs share the same initial slope sign and short difference but have different positive roots. Realize these states using eight commands within the training range.
+
+#graph("deadlines_rank", "Third stage, average and difference measurements. On Average, feedback missed 2.05% of long choices. Timed GRU missed 28.94% and timed affine 28.17%. The primary test on Third failed for all neural methods.")
+#caption[Each method must beat .5 on the short question and on four long measures, the balanced error, both subgroup errors and the probability of missing either pair. The family includes 8,880 comparisons. See notes/deadlines_transfer.md.]
+
+*No neural method passed the primary test on the third stage.* On the average of the first and third stages only feedback passed among the neural methods. It beat timed GRU and timed affine on long error and the increase over short. Neither comparison with ordinary SwiGLU passed. Two short calls brought timed GRU to 1.4% mistakes. Fitted filters made none in a single call.
+
+The feedback model ranked items well despite a gap error 1.25 times the RMS true difference. With the last historical command shared, mistakes rose to 41.1%. Mean absolute separation also fell from .0141 to .0027. The result depends on the construction.
+
+#pagebreak()
 #panel[Interpretation and sources][What the evidence can support]
 
 == Distinguishing related claims
