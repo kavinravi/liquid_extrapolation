@@ -91,7 +91,7 @@ python -m scripts.detour_contrasts
 python -m scripts.rest_contrasts
 python -m scripts.array_contrasts
 python -m scripts.voltage_contrasts
-python -c 'from scripts.gap_contrasts import selection; selection()'
+python -m scripts.gap_contrasts
 python -m scripts.commission_contrasts
 python -m scripts.erlang_contrasts
 python -m scripts.commission_inputs
@@ -109,10 +109,15 @@ python -m scripts.sector_contrasts
 python -m scripts.spin_contrasts
 python -m scripts.slot_contrasts
 python -m scripts.arrival_contrasts
+python -m scripts.bits_contrasts --compact
 python -m scripts.sensing_contrasts
 python -m scripts.blend_contrasts
 python -m scripts.wiring_contrasts --compact
+python -m scripts.mixture_contrasts --compact
 python -m scripts.flux_summary --compact
+python -m scripts.field_summary --compact
+python -m scripts.field_effects --compact
+python -m scripts.flux_anchor --compact
 python -m scripts.wiring_tolerance
 python -m scripts.wiring_view
 python -m scripts.device_view

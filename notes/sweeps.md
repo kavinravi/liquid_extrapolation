@@ -1875,6 +1875,68 @@ With Fixed SwiGLU the advantage over Fixed MLP went from 2.77 mV to **23.01 mV**
 
 All 720 models given full histories passed the ordinary validation gate. Only three of 144 fits hiding earlier voltages passed. The all-seeds requirement excludes these comparisons from positive claims. Of 4,662 decisions, 319 passed across metrics and directions. The 24 paired seeds quantify fitting variation on these recordings. They cannot establish accuracy on a population of future devices. We have evidence for a difference between encoders under unfamiliar commands, with no specific liquid advantage or demonstrated health or control application.
 
+## Can a model trained on individual devices use just their difference?
+
+Imagine the recorder discards both voltage traces and keeps only their difference. Given the past difference and the planned current pulses, which device's voltage will change more? We constructed this question digitally from [Gasper et al.'s measurements](gap_data.md). We paired separate recordings with the same nominal commands. The devices need never have been connected. Each pair appeared in both orders. A history-blind rule gets half the directions wrong.
+
+We trained on **single** devices with no absolute voltage. Each fit saw 12 historical values and predicted changes at four future times. We evaluated 24 training seeds on 24 held-out devices, each paired with its successor within type. Both the device order and the command schedules were fixed in advance. The main new test, Rapid, used [1,297 previously unscored traces](gap_data.md) with different sampling. Ordinary and Novel reused the earlier PsRP 1 and 2 recordings. The [decision rule](gap_confirmation.md) accounts for 9,312 comparisons, variation over draws, effect size and sensitivity to leaving out devices or whole types.
+
+**The readout mattered more than the choice of recurrent unit.** On Rapid, a Transformer with liquid feedback in its last feedforward sublayer forecast a single device to 33.00 mV. Given both histories separately, we could subtract its two forecasts for a 45.80 mV error on the difference. Give it just the difference and the error rose to **220.77 mV**, with 49.6% of directions wrong. Even forcing antisymmetry by calling it twice and taking half the difference of its outputs gave 147.13 mV and 77.4% wrong. Predicting no change gave 70.24 mV.
+
+The [Ridge readout](gap_calibration.md) learns sixteen responses to the commands, then fits their coefficients to the observed history by regularized linear regression. The Transformer can respond nonlinearly to commands. For a fixed command sequence its forecast is linear in the readings. The separate and combined forecasts must agree in exact arithmetic. With liquid feedback they both scored 48.21 mV on Rapid, with 11.3% wrong. The advantage over direct prediction passed both tests for all three schedules, including after enforcing antisymmetry. **All nine Ridge methods** beat persistence by over a quarter with fewer than 35% wrong on each schedule. All 768 fits replayed exactly. Only the blind control failed validation.
+
+| Method | Ordinary mV | Wrong | Novel mV | Wrong | Rapid mV | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| No change | 102.57 | 50.0% | 104.00 | 50.0% | 70.24 | 50.0% |
+| Linear control | 51.09 | 16.0% | 61.91 | 19.3% | 50.27 | 11.6% |
+| Ridge, SwiGLU | 52.79 | 19.5% | 68.77 | 21.2% | 49.81 | 12.9% |
+| Ridge, power GRU | 47.63 | 16.3% | 60.34 | 17.3% | 48.57 | 10.1% |
+| Ridge, affine | 47.42 | 16.5% | 60.75 | 17.7% | 48.88 | 10.4% |
+| Ridge, liquid feedback | 46.99 | 16.7% | 60.17 | 18.0% | 48.21 | 11.3% |
+
+**Only Novel** gave a joint gain over Ridge SwiGLU. The liquid graft reduced RMSE by 8.60 mV (paired 95% interval 7.22 to 9.98, 24 of 24 draws and 22 of 24 pairs, Holm .0011). It reduced wrong directions by 3.25 percentage points (2.44 to 4.06, 23 draws and all 24 pairs, Holm .0104). These are intervals over training randomness on the same recordings. On Ordinary the mean error dropped in every draw, yet only six device pairs improved. On Rapid the RMSE change was uncertain. Power GRU and the affine graft also passed both tests on Novel. No neural method cleared both thresholds against the selected linear control on any schedule. On Rapid the waveform-specific Mirror scored 48.70 mV with just 8.2% wrong. The evidence supports transfer of a measurement rule. A special role for liquid feedback remains open.
+
+[All methods](../results/sweeps/gap_means.csv) · [Every comparison](../results/sweeps/gap_contrasts.csv) · [First twelve seeds](../results/sweeps/gap_a/fits.csv) · [Second twelve](../results/sweeps/gap_b/fits.csv)
+
+![On Rapid, direct prediction lost to persistence and Ridge recovered. On familiar commands all training draws favored liquid feedback but only six pairs did.](../results/sweeps/difference_forecasts.png)
+
+Three pairs of type B modules accounted for 78.3% of the total Novel RMSE reduction. Excluding them left 2.13 mV and 3.48 percentage points of improvement. On Ordinary the same exclusion changed a 5.80 mV gain to a 3.48 mV loss. On Rapid, 22 pairs improved but the gain appeared in only 13 training draws. Repeating training and changing the device answer different questions.
+
+## How far does the ability to combine measurements extend?
+
+The [mixture test](mixtures.md) lets an instrument return any fixed signed combination of the 24 histories. Draw a schedule and window uniformly, then draw one matching trace independently per device. The matrix of expected squared errors is determined by the means and variances for each device. A generalized eigenvalue calculation gives the **worst relative RMSE** over every possible set of coefficients, without enumerating sets or sampling partners. A value above one means there is at least one combination on which the model loses to predicting zero. This weighting differs from the paired study above.
+
+| Method | Ordinary worst | Novel worst | Rapid worst | Rapid worst pair | Rapid average signal |
+|---|---:|---:|---:|---:|---:|
+| Linear control | .884 | 1.085 | 1.549 | 1.157 | .184 |
+| Project, SwiGLU | 1.038 | .944 | 1.682 | 1.149 | .259 |
+| Ridge, SwiGLU | 1.024 | 1.409 | 1.526 | 1.054 | .194 |
+| Ridge, liquid | 1.606 | 1.278 | 1.468 | 1.062 | .168 |
+| Ridge, two stages in both blocks | 1.679 | 1.280 | 1.512 | 1.107 | .169 |
+
+The preselected two-stage Transformer on Rapid was accurate for the device average. Its worst risk exceeded one in **all 24 draws**, as did every trained linear readout's worst risk on Rapid. There was no reliable worst-case gain against Ridge SwiGLU. A counterexample to uniform improvement need not be the same across draws.
+
+On Novel, the ordinary Transformer with the simpler Project readout had relative RMSE below one even in its worst direction for **every** draw (.933 to .974). Its mean minimum improvement in normalized squared error was .108 (95% interval .101 to .115, Holm .00070). Its mean 5.56% worst-case RMSE gain fell short of the separate 10% requirement. Ridge with feedback improved the typical signal here, but every fit failed the uniform test. Linearity guarantees superposition. Accuracy still depends on which signals add and which cancel.
+
+[All five risks](../results/sweeps/mixture_means.csv) · [5,859 comparisons](../results/sweeps/mixture_contrasts.csv) · [Per-seed scores](../results/sweeps/mixture_scores.csv)
+
+## Is it worth knowing the question before recording one bit?
+
+Ask which of two signals will change more between two specified future times. The recorder can report the sign of one difference between two earlier readings of the relative signal. We tested the [simulation-trained models](bits_transfer.md) with frozen weights on the three measured voltage panels and on [two recorded water levels](tank_transfer.md). Each question starts again with the same history. No answers accumulate.
+
+**Bit** is the smallest error possible with one arbitrary bit chosen before knowing the question, even allowing knowledge of the future. **Adaptive** is the best single comparison of two historical readings chosen after learning the question. It gets to optimize the choice and the prediction sign on the very cases being scored, for each known pair and schedule. **Response** uses the command and a fixed bank of six features. The last column uses a two-stage Transformer in both blocks. Each cell gives the mistake rate followed by the fraction of the absolute change lost to wrong answers, in percent. The two oracles optimize each risk separately.
+
+| Signals | Bit | Adaptive | Response | Two stages |
+|---|---:|---:|---:|---:|
+| Rapid | 12.89 / 3.26 | 8.05 / 2.40 | 10.33 / 3.39 | 16.31 / 7.23 |
+| Ordinary | 12.13 / 2.12 | 10.08 / 3.35 | 17.50 / 6.40 | 25.22 / 13.03 |
+| Novel | 11.14 / 4.15 | 11.82 / 6.70 | 19.32 / 13.10 | 33.30 / 27.04 |
+| Water | 1.36 / .07 | 1.36 / .07 | 11.06 / 9.10 | 3.47 / 1.66 |
+
+Only Rapid leaves room to beat Bit on **both** measures with this kind of comparison. There the numerical Response method came close, beating the error bound while missing the weighted bound. No frozen network passed both tests. On Novel even the ideal comparison loses to the ideal advance bit on both measures. This is a finite result about the allowed messages on these records. A different type of historical query or a new instrument could change it.
+
+[All estimates](../results/sweeps/bits_means.csv) · [10,752 comparisons](../results/sweeps/bits_contrasts.csv) · [Per-draw scores](../results/sweeps/bits_scores.csv)
+
 ## Does a forecast survive when the same path is split into smaller steps?
 
 In the [MagNet pilot](flux_pilot.md) we ask about a real magnetic core on a specified input. A trace gives nine past measurements of flux density $B$ and field strength $H$. We know the next 16 values of $B$. How well can the model forecast $H$ when readings are spaced four times farther apart than in training? A second test looks at 74 traces where $B$ returns to its starting value, moving the same way at nearly the same speed. We ask whether $H$ ends higher or lower. Repeating the last $H$ gives 9.08 A/m RMSE on the 120 ordinary traces and ties at every return.
@@ -1897,6 +1959,41 @@ The [calibration controls](flux_contact.md) use a Transformer once to initialize
 The ordering changed on Fast. The linear ramp's path RMSE was 30% below the bank's, yet its return decisions were worse. We cannot infer a general neural advantage on this small development set. We have separately reserved [four other materials](flux_groups.md) for testing whether the trajectory and decision gains travel together.
 
 [Lower rate](../results/sweeps/flux_pilot_low/means.csv) · [Higher rate](../results/sweeps/flux_pilot_high/means.csv) · [Numerical forecasts](../results/sweeps/flux_pilot_controls.csv) · [Direction controls](../results/sweeps/flux_pilot_rules.csv)
+
+## Does feedback help most at large starting flux?
+
+On the development material 3C92 we gave a Transformer two new ways to use time. Each past segment has attention weight proportional to the time for which it contributes to an exponential average. Keys and values depend on the local velocity and the available measurements. Queries still depend on everything observed so far. A recurrent feedforward sublayer can also advance its state by the exact solution for that velocity. The [calculation](fieldpath.md) applies to a straight segment, with no new measurement in its interior. It covers the ordinary feedforward layer too.
+
+All 256 development fits passed validation and matched 8,683,520 saved predictions on replay. In Dense training with 3C92, adding three interpolated points per segment moved the ordinary path Transformer's forecast by about .000004 A/m RMS. Its index-weighted twin moved by 1.41 A/m. The latter actually improved after insertion. Accuracy and invariance answer different questions.
+
+| 3C92 method | Dense RMSE | Dense sign error | Fast RMSE | Fast sign error |
+|---|---:|---:|---:|---:|
+| Original Transformer, SwiGLU | 4.055 | 51.0% | 3.947 | 42.6% |
+| Path Transformer, SwiGLU | 2.169 | 42.2% | 4.301 | 48.6% |
+| Same, two stages in the last block | 1.954 | 36.8% | 4.417 | 48.6% |
+| Same, two stages in both blocks | 1.947 | 41.9% | 4.525 | 46.6% |
+| Positive state feedback, last block | 2.309 | 50.7% | 4.872 | 42.2% |
+| Positive with residual calibration | 2.356 | 38.9% | 3.681 | 43.6% |
+| SwiGLU with residual calibration | 2.134 | 30.7% | 3.716 | 47.6% |
+
+RMSE is the trajectory error in A/m. Sign error is on the 74 returns. All numbers are four-draw means. We fixed [24 neural methods and 12 controls](flux_confirmation.md) and [all comparison rules](flux_decisions.md) before opening the four reserved response files. The models fit each material separately. The experiment asks whether the *ranking* transfers.
+
+### The fixed numerical prediction failed
+
+The same feedback rule can run as a bank of twelve fixed states. A least-squares fit estimates response coefficients. [On the development material](field_profiles.md) a positive sign reduced error from 5.589 to 3.662 A/m versus zero feedback, holding the target and local convergence rate fixed. This came from a screen of 192 settings. We fixed the primary leak at 32 ticks, the penalty at .0001 and the feedback magnitude at .85. We predicted a reduction of at least 10% across four additional materials when training at high frequencies and forecasting low frequencies.
+
+| Fast training | Positive RMSE in A/m | vs zero | vs negative | vs Bank | Wrong on return |
+|---|---:|---:|---:|---:|---:|
+| 3C95 | 2.741 | +2.08% | +9.63% | +10.95% | 30.4% |
+| FEC007 | 1.410 | +1.21% | −5.28% | −4.69% | 26.3% |
+| FEC014 | 8.424 | +2.23% | +2.11% | +2.71% | 32.8% |
+| T37 | .822 | +4.55% | +11.57% | +5.79% | 36.7% |
+
+Positive means a reduction in error. **All four improved over zero, by just 2.52% on average.** The mean was 2.9% on separate waveform groups. The advantage over Dense training was only .9 percentage points, with 3C95 going the other way. None of the twelve leak and penalty settings cleared the transfer rule. The preselected model lost to negative feedback and Bank on FEC007.
+
+On 3C92, a [screen of seventeen predictors](flux_anchor.md) suggested that starting at a larger absolute flux density would flag the cases helped by feedback. We fixed the threshold at .1 T. On the four other materials under Fast training, the reduction in error was **2.4 percentage points smaller** above that threshold. The fraction of waveforms helped was 11.3 points lower. Two materials went each way on both outcomes. Neither dropping related waveforms nor splitting at each material's median supported this rule.
+
+[Development grid](../results/sweeps/flux_field/means.csv) · [Numerical variants](../results/sweeps/flux_profiles.csv) · [150 comparisons](../results/sweeps/flux_profile_effects.csv) · [Starting measurement](../results/sweeps/flux_anchor_effects.csv)
 
 ## Where to place the recurrence
 

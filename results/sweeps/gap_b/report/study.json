@@ -1,0 +1,344 @@
+{
+  "identity": "d782b09cd066aed78a41a2da20d3b9952f7587931dd45d44cae6e8631d41dc74",
+  "config": {
+    "eval_size": 20760,
+    "eval_batch": 512,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "plants/__init__.py",
+      "retime/__init__.py",
+      "grafts/__init__.py",
+      "hybrids/cells.py",
+      "dynamics/clock.py",
+      "notes/pulse_data.md",
+      "notes/pulse_calibration.md",
+      "contexts/__init__.py",
+      "contexts/__main__.py",
+      "basisfit/__init__.py",
+      "notes/context_basis.md",
+      "notes/gap_data.md",
+      "notes/gap_calibration.md",
+      "notes/gap_confirmation.md",
+      "notes/gap_controls.md",
+      "scripts/gap_contrasts.py",
+      "scripts/gap_controls.py",
+      "scripts/voltage_contrasts.py",
+      "scripts/voltage_controls.py"
+    ],
+    "tasks": [
+      "gap_transfer"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "gru"
+        }
+      },
+      "power": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          }
+        }
+      },
+      "affine": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "affine"
+        }
+      },
+      "liquid": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "liquid"
+        }
+      },
+      "liquid_const": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "liquid_const"
+        }
+      },
+      "two_stage_both": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          }
+        }
+      },
+      "blind_liquid": {
+        "factory": "contexts:Prompt",
+        "kwargs": {
+          "spec": "liquid",
+          "blind": true
+        }
+      },
+      "fixed_swiglu": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "swiglu",
+          "rule": "fixed"
+        }
+      },
+      "fixed_liquid": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "liquid",
+          "rule": "fixed"
+        }
+      },
+      "fixed_gru": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "gru",
+          "rule": "fixed"
+        }
+      },
+      "fixed_affine": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "affine",
+          "rule": "fixed"
+        }
+      },
+      "fixed_two_stage_both": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "rule": "fixed"
+        }
+      },
+      "fixed_mlp": {
+        "factory": "voltages.response:Response",
+        "kwargs": {
+          "spec": "mlp",
+          "rule": "fixed"
+        }
+      },
+      "project_swiglu": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "swiglu",
+          "rule": "project"
+        }
+      },
+      "project_gru": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "gru",
+          "rule": "project"
+        }
+      },
+      "project_power": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          },
+          "rule": "project"
+        }
+      },
+      "project_affine": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "affine",
+          "rule": "project"
+        }
+      },
+      "project_liquid": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "liquid",
+          "rule": "project"
+        }
+      },
+      "project_liquid_const": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "liquid_const",
+          "rule": "project"
+        }
+      },
+      "project_two_stage_both": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "rule": "project"
+        }
+      },
+      "project_standalone_gru": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "standalone_gru",
+          "rule": "project"
+        }
+      },
+      "project_standalone_liquid": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "standalone_liquid",
+          "rule": "project"
+        }
+      },
+      "ridge_swiglu": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "swiglu",
+          "rule": "ridge"
+        }
+      },
+      "ridge_gru": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "gru",
+          "rule": "ridge"
+        }
+      },
+      "ridge_power": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          },
+          "rule": "ridge"
+        }
+      },
+      "ridge_affine": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "affine",
+          "rule": "ridge"
+        }
+      },
+      "ridge_liquid": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "liquid",
+          "rule": "ridge"
+        }
+      },
+      "ridge_liquid_const": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "liquid_const",
+          "rule": "ridge"
+        }
+      },
+      "ridge_two_stage_both": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "rule": "ridge"
+        }
+      },
+      "ridge_standalone_gru": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "standalone_gru",
+          "rule": "ridge"
+        }
+      },
+      "ridge_standalone_liquid": {
+        "factory": "differentials.models:Trace",
+        "kwargs": {
+          "spec": "standalone_liquid",
+          "rule": "ridge"
+        }
+      }
+    },
+    "seeds": [
+      87091,
+      87092,
+      87093,
+      87094,
+      87095,
+      87096,
+      87097,
+      87098,
+      87099,
+      87100,
+      87101,
+      87102
+    ],
+    "training": {
+      "width": 48,
+      "steps": 1536,
+      "warmup": 96,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 384,
+      "sha256": "8d394c77f1b0a8dbf18001edd3e6e907551a25df30d13acb638e6066755a7d86"
+    },
+    "attempts.csv": {
+      "rows": 384,
+      "sha256": "8d394c77f1b0a8dbf18001edd3e6e907551a25df30d13acb638e6066755a7d86"
+    },
+    "metrics.csv": {
+      "rows": 186240,
+      "sha256": "afb8ff306bb8d203a13dacc79aee6672021b227bbe5bd5ffe29f9a5e2d8eb2af"
+    },
+    "summary.csv": {
+      "rows": 32,
+      "sha256": "f4fea360676bf02badcc742237612363931e52092985ac78c3f5dd4bec1133e6"
+    },
+    "paired.csv": {
+      "rows": 31,
+      "sha256": "77eef5817f144c8da5c9fe652fba1c8a10f9c7d233a891039e009b71240cb1a2"
+    },
+    "pairs.csv": {
+      "rows": 372,
+      "sha256": "c469187d854703000b02f143b81d13a5a9e049558e3d001eb96092d13f714192"
+    },
+    "curves.csv": {
+      "rows": 224,
+      "sha256": "51fd3fdff08cb01f3d257c86e243e9074a513f2b3d5196f1bdc644656796c380"
+    }
+  }
+}

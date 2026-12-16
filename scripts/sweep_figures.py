@@ -11984,6 +11984,68 @@ def pulse_encoders():
     )
 
 
+def difference_forecasts():
+    means = {r["model"]: r for r in read(OUT / "gap_means.csv") if r["grid"] == "rapid"}
+    pairs = {
+        r["grid"]: r
+        for r in read(OUT / "gap_contrasts.csv")
+        if (r["model"], r["control"], r["metric"])
+        == ("ridge_swiglu", "ridge_liquid", "rmse")
+    }
+    fig = page(
+        "What if the recorder saves only the difference?",
+        "All networks trained on individual devices. The paired test hides both original traces and gives the model their difference in either order.",
+        h=6.25,
+    )
+    ax = fig.add_axes([0.172, 0.215, 0.276, 0.445])
+    ax.set_title("Rapid  /  error in mV", loc="left", pad=18, fontsize=14)
+    bars = [
+        ("Direct", "liquid", "rmse", WARM),
+        ("Two calls", "liquid", "odd", WARM),
+        ("No change", "persist", "rmse", MUTED),
+        ("Ridge", "ridge_liquid", "rmse", ACCENT),
+        ("Separate*", "liquid", "separate", INK),
+    ]
+    for j, (_, m, k, c) in enumerate(bars):
+        v = float(means[m][k])
+        ax.barh(j, v, height=0.45, color=c)
+        ax.text(v + 6, j, f"{v:.1f}", va="center", color=c, weight="bold")
+    ax.set_yticks(range(len(bars)), [l for l, *_ in bars])
+    ax.set(ylim=(4.55, -0.55), xlim=(0, 265), xticks=[0, 50, 100, 150, 200, 250])
+    ax.set_axisbelow(True)
+    ax.grid(axis="x", color=RULE)
+    ax.tick_params(pad=6)
+    fig.text(
+        0.051,
+        0.107,
+        "*Separate gives the direct model both histories.",
+        fontsize=10,
+        color=MUTED,
+    )
+    ax = fig.add_axes([0.637, 0.215, 0.288, 0.445])
+    ax.set_title("When did the graft help Ridge?", loc="left", pad=18, fontsize=14)
+    for j, k in enumerate(("ordinary", "novel", "rapid")):
+        r = pairs[k]
+        counts = [int(r["n"]) - int(r["wins"]) - int(r["ties"]), int(r["negative"])]
+        assert int(r["qualified"]) == 24 and int(r["n"]) == 24
+        for i, (v, off) in enumerate(zip(counts, [-0.145, 0.145])):
+            c = INK if i == 0 else ACCENT
+            ax.barh(j + off, v, height=0.19, color=c)
+            ax.text(v + 0.65, j + off, str(v), va="center", weight="bold", color=c)
+    ax.set(ylim=(2.52, -0.52), xlim=(0, 27), xticks=[0, 6, 12, 18, 24])
+    ax.set_yticks(range(3), ["Familiar", "Unfamiliar", "Rapid"])
+    ax.tick_params(pad=6)
+    ax.set_axisbelow(True)
+    ax.grid(axis="x", color=RULE)
+    fig.text(0.55, 0.107, "Training draws won", color=INK, fontsize=10, weight="bold")
+    fig.text(0.725, 0.107, "Device pairs won", color=ACCENT, fontsize=10, weight="bold")
+    finish(
+        fig,
+        "difference_forecasts.png",
+        "Gasper et al.  •  Liquid feedback in the last feedforward layer. Wins count lower RMSE vs ordinary SwiGLU, each out of 24. Pairs share devices.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -11993,6 +12055,7 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    difference_forecasts()
     pulse_encoders()
     ratio_winner()
     joint_choices()

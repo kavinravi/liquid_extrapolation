@@ -1,0 +1,309 @@
+{
+  "identity": "a2cd18d0f85d0c5a9366c832d06a0b04ae992ce0b67d136277d83dacac562cec",
+  "config": {
+    "eval_size": 256,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "retime/__init__.py",
+      "dwell/__init__.py",
+      "basisfit/__init__.py",
+      "cascade/integral.py",
+      "contexts/__init__.py",
+      "plants/__init__.py",
+      "notes/flux_pilot.md",
+      "notes/fieldpath.md",
+      "scripts/flux_split.py",
+      "tests/test_fieldpath.py",
+      "flux/__init__.py",
+      "flux/__main__.py",
+      "flux/cells.py",
+      "flux/data.py",
+      "flux/sensor.py"
+    ],
+    "tasks": [
+      "flux_dense_3c92",
+      "flux_fast_3c92"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "swiglu",
+          "rule": "direct"
+        }
+      },
+      "positive": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "positive",
+          "rule": "direct"
+        }
+      },
+      "opposed": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "opposed",
+          "rule": "direct"
+        }
+      },
+      "linear": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "linear",
+          "rule": "direct"
+        }
+      },
+      "static": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "static",
+          "rule": "direct"
+        }
+      },
+      "frozen": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "frozen",
+          "rule": "direct"
+        }
+      },
+      "warp": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "warp",
+          "rule": "direct"
+        }
+      },
+      "lag": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "lag",
+          "rule": "direct"
+        }
+      },
+      "affine": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "affine",
+          "rule": "direct"
+        }
+      },
+      "positive_both": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "positive",
+          "rule": "direct",
+          "both": true
+        }
+      },
+      "linear_both": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "linear",
+          "rule": "direct",
+          "both": true
+        }
+      },
+      "warp_both": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "warp",
+          "rule": "direct",
+          "both": true
+        }
+      },
+      "lag_both": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "lag",
+          "rule": "direct",
+          "both": true
+        }
+      },
+      "ridge_swiglu": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "swiglu",
+          "rule": "ridge"
+        }
+      },
+      "ridge_positive": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "positive",
+          "rule": "ridge"
+        }
+      },
+      "ridge_opposed": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "opposed",
+          "rule": "ridge"
+        }
+      },
+      "ridge_linear": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "linear",
+          "rule": "ridge"
+        }
+      },
+      "ridge_static": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "static",
+          "rule": "ridge"
+        }
+      },
+      "ridge_frozen": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "frozen",
+          "rule": "ridge"
+        }
+      },
+      "ridge_warp": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "warp",
+          "rule": "ridge"
+        }
+      },
+      "ridge_lag": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "lag",
+          "rule": "ridge"
+        }
+      },
+      "ridge_affine": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "affine",
+          "rule": "ridge"
+        }
+      },
+      "ridge_positive_both": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "positive",
+          "rule": "ridge",
+          "both": true
+        }
+      },
+      "ridge_linear_both": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "linear",
+          "rule": "ridge",
+          "both": true
+        }
+      },
+      "ridge_warp_both": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "warp",
+          "rule": "ridge",
+          "both": true
+        }
+      },
+      "ridge_lag_both": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "lag",
+          "rule": "ridge",
+          "both": true
+        }
+      },
+      "index_swiglu": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "swiglu",
+          "attention": "index"
+        }
+      },
+      "index_positive": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "positive",
+          "attention": "index"
+        }
+      },
+      "context_swiglu": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "swiglu",
+          "attention": "context"
+        }
+      },
+      "context_positive": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "positive",
+          "attention": "context"
+        }
+      },
+      "blind_swiglu": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "swiglu",
+          "blind": true
+        }
+      },
+      "blind_positive": {
+        "factory": "fieldpath:Forecast",
+        "kwargs": {
+          "cell": "positive",
+          "blind": true
+        }
+      }
+    },
+    "seeds": [
+      131167,
+      131168,
+      131169,
+      131170
+    ],
+    "training": {
+      "width": 32,
+      "steps": 1024,
+      "warmup": 64,
+      "batch_size": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 256,
+      "sha256": "26be41633781d27726f9a7d4b0fee1d6a608bea675ff8cbed92ea09e761f8daa"
+    },
+    "attempts.csv": {
+      "rows": 256,
+      "sha256": "26be41633781d27726f9a7d4b0fee1d6a608bea675ff8cbed92ea09e761f8daa"
+    },
+    "metrics.csv": {
+      "rows": 13824,
+      "sha256": "b9c71f19341d092737818a37bf0f2e31a82a1c16eab12f0dc138dd84d9825c60"
+    },
+    "summary.csv": {
+      "rows": 64,
+      "sha256": "65fd1e055ff04096c31e9a8c83d8872c1be3a9657f0bee943ab931a5642e2ce5"
+    },
+    "paired.csv": {
+      "rows": 62,
+      "sha256": "61156c1bedf248fbb47b1aee488e0995b62388c88665de2058dab46babb7ba86"
+    },
+    "pairs.csv": {
+      "rows": 248,
+      "sha256": "15316b2ca3d0f8d5dee1934b6e0570ea2f1dba742922596ec7e62f718c39babc"
+    },
+    "curves.csv": {
+      "rows": 576,
+      "sha256": "84cb6b1612b4d8c92c349272c9207bb28a54d34e4f0f4f86d045ac8a44b90e89"
+    }
+  }
+}

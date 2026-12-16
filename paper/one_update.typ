@@ -604,6 +604,24 @@ Ordinary SwiGLU worked well. Direct liquid reduced the mean from 53.98 to 53.02 
 Refitting the coefficients by regularized least squares gave 57.58 mV on unfamiliar pulses. The Transformer beat this reference by 8.12 mV but had a larger increase from familiar pulses. These rankings concern forecasting error alone. The study tested neither a diagnosis nor a control decision.
 
 #pagebreak()
+#panel[External check  /  Changes of measurement][Which voltage will change more?]
+
+Train on individual devices as before, removing the absolute voltage. Pair held-out recordings within each type under matching nominal commands. Forecast changes in the difference from the difference history alone. Test both orders. The pairings are digital. Only the 1,297 Rapid pulse traces are new here.
+
+*What the measurement preserves.* The Ridge model uses its Transformer to predict sixteen features of the current schedule. It fits their weights to the twelve readings by regularized least squares. Although the features can be nonlinear in commands, the forecast is linear in measurements. It must give the same answer as forecasting separately and subtracting. This identity says nothing about error on the individual devices.
+
+#graph("difference_forecasts", "On Rapid the direct Transformer lost to persistence. Across three schedules liquid feedback had different success rates over device pairs and training draws.")
+#caption[Left, direct and Ridge models share the liquid architecture. Two calls takes the odd part of the direct forecast. Right, both models use Ridge. Draws average the pairs. Pairs average the draws. A single device participates in two pairs. See notes/gap_confirmation.md.]
+
+On Rapid the direct model’s errors in direction rose from 49.6% to 77.4% when forced to reverse sign on swapping the devices. Ridge with liquid feedback got 11.3% wrong and a simple numerical rule using the shape of the pulse got 8.2% wrong.
+
+== Where the graft helped
+
+On unfamiliar PsRP 2 schedules, liquid feedback lowered Ridge error from 68.77 to *60.17 mV* (paired 95% improvement interval 7.22–9.98) and mistakes from 21.24% to *17.99%* (2.44–4.06 percentage points). Both passed correction over 9,312 comparisons. Removing the three module pairs left a gain of 2.13 mV. Power GRU and affine grafts also passed. No neural model cleared both thresholds against the selected linear control on any schedule.
+
+Accuracy depends on the measurement. We also evaluated every fixed signed combination of the 24 devices under independent selection of matching traces. On PsRP 2 the worst RMSE relative to predicting zero averaged 1.278 with Ridge and liquid feedback. Each fitted model had a losing combination. See notes/mixtures.md.
+
+#pagebreak()
 #panel[Interpretation and sources][What the evidence can support]
 
 == Distinguishing related claims
