@@ -90,6 +90,7 @@ def tasks(first):
             "response": "responses",
             "retro": "retrofits",
             "settle": "settling",
+            "span": "spans",
             "cohort": "cohorts",
             "regrid": "regrid",
             "share": "shares",
@@ -217,6 +218,8 @@ def study(folder, raw=False):
         first = config["tasks"][0]
         if any(v.get("factory") == "retrofits:Graft" for v in config["models"].values()):
             first = "retro_" + first
+        if any(v.get("factory") == "spans:Span" for v in config["models"].values()):
+            first = "span_" + first
         with (
             TemporaryDirectory() as tmp,
             tasks(first),

@@ -405,6 +405,44 @@ We also recovered both first-block states algebraically. Using both as keys and 
 When base rates also changed, the frozen correction still lowered error. It no longer cleared the bound on the three delayed simulations. Training both feedforward layers with two stages cleared it on all three. The original weights were reused across tests. These results are conditional on the new panel of simulated devices.
 
 #pagebreak()
+#panel[After training  /  24 paired draws][Can a Transformer teach its own correction?]
+
+Freeze the 48,496 parameters of a Transformer that learned from ordinary calibration data. Give it two copies of a command with half the duration each. Use its sixteen output features at each second endpoint to teach two small parallel branches inside the feedforward residuals. The student gets one token per command.
+
+The 2,392 new feedback parameters start with a zero output projection. Train them on 12,288 sequences with random command durations from 0.35 to 0.48. No sensor outputs enter this phase. During ordinary holds of at most 0.325 the branch adds zero. The first long test, from 0.56 to 0.64, lies beyond the supervised and imitation ranges.
+
+#graph("teaching", "At two short intervals the new branches and a clock change cross the calibration bound in all three delayed systems. At four a model trained with two stages still crosses it. At eight only the repeated two-stage baseline does so among these methods.")
+#caption[Each law uses 256 new pairs of simulated devices. The same 24 training draws occur in all four laws. Each of the last two rows uses the two-stage model trained from the start. The last row spends multiple updates per command.]
+
+== What the teacher could pass on
+
+At two pieces, the feedback branch cut error by 41%, 37% and 38%. It crossed the bound in all 72 delayed comparisons, up from zero. Direct already cleared the bound in 23 of 24 trials. The GRU and linear corrections each matched feedback within 0.010 mean RMSE on each law. Changing the clock alone had lower mean error in all four.
+
+On the delayed systems, adding feedback to the clock change cut disagreement with the repeated teacher by 68% at two pieces. Only nine of 72 forecasts improved in RMSE. At four pieces the feedback branch on the original clock still reduced error by 17–22% but missed every calibration bound.
+
+#caption[See notes/retro_confirm.md for 12,452 paired tests and 32 simultaneous equivalence intervals. Only the later 24 draws enter these estimates. The profiles of the original networks on other examples were known.]
+
+#pagebreak()
+#panel[After training  /  24 paired draws][The input clock and the state clock]
+
+The two-stage Transformer sees the interval twice. Duration is one of the input features. It also sets how far both recurrent layers advance. Which use breaks a forecast at eight times the ordinary duration?
+
+For a hold of 2.24 to 2.56 time units, divide the duration in the embedding by eight. The input now lies between 0.28 and 0.32, inside the training range. Leave the full duration in the recurrent updates. Attention still treats each hold as one token. The 12 calibration readings, all original weights and the readout stay fixed.
+
+#graph("long_clocks", "Shortening only the embedding cut mean delayed error from .237 to .084. Its four simultaneous differences from actual repetition fall inside the tolerance of .010.")
+#caption[The comparisons use the same 256 simulated pairs per law as the adaptation tests. The first bar also changes attention to span eight positions. The four point estimates on the right compare mean error across draws. Negative values favor explicit repetition.]
+
+== A change in accuracy and a change in capability
+
+At eight pieces the original model beat the limit for ignoring calibration in zero of 72 delayed comparisons. With only the embedding changed it passed all 72. The same crossing occurred on Direct. At four pieces, the original already passed. At two, the edit hurt on 68 of 72 delayed comparisons. The useful intervention depends on length.
+
+With both input and attention changed at eight pieces, two stages achieved 0.078 mean RMSE against 0.322 for the feedback replacement. All four edits of the two-stage model met the 0.010 tolerance against repetition on each law. The change to the embedding alone sufficed. This comparison concerns accuracy. The operations and inference time can differ.
+
+#note[Untrained filters with a known limiting response and noise variance averaged 0.053. They beat the decay correction in every delayed comparison. The limiting response is extra information about the device.]
+
+#caption[See notes/hold_confirm.md for 31,640 paired tests and 48 simultaneous intervals. The other three edits adjust attention, then optionally reweight the first-stage response or evaluate its intermediate states.]
+
+#pagebreak()
 #panel[Calibration  /  32 paired training draws][Can a forecaster pick a command order?]
 
 Train a single model on four kinds of simulated device. It learns from 65,536 episodes of ordinary commands, with no action labels, rewards, goals or device names. After twelve noisy observations of a device, forecast six orders of three commands from rest. Choose the order with the final prediction closest to a goal. The goals range from −.25 to .25. All three commands last .56 to .64 each, above the training maximum of .325.

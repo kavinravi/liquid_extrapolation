@@ -12493,6 +12493,152 @@ def gain_probe():
     )
 
 
+def teaching():
+    from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+
+    data = {(r["task"][6:], r["model"]): r for r in read(OUT / "retro_means.csv")}
+    methods = {
+        "ridge_swiglu": "Original Transformer",
+        "raw_liquid": "Feedback branch",
+        "raw_gru": "GRU branch",
+        "raw_linear": "Linear branch",
+        "end": "Clock only",
+        "end_liquid": "Clock + feedback",
+        "ridge_two_stage_both": "Train two stages",
+        "repeat": "Repeat two stages",
+    }
+    systems = ("exchange", "valve", "lag")
+
+    def ratio(t, m, g, copies):
+        use = "ridge_two_stage_both" if m == "repeat" else m
+        r = data[t, use]
+        assert r["passed"] == r["n"] == "24"
+        key = copies if m == "repeat" else g
+        return float(r[key + "_rmse"]) / float(r[g + "_floor"])
+
+    fig = page(
+        "How far does learning from repeated commands transfer?",
+        "Forecast error relative to the limit for ignoring measurements. Values below 1 show that calibration helped.",
+        h=6.65,
+    )
+    cmap = LinearSegmentedColormap.from_list(
+        "measurement", ["#065851", "#9bdfcf", "#f5f8f7", "#fce2c9", "#db804b"]
+    )
+    scale = TwoSlopeNorm(vmin=-2.1, vcenter=0, vmax=2.5)
+    for j, (g, copies) in enumerate(
+        [("longer", "equal"), ("four", "repeat_four"), ("eight", "repeat_eight")]
+    ):
+        ax = fig.add_axes([0.228 + 0.253 * j, 0.16, 0.23, 0.497])
+        arr = np.array([[ratio(t, m, g, copies) for t in systems] for m in methods])
+        ax.imshow(np.log2(arr), aspect="auto", cmap=cmap, norm=scale)
+        ax.set_title(f"{2 ** (j + 1)} short intervals", pad=13, loc="left", fontsize=14)
+        ax.set_yticks(
+            range(len(methods)),
+            list(methods.values()) if not j else [""] * len(methods),
+        )
+        ax.set_xticks(range(3), [t.title() for t in systems])
+        ax.xaxis.tick_top()
+        ax.tick_params(pad=6)
+        for (i, k), z in np.ndenumerate(arr):
+            ax.text(
+                k,
+                i,
+                f"{z:.2f}",
+                ha="center",
+                va="center",
+                weight="bold" if z < 1 else "normal",
+                color="white" if z < 0.34 else INK,
+            )
+        ax.axhline(5.5, color="white", lw=4)
+        ax.axhline(6.5, color="white", lw=3)
+    finish(
+        fig,
+        "teaching.png",
+        "Each cell averages 24 training draws on one simulation panel. Only the bottom row uses one model input per short interval.",
+    )
+
+
+def long_clocks():
+    data = {(r["task"][6:], r["model"]): r for r in read(OUT / "hold_means.csv")}
+    systems = ["exchange", "valve", "lag"]
+    base = "ridge_two_stage_both"
+
+    def value(key, grid="eight_rmse"):
+        return np.mean([float(data[t, key][grid]) for t in systems])
+
+    def branch(method):
+        return value("two_stage_both_" + method)
+
+    scores = [
+        ("Both clocks short", branch("short")),
+        ("Unchanged", value(base)),
+        ("Attention only", branch("mass")),
+        ("Embedding only", branch("duration")),
+        ("Embedding + attention", branch("end")),
+        ("Plus decay correction", branch("decay")),
+        ("Eight actual updates", value(base, "repeat_eight_rmse")),
+    ]
+    fig = page(
+        "Two clocks in the same trained Transformer",
+        "On eightfold holds, shortening the duration seen by the embedding cut error. Shortening the state update too raised it.",
+        h=6.55,
+    )
+    ax = fig.add_axes([0.207, 0.185, 0.313, 0.482])
+    ax.set_title("Mean error on delayed systems", loc="left", pad=16, fontsize=14)
+    x = np.array([z for _, z in scores])
+    y = np.arange(len(x))
+    ax.barh(y, x, color=[WARM, INK, INK, ACCENT, ACCENT, ACCENT, MUTED], height=0.57)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 0.505)
+    ax.set_yticks(y, [s for s, _ in scores])
+    ax.tick_params(pad=7)
+    ax.set_xticks([0, 0.1, 0.2, 0.3, 0.4, 0.5])
+    ax.set_axisbelow(True)
+    ax.grid(axis="x", color=RULE)
+    for j, v in enumerate(x):
+        ax.text(
+            v + 0.011,
+            j,
+            f"{v:.3f}",
+            va="center",
+            color=INK,
+            weight="bold" if j == 3 else "normal",
+        )
+    rows = read(OUT / "hold_equivalence.csv")
+    right = fig.add_axes([0.664, 0.185, 0.298, 0.482])
+    right.set_title(
+        "Eight updates minus embedding only", loc="left", pad=16, fontsize=14
+    )
+    right.axvspan(-0.01, 0.01, color="#e6f3ef")
+    right.axvline(0, color=MUTED, lw=1.3)
+    for n in (-0.01, 0.01):
+        right.axvline(n, color=ACCENT, lw=1.6)
+    for i, t in enumerate(systems + ["direct"]):
+        matches = [
+            r
+            for r in rows
+            if r["metric"] == "eight_rmse"
+            and r["task"] == "blend_" + t
+            and r["model"] == "two_stage_both_duration"
+        ]
+        assert len(matches) == 1 and matches[0]["equivalent"] == "1"
+        l, r, v = [float(matches[0][q]) for q in ("low", "high", "benefit")]
+        right.plot([l, r], [i, i], lw=3, color=ACCENT, solid_capstyle="round")
+        right.scatter([v], [i], s=66, color=INK, zorder=3, edgecolor="white")
+    right.set_yticks(range(4), [s.title() for s in systems + ["direct"]])
+    right.set_ylim(3.55, -0.72)
+    right.set_xlim(-0.011, 0.011)
+    right.set_xticks(
+        [-0.01, -0.005, 0, 0.005, 0.01], ["−.010", "−.005", "0", ".005", ".010"]
+    )
+    right.tick_params(pad=7)
+    finish(
+        fig,
+        "long_clocks.png",
+        "Each law uses 24 paired training draws. All four simultaneous intervals lie inside the prespecified ±.010 tolerance for mean RMSE.",
+    )
+
+
 if __name__ == "__main__":
     hidden()
     switching()
@@ -12502,6 +12648,8 @@ if __name__ == "__main__":
     ordering()
     queries()
     silver()
+    long_clocks()
+    teaching()
     gain_probe()
     peer_models()
     frozen_clock()

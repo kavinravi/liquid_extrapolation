@@ -118,11 +118,14 @@ python -m scripts.blend_contrasts
 python -m scripts.fold_contrasts
 python -m scripts.wiring_contrasts --compact
 python -m scripts.mixture_contrasts --compact
-python -m scripts.retro_summary retro_pilot retro_a
-python -m scripts.hold_summary hold_pilot
+python -m scripts.retro_summary retro_pilot retro_a retro_b
+python -m scripts.hold_summary hold_pilot hold_a hold_b
 python -m scripts.hold_filters pilot
 python -m scripts.hold_filters confirm
+python -m scripts.retro_contrasts
+python -m scripts.hold_contrasts
 python -m scripts.gain_probe
+python -m scripts.transient_bound
 python -m scripts.flux_summary --compact
 python -m scripts.field_summary --compact
 python -m scripts.field_effects --compact

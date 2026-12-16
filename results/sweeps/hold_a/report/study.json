@@ -1,0 +1,485 @@
+{
+  "identity": "e08643ff1ea59b5fd5202386498a8e285ab5585d1a77a16f5d6200140de9701e",
+  "config": {
+    "eval_size": 512,
+    "eval_batch": 128,
+    "case_seed": 149801,
+    "baseline": "ridge_swiglu",
+    "extra_sources": [
+      "plants/__init__.py",
+      "retime/__init__.py",
+      "grafts/__init__.py",
+      "hybrids/cells.py",
+      "dynamics/clock.py",
+      "notes/context_pilot.md",
+      "notes/plant_pilot.md",
+      "notes/context_basis.md",
+      "notes/blend_forecasts.md",
+      "blends/__init__.py",
+      "blends/__main__.py",
+      "dwell/__init__.py",
+      "cascade/integral.py",
+      "contexts/__init__.py",
+      "notes/folding.md",
+      "basisfit/__init__.py",
+      "folding/__init__.py",
+      "scripts/retro_verify.py",
+      "tests/test_retrofits.py",
+      "notes/retrofit.md",
+      "notes/retro_confirm.md",
+      "retrofits/__init__.py",
+      "retrofits/__main__.py",
+      "scripts/hold_verify.py",
+      "tests/test_longhold.py",
+      "notes/hold_confirm.md"
+    ],
+    "tasks": [
+      "blend_exchange",
+      "blend_valve",
+      "blend_lag",
+      "blend_direct"
+    ],
+    "models": {
+      "ridge_swiglu": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "swiglu",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "ridge_gru": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "gru",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_gru/attempt-001/weights.pt"
+      },
+      "ridge_power": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          },
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_power/attempt-001/weights.pt"
+      },
+      "ridge_affine": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "affine",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_affine/attempt-001/weights.pt"
+      },
+      "ridge_liquid": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "liquid",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_liquid/attempt-001/weights.pt"
+      },
+      "ridge_two_stage_both": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          },
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_two_stage_both/attempt-001/weights.pt"
+      },
+      "ridge_standalone_liquid": {
+        "factory": "basisfit:Basis",
+        "kwargs": {
+          "spec": "standalone_liquid",
+          "rule": "ridge"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_standalone_liquid/attempt-001/weights.pt"
+      },
+      "end": {
+        "factory": "retrofits:Graft",
+        "kwargs": {
+          "mode": "end"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_swiglu/attempt-001/weights.pt"
+      },
+      "gru_duration": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "gru",
+          "method": "duration",
+          "spec": "gru"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_gru/attempt-001/weights.pt"
+      },
+      "gru_mass": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "gru",
+          "method": "mass",
+          "spec": "gru"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_gru/attempt-001/weights.pt"
+      },
+      "gru_end": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "gru",
+          "method": "end",
+          "spec": "gru"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_gru/attempt-001/weights.pt"
+      },
+      "power_duration": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "power",
+          "method": "duration",
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          }
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_power/attempt-001/weights.pt"
+      },
+      "power_mass": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "power",
+          "method": "mass",
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          }
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_power/attempt-001/weights.pt"
+      },
+      "power_end": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "power",
+          "method": "end",
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          }
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_power/attempt-001/weights.pt"
+      },
+      "power_short": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "power",
+          "method": "short",
+          "spec": {
+            "factory": "retime:retime",
+            "kwargs": {
+              "rule": "power"
+            }
+          }
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_power/attempt-001/weights.pt"
+      },
+      "affine_duration": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "affine",
+          "method": "duration",
+          "spec": "affine"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_affine/attempt-001/weights.pt"
+      },
+      "affine_mass": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "affine",
+          "method": "mass",
+          "spec": "affine"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_affine/attempt-001/weights.pt"
+      },
+      "affine_end": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "affine",
+          "method": "end",
+          "spec": "affine"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_affine/attempt-001/weights.pt"
+      },
+      "affine_short": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "affine",
+          "method": "short",
+          "spec": "affine"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_affine/attempt-001/weights.pt"
+      },
+      "liquid_duration": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "liquid",
+          "method": "duration",
+          "spec": "liquid"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_liquid/attempt-001/weights.pt"
+      },
+      "liquid_mass": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "liquid",
+          "method": "mass",
+          "spec": "liquid"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_liquid/attempt-001/weights.pt"
+      },
+      "liquid_end": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "liquid",
+          "method": "end",
+          "spec": "liquid"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_liquid/attempt-001/weights.pt"
+      },
+      "liquid_short": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "liquid",
+          "method": "short",
+          "spec": "liquid"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_liquid/attempt-001/weights.pt"
+      },
+      "two_stage_both_duration": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "two_stage_both",
+          "method": "duration",
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          }
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_two_stage_both/attempt-001/weights.pt"
+      },
+      "two_stage_both_mass": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "two_stage_both",
+          "method": "mass",
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          }
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_two_stage_both/attempt-001/weights.pt"
+      },
+      "two_stage_both_end": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "two_stage_both",
+          "method": "end",
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          }
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_two_stage_both/attempt-001/weights.pt"
+      },
+      "two_stage_both_short": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "two_stage_both",
+          "method": "short",
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          }
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_two_stage_both/attempt-001/weights.pt"
+      },
+      "standalone_liquid_duration": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "standalone_liquid",
+          "method": "duration",
+          "spec": "standalone_liquid"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_standalone_liquid/attempt-001/weights.pt"
+      },
+      "standalone_liquid_short": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "standalone_liquid",
+          "method": "short",
+          "spec": "standalone_liquid"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_standalone_liquid/attempt-001/weights.pt"
+      },
+      "gru_power": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "gru",
+          "method": "power",
+          "spec": "gru"
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_gru/attempt-001/weights.pt"
+      },
+      "two_stage_both_mean": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "two_stage_both",
+          "method": "mean",
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          }
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_two_stage_both/attempt-001/weights.pt"
+      },
+      "two_stage_both_decay": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "two_stage_both",
+          "method": "decay",
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          }
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_two_stage_both/attempt-001/weights.pt"
+      },
+      "two_stage_both_first": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "two_stage_both",
+          "method": "first",
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          }
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_two_stage_both/attempt-001/weights.pt"
+      },
+      "two_stage_both_last": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "two_stage_both",
+          "method": "last",
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          }
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_two_stage_both/attempt-001/weights.pt"
+      },
+      "two_stage_both_local": {
+        "factory": "longhold:Reclock",
+        "kwargs": {
+          "source": "two_stage_both",
+          "method": "local",
+          "spec": {
+            "factory": "hybrids.cells:hybrid",
+            "kwargs": {
+              "kind": "TwoStage",
+              "placement": "both"
+            }
+          }
+        },
+        "checkpoint": "../sweeps/blend_a/trials/{task}/{seed}/ridge_two_stage_both/attempt-001/weights.pt"
+      }
+    },
+    "seeds": [
+      84172,
+      84173,
+      84174,
+      84176,
+      84178,
+      84179,
+      84181,
+      84182
+    ],
+    "training": {
+      "width": 48,
+      "steps": 384,
+      "warmup": 24,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 1120,
+      "sha256": "a4aeeae32e1d266f3efe49e9b06997563dbcd8daca3e1a3a12b1becde1362163"
+    },
+    "attempts.csv": {
+      "rows": 1120,
+      "sha256": "a4aeeae32e1d266f3efe49e9b06997563dbcd8daca3e1a3a12b1becde1362163"
+    },
+    "metrics.csv": {
+      "rows": 119840,
+      "sha256": "2a5d9082e8b4e9061d089234769a38d31fe5638abdaa8a4b8c4d9f7881327824"
+    },
+    "summary.csv": {
+      "rows": 140,
+      "sha256": "2dc4bc715ef2fc732684530e2a4dd8818005c48a7b33a12ed15758656f498edb"
+    },
+    "paired.csv": {
+      "rows": 136,
+      "sha256": "2cd7415b7bfb58a3d6eab6da193a122071c57bbc441cc220c361572033e7095b"
+    },
+    "pairs.csv": {
+      "rows": 1088,
+      "sha256": "fddaf02fcff4b8074cc06560212ae0d6b6220c08299c480823665cc9f7dbfebe"
+    },
+    "curves.csv": {
+      "rows": 1960,
+      "sha256": "285537d128609f260afca5f5644edfd8a30358905e7c6fd6b04ed6cda885eb0d"
+    }
+  }
+}

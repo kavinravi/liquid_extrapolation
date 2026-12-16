@@ -1502,6 +1502,29 @@ Each forecast uses **one** token per command. One piece lasts .28 to .32. With t
 
 The 576 adaptations and 288 controls reproduced all 69,009,408 output values exactly. The original weights stayed bit-identical in each student. Among 29,491,200 additional comparisons of the unchanged short inputs with their original forecasts, the largest drift was $1.32\times10^{-6}$ or less. These checks include paths with 12, 24, 48 and 96 query positions.
 
+### A branch learned from repeated commands crosses the calibration bound
+
+[Protocol before confirmation](retro_confirm.md) · [Means](../results/sweeps/retro_means.csv) · [Every fit](../results/sweeps/retro_fits.csv) · [All paired tests](../results/sweeps/retro_contrasts.csv) · [Equivalence intervals](../results/sweeps/retro_equivalence.csv)
+
+The advantage survived on 24 further training draws and a new simulated panel of 256 pairs per law. Across the three delayed systems, at two pieces the original Transformer beat the limit for ignoring the measurements in **0 of 72** comparisons and the self-taught feedback branch in **72 of 72**. Both sides of that crossing met the fixed criteria in every delayed system. The same 24 training seeds occur on each system. The intervals describe training variation on the fixed case panel. Direct already beat its bound in 23 draws and improved by 30% on average.
+
+| Two-piece RMSE | Original | Limit without readings | Feedback branch | GRU branch | End alone | Two stages trained from scratch |
+|---|---:|---:|---:|---:|---:|---:|
+| Exchange | .1620 | .1299 | .0956 | .0951 | .0918 | .0367 |
+| Valve | .1921 | .1426 | .1214 | .1227 | .1146 | .0442 |
+| Lag | .2018 | .1436 | .1256 | .1261 | .1178 | .0433 |
+| Direct | .1358 | .1815 | .0949 | .0916 | .0861 | .0280 |
+
+On the three delayed systems, adding both feedback branches lowered mean error by 41.0%, 36.8% and 37.7%. Each won all 24 comparisons in absolute error and growth. Against the last block alone, both placements won on all four laws. Against the first alone the comparison was inconclusive. On all four laws the feedback branch was equivalent within .010 RMSE to GRU, affine, linear, fixed feedback and two-stage branches. The GRU-minus-feedback simultaneous intervals were [−.0046, .0036], [−.0020, .0046], [−.0031, .0041] and [−.0066, .0001], rounded outwards. The GRU branch took 1.28 seconds of training versus 3.15 for feedback. End alone had lower means in all four systems. We found no case here for requiring the liquid dynamics.
+
+![Which forecasters beat the no-measurements limit at two, four and eight short intervals](../results/sweeps/teaching.png)
+
+**Imitation and prediction diverged.** Adding the feedback branch to End cut its discrepancy from actual repetition by 68%, averaged over the delayed systems, from .02293 to .00736. All 72 comparisons improved. Forecast error improved on only nine and the mean changed from .10808 to .10980. The simultaneous interval for the change in mean error lay inside the .010 tolerance for each law.
+
+**Where the crossing stopped.** With changed rates the feedback branch still improved over the original by 23–25% on the delayed systems, yet it missed every bound. At four pieces it won on both error and growth on those systems, 23 draws each, while missing every bound again. The model trained with two stages instead crossed all 72 bounds in each setting. At eight pieces none of these 22 methods beat the bound even once in a single update. Giving the two-stage model all eight tokens recovered 72 of 72 on the delayed systems and 24 of 24 on Direct. On those three delayed systems the eight-token errors averaged .0784 against .2371 for one token.
+
+The 1,344 adaptations and 768 controls passed all familiar-input gates. Every one of 337,379,328 replayed values matched. The independent [first](../results/sweeps/retro_a_check.json) and [second](../results/sweeps/retro_b_check.json) checks found maximum drift under .0000024 across 132,710,400 ordinary values. Two analyses matched on all 12,452 paired tests and 32 equivalence intervals. We report 7,657 decisions and 26 equivalences across the full families.
+
 ### Which clock should advance on a long command?
 
 [Design and formula](hold_pilot.md) · [Eight draws per law](../results/sweeps/hold_pilot/fits.csv) · [Means](../results/sweeps/hold_pilot/means.csv) · [Checks](../results/sweeps/hold_pilot_check.json) · [Replication plan](hold_confirm.md)
@@ -1528,6 +1551,35 @@ These are mean RMSEs of the three delayed laws. Weighting each first-stage contr
 At eight pieces the same embedding and attention change gave .2080 with SwiGLU, .4219 with GRU, .3141 with timed GRU, .3219 with feedback and .1026 with input-only affine recurrence. Affine passed on eight, six and one of eight draws on Exchange, Valve and Lag respectively. The two-stage result is a lead on a specific architecture. It does not isolate state-dependent rates. On true repetition the standalone feedback cell averaged .0612. Some simple filters also do better, as shown below.
 
 The 1,120 evaluations used 224 distinct original models and no training. All 89,456,640 recorded outputs replayed exactly. A separate comparison of 41,287,680 ordinary forecasts against their original models gave maximum drift below .000004. Every recorded control metric checked against the preceding pilot was identical.
+
+### Keeping full recurrent time recovered eightfold forecasts
+
+[Fixed decisions](hold_confirm.md) · [Means](../results/sweeps/hold_means.csv) · [Per draw](../results/sweeps/hold_fits.csv) · [Paired tests](../results/sweeps/hold_contrasts.csv) · [Equivalence](../results/sweeps/hold_equivalence.csv) · [Eight filter controls](../results/sweeps/hold_filters.csv)
+
+We applied all 35 interventions to the 24 remaining training draws. Each of four laws has 256 new simulated pairs, shared across draws and with the [branch confirmation](#a-branch-learned-from-repeated-commands-crosses-the-calibration-bound). These models were already trained. We changed no weights and used no additional readings. With each hold lasting 2.24 to 2.56, the original two-stage model and its attention-only change each missed the bound in every draw. **Dividing the embedded duration by eight while letting the state advance for the full duration beat it in every draw**. The prediction succeeded on Direct too. Thus the benefit at this length is broader than the delayed systems that originally motivated the change.
+
+| Eight-piece RMSE | Original | Attention only | Short state and input, expanded attention | Input only | Input and attention | With decay | Eight tokens | Bound | Fixed unit gain¹ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Exchange | .2267 | .2201 | .4009 | .0846 | .0791 | .0765 | .0781 | .1217 | .0464 |
+| Valve | .2447 | .2383 | .4351 | .0864 | .0814 | .0793 | .0798 | .1020 | .0707 |
+| Lag | .2398 | .2336 | .4435 | .0807 | .0744 | .0752 | .0774 | .0940 | .0418 |
+| Direct | .1853 | .1857 | .3273 | .0400 | .0381 | .0388 | .0382 | .0687 | .0370 |
+
+¹ A bank of 180 untrained filters with coefficients summing to one and ridge penalty equal to the calibration noise variance. The bound is a limit on predictors denied the calibration readings. Every other column uses the same two-stage weights for its respective law and draw.
+
+![Ablation of the embedded duration and recurrent interval with simultaneous RMSE intervals for all four laws](../results/sweeps/long_clocks.png)
+
+**Which intervention mattered.** Across the three delayed laws mean RMSE fell 64.6%, from .23706 to .08392. The embedded duration edit beat the original and changing attention alone, and changing both input and attention beat shortening the state interval too. Both absolute error and growth over ID passed in all three laws at eight and four pieces. At four pieces the original already crossed the calibration bound. At two pieces the input edit actually raised the mean from .04142 to .04425, with just four improvements in 72 forecasts. Only Valve and Lag passed the worsening criterion on growth. All three comparisons on absolute error were inconclusive at that length.
+
+**How much of this needs the two-stage architecture?** With the input change alone at eight pieces, two stages beat the comparably edited GRU, power GRU, affine and feedback replacements on both absolute error and growth in each delayed system. The original SwiGLU with both clock changes, rescaling GRU gates and shortening just the input to standalone feedback also lost both comparisons. With both clock changes the two-stage model beat all these controls on absolute error. The growth comparison with affine on Exchange fell short at 21 of 24 wins. The feedback replacement with both changes averaged .32216, well above .07831 for two stages.
+
+**A simple edit was sufficient for similar error at eight pieces.** The full 48-interval family compared four edits to literal repetition at two, four and eight pieces. All sixteen eight-piece intervals lay strictly inside ±.010 mean RMSE, including changing only the embedding. The Decay and Local edits also met this tolerance for every other setting. Overall 39 intervals qualified. This is agreement in mean error over training draws. The resulting forecasts can differ and a timing comparison requires [separate long-input measurements](span_pilot.md).
+
+At eight pieces Decay beat a uniform average on both the forecast and discrepancy tests in each delayed system. Compared with End, Decay tracked the repeated forecasts more closely, but the improvement in actual RMSE fell short. At two and four pieces it beat End on both measures. We cannot attribute a benefit to correcting both placements. Correcting only the first was competitive.
+
+**Which simple baselines won?** At eight pieces Decay beat unconstrained ridge with .001 regularization on 65 of the 72 delayed comparisons. Changing that penalty to the known noise variance gave 24 wins, all on Valve. Selecting one dictionary member gave mean RMSE .05897. Enforcing unit gain at the known noise variance gave .05293. Decay beat neither in a single delayed comparison. The same deterministic controls are reused for 24 draws, so these counts describe this one panel. The [gain constraint](hold_filters.md) supplies a physical assumption absent from the neural models.
+
+The [first](../results/sweeps/hold_a_check.json) and [second](../results/sweeps/hold_b_check.json) checks covered all 672 source models and 247,726,080 unchanged short outputs. Maximum drift was below .00000413. Previously reported control scores had zero drift. All 3,360 evaluations replayed with zero difference across 536,739,840 values. Two rebuilds agreed on 31,640 paired tests, 24,688 directional decisions, 48 equivalence intervals and 3,360 descriptive filter comparisons.
 
 ### Does knowing the final reading help?
 
@@ -1564,6 +1616,14 @@ If a sensor reports the average of several devices, holding the input at +1 even
 For convex combinations of direct exponential responses and two-stage cascades in the specified speed ranges, **four short commands are necessary and sufficient** with absolute measurement error bounded by .005. Each command is at most .325 long and has magnitude at most one. All devices start from rest. We constructed two instruments with outputs less than .007654 apart for every program with three or fewer commands. Both can report the same noisy answers even if later commands depend on earlier readings. Under a fresh unit step of length 2.4 their responses differ by .23707. At length 20 the difference exceeds .99922.
 
 One program suffices across the whole range of rates. Use the same mode and hold each of **1, 1, −.69, .365** for .325. The final reading will exceed .09 for every positive average and lie below .09 for every half difference. Use 1 and 0 respectively as predictions for the noiseless level after a fresh unit step lasting 20. Their worst possible error is below .00056. With only three commands the worst error must exceed .4996. This separation concerns the data a learner can obtain. It uses bounded noise and a specific class of filters. The earlier experiments use Gaussian noise and a different range of devices.
+
+### Four short commands predict an unfinished response
+
+[Proof](transient_bound.md) · [Integer bounds](../results/sweeps/transient_bound.json) · [Independent numerical check](../tests/test_transient_bound.py)
+
+For the same mixture family, fix a mode, restart at rest and ask for the reading after a command of +1 lasting 2.4. The slowest response is still far from its limit. Four short holds are necessary and sufficient for worst-case absolute error below .05. With three holds even a predictor told that the channel is a positive average must risk more than .05168. With the wiring unknown the lower bound is .11853. Both allow the experimenter to choose durations, modes and levels in response to past readings.
+
+Use the four commands above in the query mode. Let $s$ be one for a positive average and zero for a half difference, as determined from the last noisy reading. Predict $.22782s+.64250y_2+.40846y_3+1.45541y_4$. A grid check with a curvature bound guarantees error below .047952 across **all** allowed mixtures, including the effect of .005 errors in the input readings. Another indistinguishable pair still forces error above .03013 for every strategy with four measurements, even with known positive gain. The exact four-command optimum remains open. This result concerns bounded errors and a specific question on a new path, with no feedback from its target.
 
 ### How far can the wiring change?
 

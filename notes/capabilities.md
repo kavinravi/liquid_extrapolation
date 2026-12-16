@@ -120,6 +120,16 @@ We [changed the clock of the original Ridge Transformer](sweeps.md#can-a-frozen-
 
 ![The effects of changing duration and attention together with the Transformer weights frozen](../results/sweeps/frozen_clock.png)
 
+We also gave the frozen Transformer [a small parallel branch in each feedforward layer](sweeps.md#a-branch-learned-from-repeated-commands-crosses-the-calibration-bound). Its only targets were the Transformer's own features after two half commands. We evaluated longer durations than any it had seen, using new simulated devices. The correction cut error by 37–41% and cleared the calibration bound in 72 of 72 delayed cases. The limit mattered. At four times the short duration, the correction still cut error by 17–22% but cleared zero of those 72 bounds. The Transformer trained with two stages from the start cleared them all.
+
+### What broke at eight times the duration?
+
+The two-stage Transformer used the elapsed time both in the input and to advance its state. We [divided the input duration by eight](sweeps.md#keeping-full-recurrent-time-recovered-eightfold-forecasts) while retaining the full interval in both feedforward layers. Mean error fell 65% on three simulated delayed systems. The original cleared none of the 72 calibration bounds. The edit cleared them all and met a .010 tolerance against eight actual updates on each system. Direct showed the same crossing. Shortening both intervals and changing attention to span eight positions gave much worse predictions. At twice the duration the input edit alone actually hurt on 68 of the 72 delayed comparisons.
+
+![Two uses of the elapsed time in the same frozen network](../results/sweeps/long_clocks.png)
+
+Filters with the right steady response still won. We found a [mathematical sensing problem](transient_bound.md) in which four short commands are both necessary and sufficient to predict a later reading with error below .05, even while the sensor is still responding. This uses a specified set of filters and bounded noise. It sets a precise question for the neural networks.
+
 ### Can attention do this alone?
 
 Yes, with the fitted readout. Changing its distance penalty to use elapsed time restored 12 of 12 on the delayed sensors. In this [32-configuration pilot](sweeps.md#does-attention-alone-need-a-different-clock), the best attention-only design reached .0444 long-interval error, close to the original two-stage model's .0434. A new graft integrating a two-stage delay exactly reached .0336. It beat the fixed simulation bank in each draw of Exchange and Valve. The simulations won every draw on Lag. A reference that knew the correct family and noise distribution reached .0067 overall.
