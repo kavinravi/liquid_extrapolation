@@ -1,0 +1,250 @@
+{
+  "tasks": [
+    "modes_once",
+    "modes_return",
+    "modes_noisy"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "swiglu"
+      }
+    },
+    "affine": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "affine"
+      }
+    },
+    "liquid": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "liquid"
+      }
+    },
+    "gru": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "gru"
+      }
+    },
+    "standalone_gru": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "standalone_gru"
+      }
+    },
+    "standalone_liquid": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "standalone_liquid"
+      }
+    },
+    "power": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "power"
+      }
+    },
+    "two_stage": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "two_stage"
+      }
+    },
+    "interval_swiglu": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "swiglu",
+        "clock": true,
+        "anchor": false
+      }
+    },
+    "anchor_swiglu": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "swiglu",
+        "clock": true,
+        "anchor": true
+      }
+    },
+    "interval_affine": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "affine",
+        "clock": true,
+        "anchor": false
+      }
+    },
+    "anchor_affine": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "affine",
+        "clock": true,
+        "anchor": true
+      }
+    },
+    "interval_warp": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "warp",
+        "clock": true,
+        "anchor": false
+      }
+    },
+    "anchor_warp": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "warp",
+        "clock": true,
+        "anchor": true
+      }
+    },
+    "interval_frozen": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "frozen",
+        "clock": true,
+        "anchor": false
+      }
+    },
+    "anchor_frozen": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "frozen",
+        "clock": true,
+        "anchor": true
+      }
+    },
+    "interval_end": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "end",
+        "clock": true,
+        "anchor": false
+      }
+    },
+    "anchor_end": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "end",
+        "clock": true,
+        "anchor": true
+      }
+    },
+    "interval_lag": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "lag",
+        "clock": true,
+        "anchor": false
+      }
+    },
+    "anchor_lag": {
+      "factory": "switchpaths:Model",
+      "kwargs": {
+        "cell": "lag",
+        "clock": true,
+        "anchor": true
+      }
+    },
+    "return_swiglu": {
+      "factory": "switchpaths:ReturnHead",
+      "kwargs": {
+        "cell": "swiglu"
+      }
+    },
+    "return_affine": {
+      "factory": "switchpaths:ReturnHead",
+      "kwargs": {
+        "cell": "affine"
+      }
+    },
+    "return_warp": {
+      "factory": "switchpaths:ReturnHead",
+      "kwargs": {
+        "cell": "warp"
+      }
+    },
+    "return_lag": {
+      "factory": "switchpaths:ReturnHead",
+      "kwargs": {
+        "cell": "lag"
+      }
+    },
+    "bank_direct": {
+      "factory": "switchpaths:Bank",
+      "kwargs": {
+        "rule": "direct"
+      }
+    },
+    "bank_shared": {
+      "factory": "switchpaths:Bank",
+      "kwargs": {
+        "rule": "shared"
+      }
+    },
+    "bank_free": {
+      "factory": "switchpaths:Bank",
+      "kwargs": {
+        "rule": "free"
+      }
+    },
+    "bank_factor": {
+      "factory": "switchpaths:Bank",
+      "kwargs": {
+        "rule": "factor"
+      }
+    },
+    "bank_fixed": {
+      "factory": "switchpaths:Bank",
+      "kwargs": {
+        "rule": "fixed"
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    157153,
+    157154,
+    157155,
+    157156,
+    157157,
+    157158,
+    157159,
+    157160
+  ],
+  "eval_size": 256,
+  "training": {
+    "width": 48,
+    "steps": 2048,
+    "batch_size": 32,
+    "warmup": 128,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "plants/__init__.py",
+    "retime/__init__.py",
+    "grafts/__init__.py",
+    "hybrids/cells.py",
+    "dynamics/clock.py",
+    "blends/__init__.py",
+    "blends/__main__.py",
+    "dwell/__init__.py",
+    "cascade/integral.py",
+    "contexts/__init__.py",
+    "basisfit/__init__.py",
+    "folding/__init__.py",
+    "retrofits/__init__.py",
+    "settling/__init__.py",
+    "probes/__init__.py",
+    "scripts/return_witness.py",
+    "scripts/gain_probe.py",
+    "scripts/sweep_summary.py",
+    "tests/test_switchpaths.py",
+    "notes/modes_pilot.md"
+  ],
+  "eval_batch": 128,
+  "case_seed": 157001
+}

@@ -92,6 +92,7 @@ def tasks(first):
             "settle": "settling",
             "span": "spans",
             "probe": "probes",
+            "modes": "switchpaths",
             "cohort": "cohorts",
             "regrid": "regrid",
             "share": "shares",
