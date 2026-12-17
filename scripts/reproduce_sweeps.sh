@@ -130,9 +130,11 @@ python -m scripts.hold_contrasts
 python -m scripts.settle_summary
 python -m scripts.span_summary
 python -m scripts.peak_bound
+python -m scripts.buffer_bound
 python -m scripts.stick_summary
 python -m scripts.stick_mechanism
 python -m scripts.stick_plot
+python -m scripts.ring_summary
 python -m scripts.rate_floor
 python -m scripts.gain_probe
 python -m scripts.transient_bound

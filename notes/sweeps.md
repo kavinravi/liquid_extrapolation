@@ -949,6 +949,30 @@ With a single state-dependent rate a scalar can stop anywhere inside an interval
 
 For one specified liquid movement, the best fixed rate at times 0, 1, 2, 3 misses by .00779 of the full excursion. Move the last two measurements to 4 and 64. The error rises to .04969 with [the same four readings at different times](../results/sweeps/rate_spacing.csv). These bounds allow an affine readout and a free intercept. A nonlinear decoder can change the result. The gap in the equally spaced tests can also be very small with a few fixed rates. The [trained-weight tests](peak_verify.md) distinguish finite examples from claims about all finite command histories.
 
+## Does a steel loop require a changing relaxation rate?
+
+[Protocol](ring_pilot.md) · [All models](../results/sweeps/ring_pilot/means.csv) · [Per fit](../results/sweeps/ring_pilot/fits.csv) · [Per recording](../results/sweeps/ring_pilot/cases.csv) · [Physical controls](../results/sweeps/ring_controls.csv)
+
+In [recorded steel loops](https://zenodo.org/records/17579041), the same magnetic flux can require a different applied field depending on which direction the flux is moving. The most direct test for our simulated actuator result uses only flux and elapsed time. We trained on 42 sinusoidal drives at 50–400 Hz and asked for the field during the second cycle at **10 and 20 Hz**. The table averages four training seeds. The first three columns are RMSE in A/m. The last is absolute error in energy per cycle divided by total absolute measured energy on the six slow drives, using the original dense measurements as reference.
+
+| Time encoding | ID | Slow | 1,000 Hz | Slow work |
+|---|---:|---:|---:|---:|
+| Ordinary SwiGLU | 7.08 | 50.78 | 54.44 | 44.4% |
+| Input-dependent rate | 10.69 | 25.34 | 87.57 | 28.3% |
+| Strictly positive rate | 12.19 | 34.36 | 83.81 | 60.7% |
+| Rate frozen for each step | 11.92 | 32.09 | 80.21 | 57.9% |
+| Adaptive liquid | 10.24 | 13.05 | 70.71 | 9.0% |
+| Timed GRU in the same branch | 7.21 | 12.03 | 85.46 | 11.8% |
+| Exponential motion toward the nearest edge | 10.89 | 8.83 | 73.22 | 2.7% |
+| Instant projection onto a learned interval | 12.65 | 8.51 | 77.45 | 5.1% |
+| Fitted stop operators and slope features | 4.92 | 5.77 | 28.89 | 2.8% |
+
+Adaptive beat the first four models on slow field error for every seed. It lost to the timed GRU on three and to each of the next two models on all four. Predicting a curve of zero area on every slow loop costs at least 39.04 A/m. Of the 104 fits using this encoding, 72 went below that limit. Instant projection retains state even though it takes no time to move. The [regression](ring_controls.md) gets an explicit slope and uses known hysteresis features. A good fit needs a way to distinguish direction. The study leaves open whether a continuous change in rate adds anything once that information is available. Adaptive cost 67.2 seconds per fit, compared with 19.8 for Frozen, 24.9 for Instant and 1.9 for ordinary SwiGLU.
+
+All 416 fits passed the ordinary qualification. Adding a backward slope feature gave 21.57 A/m on Slow for Adaptive. With the slope and a clock based on distance traveled in flux, a standalone GRU reached 6.60. With slope and a unit clock, Instant reached 26.82 on the fast drives, close to 26.25 for the combined physical basis. The best settings depend on the direction of extrapolation.
+
+On the 35 modulated drives even the true 32-point field values gave **58.4% error** against the original loop work. This compares with .62% on Slow. The models bunched together near 38 A/m on that panel. A conclusion about energy under modulation needs better resolution. This is one .35 mm specimen. No result here uses the other thickness or the reserved waveforms.
+
 ## What remembers the direction of the last movement?
 
 The [reversal pilot](stick_pilot.md) asks what stays put when an actuator reverses and then holds the same setting. We trained on .1–.25 s commands. The primary test pairs opposite histories and scores both short and 128 s final holds. Each condition uses four new simulated devices, 192 paired histories per device and 37 architectures. Slide has a band of stopping positions. Drag slows algebraically as it approaches that band. Delayed adds a sensor after Slide. Drift and Linear allow the initial difference to die out.

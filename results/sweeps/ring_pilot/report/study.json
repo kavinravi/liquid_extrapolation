@@ -1,0 +1,250 @@
+{
+  "identity": "35465056d8040e908c0c22d51389e46908e9b0803b2b469f7f9f1b6bead09676",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 32,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "retime/__init__.py",
+      "dwell/__init__.py",
+      "cascade/integral.py",
+      "contexts/__init__.py",
+      "plants/__init__.py",
+      "basisfit/__init__.py",
+      "stiction/data.py",
+      "stiction/cells.py",
+      "stiction/__init__.py",
+      "scripts/ring_extract.py",
+      "tests/test_rings.py",
+      "tests/test_ring_extract.py",
+      "notes/ring_pilot.md"
+    ],
+    "tasks": [
+      "ring_time",
+      "ring_speed",
+      "ring_travel",
+      "ring_step"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "gru"
+        }
+      },
+      "lstm": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "lstm"
+        }
+      },
+      "cfc": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "cfc"
+        }
+      },
+      "power": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "power"
+        }
+      },
+      "liquid": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "liquid"
+        }
+      },
+      "affine": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "affine"
+        }
+      },
+      "standalone_gru": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "standalone_gru"
+        }
+      },
+      "standalone_liquid": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "standalone_liquid"
+        }
+      },
+      "interval_swiglu": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "swiglu",
+          "interval": true
+        }
+      },
+      "interval_affine": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "affine",
+          "interval": true
+        }
+      },
+      "interval_lag": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "lag",
+          "interval": true
+        }
+      },
+      "interval_warp": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "warp",
+          "interval": true
+        }
+      },
+      "interval_power": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "power",
+          "interval": true
+        }
+      },
+      "interval_liquid": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "liquid",
+          "interval": true
+        }
+      },
+      "interval_adaptive": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "adaptive",
+          "interval": true
+        }
+      },
+      "interval_frozen": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "frozen",
+          "interval": true
+        }
+      },
+      "interval_positive": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "positive",
+          "interval": true
+        }
+      },
+      "interval_input": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "input",
+          "interval": true
+        }
+      },
+      "interval_timeblind": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "timeblind",
+          "interval": true
+        }
+      },
+      "interval_viscous": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "viscous",
+          "interval": true
+        }
+      },
+      "interval_instant": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "instant",
+          "interval": true
+        }
+      },
+      "interval_quadratic": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "quadratic",
+          "interval": true
+        }
+      },
+      "local_adaptive": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "adaptive",
+          "local": true
+        }
+      },
+      "local_viscous": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "viscous",
+          "local": true
+        }
+      },
+      "local_affine": {
+        "factory": "rings:model",
+        "kwargs": {
+          "cell": "affine",
+          "local": true
+        }
+      }
+    },
+    "seeds": [
+      159108,
+      159109,
+      159110,
+      159111
+    ],
+    "training": {
+      "width": 32,
+      "steps": 832,
+      "warmup": 56,
+      "batch_size": 16,
+      "learning_rate": 0.0025,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 416,
+      "sha256": "947668ea8faf05e085635fa9e510da85d343b8f9812a4eaa33fc1e2f250c75fe"
+    },
+    "attempts.csv": {
+      "rows": 416,
+      "sha256": "947668ea8faf05e085635fa9e510da85d343b8f9812a4eaa33fc1e2f250c75fe"
+    },
+    "metrics.csv": {
+      "rows": 105248,
+      "sha256": "9148a8ee16e60b21aedf94d3e7cbf23809a3a42e469e933265a9074cacf79a81"
+    },
+    "summary.csv": {
+      "rows": 104,
+      "sha256": "2b3cd2e9f6b9a4dd7734d716bce5af0da88a2c94d55ff84121c1a2b458014e0a"
+    },
+    "paired.csv": {
+      "rows": 100,
+      "sha256": "906b3397385cdc2dd0873cabfca33c9838d0da817781a9172f8b1c992f0708e2"
+    },
+    "pairs.csv": {
+      "rows": 400,
+      "sha256": "2ee7b9bf10adf56261ddf28a1e15fba5d0cae7b218af7d32d57f6477760b1217"
+    },
+    "curves.csv": {
+      "rows": 416,
+      "sha256": "9140ecf29190fcc486b10fe189bb0e5b0b457e113cbfbe0d00827715b3a66e39"
+    }
+  }
+}

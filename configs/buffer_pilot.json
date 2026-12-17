@@ -1,0 +1,315 @@
+{
+  "tasks": [
+    "buffer_hard",
+    "buffer_soft",
+    "buffer_valve"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "workload:Baseline",
+      "kwargs": {
+        "rule": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "workload:Baseline",
+      "kwargs": {
+        "rule": "gru"
+      }
+    },
+    "lstm": {
+      "factory": "workload:Baseline",
+      "kwargs": {
+        "rule": "lstm"
+      }
+    },
+    "cfc": {
+      "factory": "workload:Baseline",
+      "kwargs": {
+        "rule": "cfc"
+      }
+    },
+    "power": {
+      "factory": "workload:Baseline",
+      "kwargs": {
+        "rule": "power"
+      }
+    },
+    "liquid": {
+      "factory": "workload:Baseline",
+      "kwargs": {
+        "rule": "liquid"
+      }
+    },
+    "affine": {
+      "factory": "workload:Baseline",
+      "kwargs": {
+        "rule": "affine"
+      }
+    },
+    "delta": {
+      "factory": "workload:Baseline",
+      "kwargs": {
+        "rule": "delta"
+      }
+    },
+    "local_affine": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "affine",
+        "d": 32
+      }
+    },
+    "local_liquid": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "liquid",
+        "d": 32
+      }
+    },
+    "local_power": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "power",
+        "d": 32
+      }
+    },
+    "local_gru": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "gru",
+        "d": 32
+      }
+    },
+    "local_cfc": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "cfc",
+        "d": 32
+      }
+    },
+    "graft_flow": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "flow"
+      }
+    },
+    "graft_variable": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "variable"
+      }
+    },
+    "graft_soft": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "soft"
+      }
+    },
+    "graft_smooth": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "smooth"
+      }
+    },
+    "graft_input": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "input"
+      }
+    },
+    "graft_frozen": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "frozen"
+      }
+    },
+    "graft_entry": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "entry"
+      }
+    },
+    "graft_clip": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "clip"
+      }
+    },
+    "graft_blind": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "blind"
+      }
+    },
+    "read_flow": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "flow",
+        "physical": true
+      }
+    },
+    "read_variable": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "variable",
+        "physical": true
+      }
+    },
+    "read_frozen": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "frozen",
+        "physical": true
+      }
+    },
+    "read_clip": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "clip",
+        "physical": true
+      }
+    },
+    "read_soft": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "soft",
+        "physical": true
+      }
+    },
+    "read_smooth": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "smooth",
+        "physical": true
+      }
+    },
+    "read_input": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "input",
+        "physical": true
+      }
+    },
+    "frozen4": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "frozen",
+        "steps": 4
+      }
+    },
+    "frozen16": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "frozen",
+        "steps": 16
+      }
+    },
+    "wide_flow": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "flow",
+        "d": 8
+      }
+    },
+    "wide_variable": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "variable",
+        "d": 8
+      }
+    },
+    "wide_frozen": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "frozen",
+        "d": 8
+      }
+    },
+    "wide_input": {
+      "factory": "workload:Graft",
+      "kwargs": {
+        "rule": "input",
+        "d": 8
+      }
+    },
+    "direct_clip": {
+      "factory": "workload:Direct",
+      "kwargs": {
+        "rule": "clip"
+      }
+    },
+    "direct_flow": {
+      "factory": "workload:Direct",
+      "kwargs": {
+        "rule": "flow"
+      }
+    },
+    "direct_variable": {
+      "factory": "workload:Direct",
+      "kwargs": {
+        "rule": "variable"
+      }
+    },
+    "direct_smooth": {
+      "factory": "workload:Direct",
+      "kwargs": {
+        "rule": "smooth"
+      }
+    },
+    "none_flow": {
+      "factory": "workload:Direct",
+      "kwargs": {
+        "rule": "flow",
+        "mode": "none"
+      }
+    },
+    "flat_flow": {
+      "factory": "workload:Direct",
+      "kwargs": {
+        "rule": "flow",
+        "mode": "flat"
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    166204,
+    166205,
+    166206,
+    166207,
+    166208,
+    166209,
+    166210,
+    166211
+  ],
+  "eval_size": 64,
+  "training": {
+    "width": 32,
+    "steps": 1792,
+    "warmup": 80,
+    "batch_size": 32,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "retime/__init__.py",
+    "longhold/__init__.py",
+    "retrofits/__init__.py",
+    "folding/__init__.py",
+    "blends/__init__.py",
+    "hybrids/cells.py",
+    "dynamics/clock.py",
+    "dwell/__init__.py",
+    "cascade/integral.py",
+    "contexts/__init__.py",
+    "plants/__init__.py",
+    "basisfit/__init__.py",
+    "tests/test_workload.py",
+    "notes/buffer_pilot.md",
+    "scripts/buffer_bound.py",
+    "notes/buffer_bound.md",
+    "scripts/sweep_summary.py"
+  ],
+  "eval_batch": 384,
+  "case_seed": 166004
+}
