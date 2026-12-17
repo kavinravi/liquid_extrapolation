@@ -1,0 +1,442 @@
+{
+  "tasks": [
+    "peak_slide",
+    "peak_drag"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "swiglu",
+        "global_context": true
+      }
+    },
+    "gru": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "gru",
+        "global_context": true
+      }
+    },
+    "lstm": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "lstm",
+        "global_context": true
+      }
+    },
+    "cfc": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "cfc",
+        "global_context": true
+      }
+    },
+    "liquid": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "liquid",
+        "global_context": true
+      }
+    },
+    "power": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "power",
+        "global_context": true
+      }
+    },
+    "affine": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "affine",
+        "global_context": true
+      }
+    },
+    "window_swiglu": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "swiglu"
+      }
+    },
+    "window_power": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "power"
+      }
+    },
+    "window_liquid": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "liquid"
+      }
+    },
+    "cell1_adaptive": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "adaptive",
+        "d": 1
+      }
+    },
+    "cell1_free": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "free",
+        "d": 1
+      }
+    },
+    "cell1_viscous": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "viscous",
+        "d": 1
+      }
+    },
+    "cell1_frozen": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "frozen",
+        "d": 1
+      }
+    },
+    "cell1_input": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "input",
+        "d": 1
+      }
+    },
+    "cell1_affine": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "affine",
+        "d": 1
+      }
+    },
+    "cell1_positive": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "positive",
+        "d": 1
+      }
+    },
+    "cell1_instant": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "instant",
+        "d": 1
+      }
+    },
+    "cell1_timeblind": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "timeblind",
+        "d": 1
+      }
+    },
+    "cell1_liquid": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "liquid",
+        "d": 1
+      }
+    },
+    "cell1_power": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "power",
+        "d": 1
+      }
+    },
+    "cell4_adaptive": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "adaptive",
+        "d": 4
+      }
+    },
+    "cell4_free": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "free",
+        "d": 4
+      }
+    },
+    "cell4_viscous": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "viscous",
+        "d": 4
+      }
+    },
+    "cell4_frozen": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "frozen",
+        "d": 4
+      }
+    },
+    "cell4_input": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "input",
+        "d": 4
+      }
+    },
+    "cell4_affine": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "affine",
+        "d": 4
+      }
+    },
+    "cell4_positive": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "positive",
+        "d": 4
+      }
+    },
+    "cell4_instant": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "instant",
+        "d": 4
+      }
+    },
+    "cell4_timeblind": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "timeblind",
+        "d": 4
+      }
+    },
+    "cell4_liquid": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "liquid",
+        "d": 4
+      }
+    },
+    "cell4_power": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "power",
+        "d": 4
+      }
+    },
+    "cell8_adaptive": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "adaptive",
+        "d": 8
+      }
+    },
+    "cell8_free": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "free",
+        "d": 8
+      }
+    },
+    "cell8_viscous": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "viscous",
+        "d": 8
+      }
+    },
+    "cell8_frozen": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "frozen",
+        "d": 8
+      }
+    },
+    "cell8_input": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "input",
+        "d": 8
+      }
+    },
+    "cell8_affine": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "affine",
+        "d": 8
+      }
+    },
+    "cell8_positive": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "positive",
+        "d": 8
+      }
+    },
+    "cell8_instant": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "instant",
+        "d": 8
+      }
+    },
+    "cell8_timeblind": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "timeblind",
+        "d": 8
+      }
+    },
+    "cell8_liquid": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "liquid",
+        "d": 8
+      }
+    },
+    "cell8_power": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "power",
+        "d": 8
+      }
+    },
+    "direct1_adaptive": {
+      "factory": "latching:Direct",
+      "kwargs": {
+        "cell": "adaptive",
+        "d": 1
+      }
+    },
+    "direct1_free": {
+      "factory": "latching:Direct",
+      "kwargs": {
+        "cell": "free",
+        "d": 1
+      }
+    },
+    "direct1_viscous": {
+      "factory": "latching:Direct",
+      "kwargs": {
+        "cell": "viscous",
+        "d": 1
+      }
+    },
+    "direct1_instant": {
+      "factory": "latching:Direct",
+      "kwargs": {
+        "cell": "instant",
+        "d": 1
+      }
+    },
+    "direct8_adaptive": {
+      "factory": "latching:Direct",
+      "kwargs": {
+        "cell": "adaptive",
+        "d": 8
+      }
+    },
+    "direct8_free": {
+      "factory": "latching:Direct",
+      "kwargs": {
+        "cell": "free",
+        "d": 8
+      }
+    },
+    "direct8_viscous": {
+      "factory": "latching:Direct",
+      "kwargs": {
+        "cell": "viscous",
+        "d": 8
+      }
+    },
+    "direct8_instant": {
+      "factory": "latching:Direct",
+      "kwargs": {
+        "cell": "instant",
+        "d": 8
+      }
+    },
+    "cell1_threshold": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "threshold",
+        "d": 1
+      }
+    },
+    "cell4_threshold": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "threshold",
+        "d": 4
+      }
+    },
+    "cell8_threshold": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "threshold",
+        "d": 8
+      }
+    },
+    "cell8_power4": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "power4",
+        "d": 8
+      }
+    },
+    "cell8_liquid4": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "liquid4",
+        "d": 8
+      }
+    },
+    "global_adaptive": {
+      "factory": "latching:Graft",
+      "kwargs": {
+        "cell": "adaptive",
+        "d": 8,
+        "global_context": true
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    160050,
+    160051,
+    160052,
+    160053,
+    160054,
+    160055,
+    160056,
+    160057
+  ],
+  "eval_size": 96,
+  "training": {
+    "width": 32,
+    "steps": 1536,
+    "warmup": 80,
+    "batch_size": 32,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "retime/__init__.py",
+    "dwell/__init__.py",
+    "cascade/integral.py",
+    "contexts/__init__.py",
+    "plants/__init__.py",
+    "basisfit/__init__.py",
+    "stiction/data.py",
+    "stiction/cells.py",
+    "stiction/__init__.py",
+    "scripts/peak_bound.py",
+    "tests/test_peak_bound.py",
+    "tests/test_latching.py",
+    "notes/peak_bound.md",
+    "notes/peak_pilot.md"
+  ],
+  "eval_batch": 64,
+  "case_seed": 160004
+}

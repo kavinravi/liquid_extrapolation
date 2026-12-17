@@ -74,6 +74,9 @@ python -m scripts.graft_replication
 python -m scripts.graft_cost_report
 python -m scripts.held_summary
 python -m scripts.schedule_contrasts
+python -m scripts.training_budget
+python -m scripts.budget_outcomes
+python -m scripts.budget_figure
 python -m scripts.request_contrasts
 python -m scripts.request_view
 python -m scripts.history_contrasts
@@ -126,6 +129,8 @@ python -m scripts.retro_contrasts
 python -m scripts.hold_contrasts
 python -m scripts.settle_summary
 python -m scripts.span_summary
+python -m scripts.peak_bound
+python -m scripts.rate_floor
 python -m scripts.gain_probe
 python -m scripts.transient_bound
 python -m scripts.affine_obstruction

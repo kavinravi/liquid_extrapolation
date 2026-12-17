@@ -1,10 +1,10 @@
 # ML2 GPU usage
 
-**105.723 GPU-hours** recorded across 69,023 attempts and their verification jobs. The latest checked export is `span_pilot`. Its last trial ended 2026-12-16 23:32:35 UTC. Replay time is included.
+**110.202 GPU-hours** recorded across 71,583 attempts and their verification jobs. The latest checked export is `schedule_budget_stage`. Its last trial ended 2026-12-17 00:47:12 UTC. Replay time is included.
 
-Another 0.387 GPU-hours are estimated from 26 separate benchmark and preflight logs. The combined estimate is **106.110 GPU-hours**. Active studies enter this table after their exports are checked.
+Another 0.387 GPU-hours are estimated from 26 separate benchmark and preflight logs. The combined estimate is **110.589 GPU-hours**. Active studies enter this table after their exports are checked.
 
-Since 2026-12-16 02:46:53 UTC, the current sweeps account for **72.793 GPU-hours** including 0.056 auxiliary hours. All trial intervals were checked for overlaps on each GPU.
+Since 2026-12-16 02:46:53 UTC, the current sweeps account for **77.273 GPU-hours** including 0.056 auxiliary hours. All trial intervals were checked for overlaps on each GPU.
 
 | Scope | Attempts | Trained | Eval only | Failed | Training h | Explicit eval h | Other trial h | Replay h | GPU-hours |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -12,24 +12,24 @@ Since 2026-12-16 02:46:53 UTC, the current sweeps account for **72.793 GPU-hours
 | Original replays | 0 | 0 | 0 | 0 | 0.000 | 0.000 | 0.000 | 1.934 | 1.934 |
 | Integration checks | 736 | 736 | 0 | 0 | 0.005 | 0.033 | 0.016 | 0.051 | 0.105 |
 | Earlier sweeps | 16,604 | 16,599 | 0 | 5 | 20.681 | 1.056 | 0.409 | 1.864 | 24.010 |
-| Current sweeps | 46,688 | 37,280 | 9,344 | 64 | 59.859 | 3.435 | 1.258 | 8.185 | 72.737 |
-| Total | 69,023 | 59,136 | 9,812 | 75 | 87.237 | 4.524 | 1.928 | 12.034 | 105.723 |
+| Current sweeps | 49,248 | 39,840 | 9,344 | 64 | 63.697 | 3.607 | 1.294 | 8.619 | 77.217 |
+| Total | 71,583 | 61,696 | 9,812 | 75 | 91.075 | 4.696 | 1.964 | 12.467 | 110.202 |
 
 Trained and Eval only count successful trials with and without training, respectively. A failed attempt counts once even if it finished training. Phase hours include all attempts. Replays have their own timers.
 
 [Explore the ledger offline](usage.html) to compare costs or [find matching source versions](revisions.csv). The [version guide](../../notes/gpu_usage.md#which-version-produced-each-result) distinguishes earlier and later checkpoints from archive-only matches.
 
-Counting each worker from first attempt start to last attempt end, including gaps within a shard, gives 106.696 GPU-hours with replay. This alternative excludes the separate benchmark logs. Never add it to the totals above.
+Counting each worker from first attempt start to last attempt end, including gaps within a shard, gives 111.253 GPU-hours with replay. This alternative excludes the separate benchmark logs. Never add it to the totals above.
 
-[Model costs within each study](models.csv) cover 42,925,600,768 reported training tokens. Replay and auxiliary time are separate. The model rows include failures and give training throughput and peak allocated memory where recorded. Forwards have 68,546 trial medians and 63,815 counts of supported operations on a single ordinary example.
+[Model costs within each study](models.csv) cover 47,455,449,088 reported training tokens. Replay and auxiliary time are separate. The model rows include failures and give training throughput and peak allocated memory where recorded. Forwards have 71,106 trial medians and 66,375 counts of supported operations on a single ordinary example.
 
 ## Hardware samples
 
-From 2026-12-16T07:36:22 UTC, the checked samples cover **53.689 GPU-hours** with **6.233 kWh** of board energy. Mean GPU utilization was 34.7% and mean board power was 116.1 W over those intervals. These windows overlap the jobs above.
+From 2026-12-16T07:36:22 UTC, the checked samples cover **58.041 GPU-hours** with **6.769 kWh** of board energy. Mean GPU utilization was 34.6% and mean board power was 116.6 W over those intervals. These windows overlap the jobs above.
 
-The last sample was at 2026-12-16T23:34:10 UTC. Across 30,444 card readings, 4 had another compute process present. There were 0 per-card gaps over 25 seconds. Shared intervals, intervals without our process and interrupted intervals are excluded from energy and utilization.
+The last sample was at 2026-12-17T00:51:38 UTC. Across 32,960 card readings, 4 had another compute process present. There were 0 per-card gaps over 25 seconds. Shared intervals, intervals without our process and interrupted intervals are excluded from energy and utilization.
 
-In studies with a board log, **49.187 of 50.092 GPU-hours** inside trial timestamps (98.2%) overlapped valid meter intervals on the same card. This includes evaluation within each trial. Meter windows also cover gaps between attempts and separate replays.
+In studies with a board log, **53.213 of 54.138 GPU-hours** inside trial timestamps (98.3%) overlapped valid meter intervals on the same card. This includes evaluation within each trial. Meter windows also cover gaps between attempts and separate replays.
 
 | Study | Phase | Covered GPU-h | Board kWh | Mean GPU % | Mean W | Peak MiB | Max °C |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -121,6 +121,10 @@ In studies with a board log, **49.187 of 50.092 GPU-hours** inside trial timesta
 | retro_b | replay | 0.169 | 0.018 | 28.6 | 105.0 | 998 | 39 |
 | retro_pilot | fit | 0.372 | 0.042 | 33.9 | 113.0 | 1072 | 45 |
 | retro_pilot | replay | 0.086 | 0.009 | 24.1 | 102.4 | 1000 | 39 |
+| schedule_budget_feedback | fit | 2.353 | 0.289 | 33.5 | 123.0 | 926 | 45 |
+| schedule_budget_feedback | replay | 0.131 | 0.016 | 30.9 | 121.4 | 850 | 43 |
+| schedule_budget_stage | fit | 1.750 | 0.216 | 33.2 | 123.4 | 926 | 45 |
+| schedule_budget_stage | replay | 0.118 | 0.015 | 32.8 | 124.5 | 850 | 42 |
 | schedule_confirm_b | fit | 4.564 | 0.537 | 40.4 | 117.6 | 930 | 45 |
 | schedule_confirm_b | replay | 0.533 | 0.065 | 46.2 | 122.2 | 852 | 45 |
 | settle_pilot | fit | 3.064 | 0.360 | 35.4 | 117.5 | 1108 | 45 |

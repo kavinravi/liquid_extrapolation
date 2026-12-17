@@ -1,4 +1,14 @@
-# Liquid extrapolation · 16 December 2026
+# Liquid extrapolation · 17 December 2026
+
+**More training did not close the gap on three delayed sensors.** We gave the two cheaper Transformer variants 3.5 times as many updates. They either saw fresh examples or repeated the original data. A feedback graft trained for about the same time cut long-hold forecast error by 43.5%, 41.6% and 37.7% relative to the better GRU result on hidden Lag, Valve and Exchange. Every required comparison had at least 30 wins in 32 paired draws. When we removed the hidden delay in two of the systems the advantage reversed. These are simulations with [the same systems and test cases as before](sweeps.md#does-the-forecast-gain-survive-more-training).
+
+Better forecasts still didn’t settle which order of commands to choose. A timed GRU remains competitive. The question is which use cases actually require updating the rate in response to the evolving state.
+
+Two comparisons help distinguish that claim. A mechanism with clearance keeps its setting through small reversals. We calculated [how precisely independent clocks can store that setting](peak_bound.md). One liquid clock can do better in principle. Simple clipping solves the ideal memory problem too, so a second test asks how well even an [optimally chosen fixed rate](rate_floor.md) follows the motion before it stops. These are results about what the models can represent. The experiments on [learning the response](peak_pilot.md) and [physical steel measurements](ring_pilot.md) use separate tests.
+
+The [working paper](../paper/one_update.pdf) includes both arguments and the training-time comparison. No action needed during the break.
+
+## Earlier update · 16 December 2026
 
 **The best lead is forecasting delayed measurements when a model has one update per command.** We kept the attention blocks of a causal Transformer and replaced a feedforward layer with recurrent state. An elapsed-time gate controls how fast that state moves toward a learned target. On three simulated sensors downstream of a hidden actuator, the timed feedback model beat ordinary SwiGLU on all 32 new training draws per system. Mean error fell 58%, 66% and 50% on holds roughly twice as long as in training. The gain shrank on every system when training included the actuator measurement.
 

@@ -1,0 +1,127 @@
+{
+  "identity": "249b56276e90f8c674b5c6f821a19d8748f24b091895d2c47ac233dd21239e05",
+  "config": {
+    "eval_size": 128,
+    "eval_batch": 128,
+    "case_seed": null,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "dynamics/clock.py",
+      "plants/__init__.py",
+      "plants/__main__.py",
+      "notes/plant_pilot.md",
+      "notes/held_duration.md",
+      "scheduling/__init__.py",
+      "scheduling/__main__.py",
+      "notes/scheduling.md",
+      "notes/schedule_pilot.md",
+      "notes/schedule_confirmation.md",
+      "budgets/__init__.py",
+      "budgets/__main__.py",
+      "notes/training_budget.md"
+    ],
+    "tasks": [
+      "retrain_lag_hidden",
+      "extend_lag_hidden",
+      "retrain_lag_visible",
+      "extend_lag_visible",
+      "retrain_valve_hidden",
+      "extend_valve_hidden",
+      "retrain_valve_visible",
+      "extend_valve_visible",
+      "retrain_exchange_hidden",
+      "extend_exchange_hidden",
+      "retrain_exchange_visible",
+      "extend_exchange_visible",
+      "retrain_spring_hidden",
+      "extend_spring_hidden",
+      "retrain_spring_visible",
+      "extend_spring_visible",
+      "retrain_lag_direct",
+      "extend_lag_direct",
+      "retrain_valve_direct",
+      "extend_valve_direct"
+    ],
+    "models": {
+      "swiglu": {
+        "builtin": "swiglu"
+      },
+      "gru": {
+        "builtin": "gru"
+      }
+    },
+    "seeds": [
+      71327,
+      71328,
+      71329,
+      71330,
+      71331,
+      71332,
+      71333,
+      71334,
+      71335,
+      71336,
+      71337,
+      71338,
+      71339,
+      71340,
+      71341,
+      71342,
+      71343,
+      71344,
+      71345,
+      71346,
+      71347,
+      71348,
+      71349,
+      71350,
+      71351,
+      71352,
+      71353,
+      71354,
+      71355,
+      71356,
+      71357,
+      71358
+    ],
+    "training": {
+      "width": 48,
+      "steps": 1920,
+      "warmup": 64,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "files": {
+    "trials.csv": {
+      "rows": 1280,
+      "sha256": "f6b321a2e1106fa966c631b87ac844319ecafbdb6627f42bc4358e19c98fd1d4"
+    },
+    "attempts.csv": {
+      "rows": 1280,
+      "sha256": "f6b321a2e1106fa966c631b87ac844319ecafbdb6627f42bc4358e19c98fd1d4"
+    },
+    "metrics.csv": {
+      "rows": 111360,
+      "sha256": "3021aeaadcd2f7c93d3b218a4282c9405d91ff4b1e3312d02bef48d90f10263b"
+    },
+    "summary.csv": {
+      "rows": 40,
+      "sha256": "a98ca237dd1efb9b171fac01469124441398ed7854d206c2386c1ddb4058d979"
+    },
+    "paired.csv": {
+      "rows": 20,
+      "sha256": "e5643367a12ac134bbf445877e5c41502fd2493711e43eda7fe35a64537d360f"
+    },
+    "pairs.csv": {
+      "rows": 640,
+      "sha256": "a76d40df2079a8283e74c00b90c4a342f5666feaef87c9177594a339305fe97f"
+    },
+    "curves.csv": {
+      "rows": 360,
+      "sha256": "fa0aea8060bad8159c59e7c5cd6bcd129e9303248bd54b3c39eebd09162c1d9c"
+    }
+  }
+}

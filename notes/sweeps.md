@@ -6,6 +6,7 @@ The [released evaluator](harness.md) is ready. This page covers the new studies 
 
 | Question | Jump to the evidence |
 | --- | --- |
+| What can a state-dependent rate represent? | [Memory precision](#can-independent-clocks-remember-a-peak) · [Motion within a hold](#does-the-rate-need-to-change-within-a-movement) · [Extra training](#does-the-forecast-gain-survive-more-training) |
 | Can short switches teach longer patterns? | [Exact trace count](#how-many-switches-teach-a-longer-mode-pattern) · [Choosing among 601 million schedules](#can-one-noisy-return-tell-us-which-order-to-use) |
 | When does a magnetic forecast improve? | [Four reserved materials](#can-a-transformer-predict-magnetic-hysteresis-at-longer-intervals) · [Matching the training frequencies](#matching-the-frequency-band-mattered-more-than-adding-feedback) · [Compare histories](../results/sweeps/magnetic.html) |
 | Which systems benefit from the graft? | [32-draw forecast test](#which-delayed-readings-benefit-on-new-systems) · [Order selection](#better-forecasts-and-better-orders-can-come-apart) · [Try the six choices](../results/sweeps/requests.html) |
@@ -934,6 +935,20 @@ At batch size 128, taking one feedback update instead of two SwiGLU updates save
 
 The one- and three-update results were known when this [descriptive study](graft_timing.md) was planned. [Every timing round and parent trial](../results/sweeps/graft_timing/scores.csv) · [Pooled times, memory and errors](../results/sweeps/graft_timing/means.csv) · [Verification and private archive receipt](../results/sweeps/graft_timing/ml2.json)
 
+## Can independent clocks remember a peak?
+
+Think of a mechanism with clearance. A brief push can change its position. An arbitrarily long sequence of smaller pushes can leave that position unchanged. Learn to follow the position, including when the direction reverses. The question is whether the per-channel rate has to consult the stored position.
+
+For the idealized task [the best uniform error with $d$ independent input-only relaxation channels is exactly $1/[2(d+1)]$](peak_bound.md). The channels can even close completely. This allows a fixed window of context for each gate, arbitrary functions of that context and a continuous decoder. The proof uses a sequence of successively smaller pulses. A new maximum can be distinguished in the long-hold limit only if at least one channel starts writing at that level for the first time. A bank of threshold switches achieves the matching upper bound, including under reversals.
+
+With a single state-dependent rate a scalar can stop anywhere inside an interval. The exact flow gives a uniform error at most $e^{-T/2}$ when every hold lasts at least $T$. In a separate [finite test](../results/sweeps/peak_finite.csv), with one perturbation up to 1/64 per normalized channel at readout, eight input-only channels must incur at least .05555 worst-case error. A specified liquid channel at duration 16 stays below .015961. This construction gives an existence result. Instantaneous clipping also solves the ideal task. The proof does not cover arbitrary GRUs, matrix state updates or global attention. The [learned comparison](peak_pilot.md) includes these alternatives where applicable, short transients, unknown sensor mixing and separate models with and without self-attention.
+
+### Does the rate need to change within a movement?
+
+[The optimum fixed-rate curve](rate_floor.md) is a different comparison from the memory bound. It tests the transient, where instant clipping should fail. An affine system with $d$ states receives a constant command and may choose its best coefficients after seeing all $2d+2$ equally spaced target positions. If the true increases are moments of a positive mixture of more than $d$ exponential relaxations, [we can calculate the smallest possible worst error](../results/sweeps/rate_floor.csv) exactly. We give a matching construction with stable exponential terms. An individual liquid channel with a rate that changes with distance can have infinitely many terms in that mixture.
+
+For one specified liquid movement, the best fixed rate at times 0, 1, 2, 3 misses by .00779 of the full excursion. Move the last two measurements to 4 and 64. The error rises to .04969 with [the same four readings at different times](../results/sweeps/rate_spacing.csv). These bounds allow an affine readout and a free intercept. A nonlinear decoder can change the result. The gap in the equally spaced tests can also be very small with a few fixed rates. The [trained-weight tests](peak_verify.md) distinguish finite examples from claims about all finite command histories.
+
 ## When an actuator is hidden behind a sensor
 
 Use the [held-duration prediction](held_duration.md) to choose systems in advance. Each of four new draws specifies a plant, an initialization and new histories. Fit a separate model per plant. The [pilot](plant_pilot.md) crossed twenty Transformer variants with four laws and two or three observation schemes. All 800 fits passed the short test. All 48,168,960 predictions reproduced exactly. Here are mean first-channel rollout errors on unfamiliar long holds. Low is better.
@@ -1041,6 +1056,27 @@ Mean first-channel rollout RMSE, lower is better. Hidden gives the sensor. Visib
 * **When subdivision is affordable.** Two equal updates of plain SwiGLU reached .0296, .0315 and .0352. Each is below the corresponding mean for a single feedback update. At two updates each, feedback reached .0100, .0102 and .0123. Its absolute advantage over SwiGLU passed on Equal, while its change from Equal to Uneven did not. The clock and the number of model calls matter separately. Actual training costs differ at equal update counts. See the [extra training comparison](training_budget.md).
 
 Of 3,960 comparisons, 667 passed in the stated direction and 437 in reverse. This count includes correlated tests of severity, controls and interactions. For a within-task forecast difference we required successful ordinary checks, adjusted probability at most .05, a strict majority, a paired mean interval excluding zero in the same direction, .001 absolute change and 10% of the worse mean. The plotted filled points also require success on the change from ordinary duration. Bars show unadjusted intervals.
+
+### Does the forecast gain survive more training?
+
+**Yes on the same three hidden systems.** The feedback Transformer trained for 768 updates. Both baseline Transformers trained for 2,688. We tried two ways to spend the extra updates, repeating the same 24,576 histories or adding new short histories from the same device. Across these three systems the SwiGLU fits took 97.5–101.6% of the feedback training time and the GRU fits took 108.7–113.6%. Every model still had one call per command at test time.
+
+[Design](training_budget.md) · [Forecast and regret means](../results/sweeps/budget_means.csv) · [Time ratios](../results/sweeps/budget_timing.csv) · [All 3,192 tests](../results/sweeps/budget_contrasts.csv) · [Joint decisions](../results/sweeps/budget_outcomes.csv) · [Input verification](../results/sweeps/budget_inputs.json)
+
+| Long-hold RMSE | Feedback | SwiGLU repeated | SwiGLU extra | GRU repeated | GRU extra | Reduction vs better GRU |
+|---|---:|---:|---:|---:|---:|---:|
+| Lag, hidden | .0419 | .1517 | .1384 | .0743 | .0741 | 43.5% |
+| Valve, hidden | .0434 | .2043 | .1956 | .0744 | .0742 | 41.6% |
+| Exchange, hidden | .0362 | .0675 | .0680 | .0583 | .0580 | 37.7% |
+| Spring, hidden | .2785 | .5570 | .5577 | .2407 | .2406 | −15.7% |
+
+The first three rows each passed all eight comparisons against these controls. These are four comparisons of error on long holds and four after subtracting the ordinary error gap. The smallest win count was 30 of 32, with Holm-adjusted sign probabilities at most .000506. All eight hidden-versus-visible forecast contrasts per law passed too. Both direct systems favored both longer-trained controls over the feedback graft. The choice of sensors, supervision and targets changes with these comparisons. The timed GRU from the original study remains competitive.
+
+![Ratios of long-hold errors after increasing the training budgets](../results/sweeps/budget_forecasts.png)
+
+The two-stage Transformer had a separate group of baselines trained 1,920 steps. At matched training times it passed against both controls on hidden Exchange and Spring. The Lag GRUs exceeded the time tolerance. On hidden Valve the two-stage advantage over SwiGLU passed only two of the four required tests. No graft beat both longer-trained baselines on the joint command-order criterion in any design. Longer training improved some models and hurt others. In particular the ordinary Transformer's mean hidden Valve error rose from .1264 to .1956 with extra examples. This experiment tests one fixed optimization schedule for each training length.
+
+All 2,560 extra fits passed the ordinary gate and the two GPU replays reproduced 429,391,872 values exactly. The 32 paired draws and test cases come from the same studies above. This is a sensitivity test on those draws. We checked all training prefixes, extra data and evaluation sets on ML2 before inspecting either budget. Of 80 task-specific time ratios, 75 fell in [.85, 1.15]. All 3,192 new contrasts were corrected together. The [forecast and decision summary](../results/sweeps/budget_outcomes.csv) counts joint advantages over one baseline family in 13 of 80 cells and advantages for those baselines in 21. This count mixes related questions. Use the task-specific results above for interpretation.
 
 ### What did each replacement cost?
 

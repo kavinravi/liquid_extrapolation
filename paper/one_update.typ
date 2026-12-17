@@ -190,11 +190,33 @@ On each of Lag, Valve and Exchange, timed feedback beat SwiGLU on *all 32 draws*
 #caption[Mean long-hold RMSE when the actuator is hidden. The two-stage model replaces both feedforward sublayers. All 5,760 fits passed ordinary accuracy checks. The independent replay matched all 966,131,712 stored prediction values exactly.]
 
 #graph("schedule_map", "The timed feedback advantage on Lag, Valve and Exchange vanishes when both states are visible. Two-stage also helps on the hidden oscillating system. Improvements in choosing an order are less reliable.")
-#caption[The same draws under different measurement schemes. The right column scores ordering decisions on the next page. Filled symbols require both a long-interval result and a result after subtracting the ordinary gap. Statistical intervals are unadjusted.]
+#caption[The same draws under different measurement schemes. The right column scores the six possible orders. Filled symbols require both a long-interval result and a result after subtracting the ordinary gap. Statistical intervals are unadjusted.]
 
 *Where the advantage ends.* With both states visible, SwiGLU had slightly lower mean error on all three. The drop in advantage from hidden to visible was 0.061, 0.088 and 0.040. Each drop passed both tests. A large SwiGLU error on one Valve draw increased the mean gain. Leaving out any one draw still gave a reduction of 55% to 67% on hidden Valve. All draws remain in the tests.
 
 *What part of the graft matters?* Compared with timed GRU, feedback won 22, 21 and 19 draws. None of the three comparisons passed. Against the timed affine model only Exchange separated. The experiments support an explicit clock in a recurrence. They leave the need for liquid feedback open. If a second call is affordable, two equal SwiGLU steps yielded 0.0296, 0.0315 and 0.0352. Two feedback steps yielded 0.0100, 0.0102 and 0.0123.
+
+#pagebreak()
+#panel[Training time  /  2,560 additional fits][What if we train the baselines longer?]
+
+We kept the 32 draws, initial training paths and test conditions. The feedback Transformer used 768 updates. We gave each baseline 2,688 updates, either repeating its histories or appending new ones. Every training hold is still short. The same forecast criterion passed on hidden Lag, Valve and Exchange for both baselines and both ways of extending training.
+
+#let budgets = csv("../results/sweeps/budget_means.csv", row-type: dictionary)
+#let budget_set = ("liquid", "swiglu_retrain_feedback", "swiglu_extend_feedback", "gru_retrain_feedback", "gru_extend_feedback")
+#tab((1fr, auto, auto, auto, auto, auto),
+  table.header([*Sensor*], [*Feedback*], [*SwiGLU repeat*], [*SwiGLU extra*], [*GRU repeat*], [*GRU extra*]),
+  ..systems.map(p => scores(budgets, p.first() + "_hidden", p.last(), budget_set, "longer")).flatten()
+)
+#caption[Mean RMSE on long holds. In the first three rows feedback reduced error by 43.5%, 41.6% and 37.7% relative to the better GRU mean. The GRUs used 9–14% more training time on these tasks. SwiGLU was within 3% of the feedback time.]
+
+#graph("budget_forecasts", "The first three hidden systems favor feedback over both baselines. Both direct measurements favor the baselines. Two-stage also improves spring forecasting when the actuator is hidden.")
+#caption[Each pair shows two training sets. A colored pair requires a significant advantage on absolute error and on the increase from ordinary to long holds in both comparisons. The two-stage graft has a separate group of baselines trained for 1,920 updates. Five of the 80 task-specific baseline times missed the 15% tolerance.]
+
+The smallest win count in the 24 qualifying feedback tests was 30 of 32. The largest adjusted sign probability was 0.000506. All 24 corresponding contrasts with a visible actuator passed. Direct measurements favored longer-trained baselines. Neither graft beat both longer-trained baselines on the joint order-selection test on any system.
+
+#note[These are sensitivity checks on the original draws. They rule out a simple training-time explanation on the three hidden systems. They leave open why the timed GRU remains competitive.]
+
+#caption[All 2,560 new fits passed ordinary accuracy checks. Exact replay of 429,391,872 forecasts. The 3,192 comparisons share a Holm correction. See notes/training_budget.md, budget_contrasts.csv and budget_timing.csv.]
 
 #pagebreak()
 #panel[Decisions  /  Six possible orders][Which command should come first?]
@@ -878,6 +900,64 @@ For the upper bound, convert the reading to an interval of possible weights. Nea
 #note[One test with a return reduces the best worst-case expected loss by *43.7%* compared with any number of one-switch tests. This is an exact benchmark on a constructed sensor family. A learned controller would have to demonstrate its own guarantee.]
 
 #caption[See notes/return_orders.md for the lower bound, policy and integer verification. The rounded implementation has worst expected loss below 0.003996.]
+
+#pagebreak()
+#panel[Liquid dynamics  /  Memory][How many clocks does it take to keep a peak?]
+
+A level starts at zero. A signed command $x in [-1,1]$ projects the level onto $[x,x+1]$. A positive command raises the level if it exceeds the current setting. Each negative command can lower the setting. Zero holds it indefinitely. How much state does an independent bank of clocks need to recover that setting at the end?
+
+== A sharp uniform bound
+
+Let each of $d$ states lie in $[0,1]$ and each update be $z_i^+ = (1-p_i) z_i + p_i v_i$, where $p_i,v_i in [0,1]$ can be arbitrary functions of the input and a fixed local window. A gate can close completely. Allow any fixed continuous decoder of the states and recent inputs. Even so, the best worst-case absolute error over all finite sequences is
+$ 1 slash (2(d+1)). $
+
+*Why.* Test the $d+2$ levels $j slash (d+1)$. For each peak, present the corresponding level and every lower level in descending order. Prepend enough zeros to initialize the window and equalize lengths. Follow every event with enough zeros to clear the local window. Repeat each event many times. In the limit each coordinate either keeps its old value or is overwritten. A higher peak can change the final answer only if some coordinate writes for the first time at that level. Otherwise the common lower levels erase its effect. There are only $d$ first writes for $d+1$ adjacent pairs. At least one pair converges to the same prediction.
+
+*Attainment.* Use one binary state at each interior threshold $i slash (d+1)$. Set it to one when the interval lies above the threshold, zero when below and otherwise keep its value. The count of ones identifies the level to within one bin. Return its midpoint. This works even with arbitrary reversals.
+
+== A single clock with feedback
+
+For a command held constant, let the stored state $h$ change at a rate that reads its distance from a target $c$. Write $[q]_+$ for the positive part.
+$ dot(h) = [a abs(c-h)+b]_+ (c-h). $
+Choose $c=x+1/2$, $a=1$, $b=-1/2$. Inside the commanded interval the state freezes. Outside, distance $u$ to its nearest edge satisfies $dot(u)=-u(1/2+u)$. Its solution is
+$ u(t) = u(0) e^(-t/2) slash (1+2u(0)(1-e^(-t/2))). $
+For every sequence with minimum duration $T$, the absolute error is at most $e^(-T/2)$. When the incoming state and truth both need to move towards the same edge the formula bounds the new gap. Otherwise their separation cannot grow. This argument holds after any number of reversals.
+
+#note[*A finite version.* On 991 events, eight independent current-input clocks incur at least 0.05555 error if each final state can shift once by 1/64. The liquid construction stays below 0.01597 at duration 16. Instant clipping also solves the ideal task.]
+
+#caption[Proof, readout assumptions and finite construction in notes/peak_bound.md. These are chosen weights. The lower bound excludes coupled recurrence, absolute position and unrestricted attention.]
+
+#pagebreak()
+#panel[Liquid dynamics  /  Transient motion][Does the rate need to change during a hold?]
+
+The peak task alone cannot tell us. Instant clipping can preserve the correct level as long as we like. A model that also has to predict #emph[partial] movements faces a different test. Give a competitor every true position, allow it to choose any rate and asymptote, and ask how well it can fit those readings. This removes optimization and estimation error.
+
+== A comparison with an optimal fixed response
+
+For a scalar rate that changes with position, take the preceding equation with $b<0$. Normalize by the initial distance to the stopping point. At equally spaced observations the fraction of this distance traversed is
+$ y_k = 1 - z^k slash (1+Q (1-z^k)), quad 0 < z < 1, quad Q > 0, $
+where $z$ sets the time scale and $Q$ is the initial distance divided by the stopping radius. Expanding the denominator gives infinitely many positive exponential components.
+
+Take $2d+2$ equally spaced readings starting at zero. Allow the competitor an intercept and $d$ exponential terms. We can even allow an arbitrary affine update on $d$ states, repeated with the same coefficients each step, and an affine readout. Form the matrix $H_(i j)=y_(i+j+1)-y_(i+j)$ for $0 <= i,j <= d$ and the vector $v_i=(-1)^i$. The smallest possible maximum absolute position error is exactly
+$ E_d = 1 slash (2 v^top H^(-1) v). $
+
+*Reason.* The matrix of the competitor’s increments has rank at most $d$. The liquid increments are moments of a positive measure on $(0,1)$. Their matrix is positive definite and its inverse alternates signs. The entrywise distance to singularity is $2E_d$. An error of size $E_d$ on successive positions can change an increment by at most $2E_d$. The bound is tight. A quadrature rule with one extra node at $-1$ gives alternating endpoint errors when that node is removed, leaving $d$ stable exponential terms.
+
+#let floors = csv("../results/sweeps/rate_floor.csv", row-type: dictionary)
+#tab((1fr, 1fr, 1fr),
+  table.header([*Fixed states*],[*Positions tested*],[*Best worst error*]),
+  ..(1, 2, 3).map(d => {
+    let r = floors.find(u => u.channels == str(d) and u.curvature == "15" and u.ratio == "3/4")
+    (str(d), r.points, dec(r.error, 7))
+  }).flatten()
+)
+#caption[One changing rate generates the target at $Q=15$, $z=3/4$. Even though the rank separation holds for any fixed dimension, the numerical error falls rapidly. The tests use different numbers of readings.]
+
+*When to observe.* For $Q=15$ and $z=15/16$, the optimal single fixed rate misses by 0.00779 with four observations at times 0, 1, 2 and 3. Move the last two observations to 4 and 64 and the error rises to 0.04969. The horizon grows while the number of readings stays fixed.
+
+#note[These comparisons constrain the readout and the dynamics during a command. A nonlinear decoder of one clock can produce the entire example. A test of the trained mechanism needs to exclude that shortcut or measure it separately.]
+
+#caption[See notes/rate_floor.md for the rational checks, the four-point optimum on irregular grids, Hartman and Hladík’s regularity radius formula and related work on approximation by exponentials.]
 
 #pagebreak()
 #panel[Interpretation and sources][What the evidence can support]
