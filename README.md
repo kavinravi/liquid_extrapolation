@@ -8,6 +8,8 @@ The [ML2 compute ledger](results/telemetry/README.md) tracks GPU-hours for train
 
 ## New architecture experiments
 
+**Which liquid mechanism matters?** On simulated mechanical drag, replacing both Transformer feedforward layers with a state-dependent clock gave .0335 error after a reversal. Freezing the rate of those same weights gave .0824. A separate model that recalculated its rate 2,048 times reached .0328. A small bank with the same liquid law and no attention reached .0213. This is a [four-device pilot](notes/sweeps.md#what-remembers-the-direction-of-the-last-movement) with [all five response laws and 740 fits](results/sweeps/stick_pilot/fits.csv). The [four-position test](notes/rate_cone.md) asks when even an unlimited number of fixed rates cannot fit the shape of a movement.
+
 Start with the [research brief](notes/capabilities.md). We are testing **when a Transformer can use a longer time interval in a single update**. On three simulated systems with an unobserved actuator and a delayed sensor, timed feedback beat ordinary SwiGLU in **32 of 32 new draws per system**. Mean forecast error fell 58%, 66% and 50%. The advantage shrank in every system when training included the actuator reading. A time-aware GRU was competitive. For two of the systems, using a simple fitted response curve still gave better results.
 
 [Working paper (PDF)](paper/one_update.pdf) · [Which readings benefit?](notes/sweeps.md#which-delayed-readings-benefit-on-new-systems) · [How much did better forecasts help decisions?](notes/sweeps.md#better-forecasts-and-better-orders-can-come-apart) · [Try the six orders offline](results/sweeps/requests.html)

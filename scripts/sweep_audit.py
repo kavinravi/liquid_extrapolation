@@ -93,6 +93,7 @@ def tasks(first):
             "span": "spans",
             "probe": "probes",
             "modes": "switchpaths",
+            "charge": "capacitance",
             "peak": "latching",
             "ring": "rings",
             "stick": "stiction",

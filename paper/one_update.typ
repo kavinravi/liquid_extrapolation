@@ -960,13 +960,61 @@ $ E_d = 1 slash (2 v^top H^(-1) v). $
 #caption[See notes/rate_floor.md for the rational checks, the four-point optimum on irregular grids, Hartman and Hladík’s regularity radius formula and related work on approximation by exponentials.]
 
 #pagebreak()
+#panel[Liquid dynamics  /  A trained reversal][What should stay still after a reversal?]
+
+An actuator can stop at several positions under the same command. We trained a Transformer on holds lasting 0.1 to 0.25 seconds. Two histories reached the same final setting from opposite sides. The score combines both terminal readings after a short hold with the same two readings after *128 seconds*. A good model has to predict partial motion and preserve the distinction once motion stops.
+
+We replaced both feedforward layers by the state-dependent rate on the preceding pages. Each channel learns a center, slope and offset from the current token. The offset can create a region where the rate vanishes. The residual path and an output gate retain access to attention.
+
+#graph("stick_motion", "On simulated drag, fixing the rate of a trained liquid Transformer increases error from .0335 to .0824. Reevaluating the rate 2,048 times in a different model recovers the original score.")
+
+== Which state carries the difference?
+
+Swapping the two blocks’ recurrent states just before the final hold reproduced the other history’s long prediction exactly in float32 on all 60 tested model–device combinations. On simulated drag the mean gap was 0.429. Swapping only the first block left 0.283 to the opposite reading. Swapping only the second left 0.152. Removing the stopping region raised the score to 0.158.
+
+A separately trained version with four internal rate updates took 22.4 seconds to fit, close to 21.8 for the exact solution. It scored 0.0746. Subdividing the last hold gave 0.0328. With the same subdivision a timed GRU scored 0.139. This supports resolving the rate as the state changes.
+
+== How far does the result travel?
+
+On all four drag devices the exact update outperformed separately trained alternatives with a rate that was frozen, strictly positive or independent of the state. It beat three information limits together on three of four. It passed on none of the four devices with simple exponential settling. There, motion toward the nearest edge of a learned interval worked better.
+
+#note[A 128-parameter bank using the same liquid rule and no attention scored 0.0213. On a control with slow drift, allowing the state to stop hurt. This is a lead about the rate law.]
+
+#caption[Development experiment. Four devices on each of five simulated laws, 37 models and 740 fits. See notes/stick_pilot.md and notes/stick_intervene.md. All scores are terminal RMSE.]
+
+#pagebreak()
+#panel[Liquid dynamics  /  Representation][Can parallel clocks replace one changing rate?]
+
+Consider four positions $a,b,c,d$ in increasing order at times $0,1,i,j$, where $1<i<j$. Negate decreasing responses. Allow the predictor to know all four true values and choose an intercept and as many decay rates as it wants. Each channel must contribute in the direction of motion.
+$ f(t) = A - sum_k B_k exp(-lambda_k t), quad B_k >= 0, quad lambda_k > 0. $
+
+== Three increments determine the answer
+
+Let $u=b-a$, $v=c-b$ and $w=d-c$. Suppose $0 < (v+w)/(u+v) < (j-1)/i$. Take the unique solution $0<z<1$ to
+$ (z-z^j)/(1-z^i) = (v+w)/(u+v). $
+Define the signed errors
+$ E = 1/2 ((u+v)(1-z)/(1-z^i) - u), quad R = 1/2 ((i-1)(v+w)/(j-1)-v). $
+
+*One rate* has minimum maximum error $abs(E)$. With *any number of positive contributions* the infimum is $max(0,E,R)$. Thus whenever $E>0$, one rate already does as well as the entire family. At times 0, 1, 4 and 64, perturb $1-(7/8)^t$ by alternating errors $+0.005,-0.005,+0.005,-0.005$. Every positive bank misses by at least 0.005. Reverse the four signs and two channels can fit arbitrarily closely, while the single-rate error stays the same.
+
+== Why the sign matters
+
+For a single rate, dividing each increment by the first gives $(1,U,W)$ with
+$ U=(z-z^i)/(1-z), quad W=(z^i-z^j)/(1-z). $
+As $z$ increases, $W$ is a strictly convex function of $U$. A positive bank averages points on this curve. If $E>0$ the tangent at the equalizing rate separates the data from the whole convex region. Its normalized violation is exactly $E$. If $E<=0$ the only remaining obstruction is the upper chord, with normalized violation $R$. The line joining the origin to a suitable point of the curve gives a two-channel construction for any feasible ratios, allowing limits.
+
+#note[The restriction concerns signs and the readout during a hold. A model can subtract channels, reevaluate a state-dependent rate or use a nonlinear decoder to escape the comparison.]
+
+#caption[Full argument for all monotone quartets, 108 independent numerical checks and related work in notes/rate_cone.md. These are representation limits, independent of training.]
+
+#pagebreak()
 #panel[Interpretation and sources][What the evidence can support]
 
 == Distinguishing related claims
 
 The published abstract of Paul, Jeevanayagam and Mathew describes replacing feedforward layers in an autoregressive language model with CfC. This placement already has precedent. We study the conditions under which including time in a recurrent sublayer changes performance at unfamiliar durations. The strict test pairs conditions on a shared physical system and includes an explicit clock in ordinary gated recurrence. We have no evidence here about language modeling.
 
-The family of liquid time-constant networks motivates letting the previous state affect the dynamics. The exponential update here holds learned coefficients constant within a step. Hasani and colleagues' CfC is a separate baseline. Linear recurrent units and selective state space models can carry information over many steps without nonlinear feedback from the prior recurrent state. The affine and two-stage controls test parts of this distinction inside the same attention blocks. They do not represent all possible alternatives.
+The family of liquid time-constant networks motivates letting the previous state affect the dynamics. The main delayed-sensor study holds the learned rate fixed within each step. The mechanical reversal study lets that rate change throughout a hold. Hasani and colleagues’ CfC is a separate baseline. Linear recurrent units and selective state space models can carry information over many steps without nonlinear state feedback. The affine and two-stage controls cover part of this range.
 
 == Limits
 

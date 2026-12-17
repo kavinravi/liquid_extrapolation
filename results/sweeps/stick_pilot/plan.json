@@ -1,0 +1,442 @@
+{
+  "schema": 2,
+  "config": {
+    "eval_size": 192,
+    "eval_batch": 128,
+    "case_seed": 158004,
+    "baseline": "swiglu",
+    "extra_sources": [
+      "retime/__init__.py",
+      "dwell/__init__.py",
+      "cascade/integral.py",
+      "contexts/__init__.py",
+      "plants/__init__.py",
+      "basisfit/__init__.py",
+      "stiction/data.py",
+      "stiction/cells.py",
+      "tests/test_stiction.py",
+      "notes/stick_pilot.md"
+    ],
+    "tasks": [
+      "stick_slide",
+      "stick_drag",
+      "stick_delayed",
+      "stick_drift",
+      "stick_linear"
+    ],
+    "models": {
+      "swiglu": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "swiglu"
+        }
+      },
+      "gru": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "gru"
+        }
+      },
+      "lstm": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "lstm"
+        }
+      },
+      "cfc": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "cfc"
+        }
+      },
+      "power": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "power"
+        }
+      },
+      "liquid": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "liquid"
+        }
+      },
+      "affine": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "affine"
+        }
+      },
+      "standalone_gru": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "standalone_gru"
+        }
+      },
+      "standalone_liquid": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "standalone_liquid"
+        }
+      },
+      "interval_swiglu": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "swiglu",
+          "interval": true
+        }
+      },
+      "interval_affine": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "affine",
+          "interval": true
+        }
+      },
+      "interval_lag": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "lag",
+          "interval": true
+        }
+      },
+      "interval_warp": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "warp",
+          "interval": true
+        }
+      },
+      "interval_power": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "power",
+          "interval": true
+        }
+      },
+      "interval_liquid": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "liquid",
+          "interval": true
+        }
+      },
+      "interval_adaptive": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "adaptive",
+          "interval": true
+        }
+      },
+      "interval_frozen": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "frozen",
+          "interval": true
+        }
+      },
+      "interval_positive": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "positive",
+          "interval": true
+        }
+      },
+      "interval_input": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "input",
+          "interval": true
+        }
+      },
+      "interval_timeblind": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "timeblind",
+          "interval": true
+        }
+      },
+      "interval_viscous": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "viscous",
+          "interval": true
+        }
+      },
+      "interval_instant": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "instant",
+          "interval": true
+        }
+      },
+      "interval_quadratic": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "quadratic",
+          "interval": true
+        }
+      },
+      "interval_liquid4": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "liquid",
+          "interval": true,
+          "steps": 4
+        }
+      },
+      "interval_power4": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "power",
+          "interval": true,
+          "steps": 4
+        }
+      },
+      "interval_frozen4": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "frozen",
+          "interval": true,
+          "steps": 4
+        }
+      },
+      "last_adaptive": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "adaptive",
+          "interval": true,
+          "last": true
+        }
+      },
+      "last_positive": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "positive",
+          "interval": true,
+          "last": true
+        }
+      },
+      "last_input": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "input",
+          "interval": true,
+          "last": true
+        }
+      },
+      "last_viscous": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "viscous",
+          "interval": true,
+          "last": true
+        }
+      },
+      "last_affine": {
+        "factory": "stiction:Predictor",
+        "kwargs": {
+          "cell": "affine",
+          "interval": true,
+          "last": true
+        }
+      },
+      "local_adaptive": {
+        "factory": "stiction:Local",
+        "kwargs": {
+          "cell": "adaptive"
+        }
+      },
+      "local_viscous": {
+        "factory": "stiction:Local",
+        "kwargs": {
+          "cell": "viscous"
+        }
+      },
+      "local_affine": {
+        "factory": "stiction:Local",
+        "kwargs": {
+          "cell": "affine"
+        }
+      },
+      "bank_adaptive": {
+        "factory": "stiction:Physical",
+        "kwargs": {
+          "cell": "adaptive"
+        }
+      },
+      "bank_viscous": {
+        "factory": "stiction:Physical",
+        "kwargs": {
+          "cell": "viscous"
+        }
+      },
+      "bank_instant": {
+        "factory": "stiction:Physical",
+        "kwargs": {
+          "cell": "instant"
+        }
+      }
+    },
+    "seeds": [
+      158120,
+      158121,
+      158122,
+      158123
+    ],
+    "training": {
+      "width": 32,
+      "steps": 1280,
+      "warmup": 80,
+      "batch_size": 32,
+      "learning_rate": 0.003,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    }
+  },
+  "checkpoints": {},
+  "sources": {
+    "basisfit/__init__.py": "2f050c43a3a297f7734d7dcdf3e5c5cca65bbce52d8aaacc21f29c6e2f8c71cc",
+    "cascade/integral.py": "e3976e5a7a285f589d3b9336484c97e3e268e424c60763924d6580452f857ce4",
+    "contexts/__init__.py": "d7c8caf759d5b0cd514999e4740b15b4f65bb6ee131a961a5f11d03519217a44",
+    "dwell/__init__.py": "3d2797c6d6ebeb45354c258ea7302a3b6dc2a5976da05a93169302bf22be7c44",
+    "extension/__init__.py": "ee2e03171933ea1bab15b3cc952d5e1401bb742fd245e8eb8e365de687a394be",
+    "extension/composition.py": "d28d60705747d9eefe1f8ba71047147abbb71b10785c6b329c9f098ec8ae63e7",
+    "extension/flow.py": "65a12241a5784ca1399dd06725bc27ffa36786b90852bb700aa5220ac02c477e",
+    "extension/measured.py": "7f75969487181f23458dd32390455fc01e9b20619fd64106c5f1a2ff53176236",
+    "extension/paths.py": "4d48d83af369597bf06d533572b41e1c4f3ea4167d2c184044d4abbb6bde725f",
+    "extension/run.py": "d03e991b3d9d67a68bdffdc9ec4693e01418e55138c062a5b2ba64263d5bb131",
+    "extension/structured.py": "4e6396672ebc262e72ee171d3a360dfdbf4addee64269a5b72e289ecdd5e9e9b",
+    "harness/__init__.py": "d83fdd621ebd9d484a0be1108a572552937ee8075801950164e76cd20ee05956",
+    "harness/__main__.py": "60fde4717eec1b5d2c45113ddd9d27cdd7b21fe287fe4d00a35dfd16e5b9838c",
+    "harness/cost.py": "ec722093c68d90ff3aaaf60ee85a09f6c3462297c84f7272178b18ba8d2c7dbb",
+    "harness/evaluation.py": "b2d609da940bfb78a608ac882710c73bec9def3f1abebafe5e9907aaa740ec96",
+    "harness/models.py": "9cbe503cdde38e789353e4756d7bb8af0a075643e1c84886d5a723c162d5625b",
+    "harness/plan.py": "b30ad933a6f706cb6df5c3e5893b161963ad0dad088288d7c31fa0e08efd7366",
+    "harness/replay.py": "d49c1f7d4f2649f050a90d85799da285ddfc56b998fa43409951a993067dc165",
+    "harness/report.py": "0cbd8b7281e471de7a63e357f333cbf1925ea09e51f7b02c34991f9df062e47e",
+    "harness/runner.py": "bdd2b309f7ff13f1e80c66f6cfb8aa83ee241909215c63aea94227806f56bdf3",
+    "harness/storage.py": "f0964c0bf1288ba23c8444d41eac3e4e635c28057d6cae3ba964becb3e344960",
+    "harness/tasks.py": "5491fb83a08fcc2584d9df29b9a08da399234391cb18c3d6afc58e57a99023d8",
+    "notes/benchmark_protocol.md": "5441ef4f4bc59dcce726ce7b837708fef48a8d42ac5b047e710623806c8b72df",
+    "notes/stick_pilot.md": "227ab3f69bc74749d2c3563e5466b6976da5a5b8f488b9d4fde13f5b7535f576",
+    "plants/__init__.py": "3bc7f4a38d74bbfe1020c5143247bd0b2e5845c10d6d25e277e277bcb2ff1825",
+    "requirements.txt": "fcb27b9fd4762fb0b83b873528ed0e09415a99d29c042b1260859ce8fbe44201",
+    "retime/__init__.py": "92e632705a331697efe621fc762d7076b1c31d85a3192bac25b8c19540b29470",
+    "scripts/certcheck.py": "b11413d9c7361226666547ea570726e6d58edc585f5c7561430afce04e512057",
+    "scripts/certify.py": "298e0c0f75670ee8573e4cc2df51036eb56e6dd7409dd651e65ec9e7f1e2c03b",
+    "scripts/compare.py": "a326cdd456fb974158389e134b32858bf6bd9c8e255257d15798e8b7fd910101",
+    "scripts/continue_grid.py": "3c29b95e70e48527b6715feab38cfce4cacb7ff26692d6b20b0fe4dd6ab5f26c",
+    "scripts/recover.py": "e750842557df9946d6644063b4f70395736c82b7b99848986365f75a77296ecd",
+    "scripts/rewrites.py": "b15cae31b40caaa1d952690726e10e0da208f92274c5ca89ff1b99ab3205a720",
+    "scripts/study_audit.py": "8c8dd692e787b8c323c3c33b203909ee2490f8f6f577a3d10f39551d209ce46b",
+    "scripts/witnesses.py": "f1b03c6b3e2de34e1e9ae2f01637083460a41bee6a18f70df5b62eecc984b0f3",
+    "src/__init__.py": "ef1192c65be04983bf2a5262cb769f65c000eb8d87cddf133b40a5d3a4d985b3",
+    "src/evaluate.py": "406648dfb1086c4c9b16aeb02e1ad7e6d59875555fd90a9c7bc407388d4495c7",
+    "src/models.py": "36a0f475eaa054a8d36d16cd79697ccad34aa03c4524138bd243b6268b52b046",
+    "src/pilot.py": "a05ab77d654a9008a4f8d67fdb0d3b47a0a021f5bcb7d6255f2b4eca16f33911",
+    "src/tasks.py": "76b8fb0c42b416f442840628111bf9cf5f60195abb79768baab466ffece45354",
+    "stiction/__init__.py": "dcf1ef5e25cc1bf2a9a39e6477491366ec420ad36beed2179e4d340c87835c2e",
+    "stiction/__main__.py": "0013fb872fbc035b916cd0dcb68b5f11a618d64728b806df3723c0bda05a3bc9",
+    "stiction/cells.py": "858bf0984a69231f52970422916407ac8fb69d17a5752ccbf70c2f319d94afa0",
+    "stiction/data.py": "60fde868afb5ad06f298580ae1ca60d7828cf83fe1c8083c6b34743a67d23364",
+    "study/__init__.py": "d72b19b2979abc174b288ab358899b82312ceda919603486b1f59a14b943078f",
+    "study/data.py": "f67fa1b1fa7e6b63e8b097b3a1a9149a64b3803aa47bc52386b139387a282d54",
+    "study/models.py": "9d6d245f6cbcfa13fb855763c563e5a41f7b90e664757d38f059917b2846cae0",
+    "study/run.py": "6df59c2e2dcbd603d17b861b4dbd96f329bb7d230c11bbeb9b3c5873103d3b45",
+    "supplement/cells.py": "4916e997cd7142a682e9e96179d9c5ccd5964b74975b92f05e5fa6c651d62b86",
+    "supplement/circuit.py": "8c1042993c0db81dc5ebd670b2067b4fd3345f71ee3a6f9a5f2bca2570b44ccb",
+    "supplement/transfer.py": "e394e3d9f3ea5546f8c6f5ebd8b08f5a7bc6bf0a643c2ad632acb2610315dbf3",
+    "tests/test_stiction.py": "19c11d077336921682a0c3256a20f67fcd41e4f87a365575c81ac4a78d3daffe"
+  },
+  "tasks": {
+    "stick_slide": {
+      "name": "stick_slide",
+      "family": "paths",
+      "input_dim": 3,
+      "output_dim": 1,
+      "primary": "far",
+      "metric": "terminal",
+      "dt_scale": 0.25
+    },
+    "stick_drag": {
+      "name": "stick_drag",
+      "family": "paths",
+      "input_dim": 3,
+      "output_dim": 1,
+      "primary": "far",
+      "metric": "terminal",
+      "dt_scale": 0.25
+    },
+    "stick_delayed": {
+      "name": "stick_delayed",
+      "family": "paths",
+      "input_dim": 3,
+      "output_dim": 1,
+      "primary": "far",
+      "metric": "terminal",
+      "dt_scale": 0.25
+    },
+    "stick_drift": {
+      "name": "stick_drift",
+      "family": "paths",
+      "input_dim": 3,
+      "output_dim": 1,
+      "primary": "far",
+      "metric": "terminal",
+      "dt_scale": 0.25
+    },
+    "stick_linear": {
+      "name": "stick_linear",
+      "family": "paths",
+      "input_dim": 3,
+      "output_dim": 1,
+      "primary": "far",
+      "metric": "terminal",
+      "dt_scale": 0.25
+    }
+  },
+  "python": "3.14.4",
+  "torch": "2.13.0+cu130",
+  "numpy": "2.3.5",
+  "packages": [
+    "Jinja2==3.1.6",
+    "MarkupSafe==3.0.4",
+    "Pygments==2.21.0",
+    "cuda-bindings==13.5.1",
+    "cuda-pathfinder==1.9.1",
+    "cuda-toolkit==13.0.3.0",
+    "filelock==4.5.3",
+    "fsspec==2026.9.0",
+    "iniconfig==2.3.1",
+    "mpmath==1.3.0",
+    "networkx==3.7",
+    "numpy==2.3.5",
+    "nvidia-cublas==13.1.1.3",
+    "nvidia-cuda-cupti==13.0.85",
+    "nvidia-cuda-nvrtc==13.0.88",
+    "nvidia-cuda-runtime==13.0.96",
+    "nvidia-cudnn-cu13==9.20.0.48",
+    "nvidia-cufft==12.0.0.61",
+    "nvidia-cufile==1.15.1.6",
+    "nvidia-curand==10.4.0.35",
+    "nvidia-cusolver==12.0.4.66",
+    "nvidia-cusparse==12.6.3.3",
+    "nvidia-cusparselt-cu13==0.8.1",
+    "nvidia-nccl-cu13==2.29.7",
+    "nvidia-nvjitlink==13.5.79",
+    "nvidia-nvshmem-cu13==3.4.5",
+    "nvidia-nvtx==13.0.85",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "pytest==9.0.3",
+    "scipy==1.16.1",
+    "setuptools==84.2.1",
+    "sympy==1.14.0",
+    "torch==2.13.0+cu130",
+    "triton==3.7.1",
+    "typing_extensions==4.16.0"
+  ],
+  "measurement": null,
+  "identity": "196f93bfbba1f2c11a0ab6220c292096a4f353cc1a2a2c5960080b5f73f05817"
+}

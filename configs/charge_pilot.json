@@ -1,0 +1,358 @@
+{
+  "tasks": [
+    "charge_curve"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "capacitance:Baseline",
+      "kwargs": {
+        "rule": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "capacitance:Baseline",
+      "kwargs": {
+        "rule": "gru"
+      }
+    },
+    "lstm": {
+      "factory": "capacitance:Baseline",
+      "kwargs": {
+        "rule": "lstm"
+      }
+    },
+    "cfc": {
+      "factory": "capacitance:Baseline",
+      "kwargs": {
+        "rule": "cfc"
+      }
+    },
+    "power": {
+      "factory": "capacitance:Baseline",
+      "kwargs": {
+        "rule": "power"
+      }
+    },
+    "liquid": {
+      "factory": "capacitance:Baseline",
+      "kwargs": {
+        "rule": "liquid"
+      }
+    },
+    "affine": {
+      "factory": "capacitance:Baseline",
+      "kwargs": {
+        "rule": "affine"
+      }
+    },
+    "graft_flow": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "flow"
+      }
+    },
+    "graft_frozen": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "frozen"
+      }
+    },
+    "graft_smooth": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "smooth"
+      }
+    },
+    "graft_mean": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "mean"
+      }
+    },
+    "graft_input": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "input"
+      }
+    },
+    "graft_blind": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "blind"
+      }
+    },
+    "graft_parallel": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "parallel"
+      }
+    },
+    "read_flow": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "flow",
+        "physical": true
+      }
+    },
+    "read_frozen": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "frozen",
+        "physical": true
+      }
+    },
+    "read_smooth": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "smooth",
+        "physical": true
+      }
+    },
+    "read_mean": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "mean",
+        "physical": true
+      }
+    },
+    "read_input": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "input",
+        "physical": true
+      }
+    },
+    "read_blind": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "blind",
+        "physical": true
+      }
+    },
+    "read_parallel": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "parallel",
+        "physical": true
+      }
+    },
+    "anchor_flow": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "flow",
+        "anchor": true
+      }
+    },
+    "anchor_frozen": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "frozen",
+        "anchor": true
+      }
+    },
+    "anchor_smooth": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "smooth",
+        "anchor": true
+      }
+    },
+    "anchor_mean": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "mean",
+        "anchor": true
+      }
+    },
+    "anchor_input": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "input",
+        "anchor": true
+      }
+    },
+    "anchor_blind": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "blind",
+        "anchor": true
+      }
+    },
+    "anchor_parallel": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "parallel",
+        "anchor": true
+      }
+    },
+    "both_flow": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "flow",
+        "anchor": true,
+        "physical": true
+      }
+    },
+    "both_frozen": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "frozen",
+        "anchor": true,
+        "physical": true
+      }
+    },
+    "both_smooth": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "smooth",
+        "anchor": true,
+        "physical": true
+      }
+    },
+    "both_mean": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "mean",
+        "anchor": true,
+        "physical": true
+      }
+    },
+    "both_input": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "input",
+        "anchor": true,
+        "physical": true
+      }
+    },
+    "both_blind": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "blind",
+        "anchor": true,
+        "physical": true
+      }
+    },
+    "both_parallel": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "parallel",
+        "anchor": true,
+        "physical": true
+      }
+    },
+    "raw_flow": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "flow",
+        "raw": true
+      }
+    },
+    "raw_smooth": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "smooth",
+        "raw": true
+      }
+    },
+    "steps4": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "smooth",
+        "steps": 4,
+        "anchor": true
+      }
+    },
+    "steps16": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "smooth",
+        "steps": 16,
+        "anchor": true
+      }
+    },
+    "bins4": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "flow",
+        "anchor": true,
+        "bins": 4
+      }
+    },
+    "bins64": {
+      "factory": "capacitance:Graft",
+      "kwargs": {
+        "rule": "flow",
+        "anchor": true,
+        "bins": 64
+      }
+    },
+    "flat_prior_flow": {
+      "factory": "capacitance:Flat",
+      "kwargs": {
+        "rule": "flow",
+        "anchor": true
+      }
+    },
+    "flat_flow": {
+      "factory": "capacitance:Flat",
+      "kwargs": {
+        "rule": "flow",
+        "anchor": false
+      }
+    },
+    "flat_prior_smooth": {
+      "factory": "capacitance:Flat",
+      "kwargs": {
+        "rule": "smooth",
+        "anchor": true
+      }
+    },
+    "flat_smooth": {
+      "factory": "capacitance:Flat",
+      "kwargs": {
+        "rule": "smooth",
+        "anchor": false
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    165190,
+    165191,
+    165192,
+    165193,
+    165194,
+    165195,
+    165196,
+    165197
+  ],
+  "eval_size": 256,
+  "training": {
+    "width": 32,
+    "steps": 1792,
+    "warmup": 80,
+    "batch_size": 32,
+    "learning_rate": 0.003
+  },
+  "extra_sources": [
+    "retime/__init__.py",
+    "longhold/__init__.py",
+    "retrofits/__init__.py",
+    "folding/__init__.py",
+    "blends/__init__.py",
+    "hybrids/cells.py",
+    "dynamics/clock.py",
+    "dwell/__init__.py",
+    "cascade/integral.py",
+    "contexts/__init__.py",
+    "plants/__init__.py",
+    "basisfit/__init__.py",
+    "tests/test_capacitance.py",
+    "notes/charge_pilot.md",
+    "scripts/rate_floor.py",
+    "notes/rate_floor.md"
+  ],
+  "eval_batch": 128,
+  "case_seed": 165011
+}

@@ -949,6 +949,45 @@ With a single state-dependent rate a scalar can stop anywhere inside an interval
 
 For one specified liquid movement, the best fixed rate at times 0, 1, 2, 3 misses by .00779 of the full excursion. Move the last two measurements to 4 and 64. The error rises to .04969 with [the same four readings at different times](../results/sweeps/rate_spacing.csv). These bounds allow an affine readout and a free intercept. A nonlinear decoder can change the result. The gap in the equally spaced tests can also be very small with a few fixed rates. The [trained-weight tests](peak_verify.md) distinguish finite examples from claims about all finite command histories.
 
+## What remembers the direction of the last movement?
+
+The [reversal pilot](stick_pilot.md) asks what stays put when an actuator reverses and then holds the same setting. We trained on .1–.25 s commands. The primary test pairs opposite histories and scores both short and 128 s final holds. Each condition uses four new simulated devices, 192 paired histories per device and 37 architectures. Slide has a band of stopping positions. Drag slows algebraically as it approaches that band. Delayed adds a sensor after Slide. Drift and Linear allow the initial difference to die out.
+
+**The result depends on what should persist.** A Transformer whose two feedforward layers can stop moving at different positions beat the frozen, always-positive and input-only alternatives on every Drag draw. With the same four devices that inductive bias hurt on Drift. Among the models tested, the most accurate solution on each of the first three tasks dispensed with attention.
+
+Mean terminal RMSE on the four readings per history pair follows. Bold values mark the lowest mean among all 37 models. Costs refer to Drag. Latency is the mean across seeds of the median time for one ordinary 12-token sequence on ML2, in milliseconds.
+
+| Model | Slide | Drag | Delayed | Drift | Linear | Parameters | Fit s | ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Interval SwiGLU | .1450 | .1422 | .1457 | .0396 | .0138 | 21,613 | 3.73 | .46 |
+| Timed GRU | .1058 | .1051 | .1195 | .0589 | .0175 | 25,837 | 11.73 | 2.19 |
+| Full feedback | .0477 | .0514 | .0692 | .1166 | .0154 | 25,677 | 11.66 | 2.03 |
+| Adaptive | .0427 | .0335 | .0709 | .0828 | .0145 | 21,613 | 21.82 | 4.63 |
+| Frozen | .1407 | .0815 | .1429 | .0277 | .0151 | 21,613 | 9.09 | 1.76 |
+| Frozen with four updates | .1282 | .0746 | .1410 | .0293 | .0158 | 21,613 | 22.37 | 4.97 |
+| Input only | .0797 | .0519 | .0858 | .0743 | .0114 | 21,613 | 9.05 | 1.74 |
+| Always positive | .1422 | .1366 | .1428 | .0162 | .0138 | 21,613 | 22.71 | 4.97 |
+| Viscous | .0184 | .0387 | .0312 | .1151 | .0132 | 21,613 | 10.47 | 2.05 |
+| Quadratic | .0182 | .0404 | .0317 | .1191 | .0152 | 21,613 | 19.82 | 3.74 |
+| Local Viscous | **.0054** | .0442 | **.0260** | .1273 | .0376 | 7,553 | 4.33 | .79 |
+| Adaptive bank | .0898 | **.0213** | .1111 | .0649 | .0630 | 128 | 9.13 | 1.89 |
+| Last layer positive | .1424 | .1369 | .1432 | **.0136** | .0103 | 21,613 | 13.41 | 2.78 |
+| Local affine | .1469 | .1526 | .1487 | .0515 | **.0044** | 7,553 | 2.47 | .30 |
+
+The first ten rows use the same interval attention. Adaptive changes its rate with the state and can stop. In Drag, its ordinary trajectory error was .00794, compared with .00866 for four-step Frozen, .00814 for full feedback and .01108 for timed GRU. Its primary error was below the best possible predictor missing either history, time or their interaction on three devices. All three separately trained rate ablations crossed on zero. The 128-parameter bank using the same Adaptive law crossed on three too. Its ordinary error was higher at .01599. In Slide, the simpler Viscous law matches the generator after correcting the command center. The Viscous branch without attention passed all four tests. The instantaneous physical bank failed the ordinary qualification on all four Delayed devices. Those were the only four ordinary failures among 740 fits.
+
+### Change the time constant without retraining
+
+![Paired changes to Adaptive and the effect of spending up to 2,048 updates on three models trained with four updates](../results/sweeps/stick_motion.png)
+
+We then [held the weights fixed](stick_intervene.md) and intervened only at the last command. In Drag, freezing the initial Adaptive rate in both blocks increased the four-reading error from .03347 to .08240. Removing the stopping band gave .15781. Jumping directly to the asymptotic position kept the long-only error near .04642, but increased the short-only error from .00908 to .04104. All three interventions lost every crossing.
+
+Swapping both incoming recurrent states between opposite histories produced the opposite long prediction exactly in float32 in all 60 model–device combinations tested. On Drag, Adaptive predictions originally differed by .42890 RMS on average. Swapping the first block alone left .28253 RMS to the other prediction, and swapping just the second left .15163. This locates the distinction at that long horizon. The attention stream may still influence the readout of a joint state and predictions at shorter times.
+
+The extra computation matters. The four-step Frozen fit reevaluates its rate at each internal step. Repeating the long command in 512 pieces raised its cost to 2,048 recurrent updates per block on the final command. Drag error dropped from .07455 to **.0328**, with three crossings. The exact Adaptive update needed one transition and had .03347 error. The 512-piece procedure gave .1387 on four-step timed GRU and .1513 on four-step full feedback. Splitting the trained one-step versions gave .1406 and .1402. Those comparisons hold the earlier history fixed. They isolate recurrent computation and do not time a fully expanded Transformer.
+
+This is development evidence for a state-dependent stopping rule and for resolving that rule as motion proceeds. We cannot claim that the Transformer or a particular solver is necessary. We cannot infer a unique physical time constant from the output. See [all seeds](../results/sweeps/stick_pilot/fits.csv), [all means](../results/sweeps/stick_pilot/means.csv), [interventions](../results/sweeps/stick_pilot/intervention_means.csv), [channel states](../results/sweeps/stick_pilot/motion_means.csv) and [replay receipt](../results/sweeps/stick_pilot/ml2.json).
+
 ## When an actuator is hidden behind a sensor
 
 Use the [held-duration prediction](held_duration.md) to choose systems in advance. Each of four new draws specifies a plant, an initialization and new histories. Fit a separate model per plant. The [pilot](plant_pilot.md) crossed twenty Transformer variants with four laws and two or three observation schemes. All 800 fits passed the short test. All 48,168,960 predictions reproduced exactly. Here are mean first-channel rollout errors on unfamiliar long holds. Low is better.

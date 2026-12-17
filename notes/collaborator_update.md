@@ -1,5 +1,11 @@
 # Liquid extrapolation · 17 December 2026
 
+**A lead on why a liquid rate helps.** An actuator approaches the same setting from two sides. After the command stops changing, it may stay at two different positions. We replaced both Transformer feedforward layers with a state-dependent rate that can fall to zero. On simulated drag, training used holds of at most a quarter second. A test pairing short and 128-second holds gave .0335 error. Freezing the rate at the start of the final hold gave .0824 with the very same weights. Swapping both blocks’ stored states gave the other history’s long-hold prediction exactly.
+
+More computation helped when it updated the rate during the movement. A separately trained four-update version scored .0746, then .0328 with 2,048 updates at test time. A timed GRU given as many steps scored .139. The best model on this task was a small bank of liquid channels without attention at .0213. Letting the state stop hurt when the device actually crept. This is a [pilot on four devices per law](sweeps.md#what-remembers-the-direction-of-the-last-movement). A separate [four-reading test](rate_cone.md) tells us when one learned response could beat even an arbitrarily large sum of positive fixed-rate responses.
+
+![Changing a trained time constant and spending more transitions](../results/sweeps/stick_motion.png)
+
 **More training did not close the gap on three delayed sensors.** We gave the two cheaper Transformer variants 3.5 times as many updates. They either saw fresh examples or repeated the original data. A feedback graft trained for about the same time cut long-hold forecast error by 43.5%, 41.6% and 37.7% relative to the better GRU result on hidden Lag, Valve and Exchange. Every required comparison had at least 30 wins in 32 paired draws. When we removed the hidden delay in two of the systems the advantage reversed. These are simulations with [the same systems and test cases as before](sweeps.md#does-the-forecast-gain-survive-more-training).
 
 Better forecasts still didn’t settle which order of commands to choose. A timed GRU remains competitive. The question is which use cases actually require updating the rate in response to the evolving state.
