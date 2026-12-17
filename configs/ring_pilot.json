@@ -1,0 +1,214 @@
+{
+  "tasks": [
+    "ring_time",
+    "ring_speed",
+    "ring_travel",
+    "ring_step"
+  ],
+  "models": {
+    "swiglu": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "swiglu"
+      }
+    },
+    "gru": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "gru"
+      }
+    },
+    "lstm": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "lstm"
+      }
+    },
+    "cfc": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "cfc"
+      }
+    },
+    "power": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "power"
+      }
+    },
+    "liquid": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "liquid"
+      }
+    },
+    "affine": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "affine"
+      }
+    },
+    "standalone_gru": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "standalone_gru"
+      }
+    },
+    "standalone_liquid": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "standalone_liquid"
+      }
+    },
+    "interval_swiglu": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "swiglu",
+        "interval": true
+      }
+    },
+    "interval_affine": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "affine",
+        "interval": true
+      }
+    },
+    "interval_lag": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "lag",
+        "interval": true
+      }
+    },
+    "interval_warp": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "warp",
+        "interval": true
+      }
+    },
+    "interval_power": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "power",
+        "interval": true
+      }
+    },
+    "interval_liquid": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "liquid",
+        "interval": true
+      }
+    },
+    "interval_adaptive": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "adaptive",
+        "interval": true
+      }
+    },
+    "interval_frozen": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "frozen",
+        "interval": true
+      }
+    },
+    "interval_positive": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "positive",
+        "interval": true
+      }
+    },
+    "interval_input": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "input",
+        "interval": true
+      }
+    },
+    "interval_timeblind": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "timeblind",
+        "interval": true
+      }
+    },
+    "interval_viscous": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "viscous",
+        "interval": true
+      }
+    },
+    "interval_instant": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "instant",
+        "interval": true
+      }
+    },
+    "interval_quadratic": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "quadratic",
+        "interval": true
+      }
+    },
+    "local_adaptive": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "adaptive",
+        "local": true
+      }
+    },
+    "local_viscous": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "viscous",
+        "local": true
+      }
+    },
+    "local_affine": {
+      "factory": "rings:model",
+      "kwargs": {
+        "cell": "affine",
+        "local": true
+      }
+    }
+  },
+  "baseline": "swiglu",
+  "seeds": [
+    159108,
+    159109,
+    159110,
+    159111
+  ],
+  "eval_size": 128,
+  "training": {
+    "width": 32,
+    "steps": 832,
+    "warmup": 56,
+    "batch_size": 16,
+    "learning_rate": 0.0025
+  },
+  "extra_sources": [
+    "retime/__init__.py",
+    "dwell/__init__.py",
+    "cascade/integral.py",
+    "contexts/__init__.py",
+    "plants/__init__.py",
+    "basisfit/__init__.py",
+    "stiction/data.py",
+    "stiction/cells.py",
+    "stiction/__init__.py",
+    "scripts/ring_extract.py",
+    "tests/test_rings.py",
+    "tests/test_ring_extract.py",
+    "notes/ring_pilot.md"
+  ],
+  "eval_batch": 32
+}
